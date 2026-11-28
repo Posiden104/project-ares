@@ -1,0 +1,11 @@
+{
+  "hud.redplanet.oxygen": "O₂ %s%%",
+  "hud.redplanet.oxygen.sealed": "O₂ Sealed",
+
+  "death.attack.redplanet.oxygen_deprivation": "%1$s ran out of oxygen",
+  "death.attack.redplanet.oxygen_deprivation.player": "%1$s ran out of oxygen while fighting %2$s",
+
+  "biome.redplanet.mars_plains": "Martian Plains",
+
+  "dimension.redplanet.mars": "Mars"
+}

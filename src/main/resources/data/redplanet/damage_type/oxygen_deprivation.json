@@ -1,0 +1,6 @@
+{
+  "message_id": "redplanet.oxygen_deprivation",
+  "scaling": "never",
+  "exhaustion": 0.0,
+  "effects": "drowning"
+}

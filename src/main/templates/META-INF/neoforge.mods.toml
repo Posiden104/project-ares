@@ -1,0 +1,68 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+description='''
+Mars as a place you have to survive. Build sealed habitats, generate your own oxygen, farm under a
+bio dome, and keep the lights on through the dust storms. Standalone, with optional integrations
+for Mekanism, JEI, Jade and WTHIT when they are installed.
+'''
+
+# --- Required ---
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[${neo_version},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+# --- Optional integrations ---
+# None of these are needed for Red Planet to work. Each is handled by an isolated class under
+# com.redplanet.compat that is only ever reached through the host mod's own plugin entrypoint, so
+# nothing in these packages loads when the mod is absent.
+
+# Power interop needs no Mekanism-specific code: both sides speak NeoForge's built-in
+# Capabilities.EnergyStorage. This dependency is for the extras beyond power (gases, ore processing).
+[[dependencies.${mod_id}]]
+    modId="mekanism"
+    type="optional"
+    reason="Chemical/gas interop and ore processing recipes. Power already works through NeoForge's energy capability."
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="jei"
+    type="optional"
+    reason="Recipe pages for Red Planet machines."
+    versionRange="*"
+    ordering="AFTER"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="jade"
+    type="optional"
+    reason="Block tooltips: machine power, oxygen output, progress."
+    versionRange="*"
+    ordering="AFTER"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="wthit"
+    type="optional"
+    reason="Block tooltips: machine power, oxygen output, progress."
+    versionRange="*"
+    ordering="AFTER"
+    side="CLIENT"
