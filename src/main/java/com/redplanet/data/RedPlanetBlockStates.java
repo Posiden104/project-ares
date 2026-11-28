@@ -2,6 +2,7 @@ package com.redplanet.data;
 
 import com.redplanet.RedPlanet;
 import com.redplanet.block.RedPlanetBlocks;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
@@ -9,6 +10,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
+import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
@@ -48,7 +50,13 @@ public class RedPlanetBlockStates extends BlockStateProvider {
 
         // Both of these are see-through, which is the whole point of them, so they need a render
         // type that is not the default solid one or the holes render black.
-        seeThroughCube(RedPlanetBlocks.TORN_HULL_PLATING, "cutout");
+        //
+        // The tear additionally gets inward-facing geometry: looking through a hole in a plain cube
+        // shows nothing at all, because every face of a cube points outwards and the back of a
+        // quad is culled.
+        simpleBlockWithItem(
+                RedPlanetBlocks.TORN_HULL_PLATING.get(),
+                hollowCube(RedPlanetBlocks.TORN_HULL_PLATING.get(), "cutout"));
         seeThroughCube(RedPlanetBlocks.CRACKED_VIEWPORT, "translucent");
 
         paneBlockWithRenderType(
@@ -96,6 +104,64 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 .cubeAll(name(block.get()), blockTexture(block.get()))
                 .renderType(renderType);
         simpleBlockWithItem(block.get(), model);
+    }
+
+    /** How thick each shell plate is, in model units (1/16 of a block). */
+    private static final float SHELL = 0.2F;
+
+    /**
+     * A cube you can see the inside of.
+     *
+     * <p>Built as six thin plates rather than one cube. A cube element's six faces all point
+     * outwards, and a quad's back is culled, so looking through a hole in a cutout texture shows
+     * nothing — you see straight past the block. Each plate here carries two faces: the outer one,
+     * culled against its neighbour as usual, and an inner one with no cullface, which is what you
+     * actually see through the tear.
+     */
+    private ModelFile hollowCube(Block block, String renderType) {
+        ResourceLocation texture = blockTexture(block);
+        BlockModelBuilder model = models()
+                .getBuilder(name(block))
+                .renderType(renderType)
+                .texture("all", texture)
+                .texture("particle", texture);
+
+        for (Direction face : Direction.values()) {
+            addShellPlate(model, face);
+        }
+        return model;
+    }
+
+    /** One wall of the shell: a thin slab against {@code outward}, faced on both sides. */
+    private void addShellPlate(BlockModelBuilder model, Direction outward) {
+        float lo = 0.0F;
+        float hi = 16.0F;
+
+        // The plate hugs the face it belongs to; the other two axes span the whole block.
+        float[] from = {lo, lo, lo};
+        float[] to = {hi, hi, hi};
+        int axis = outward.getAxis().ordinal();
+        if (outward.getAxisDirection() == Direction.AxisDirection.POSITIVE) {
+            from[axis] = hi - SHELL;
+        } else {
+            to[axis] = lo + SHELL;
+        }
+
+        model.element()
+                .from(from[0], from[1], from[2])
+                .to(to[0], to[1], to[2])
+                // Outer skin: culled against a neighbouring solid block, like any normal face.
+                .face(outward)
+                .texture("#all")
+                .uvs(0, 0, 16, 16)
+                .cullface(outward)
+                .end()
+                // Inner skin: never culled, or there is nothing to see from inside.
+                .face(outward.getOpposite())
+                .texture("#all")
+                .uvs(0, 0, 16, 16)
+                .end()
+                .end();
     }
 
     private void itemFromBlockModel(Block block) {

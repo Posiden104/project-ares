@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
@@ -74,8 +73,8 @@ public final class RedPlanetBlocks {
             registerBlock("torn_hull_plating", Block::new, damagedHull());
 
     /** Exposed structural ribs. Open to the void, and climbable — a ladder out of the wreck. */
-    public static final DeferredBlock<IronBarsBlock> HULL_FRAME =
-            registerBlock("hull_frame", IronBarsBlock::new, damagedHull());
+    public static final DeferredBlock<HullFrameBlock> HULL_FRAME =
+            registerBlock("hull_frame", HullFrameBlock::new, damagedHull());
 
     /** The structural grade: interior dividers and the airlock surround. Iron tools and up. */
     public static final DeferredBlock<Block> REINFORCED_BULKHEAD = registerBlock(

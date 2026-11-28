@@ -323,6 +323,55 @@ Gotchas found:
 **Not verified:** how the textures read in 3D under game lighting. See gotcha 14 — that needs the
 scripted client harness, not a desktop grab.
 
-**Next step:** either M1b (authored noise terrain) or spec step 2 (`cryo_bunk`, `supply_locker`,
-`dead_console` — the first blocks needing block entities). The crash-site structure that places all
-this is the thing that turns it into an opening.
+### 2026-11-28 — fixes from the owner's first look at the blocks in game
+
+Five pieces of feedback after seeing them rendered. Four fixed; the fifth needs a decision.
+
+**1. Walls connected to hull plating but not to each other.** `WallBlock.connectsTo` joins to a
+neighbour only when it `is(BlockTags.WALLS)` or presents a **sturdy face**. A wall's own side is a
+thin post, not sturdy — so without the tag, walls happily attached to full plating and ignored the
+wall beside them. Added both walls to `minecraft:walls`.
+
+**2. The tear had no inside.** Looking through the hole showed nothing, because every face of a
+cube element points outward and a quad's back is culled. The model is now six thin plates
+(`SHELL = 0.2` units), each carrying an outer face with its usual `cullface` plus an inner face with
+none. Built in datagen via the element API rather than hand-written JSON.
+
+**3. A lone hull frame was nearly invisible.** A pane's "post" model — the no-connections state —
+samples only the middle two columns of the texture (`uv [7,0,9,16]`). The old lattice left the
+centre open, so the post was drawn almost entirely out of transparent pixels. The texture now has a
+solid vertical rib at x=7,8 on purpose; that is a constraint on the art, not a detail to re-discover.
+
+**4. Hull frame face culling.** `IronBarsBlock.skipRendering` *unconditionally* drops the faces
+between two vertically stacked panes. On solid glass those caps are buried in the join and nobody
+sees them; on an open lattice you look straight through the gap and the missing caps read as a hole.
+`HullFrameBlock` overrides it to keep the vertical caps while keeping vanilla's horizontal
+de-duplication, which is still correct where two frames actually join side to side.
+
+**5. Connected textures for `reinforced_bulkhead` and `cracked_viewport` — not done, needs a call.**
+The bulkhead texture was reworked so the hazard marks frame the face instead of banding across it,
+which was the cheap half of the request and looks right on a single block. Real CTM — the border
+tracing the outside of a *group* — is not something vanilla does. It needs a dynamic baked model
+that inspects neighbours per face and swaps between 16 border tiles, roughly a session of work, or a
+dependency like Athena, which cuts against standing alone. Options written up for the owner.
+
+Gotchas:
+
+15. **`/forceload add <a> <b>` takes block coordinates, not chunk coordinates.** `forceload add 3 3`
+    loads the chunk containing block (3,3) — chunk 0,0 — so faraway test positions silently answer
+    "That position is not loaded".
+16. **`/data get block` only works on block entities.** To assert a blockstate property use
+    `execute if block <pos> <block>[prop=value]`, which answers "Test passed" / "Test failed".
+
+**Verified** on `runServer` + `runClientAutoJoin`: client loads with no missing-model or
+missing-texture warnings (so the six-plate tear model and the frame models are all valid); a middle
+wall in a run of three reads `[east=low,west=low]` and an end wall `[west=none]`; the scorched walls
+connect to each other; `HullFrameBlock` still connects like iron bars (`[east=true,west=false]` with
+one neighbour) and an isolated one is the all-false post state.
+
+A showcase is built in the dev world at roughly `x 40-60, z 45-48` on the Red Planet: one of each
+block in a row at z=45, then a 3x3 bulkhead wall, a stack of three frames, a lone frame, a wall run,
+a tear and a viewport at z=48.
+
+**Next step:** the CTM decision, then either M1b (authored noise terrain) or spec step 2
+(`cryo_bunk`, `supply_locker`, `dead_console` — the first blocks needing block entities).

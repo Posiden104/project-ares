@@ -51,6 +51,13 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
 
         tag(BlockTags.MINEABLE_WITH_SHOVEL).add(RedPlanetBlocks.SCORCHED_REGOLITH.get());
 
+        // Without this, walls do not connect to each other. WallBlock.connectsTo only joins to a
+        // neighbour that is in this tag or presents a sturdy face, and a wall's own side is a thin
+        // post, not sturdy — which is why these happily connected to full hull plating while
+        // ignoring the wall right next to them.
+        tag(BlockTags.WALLS)
+                .add(RedPlanetBlocks.HULL_PLATING_WALL.get(), RedPlanetBlocks.SCORCHED_HULL_PLATING_WALL.get());
+
         // Exposed ribs are something to climb out of the wreck on.
         tag(BlockTags.CLIMBABLE).add(RedPlanetBlocks.HULL_FRAME.get());
     }

@@ -155,20 +155,33 @@ def torn_hull_plating(rng: random.Random) -> Image.Image:
 
 
 def hull_frame(rng: random.Random) -> Image.Image:
-    """Exposed structural ribs: mostly open, so it is obviously not a wall."""
+    """Exposed structural ribs: open enough to be obviously not a wall, with a solid centre.
+
+    The centre column at x=7,8 is deliberately solid. A pane's "post" model — what you get from a
+    single block with nothing to connect to — samples only the middle two columns of this texture,
+    so leaving the centre open makes a lone frame block all but invisible.
+    """
     img = new_image()
-    for x in (2, 3, 12, 13):
+
+    # Three vertical ribs, including one dead centre for the post model to find.
+    for x in (2, 3, 7, 8, 12, 13):
+        shade = HULL if x in (3, 8, 13) else HULL_SHADOW
         for y in range(SIZE):
-            img.putpixel((x, y), HULL if x in (3, 12) else HULL_SHADOW)
-    for y in (6, 7):
+            img.putpixel((x, y), shade)
+
+    # Two horizontal ties, away from the middle so the centre column stays readable.
+    for y in (3, 4, 11, 12):
+        shade = HULL if y in (4, 12) else HULL_SHADOW
         for x in range(SIZE):
-            img.putpixel((x, y), HULL if y == 6 else HULL_SHADOW)
-    for cx, cy in ((3, 3), (12, 3), (3, 11), (12, 11)):
+            img.putpixel((x, y), shade)
+
+    for cx, cy in ((2, 3), (7, 3), (12, 3), (2, 11), (7, 11), (12, 11)):
         img.putpixel((cx, cy), RIVET)
-    noise_targets = [(x, y) for y in range(SIZE) for x in range(SIZE) if img.getpixel((x, y))[3] > 0]
-    for x, y in noise_targets:
-        if rng.random() < 0.08:
-            img.putpixel((x, y), HULL_LIGHT)
+
+    for y in range(SIZE):
+        for x in range(SIZE):
+            if img.getpixel((x, y))[3] > 0 and rng.random() < 0.08:
+                img.putpixel((x, y), HULL_LIGHT)
     return img
 
 
@@ -187,28 +200,38 @@ def hull_frame_edge(rng: random.Random) -> Image.Image:
 
 
 def reinforced_bulkhead(rng: random.Random) -> Image.Image:
-    """Heavier plate with a hazard stripe, so it reads as the structural grade."""
-    img = new_image(HULL_SHADOW)
+    """Heavier plate, with the hazard marks framing the face rather than crossing it.
+
+    A band through the middle turned a wall of these into stripes. A border reads as "this panel is
+    the structural grade" on a single block, and tiles into a grid of framed panels on a wall.
+    """
+    img = new_image(HULL_DARK)
+
+    # Recessed centre panel, so the frame has something to frame.
+    for y in range(3, SIZE - 3):
+        for x in range(3, SIZE - 3):
+            img.putpixel((x, y), HULL_SHADOW)
+
+    # Hazard marks around the perimeter, stepping round the ring so the corners stay solid metal.
+    ring = []
+    for i in range(SIZE):
+        ring.extend([(i, 1), (i, SIZE - 2), (1, i), (SIZE - 2, i)])
+    for x, y in ring:
+        # Dashes rather than a solid line: two on, two off, measured along the ring.
+        if ((x + y) // 2) % 2 == 0:
+            img.putpixel((x, y), HAZARD)
+
+    # Outer lip, lit from the top-left like the rest of the set.
     for i in range(SIZE):
         img.putpixel((i, 0), HULL)
         img.putpixel((0, i), HULL)
-        img.putpixel((i, SIZE - 1), HULL_DARK)
+        img.putpixel((i, SIZE - 1), VOID if i % 7 == 0 else HULL_DARK)
         img.putpixel((SIZE - 1, i), HULL_DARK)
 
-    # Thick central band with diagonal hazard markings.
-    for y in range(6, 10):
-        for x in range(SIZE):
-            img.putpixel((x, y), HULL_DARK)
-    for x in range(SIZE):
-        if ((x + 1) // 2) % 2 == 0:
-            for y in range(7, 9):
-                img.putpixel((x, y), HAZARD)
+    for cx, cy in ((3, 3), (12, 3), (3, 12), (12, 12)):
+        img.putpixel((cx, cy), RIVET)
 
-    for cx in (2, 13):
-        for cy in (3, 12):
-            img.putpixel((cx, cy), RIVET)
-            img.putpixel((cx, cy - 1), HULL)
-    noise(img, rng, [HULL_DARK, HULL], 0.04)
+    noise(img, rng, [HULL_DARK, HULL_SHADOW], 0.04)
     return img
 
 
