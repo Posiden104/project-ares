@@ -7,5 +7,6 @@
     "block": "redplanet:cracked_viewport",
     "kind": "standard"
   },
+  "render_type": "minecraft:translucent",
   "loader": "ctm:connected_texture_model"
 }

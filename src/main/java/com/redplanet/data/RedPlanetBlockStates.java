@@ -7,6 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
@@ -59,11 +60,7 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 hollowCube(RedPlanetBlocks.TORN_HULL_PLATING.get(), "cutout"));
         seeThroughCube(RedPlanetBlocks.CRACKED_VIEWPORT, "translucent");
 
-        paneBlockWithRenderType(
-                RedPlanetBlocks.HULL_FRAME.get(),
-                modBlock("hull_frame"),
-                modBlock("hull_frame_edge"),
-                "cutout");
+        hullFrame();
         // A pane's in-world model is posts and arms, so its item is a flat icon cut from the block
         // texture — the same trick vanilla uses for glass panes and iron bars.
         itemModels()
@@ -104,6 +101,76 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 .cubeAll(name(block.get()), blockTexture(block.get()))
                 .renderType(renderType);
         simpleBlockWithItem(block.get(), model);
+    }
+
+    /**
+     * The hull frame as real beams instead of a pane.
+     *
+     * <p>A vanilla pane is one plane 2px thick with the lattice painted on it, so every cross-bar is
+     * paint: seen from above or at an angle it has no top, and a connected run looks flat. The only
+     * genuine 3D part was the centre post, which is why a lone frame looked right and a connected
+     * one did not.
+     *
+     * <p>Here every rib and bar is a box with all six faces, laid out where the old texture drew
+     * them: the centre post, an outer rib at each quarter of the block (2-4 and 12-14), and two
+     * cross-bars (3-5 and 11-13 up). Same face-on look, solid from every angle.
+     *
+     * <p>Still driven by the pane multipart blockstate, so connection logic is vanilla's. The
+     * "noside" parts — vanilla's flat filler for an unconnected side of the post — have nothing to
+     * do once the post is a solid column, so they are empty models.
+     */
+    private void hullFrame() {
+        IronBarsBlock frame = RedPlanetBlocks.HULL_FRAME.get();
+        ResourceLocation metal = modBlock("hull_frame_edge");
+
+        ModelFile post = beams("hull_frame_post", metal,
+                new float[] {7, 0, 7, 9, 16, 9});
+
+        // The arm toward north (z 0 to the post). The blockstate rotates it for east.
+        ModelFile side = beams("hull_frame_side", metal,
+                new float[] {7, 0, 2, 9, 16, 4},
+                new float[] {7, 3, 0, 9, 5, 7},
+                new float[] {7, 11, 0, 9, 13, 7});
+
+        // The arm toward south (post to z 16). Rotated for west.
+        ModelFile sideAlt = beams("hull_frame_side_alt", metal,
+                new float[] {7, 0, 12, 9, 16, 14},
+                new float[] {7, 3, 9, 9, 5, 16},
+                new float[] {7, 11, 9, 9, 13, 16});
+
+        ModelFile noSide = models().getBuilder("hull_frame_noside").texture("particle", metal);
+        ModelFile noSideAlt = models().getBuilder("hull_frame_noside_alt").texture("particle", metal);
+
+        paneBlock(frame, post, side, sideAlt, noSide, noSideAlt);
+    }
+
+    /**
+     * A model made of solid boxes, each {@code {x1, y1, z1, x2, y2, z2}} in model units. Faces lying
+     * on the block boundary get the matching {@code cullface}, so they are dropped against a solid
+     * neighbour or against the next frame's touching beam end.
+     */
+    private ModelFile beams(String name, ResourceLocation texture, float[]... boxes) {
+        BlockModelBuilder model = models()
+                .getBuilder(name)
+                .texture("metal", texture)
+                .texture("particle", texture);
+
+        for (float[] box : boxes) {
+            var element = model.element().from(box[0], box[1], box[2]).to(box[3], box[4], box[5]);
+            for (Direction face : Direction.values()) {
+                int axis = face.getAxis().ordinal();
+                boolean onBoundary = face.getAxisDirection() == Direction.AxisDirection.POSITIVE
+                        ? box[axis + 3] == 16.0F
+                        : box[axis] == 0.0F;
+                var faceBuilder = element.face(face).texture("#metal");
+                if (onBoundary) {
+                    faceBuilder.cullface(face);
+                }
+                faceBuilder.end();
+            }
+            element.end();
+        }
+        return model;
     }
 
     /** How thick each shell plate is, in model units (1/16 of a block). */

@@ -1,7 +1,5 @@
 {
-  "parent": "minecraft:block/template_glass_pane_noside",
-  "render_type": "minecraft:cutout",
   "textures": {
-    "pane": "redplanet:block/hull_frame"
+    "particle": "redplanet:block/hull_frame_edge"
   }
 }

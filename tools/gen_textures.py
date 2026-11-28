@@ -12,7 +12,6 @@ Writes to src/main/resources/assets/redplanet/textures/block/.
 
 from __future__ import annotations
 
-import math
 import random
 from pathlib import Path
 
@@ -202,107 +201,103 @@ def hull_frame_edge(rng: random.Random) -> Image.Image:
 ALL_EDGES = ("top", "bottom", "left", "right")
 
 
-def _edge_pixels(edge: str):
-    """The one-pixel-inset run along a named edge."""
+def _edge_run(edge: str, depth: int):
+    """The pixels along a named edge, ``depth`` pixels in from it."""
     if edge == "top":
-        return [(i, 1) for i in range(SIZE)]
+        return [(i, depth) for i in range(SIZE)]
     if edge == "bottom":
-        return [(i, SIZE - 2) for i in range(SIZE)]
+        return [(i, SIZE - 1 - depth) for i in range(SIZE)]
     if edge == "left":
-        return [(1, i) for i in range(SIZE)]
-    return [(SIZE - 2, i) for i in range(SIZE)]
+        return [(depth, i) for i in range(SIZE)]
+    return [(SIZE - 1 - depth, i) for i in range(SIZE)]
+
+
+# Lit from the top-left like the rest of the set, so the lip is bright on two sides, dark on two.
+_LIP = {"top": HULL, "left": HULL, "bottom": HULL_DARK, "right": HULL_DARK}
 
 
 def reinforced_bulkhead(rng: random.Random, edges=ALL_EDGES, corners_only: bool = False) -> Image.Image:
-    """Heavier plate, with the hazard marks framing the face rather than crossing it.
+    """The structural grade: a plain recessed plate with a hazard band around its outside edge.
 
-    A band through the middle turned a wall of these into stripes. A border reads as "this panel is
-    the structural grade" on a single block.
+    Everything that marks a block boundary lives in the edge band — the lip, the hazard dashes, the
+    groove and the rivets. The plate inside has no structure at all, only grain. That split is what
+    lets connected textures work: a tile drops the band on any side that continues into a
+    neighbour, and with nothing in the plate to repeat, a wall of these reads as one panel framed
+    once around its outside instead of a grid of separate blocks.
 
-    ``edges`` and ``corners_only`` exist for the connected-texture tiles: the library picks a tile
-    per quadrant from how the block's neighbours sit, so the hazard marks end up tracing only the
-    outside of a group rather than boxing in every block.
+    ``edges`` and ``corners_only`` select the band for the connected-texture tiles.
     """
-    img = new_image(HULL_DARK)
+    img = new_image(HULL_SHADOW)
 
-    # Recessed centre panel, so the frame has something to frame.
-    for y in range(3, SIZE - 3):
-        for x in range(3, SIZE - 3):
-            img.putpixel((x, y), HULL_SHADOW)
+    # Grain first, so every tile consumes the random stream identically whatever its edges.
+    # The library mixes quadrants from different tiles on one face; identical grain hides the joins.
+    noise(img, rng, [HULL_DARK, HULL_SHADOW, HULL_SHADOW], 0.10)
 
     if corners_only:
-        # The inner-corner case: just a nick where three neighbours meet.
-        for cx, cy in ((1, 1), (SIZE - 2, 1), (1, SIZE - 2), (SIZE - 2, SIZE - 2)):
-            img.putpixel((cx, cy), HAZARD)
-    else:
-        for edge in edges:
-            for i, (x, y) in enumerate(_edge_pixels(edge)):
-                # Dashes rather than a solid line: two on, two off along the run.
-                if (i // 2) % 2 == 0:
-                    img.putpixel((x, y), HAZARD)
+        # Inner corner: the end of a band that turns a corner just outside this face.
+        for cx, cy, dx, dy in ((0, 0, 1, 1), (SIZE - 1, 0, -1, 1), (0, SIZE - 1, 1, -1), (SIZE - 1, SIZE - 1, -1, -1)):
+            img.putpixel((cx, cy), HULL_DARK)
+            img.putpixel((cx + dx, cy + dy), HAZARD)
+        return img
 
-    # Outer lip, lit from the top-left like the rest of the set.
-    for i in range(SIZE):
-        img.putpixel((i, 0), HULL)
-        img.putpixel((0, i), HULL)
-        img.putpixel((i, SIZE - 1), VOID if i % 7 == 0 else HULL_DARK)
-        img.putpixel((SIZE - 1, i), HULL_DARK)
-
-    for cx, cy in ((3, 3), (12, 3), (3, 12), (12, 12)):
-        img.putpixel((cx, cy), RIVET)
-
-    noise(img, rng, [HULL_DARK, HULL_SHADOW], 0.04)
+    for edge in edges:
+        for i, (x, y) in enumerate(_edge_run(edge, 2)):
+            img.putpixel((x, y), HULL_DARK)
+            # Rivets sit in the groove, at the same spots on every block so a long edge stays even.
+            if i in (4, 11):
+                img.putpixel((x, y), RIVET)
+        for i, (x, y) in enumerate(_edge_run(edge, 1)):
+            # Two on, two off. 16 is a multiple of the period, so the dashes run on unbroken from
+            # one block into the next along an edge.
+            img.putpixel((x, y), HAZARD if (i // 2) % 2 == 0 else HULL_DARK)
+        for x, y in _edge_run(edge, 0):
+            img.putpixel((x, y), _LIP[edge])
     return img
 
 
-def cracked_viewport(rng: random.Random, edges=ALL_EDGES, corners_only: bool = False) -> Image.Image:
-    """Translucent, with cracks that spider out from one impact point.
+GLASS_FRAME = (94, 102, 108, 255)
+GLASS_FRAME_LIGHT = (138, 146, 153, 255)
 
-    Like the bulkhead, the frame is parameterised so the connected-texture tiles can leave it off
-    where another pane continues — a wall of glass should read as one window, not a grid of them.
+
+def cracked_viewport(rng: random.Random, edges=ALL_EDGES, corners_only: bool = False) -> Image.Image:
+    """Translucent glass with a network of cracks, in a metal frame.
+
+    The cracks wrap around the tile edges — a crack leaving the right edge comes back in at the
+    same height on the left — so the texture tiles seamlessly. An impact web centred on each block
+    turned a wall of these into a grid of separately broken windows; a wrapping network makes the
+    wall one cracked pane. The frame is the only thing at a block edge, and the connected-texture
+    tiles drop it wherever the glass continues.
     """
     img = new_image(GLASS)
 
+    # Cracks first, so every tile consumes the random stream identically whatever its edges.
+    #
+    # Two long, sparse fractures rather than a cluster. A distinctive shape repeated on every block
+    # reads as a stamp; a thin line that leaves one edge and wraps in at the other joins up with the
+    # same line in the next block, so across a wall it becomes a few long cracks running the length
+    # of the window.
+    for heading in ((1, 1), (1, -1)):
+        x, y = rng.randrange(SIZE), rng.randrange(SIZE)
+        for _ in range(SIZE + rng.randint(4, 10)):
+            img.putpixel((x % SIZE, y % SIZE), GLASS_CRACK)
+            # Mostly along the heading, sometimes straight across, so the line jags.
+            dx, dy = heading
+            roll = rng.random()
+            if roll < 0.25:
+                dy = 0
+            elif roll < 0.45:
+                dx = 0
+            x += dx
+            y += dy
+
     if corners_only:
         for cx, cy in ((0, 0), (SIZE - 1, 0), (0, SIZE - 1), (SIZE - 1, SIZE - 1)):
-            img.putpixel((cx, cy), GLASS_CRACK)
-    else:
-        if "top" in edges:
-            for i in range(SIZE):
-                img.putpixel((i, 0), GLASS_CRACK)
-        if "bottom" in edges:
-            for i in range(SIZE):
-                img.putpixel((i, SIZE - 1), GLASS_CRACK)
-        if "left" in edges:
-            for i in range(SIZE):
-                img.putpixel((0, i), GLASS_CRACK)
-        if "right" in edges:
-            for i in range(SIZE):
-                img.putpixel((SIZE - 1, i), GLASS_CRACK)
+            img.putpixel((cx, cy), GLASS_FRAME)
+        return img
 
-    # Cracks radiate from one impact point at spread angles, rather than wandering randomly —
-    # a random walk gives you a scratch, and what this needs to look like is a hit.
-    origin_x, origin_y = 7, 8
-    spokes = 7
-    for i in range(spokes):
-        angle = (i / spokes) * math.tau + rng.uniform(-0.25, 0.25)
-        length = rng.randint(5, 9)
-        x, y = float(origin_x), float(origin_y)
-        for _ in range(length):
-            x += math.cos(angle)
-            y += math.sin(angle)
-            px, py = int(round(x)), int(round(y))
-            if not (0 <= px < SIZE and 0 <= py < SIZE):
-                break
-            img.putpixel((px, py), GLASS_CRACK)
-            # Slight drift, so the spokes are not ruler-straight.
-            angle += rng.uniform(-0.18, 0.18)
-
-    # The impact itself: a small shattered cluster.
-    for dx, dy in ((0, 0), (1, 0), (0, 1), (-1, 0), (0, -1), (1, 1)):
-        px, py = origin_x + dx, origin_y + dy
-        if 0 <= px < SIZE and 0 <= py < SIZE:
-            img.putpixel((px, py), GLASS_CRACK)
+    for edge in edges:
+        for x, y in _edge_run(edge, 0):
+            img.putpixel((x, y), GLASS_FRAME_LIGHT if edge in ("top", "left") else GLASS_FRAME)
     return img
 
 

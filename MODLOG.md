@@ -438,5 +438,47 @@ versions under `resourcepacks/ctm/`, so the no-CTMLib path is intact by construc
 **Not verified:** how the borders actually look across a group. Needs eyes — the 3x3 bulkhead wall
 and the 2x2 viewport in the showcase at `z=48` are there for exactly that.
 
+### 2026-11-28 — seamless connected textures, a 3D hull frame
+
+Owner feedback after seeing CTM in game: walls perfect; bulkhead better but still read as separate
+blocks; viewport did not tile; the frame went flat once connected.
+
+**Connected textures need everything block-shaped in the border, nothing in the interior.** The
+first CTM tiles only dropped the hazard dashes; the lip, recessed panel and rivets stayed in every
+tile, so a wall still read as a grid. Now the bulkhead is a plain grained plate, and the lip,
+hazard dashes, groove and rivets all live in one edge band that a tile drops wherever the block
+continues. Result: a group is one plate framed once around its outside. Rule for any future CTM
+block: if it marks a block boundary, it belongs to the band.
+
+**The viewport problem was the art, not the wiring.** Each tile carried the same centred impact web,
+so a wall repeated one crack per block — a grid of separately broken windows. The cracks are now two
+sparse fractures that wrap around the tile edges, so they join the same line in the next block and
+run across the whole window. Also added `render_type: translucent` to the CTM viewport model; the
+loader-level JSON is where NeoForge reads it, and without it the connected viewport would render
+solid.
+
+**Checked the tiles before going in game** with a scratchpad script that assembles a 3x3 group the
+way CTM does (per quadrant: both orthogonals + diagonal → cornerless, both without diagonal →
+corner, one → vertical/horizontal, neither → the lone texture). That is what caught the repeated
+crack stamp.
+
+**The hull frame is now real geometry.** A vanilla pane is a 2px-thick plane with the lattice
+painted on, so cross-bars have no top and a connected run looks flat; only the centre post was
+genuinely 3D. Built in datagen from boxes instead: centre post, an outer rib at each quarter
+(z 2-4, 12-14), two cross-bars (y 3-5, 11-13), every box with all six faces. Still the pane
+multipart blockstate, so connections are vanilla's; the "noside" parts are empty because a solid
+post needs no filler. `HullFrameBlock`'s vertical-cap override stays — a rib top over a lone post
+above is exposed, and vanilla would cull it.
+
+Gotcha:
+
+19. **`op list` is not a listing command** — it made a player named "list" an operator. Undone
+    with `deop list`. To see operators, read `run/ops.json`.
+
+**Verified:** client loads with no model, texture or loader errors; CTMLib active. `Dev` is an
+operator: the UUID in `ops.json` matches the one in `usercache.json` and `playerdata`.
+
+**Not verified:** how any of this looks — needs eyes on the showcase.
+
 **Next step:** M1b (authored noise terrain) or spec step 2 (`cryo_bunk`, `supply_locker`,
 `dead_console` — the first blocks needing block entities).
