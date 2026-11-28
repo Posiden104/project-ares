@@ -44,6 +44,14 @@ with optional integrations for Mekanism, JEI, Jade and WTHIT when they are insta
     side="BOTH"
 
 [[dependencies.${mod_id}]]
+    modId="ctm"
+    type="optional"
+    reason="Connected textures on hull blocks. Without it they use plain cube models."
+    versionRange="*"
+    ordering="AFTER"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
     modId="jei"
     type="optional"
     reason="Recipe pages for Red Planet machines."

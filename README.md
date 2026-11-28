@@ -78,9 +78,16 @@ Optional integrations, each inert when the mod is absent:
 | Mod | What it adds |
 |---|---|
 | Mekanism | Chemical/gas interop and ore processing recipes, beyond the power that already works |
+| [CTMLib](https://modrinth.com/mod/ctmlib) | Connected textures: hull borders trace the outside of a group instead of boxing in every block |
 | JEI | Recipe pages for Red Planet machines |
 | Jade | Block tooltips: machine power, oxygen output, progress |
 | WTHIT | The same tooltips, through WTHIT's plugin system |
+
+CTMLib needs a word on how it is wired, because a model that names a missing model loader does not
+degrade gracefully — it fails, and the block turns into the missing-model cube. So the connected
+models are not in the mod's own assets. They sit in a resource pack bundled inside the jar, and that
+pack is only added when CTMLib is actually loaded. Install it and the hull connects itself up; leave
+it out and you get plain cube textures and nothing else changes.
 
 ## Building
 
@@ -127,6 +134,8 @@ Operator commands (permission level 2). Travel is a development tool — M5 repl
 - Parameter names from [Parchment](https://parchmentmc.org/).
 - Ad Astra and Space Dimensions were read as reference for how others have approached space
   progression. No code or assets from either are used here.
+- Connected textures are provided by [CTMLib](https://modrinth.com/mod/ctmlib) (GPL-3.0) when it is
+  installed. It is an optional runtime dependency, linked against and never bundled.
 - Written with AI assistance (Claude Code).
 
 No Minecraft game files, assets or decompiled code are included in this repository.

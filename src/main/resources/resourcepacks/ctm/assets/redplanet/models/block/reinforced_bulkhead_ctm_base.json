@@ -1,0 +1,10 @@
+{
+  "textures": {
+    "particle": "redplanet:block/reinforced_bulkhead",
+    "standard_none": "redplanet:block/reinforced_bulkhead",
+    "standard_cornerless": "redplanet:block/reinforced_bulkhead_ctm_cornerless",
+    "standard_vertical": "redplanet:block/reinforced_bulkhead_ctm_vertical",
+    "standard_horizontal": "redplanet:block/reinforced_bulkhead_ctm_horizontal",
+    "standard_corner": "redplanet:block/reinforced_bulkhead_ctm_corner"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "model_location": "redplanet:block/reinforced_bulkhead_ctm_base",
+  "connected_faces": [
+    "all"
+  ],
+  "variant": {
+    "block": "redplanet:reinforced_bulkhead",
+    "kind": "standard"
+  },
+  "loader": "ctm:connected_texture_model"
+}

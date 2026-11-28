@@ -1,0 +1,11 @@
+{
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "particle": "redplanet:block/cracked_viewport",
+    "standard_none": "redplanet:block/cracked_viewport",
+    "standard_cornerless": "redplanet:block/cracked_viewport_ctm_cornerless",
+    "standard_vertical": "redplanet:block/cracked_viewport_ctm_vertical",
+    "standard_horizontal": "redplanet:block/cracked_viewport_ctm_horizontal",
+    "standard_corner": "redplanet:block/cracked_viewport_ctm_corner"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "model_location": "redplanet:block/cracked_viewport_ctm_base",
+  "connected_faces": [
+    "all"
+  ],
+  "variant": {
+    "block": "redplanet:cracked_viewport",
+    "kind": "standard"
+  },
+  "loader": "ctm:connected_texture_model"
+}

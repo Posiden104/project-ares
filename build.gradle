@@ -27,7 +27,19 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // Add here additional repositories if required by some of the dependencies below.
+    // CTMLib is published to Modrinth only — its README gives no creator-hosted Maven. Scoped with
+    // exclusiveContent so nothing else is ever looked up here.
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
 }
 
 base {
@@ -132,6 +144,12 @@ configurations {
 }
 
 dependencies {
+    // CTMLib, for connected textures. Present in dev runs so the connected models can be tested,
+    // but deliberately NOT a compile dependency: we touch none of its Java API, only its model
+    // loader from JSON. localRuntime rather than runtimeOnly so it is not published as a
+    // dependency of this mod — it is optional, and the mod runs without it.
+    localRuntime "maven.modrinth:ctmlib:${ctm_version}"
+
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"

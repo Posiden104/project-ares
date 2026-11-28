@@ -199,11 +199,29 @@ def hull_frame_edge(rng: random.Random) -> Image.Image:
     return img
 
 
-def reinforced_bulkhead(rng: random.Random) -> Image.Image:
+ALL_EDGES = ("top", "bottom", "left", "right")
+
+
+def _edge_pixels(edge: str):
+    """The one-pixel-inset run along a named edge."""
+    if edge == "top":
+        return [(i, 1) for i in range(SIZE)]
+    if edge == "bottom":
+        return [(i, SIZE - 2) for i in range(SIZE)]
+    if edge == "left":
+        return [(1, i) for i in range(SIZE)]
+    return [(SIZE - 2, i) for i in range(SIZE)]
+
+
+def reinforced_bulkhead(rng: random.Random, edges=ALL_EDGES, corners_only: bool = False) -> Image.Image:
     """Heavier plate, with the hazard marks framing the face rather than crossing it.
 
     A band through the middle turned a wall of these into stripes. A border reads as "this panel is
-    the structural grade" on a single block, and tiles into a grid of framed panels on a wall.
+    the structural grade" on a single block.
+
+    ``edges`` and ``corners_only`` exist for the connected-texture tiles: the library picks a tile
+    per quadrant from how the block's neighbours sit, so the hazard marks end up tracing only the
+    outside of a group rather than boxing in every block.
     """
     img = new_image(HULL_DARK)
 
@@ -212,14 +230,16 @@ def reinforced_bulkhead(rng: random.Random) -> Image.Image:
         for x in range(3, SIZE - 3):
             img.putpixel((x, y), HULL_SHADOW)
 
-    # Hazard marks around the perimeter, stepping round the ring so the corners stay solid metal.
-    ring = []
-    for i in range(SIZE):
-        ring.extend([(i, 1), (i, SIZE - 2), (1, i), (SIZE - 2, i)])
-    for x, y in ring:
-        # Dashes rather than a solid line: two on, two off, measured along the ring.
-        if ((x + y) // 2) % 2 == 0:
-            img.putpixel((x, y), HAZARD)
+    if corners_only:
+        # The inner-corner case: just a nick where three neighbours meet.
+        for cx, cy in ((1, 1), (SIZE - 2, 1), (1, SIZE - 2), (SIZE - 2, SIZE - 2)):
+            img.putpixel((cx, cy), HAZARD)
+    else:
+        for edge in edges:
+            for i, (x, y) in enumerate(_edge_pixels(edge)):
+                # Dashes rather than a solid line: two on, two off along the run.
+                if (i // 2) % 2 == 0:
+                    img.putpixel((x, y), HAZARD)
 
     # Outer lip, lit from the top-left like the rest of the set.
     for i in range(SIZE):
@@ -235,14 +255,30 @@ def reinforced_bulkhead(rng: random.Random) -> Image.Image:
     return img
 
 
-def cracked_viewport(rng: random.Random) -> Image.Image:
-    """Translucent, with cracks that spider out from one impact point."""
+def cracked_viewport(rng: random.Random, edges=ALL_EDGES, corners_only: bool = False) -> Image.Image:
+    """Translucent, with cracks that spider out from one impact point.
+
+    Like the bulkhead, the frame is parameterised so the connected-texture tiles can leave it off
+    where another pane continues — a wall of glass should read as one window, not a grid of them.
+    """
     img = new_image(GLASS)
-    for i in range(SIZE):
-        img.putpixel((i, 0), GLASS_CRACK)
-        img.putpixel((0, i), GLASS_CRACK)
-        img.putpixel((i, SIZE - 1), GLASS_CRACK)
-        img.putpixel((SIZE - 1, i), GLASS_CRACK)
+
+    if corners_only:
+        for cx, cy in ((0, 0), (SIZE - 1, 0), (0, SIZE - 1), (SIZE - 1, SIZE - 1)):
+            img.putpixel((cx, cy), GLASS_CRACK)
+    else:
+        if "top" in edges:
+            for i in range(SIZE):
+                img.putpixel((i, 0), GLASS_CRACK)
+        if "bottom" in edges:
+            for i in range(SIZE):
+                img.putpixel((i, SIZE - 1), GLASS_CRACK)
+        if "left" in edges:
+            for i in range(SIZE):
+                img.putpixel((0, i), GLASS_CRACK)
+        if "right" in edges:
+            for i in range(SIZE):
+                img.putpixel((SIZE - 1, i), GLASS_CRACK)
 
     # Cracks radiate from one impact point at spread angles, rather than wandering randomly —
     # a random walk gives you a scratch, and what this needs to look like is a hit.
@@ -299,27 +335,53 @@ def impact_slag(rng: random.Random) -> Image.Image:
     return img
 
 
+def connected_tiles(name: str, draw):
+    """The four tiles CTMLib's "standard" kind needs, alongside the plain texture.
+
+    The plain texture is the ``standard_none`` case — a block with nothing to connect to, fully
+    framed. The rest strip the frame off the edges that continue into a neighbour:
+
+    - ``cornerless`` no frame at all, for the inside of a group;
+    - ``vertical`` frame top and bottom, where the run continues left and right;
+    - ``horizontal`` frame left and right, where it continues up and down;
+    - ``corner`` just the inner-corner nicks.
+
+    Every tile is seeded from the base name, not its own, so the metal grain underneath is
+    identical across all five. The library picks tiles per quadrant of a face, so differing noise
+    would show up as a seam down the middle of a block.
+    """
+    return {
+        f"{name}_ctm_cornerless": (lambda rng: draw(rng, edges=()), name),
+        f"{name}_ctm_vertical": (lambda rng: draw(rng, edges=("top", "bottom")), name),
+        f"{name}_ctm_horizontal": (lambda rng: draw(rng, edges=("left", "right")), name),
+        f"{name}_ctm_corner": (lambda rng: draw(rng, corners_only=True), name),
+    }
+
+
+# name -> (draw function, seed key). The seed key defaults to the name; a connected-texture family
+# shares one so its tiles line up.
 TEXTURES = {
-    "hull_plating": hull_plating,
-    "scorched_hull_plating": scorched_hull_plating,
-    "torn_hull_plating": torn_hull_plating,
-    "hull_frame": hull_frame,
-    "hull_frame_edge": hull_frame_edge,
-    "reinforced_bulkhead": reinforced_bulkhead,
-    "cracked_viewport": cracked_viewport,
-    "scorched_regolith": scorched_regolith,
-    "impact_slag": impact_slag,
+    "hull_plating": (hull_plating, "hull_plating"),
+    "scorched_hull_plating": (scorched_hull_plating, "scorched_hull_plating"),
+    "torn_hull_plating": (torn_hull_plating, "torn_hull_plating"),
+    "hull_frame": (hull_frame, "hull_frame"),
+    "hull_frame_edge": (hull_frame_edge, "hull_frame_edge"),
+    "reinforced_bulkhead": (reinforced_bulkhead, "reinforced_bulkhead"),
+    "cracked_viewport": (cracked_viewport, "cracked_viewport"),
+    "scorched_regolith": (scorched_regolith, "scorched_regolith"),
+    "impact_slag": (impact_slag, "impact_slag"),
 }
+TEXTURES.update(connected_tiles("reinforced_bulkhead", reinforced_bulkhead))
+TEXTURES.update(connected_tiles("cracked_viewport", cracked_viewport))
 
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    for name, draw in TEXTURES.items():
-        # Per-texture seed: adding a texture cannot change the ones already drawn.
-        rng = random.Random(f"redplanet:{name}")
+    for name, (draw, seed_key) in TEXTURES.items():
+        rng = random.Random(f"redplanet:{seed_key}")
         path = OUT_DIR / f"{name}.png"
         draw(rng).save(path, optimize=True)
-        print(f"wrote {path.relative_to(OUT_DIR.parents[5])}")
+        print(f"wrote {path.name}")
     print(f"\n{len(TEXTURES)} textures -> {OUT_DIR}")
 
 
