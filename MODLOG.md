@@ -158,8 +158,27 @@ Gotchas found while building the harness:
 5. `level-type=minecraft:flat` in `server.properties` without generator settings logs
    `No key layers in MapLike[{}]` at ERROR. Harmless — the overworld falls back — but noisy.
 
-**Not yet verified** (needs a real client, and a human looking at it): the Martian sky, how the low
-gravity actually feels to move in, the oxygen gauge drawing, and the suffocation decline. The
-server-side numbers behind all of these are in place.
+**Client startup verified too.** `runClient` reaches the title screen with no errors, and the log
+confirms the bus routing is right after dropping the deprecated `bus` argument:
 
-**Next step:** client-side check of M1a, then M1b (noise terrain + custom Mars blocks).
+- `com.redplanet.client.RedPlanetClient` → "to the **mod** event bus of mod redplanet"
+- `MarsGravity`, `OxygenSystem`, `RedPlanetCommands` → "to the **game** event bus"
+
+That means `RegisterDimensionSpecialEffectsEvent` and `RegisterGuiLayersEvent` were both accepted
+without a crash, which is the main client-side registration risk.
+
+Killing the dev client by PID makes Gradle report `BUILD FAILED` for the `runClient` task. That is
+Gradle noticing its child process died, not a mod problem.
+
+**Still not verified** — needs a human looking at a screen: how the Martian sky actually reads, how
+the low gravity feels to move in, the oxygen gauge's appearance, and the suffocation decline. Every
+server-side number behind these is in place and checked; what is unverified is the presentation.
+
+Deliberately **not** automated by driving the user's mouse and keyboard. The right tool is a scripted
+client scenario behind a system property (a `ClientModInitializer`-style entrypoint that queues
+`(waitTicks, action, screenshot)` steps from the client tick and saves screenshots) — see
+`knowledge/techniques/a-scenario-harness-in-a-minecraft-fabric-dev-client-real-cli.md`. Worth
+building at M2, when there is a habitat and machines to photograph rather than one sky.
+
+**Next step:** M1b — swap the flat generator for authored noise terrain, add `mars_stone` /
+`mars_regolith` with textures. Then M2.
