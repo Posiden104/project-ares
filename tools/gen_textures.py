@@ -353,6 +353,97 @@ def rust_cobblestone(rng: random.Random) -> Image.Image:
     return img
 
 
+PAD = (152, 168, 178, 255)
+PAD_DARK = (124, 140, 152, 255)
+PAD_LIGHT = (178, 192, 200, 255)
+SCREEN = (22, 34, 40, 255)
+LIGHT_GREEN = (90, 220, 140, 255)
+LIGHT_AMBER = (240, 170, 60, 255)
+LIGHT_BLUE = (90, 190, 240, 255)
+
+
+def cryo_padding(rng: random.Random) -> Image.Image:
+    """Quilted cryo-bunk padding: soft rows, so it reads as somewhere to lie rather than more metal."""
+    img = new_image(PAD)
+    for y in range(SIZE):
+        for x in range(SIZE):
+            # Quilting: a dimple every 4 pixels each way, lit from above.
+            if y % 4 == 0:
+                img.putpixel((x, y), PAD_DARK)
+            elif y % 4 == 1:
+                img.putpixel((x, y), PAD_LIGHT)
+    noise(img, rng, [PAD_DARK, PAD_LIGHT], 0.06)
+    return img
+
+
+def cryo_panel(rng: random.Random) -> Image.Image:
+    """The bunk's console headboard: a dark readout with a few status lights."""
+    img = new_image(HULL_SHADOW)
+    for i in range(SIZE):
+        img.putpixel((i, 0), HULL)
+        img.putpixel((0, i), HULL)
+        img.putpixel((i, SIZE - 1), HULL_DARK)
+        img.putpixel((SIZE - 1, i), HULL_DARK)
+    for y in range(3, 9):
+        for x in range(3, 13):
+            img.putpixel((x, y), SCREEN)
+    # A vitals trace across the readout.
+    for x, y in ((3, 6), (4, 6), (5, 6), (6, 4), (7, 7), (8, 6), (9, 6), (10, 6), (11, 6), (12, 6)):
+        img.putpixel((x, y), LIGHT_GREEN)
+    for x, colour in ((4, LIGHT_GREEN), (7, LIGHT_AMBER), (10, LIGHT_BLUE)):
+        img.putpixel((x, 11), colour)
+        img.putpixel((x + 1, 11), colour)
+    noise(img, rng, [HULL_DARK], 0.03)
+    return img
+
+
+def supply_locker_side(rng: random.Random) -> Image.Image:
+    """Locker body: hull plate with reinforcing ribs."""
+    img = new_image(HULL_SHADOW)
+    for i in range(SIZE):
+        img.putpixel((i, 0), HULL)
+        img.putpixel((0, i), HULL)
+        img.putpixel((i, SIZE - 1), HULL_DARK)
+        img.putpixel((SIZE - 1, i), HULL_DARK)
+    for y in (5, 10):
+        for x in range(1, SIZE - 1):
+            img.putpixel((x, y), HULL_DARK)
+            img.putpixel((x, y - 1), HULL)
+    noise(img, rng, [HULL_DARK, HULL], 0.04)
+    return img
+
+
+def supply_locker_front(rng: random.Random) -> Image.Image:
+    """Locker door: a hatch with a handle and a hazard-yellow supply stripe, so it reads as 'open me'."""
+    img = supply_locker_side(rng)
+    for y in range(2, SIZE - 2):
+        img.putpixel((2, y), HULL_DARK)
+        img.putpixel((SIZE - 3, y), HULL_DARK)
+    for x in range(2, SIZE - 2):
+        img.putpixel((x, 2), HULL_DARK)
+        img.putpixel((x, SIZE - 3), HULL_DARK)
+    for x in range(4, 12):
+        img.putpixel((x, 3), HAZARD)
+    for y in range(7, 10):
+        img.putpixel((11, y), HULL_LIGHT)
+        img.putpixel((12, y), RIVET)
+    return img
+
+
+def supply_locker_top(rng: random.Random) -> Image.Image:
+    """Locker lid: plain plate with corner rivets."""
+    img = new_image(HULL_SHADOW)
+    for i in range(SIZE):
+        img.putpixel((i, 0), HULL)
+        img.putpixel((0, i), HULL)
+        img.putpixel((i, SIZE - 1), HULL_DARK)
+        img.putpixel((SIZE - 1, i), HULL_DARK)
+    for cx, cy in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        img.putpixel((cx, cy), RIVET)
+    noise(img, rng, [HULL_DARK, HULL], 0.04)
+    return img
+
+
 def scorched_regolith(rng: random.Random) -> Image.Image:
     """Burnt ground around the crash: granular, no structure, reads as loose."""
     img = new_image(REGOLITH)
@@ -415,6 +506,11 @@ TEXTURES = {
     "hull_frame_edge": (hull_frame_edge, "hull_frame_edge"),
     "reinforced_bulkhead": (reinforced_bulkhead, "reinforced_bulkhead"),
     "cracked_viewport": (cracked_viewport, "cracked_viewport"),
+    "cryo_padding": (cryo_padding, "cryo_padding"),
+    "cryo_panel": (cryo_panel, "cryo_panel"),
+    "supply_locker_side": (supply_locker_side, "supply_locker"),
+    "supply_locker_front": (supply_locker_front, "supply_locker"),
+    "supply_locker_top": (supply_locker_top, "supply_locker"),
     "regolith": (regolith, "regolith"),
     "rust_stone": (rust_stone, "rust_stone"),
     "rust_cobblestone": (rust_cobblestone, "rust_cobblestone"),

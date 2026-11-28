@@ -8,7 +8,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
@@ -100,7 +105,25 @@ public final class SealedRoomCheck {
      */
     private static boolean carriesAir(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        return state.isAir() || state.is(RedPlanetTags.LEAKS_AIR);
+        return state.isAir() || state.is(RedPlanetTags.LEAKS_AIR) || isOpenPassage(state);
+    }
+
+    /**
+     * A door, trapdoor or fence gate standing open.
+     *
+     * <p>Without this, an open door counts as a wall — it is a block, and every block seals — so a
+     * habitat with its door left wide open would still hold air. Closed, these still seal, which is
+     * what makes a pair of doors an airlock: close the outer one before opening the inner.
+     *
+     * <p>Matched by type rather than by the bare {@code open} property, because barrels have that
+     * property too and an open barrel lid is not a hole in a wall.
+     */
+    private static boolean isOpenPassage(BlockState state) {
+        Block block = state.getBlock();
+        boolean passage = block instanceof DoorBlock || block instanceof TrapDoorBlock || block instanceof FenceGateBlock;
+        return passage
+                && state.hasProperty(BlockStateProperties.OPEN)
+                && state.getValue(BlockStateProperties.OPEN);
     }
 
     /** Adds a starting cell to the fill if air can be there. Returns whether it was usable. */

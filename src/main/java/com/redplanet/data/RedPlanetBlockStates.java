@@ -1,7 +1,11 @@
 package com.redplanet.data;
 
 import com.redplanet.RedPlanet;
+import com.redplanet.block.CryoBunkBlock;
 import com.redplanet.block.RedPlanetBlocks;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
@@ -64,6 +68,14 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         seeThroughCube(RedPlanetBlocks.CRACKED_VIEWPORT, "translucent");
 
         hullFrame();
+        cryoBunk();
+
+        horizontalBlock(
+                RedPlanetBlocks.SUPPLY_LOCKER.get(),
+                modBlock("supply_locker_side"),
+                modBlock("supply_locker_front"),
+                modBlock("supply_locker_top"));
+        itemFromBlockModel(RedPlanetBlocks.SUPPLY_LOCKER.get());
         // A pane's in-world model is posts and arms, so its item is a flat icon cut from the block
         // texture — the same trick vanilla uses for glass panes and iron bars.
         itemModels()
@@ -145,6 +157,62 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         ModelFile noSideAlt = models().getBuilder("hull_frame_noside_alt").texture("particle", metal);
 
         paneBlock(frame, post, side, sideAlt, noSide, noSideAlt);
+    }
+
+    /**
+     * The cryo bunk: a low metal frame, a padded mattress running through both halves, and a console
+     * headboard at the head end.
+     *
+     * <p>Modelled facing north — a bed's FACING points from the foot to the head, so the head half's
+     * headboard sits at its north edge — and rotated for the other directions. OCCUPIED changes
+     * nothing visible, so it is ignored.
+     */
+    private void cryoBunk() {
+        CryoBunkBlock bunk = RedPlanetBlocks.CRYO_BUNK.get();
+        ResourceLocation frame = modBlock("hull_plating");
+        ResourceLocation padding = modBlock("cryo_padding");
+        ResourceLocation panel = modBlock("cryo_panel");
+
+        ModelFile head = texturedBoxes("cryo_bunk_head", frame,
+                new Box(new float[] {0, 0, 0, 16, 4, 16}, "frame"),
+                new Box(new float[] {1, 4, 3, 15, 8, 16}, "padding"),
+                new Box(new float[] {0, 4, 0, 16, 13, 3}, "panel"))
+                .texture("frame", frame).texture("padding", padding).texture("panel", panel);
+
+        ModelFile foot = texturedBoxes("cryo_bunk_foot", frame,
+                new Box(new float[] {0, 0, 0, 16, 4, 16}, "frame"),
+                new Box(new float[] {1, 4, 0, 15, 8, 15}, "padding"),
+                new Box(new float[] {0, 4, 15, 16, 6, 16}, "frame"))
+                .texture("frame", frame).texture("padding", padding).texture("panel", panel);
+
+        getVariantBuilder(bunk).forAllStatesExcept(state -> {
+            ModelFile model = state.getValue(BedBlock.PART) == BedPart.HEAD ? head : foot;
+            int rotation = ((int) state.getValue(BedBlock.FACING).toYRot() + 180) % 360;
+            return ConfiguredModel.builder().modelFile(model).rotationY(rotation).build();
+        }, BedBlock.OCCUPIED);
+
+        itemModels().withExistingParent("cryo_bunk", modLoc("block/cryo_bunk_head"));
+    }
+
+    /** One box of a multi-textured model: its bounds and which texture variable it uses. */
+    private record Box(float[] bounds, String texture) {}
+
+    /** Like {@link #beams}, but each box names its own texture variable. */
+    private BlockModelBuilder texturedBoxes(String name, ResourceLocation particle, Box... boxes) {
+        BlockModelBuilder model = models().getBuilder(name).texture("particle", particle);
+        for (Box box : boxes) {
+            float[] b = box.bounds();
+            var element = model.element().from(b[0], b[1], b[2]).to(b[3], b[4], b[5]);
+            for (Direction face : Direction.values()) {
+                var faceBuilder = element.face(face).texture("#" + box.texture());
+                if (face == Direction.DOWN && b[1] == 0.0F) {
+                    faceBuilder.cullface(Direction.DOWN);
+                }
+                faceBuilder.end();
+            }
+            element.end();
+        }
+        return model;
     }
 
     /**

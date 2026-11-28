@@ -524,6 +524,48 @@ from the wreck — the spec's `supply_locker` loot is the natural place.
 
 **Not done:** craters (would need a density term beyond add/clamp — a good later pass), ores (M3).
 
-**Next step:** M2 — `cryo_bunk` (crew bed), `supply_locker` with starter tools, the oxygen
-generator, and airlocks / proper airtightness. Then the crash-site structure that puts it all at
-spawn.
+### 2026-11-28 — M2 slices 1 and 2: crew quarters, supply locker, door airtightness
+
+**`cryo_bunk`** is a `BedBlock` subclass, on purpose: vanilla recognises beds by type when setting
+the respawn point, finding a stand-up spot on respawn, and skipping the night, and subclassing keeps
+all of it. Two overrides: `getRenderShape` → `MODEL` (a vanilla bed has no block model — it is drawn
+by a block entity renderer) and `newBlockEntity` → `null` (that block entity only exists to feed the
+renderer). Registered with a `BedItem` so it stacks to one. Loot drops only from the head half.
+Model is boxes (frame, padding through both halves, console headboard) built facing north and
+rotated by `(facing.toYRot() + 180) % 360`. Note `BedBlock.codec()` is typed `MapCodec<BedBlock>`,
+so a subclass cannot narrow it — inherited as is.
+
+**`supply_locker`** is a `BaseEntityBlock` with its own `SupplyLockerBlockEntity`
+(`RandomizableContainerBlockEntity`, 27 slots, `ChestMenu.threeRows`), mirroring vanilla's barrel.
+It cannot reuse the barrel's block entity type: a type only accepts the blocks it was registered
+for. `BaseEntityBlock` defaults to `RenderShape.INVISIBLE` and must be overridden to `MODEL`.
+Starter kit in `loot_table/chests/crash_locker.json`: iron pickaxe, iron shovel, 6-10 bread,
+16 torches, 16-24 hull plating — this closes the no-wood gap from M1b.
+
+**Airtightness:** an open door counted as a wall, because every block seals. `SealedRoomCheck` now
+treats an open `DoorBlock`, `TrapDoorBlock` or `FenceGateBlock` as carrying air. Matched by type, not
+by the bare `open` property, since barrels have that property too. A pair of doors is now an
+airlock in practice.
+
+Gotchas:
+
+20. **A door's two halves copy each other's state.** Setting `open=true` on one half by command is
+    reverted by the other on the shape update and reports "Could not set the block" — so a test that
+    flips a door that way silently tests nothing. Clear both halves, then place the upper half first.
+21. Breaking a block by command needs `setblock ... air destroy` to run drops; plain `setblock` to
+    air does not spill a container's contents.
+
+**Verified** on `runServer` + `runClientAutoJoin`:
+
+- Locker with a `LootTable` keeps it unrolled (read back with `data get block`); `loot insert`
+  fills it with the full kit; breaking it spills all six stacks.
+- Bunk places as two halves; breaking the head takes the foot with it; it drops exactly one bunk.
+- Inside a sealed hull box, with the state asserted each time: door closed → sealed, open → not
+  sealed; fence gate the same; trapdoor the same.
+- Client loads both blocks with no model or texture errors.
+
+**Not verified:** sleeping in the bunk and respawning at it — there is no way to right-click a block
+over RCON. It relies on vanilla's own `BedBlock` code paths, but it wants a real test by hand.
+
+**Next step:** M2 slice 3, the oxygen generator — needs two design decisions first (what a sealed
+room with no oxygen source does, and what powers the generator).

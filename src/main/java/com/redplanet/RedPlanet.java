@@ -1,5 +1,6 @@
 package com.redplanet;
 
+import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.block.RedPlanetBlocks;
 import com.redplanet.block.RedPlanetCreativeTab;
 import com.redplanet.network.RedPlanetPayloads;
@@ -25,6 +26,7 @@ public class RedPlanet {
     public RedPlanet(IEventBus modBus) {
         RedPlanetAttachments.ATTACHMENT_TYPES.register(modBus);
         RedPlanetBlocks.register(modBus);
+        RedPlanetBlockEntities.register(modBus);
         RedPlanetCreativeTab.register(modBus);
         modBus.addListener(RedPlanetPayloads::register);
     }

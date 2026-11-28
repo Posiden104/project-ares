@@ -3,7 +3,10 @@ package com.redplanet.block;
 import com.redplanet.RedPlanet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.BedItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -99,6 +102,35 @@ public final class RedPlanetBlocks {
                     .isRedstoneConductor(RedPlanetBlocks::never)
                     .isSuffocating(RedPlanetBlocks::never)
                     .isViewBlocking(RedPlanetBlocks::never));
+
+    // --- Interior ---
+
+    /** Crew quarters: sleep here to set your respawn point. Holds two blocks, like a bed. */
+    public static final DeferredBlock<CryoBunkBlock> CRYO_BUNK = BLOCKS.registerBlock(
+            "cryo_bunk",
+            CryoBunkBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(2.0F, 2.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    // Beds break rather than get shoved by pistons; half a bed would be nonsense.
+                    .pushReaction(PushReaction.DESTROY));
+
+    static {
+        // A BedItem, not the generic block item: it stacks to one, like a bed.
+        ITEMS.register("cryo_bunk", () -> new BedItem(CRYO_BUNK.get(), new Item.Properties().stacksTo(1)));
+    }
+
+    /** The ship's storage. Starts the game holding your kit; after that it is just a locker. */
+    public static final DeferredBlock<SupplyLockerBlock> SUPPLY_LOCKER = registerBlock(
+            "supply_locker",
+            SupplyLockerBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(2.5F, 2.5F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL));
 
     // --- Ground ---
 

@@ -21,7 +21,7 @@ the rest of a tech pack plug into it.
 | Milestone | What it covers | State |
 |---|---|---|
 | M1 | The Red Planet as your starting world: terrain, low gravity, its own sky, oxygen outside a sealed room | done |
-| M2 | Crew bed, oxygen generator, airlocks and proper airtightness | sealed-room detection and the hull block set done, rest not started |
+| M2 | Crew bed, supply locker, oxygen generator, airlocks and proper airtightness | bunk, locker and door airtightness done; oxygen generator next |
 | M3 | Bio dome farm, fabricator, ore recipes | not started |
 | M4 | Dust storms (power and visibility penalties), solar power, night penalties | not started |
 | M5 | Rocket build and launch, the Moon | not started |

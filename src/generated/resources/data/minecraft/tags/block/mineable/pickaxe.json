@@ -13,6 +13,8 @@
     "redplanet:reinforced_bulkhead",
     "redplanet:impact_slag",
     "redplanet:rust_stone",
-    "redplanet:rust_cobblestone"
+    "redplanet:rust_cobblestone",
+    "redplanet:cryo_bunk",
+    "redplanet:supply_locker"
   ]
 }

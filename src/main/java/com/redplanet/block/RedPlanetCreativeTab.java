@@ -32,6 +32,8 @@ public final class RedPlanetCreativeTab {
             RedPlanetBlocks.TORN_HULL_PLATING,
             RedPlanetBlocks.HULL_FRAME,
             RedPlanetBlocks.CRACKED_VIEWPORT,
+            RedPlanetBlocks.CRYO_BUNK,
+            RedPlanetBlocks.SUPPLY_LOCKER,
             RedPlanetBlocks.REGOLITH,
             RedPlanetBlocks.RUST_STONE,
             RedPlanetBlocks.RUST_COBBLESTONE,

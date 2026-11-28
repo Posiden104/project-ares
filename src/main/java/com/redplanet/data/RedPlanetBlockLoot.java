@@ -4,6 +4,8 @@ import com.redplanet.block.RedPlanetBlocks;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredBlock;
 
@@ -30,6 +32,11 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropSelf(RedPlanetBlocks.REINFORCED_BULKHEAD.get());
         dropSelf(RedPlanetBlocks.SCORCHED_REGOLITH.get());
         dropSelf(RedPlanetBlocks.REGOLITH.get());
+        // Contents are spilled by the block itself when broken; the table only drops the locker.
+        dropSelf(RedPlanetBlocks.SUPPLY_LOCKER.get());
+        // A bed is two blocks and one item: only the head half drops, or you would get two back.
+        add(RedPlanetBlocks.CRYO_BUNK.get(),
+                block -> createSinglePropConditionTable(block, BedBlock.PART, BedPart.HEAD));
         dropSelf(RedPlanetBlocks.RUST_COBBLESTONE.get());
         // Like stone: breaks to cobble, and Silk Touch keeps it whole.
         add(RedPlanetBlocks.RUST_STONE.get(),

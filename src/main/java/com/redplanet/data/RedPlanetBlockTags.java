@@ -52,7 +52,8 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
         tag(BlockTags.MINEABLE_WITH_SHOVEL)
                 .add(RedPlanetBlocks.SCORCHED_REGOLITH.get(), RedPlanetBlocks.REGOLITH.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
-                .add(RedPlanetBlocks.RUST_STONE.get(), RedPlanetBlocks.RUST_COBBLESTONE.get());
+                .add(RedPlanetBlocks.RUST_STONE.get(), RedPlanetBlocks.RUST_COBBLESTONE.get())
+                .add(RedPlanetBlocks.CRYO_BUNK.get(), RedPlanetBlocks.SUPPLY_LOCKER.get());
 
         // Without this, walls do not connect to each other. WallBlock.connectsTo only joins to a
         // neighbour that is in this tag or presents a sturdy face, and a wall's own side is a thin

@@ -1,0 +1,107 @@
+{
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#frame"
+        },
+        "east": {
+          "texture": "#frame"
+        },
+        "north": {
+          "texture": "#frame"
+        },
+        "south": {
+          "texture": "#frame"
+        },
+        "up": {
+          "texture": "#frame"
+        },
+        "west": {
+          "texture": "#frame"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        4,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#padding"
+        },
+        "east": {
+          "texture": "#padding"
+        },
+        "north": {
+          "texture": "#padding"
+        },
+        "south": {
+          "texture": "#padding"
+        },
+        "up": {
+          "texture": "#padding"
+        },
+        "west": {
+          "texture": "#padding"
+        }
+      },
+      "from": [
+        1,
+        4,
+        3
+      ],
+      "to": [
+        15,
+        8,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#panel"
+        },
+        "east": {
+          "texture": "#panel"
+        },
+        "north": {
+          "texture": "#panel"
+        },
+        "south": {
+          "texture": "#panel"
+        },
+        "up": {
+          "texture": "#panel"
+        },
+        "west": {
+          "texture": "#panel"
+        }
+      },
+      "from": [
+        0,
+        4,
+        0
+      ],
+      "to": [
+        16,
+        13,
+        3
+      ]
+    }
+  ],
+  "textures": {
+    "frame": "redplanet:block/hull_plating",
+    "padding": "redplanet:block/cryo_padding",
+    "panel": "redplanet:block/cryo_panel",
+    "particle": "redplanet:block/hull_plating"
+  }
+}
