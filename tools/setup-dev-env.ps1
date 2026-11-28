@@ -43,6 +43,19 @@ motd=Red Planet dev server
 "@ | Out-File -FilePath (Join-Path $runDir "server.properties") -Encoding ascii
 Write-Host "wrote run/server.properties (RCON on port $RconPort)"
 
+# Operator for the auto-joining dev client. online-mode is off, so the UUID is the offline one:
+# UUID v3 of "OfflinePlayer:<name>". Computed here rather than typed in, so a name change is one edit.
+$devName = "Dev"
+$md5 = [System.Security.Cryptography.MD5]::Create().ComputeHash(
+    [System.Text.Encoding]::UTF8.GetBytes("OfflinePlayer:$devName"))
+$md5[6] = ($md5[6] -band 0x0f) -bor 0x30
+$md5[8] = ($md5[8] -band 0x3f) -bor 0x80
+$hex = ($md5 | ForEach-Object { $_.ToString("x2") }) -join ""
+$devUuid = "{0}-{1}-{2}-{3}-{4}" -f $hex.Substring(0,8), $hex.Substring(8,4), $hex.Substring(12,4), $hex.Substring(16,4), $hex.Substring(20,12)
+ConvertTo-Json -InputObject @(@{ uuid = $devUuid; name = $devName; level = 4; bypassesPlayerLimit = $false }) -Depth 3 |
+    Set-Content -Encoding ascii (Join-Path $runDir "ops.json")
+Write-Host "wrote run/ops.json (operator: $devName)"
+
 # --- Auto-joining dev client ---
 $autoJoinDir = Join-Path $root "run-client-autojoin"
 New-Item -ItemType Directory -Force -Path $autoJoinDir | Out-Null
