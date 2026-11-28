@@ -1,29 +1,11 @@
 {
   "type": "redplanet:the_red_planet",
   "generator": {
-    "type": "minecraft:flat",
-    "settings": {
-      "biome": "redplanet:red_plains",
-      "lakes": false,
-      "features": false,
-      "layers": [
-        {
-          "block": "minecraft:bedrock",
-          "height": 1
-        },
-        {
-          "block": "minecraft:terracotta",
-          "height": 100
-        },
-        {
-          "block": "minecraft:red_terracotta",
-          "height": 24
-        },
-        {
-          "block": "minecraft:red_sand",
-          "height": 3
-        }
-      ]
+    "type": "minecraft:noise",
+    "settings": "redplanet:the_red_planet",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "redplanet:red_plains"
     }
   }
 }

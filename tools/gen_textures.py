@@ -301,6 +301,58 @@ def cracked_viewport(rng: random.Random, edges=ALL_EDGES, corners_only: bool = F
     return img
 
 
+DUST = (176, 92, 58, 255)
+DUST_DARK = (150, 76, 48, 255)
+DUST_LIGHT = (196, 112, 72, 255)
+ROCK = (122, 62, 46, 255)
+ROCK_DARK = (96, 46, 36, 255)
+ROCK_LIGHT = (146, 78, 56, 255)
+ROCK_MORTAR = (72, 36, 30, 255)
+
+
+def regolith(rng: random.Random) -> Image.Image:
+    """The planet's surface dust: fine-grained and even, so a whole plain of it does not tile loudly."""
+    img = new_image(DUST)
+    noise(img, rng, [DUST_DARK, DUST_LIGHT, DUST_DARK], 0.45)
+    return img
+
+
+def rust_stone(rng: random.Random) -> Image.Image:
+    """Bedrock-grade rock in horizontal strata — what the cliff faces of a mesa are made of."""
+    img = new_image(ROCK)
+    noise(img, rng, [ROCK_DARK, ROCK_LIGHT], 0.30)
+    # Strata: level darker bands with gaps, so cliffs read as layered rather than as noise. Kept
+    # level rather than wavering: a band that wanders ends at a different height than it started,
+    # and that step repeats at every block edge down a cliff face.
+    for y in (3, 9, 14):
+        for x in range(SIZE):
+            if rng.random() < 0.8:
+                img.putpixel((x, y), ROCK_DARK)
+    return img
+
+
+def rust_cobblestone(rng: random.Random) -> Image.Image:
+    """Broken rust stone: irregular chunks with dark joints, like vanilla cobble in this palette."""
+    img = new_image(ROCK_MORTAR)
+    # Seed a handful of stones and grow each by distance, so the chunks are rounded and irregular.
+    seeds = [(rng.randrange(SIZE), rng.randrange(SIZE), rng.choice((ROCK, ROCK_LIGHT, ROCK_DARK))) for _ in range(9)]
+    for y in range(SIZE):
+        for x in range(SIZE):
+            # Distance with wrap-around, so the stones continue across tile edges without a seam.
+            def dist(s):
+                dx = min(abs(x - s[0]), SIZE - abs(x - s[0]))
+                dy = min(abs(y - s[1]), SIZE - abs(y - s[1]))
+                return dx * dx + dy * dy
+            ranked = sorted(seeds, key=dist)
+            nearest, second = ranked[0], ranked[1]
+            # Close to the boundary between two stones: mortar.
+            if dist(second) - dist(nearest) <= 2:
+                continue
+            img.putpixel((x, y), nearest[2])
+    noise(img, rng, [ROCK_DARK, ROCK_LIGHT], 0.08)
+    return img
+
+
 def scorched_regolith(rng: random.Random) -> Image.Image:
     """Burnt ground around the crash: granular, no structure, reads as loose."""
     img = new_image(REGOLITH)
@@ -363,6 +415,9 @@ TEXTURES = {
     "hull_frame_edge": (hull_frame_edge, "hull_frame_edge"),
     "reinforced_bulkhead": (reinforced_bulkhead, "reinforced_bulkhead"),
     "cracked_viewport": (cracked_viewport, "cracked_viewport"),
+    "regolith": (regolith, "regolith"),
+    "rust_stone": (rust_stone, "rust_stone"),
+    "rust_cobblestone": (rust_cobblestone, "rust_cobblestone"),
     "scorched_regolith": (scorched_regolith, "scorched_regolith"),
     "impact_slag": (impact_slag, "impact_slag"),
 }

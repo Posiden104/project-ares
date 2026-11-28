@@ -102,6 +102,40 @@ public final class RedPlanetBlocks {
 
     // --- Ground ---
 
+    /**
+     * The surface of the planet: fine, dry dust a few blocks deep.
+     *
+     * <p>Deliberately does not fall. The opening teaches you to dig in and seal a hole over your head
+     * with what you dug out, and a sand-like block would drop straight back down on you.
+     */
+    public static final DeferredBlock<Block> REGOLITH = registerBlock(
+            "regolith",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_ORANGE)
+                    .strength(0.5F, 0.5F)
+                    .sound(SoundType.SAND));
+
+    /** The rock everything else sits on. Needs a pickaxe, like stone. */
+    public static final DeferredBlock<Block> RUST_STONE = registerBlock(
+            "rust_stone",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_RED)
+                    .strength(1.5F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.STONE));
+
+    /** What rust stone breaks into: the first building material that is not salvage. */
+    public static final DeferredBlock<Block> RUST_COBBLESTONE = registerBlock(
+            "rust_cobblestone",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_RED)
+                    .strength(2.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.STONE));
+
     /** Where the ship came down and burned. Loose, dark, and unlike the plains around it. */
     public static final DeferredBlock<Block> SCORCHED_REGOLITH = registerBlock(
             "scorched_regolith",

@@ -20,15 +20,15 @@ the rest of a tech pack plug into it.
 
 | Milestone | What it covers | State |
 |---|---|---|
-| M1 | The Red Planet as your starting world: low gravity, its own sky, oxygen outside a sealed room | working |
+| M1 | The Red Planet as your starting world: terrain, low gravity, its own sky, oxygen outside a sealed room | done |
 | M2 | Crew bed, oxygen generator, airlocks and proper airtightness | sealed-room detection and the hull block set done, rest not started |
 | M3 | Bio dome farm, fabricator, ore recipes | not started |
 | M4 | Dust storms (power and visibility penalties), solar power, night penalties | not started |
 | M5 | Rocket build and launch, the Moon | not started |
 | M6 | Return trips, full progression loop | not started |
 
-The world currently generates as a deliberately simple flat terrain of vanilla blocks, so the
-survival systems could be proven before the terrain and art. Real terrain and custom blocks are next.
+The terrain is rolling red plains broken by flat-topped mesas whose cliffs show bare rust stone,
+with a few blocks of regolith dust over everything and no water anywhere.
 
 ### The opening minutes
 

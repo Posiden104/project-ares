@@ -11,6 +11,8 @@
     "redplanet:torn_hull_plating",
     "redplanet:hull_frame",
     "redplanet:reinforced_bulkhead",
-    "redplanet:impact_slag"
+    "redplanet:impact_slag",
+    "redplanet:rust_stone",
+    "redplanet:rust_cobblestone"
   ]
 }

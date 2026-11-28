@@ -29,6 +29,11 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropSelf(RedPlanetBlocks.HULL_FRAME.get());
         dropSelf(RedPlanetBlocks.REINFORCED_BULKHEAD.get());
         dropSelf(RedPlanetBlocks.SCORCHED_REGOLITH.get());
+        dropSelf(RedPlanetBlocks.REGOLITH.get());
+        dropSelf(RedPlanetBlocks.RUST_COBBLESTONE.get());
+        // Like stone: breaks to cobble, and Silk Touch keeps it whole.
+        add(RedPlanetBlocks.RUST_STONE.get(),
+                block -> createSingleItemTableWithSilkTouch(block, RedPlanetBlocks.RUST_COBBLESTONE.get()));
         dropSelf(RedPlanetBlocks.IMPACT_SLAG.get());
 
         // A double slab has to drop two, which the plain self-drop table does not know to do.

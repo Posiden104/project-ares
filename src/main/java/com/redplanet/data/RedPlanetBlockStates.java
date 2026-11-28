@@ -46,6 +46,9 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 "scorched_hull_plating");
 
         solidCube(RedPlanetBlocks.REINFORCED_BULKHEAD);
+        solidCube(RedPlanetBlocks.REGOLITH);
+        solidCube(RedPlanetBlocks.RUST_STONE);
+        solidCube(RedPlanetBlocks.RUST_COBBLESTONE);
         solidCube(RedPlanetBlocks.SCORCHED_REGOLITH);
         solidCube(RedPlanetBlocks.IMPACT_SLAG);
 

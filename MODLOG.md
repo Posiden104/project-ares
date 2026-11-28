@@ -480,5 +480,50 @@ operator: the UUID in `ops.json` matches the one in `usercache.json` and `player
 
 **Not verified:** how any of this looks — needs eyes on the showcase.
 
-**Next step:** M1b (authored noise terrain) or spec step 2 (`cryo_bunk`, `supply_locker`,
-`dead_console` — the first blocks needing block entities).
+### 2026-11-28 — M1b: real terrain ✅ (M1 complete)
+
+**Blocks:** `regolith` (surface; shovel; does **not** fall — a sand-like block would drop on you when
+you seal a pit with it), `rust_stone` (pickaxe; drops `rust_cobblestone`, Silk Touch keeps it),
+`rust_cobblestone`.
+
+**Worldgen, all authored — nothing copied from vanilla's noise settings:**
+
+- `worldgen/noise/{hills,mesas,roughness}.json` — our own noise parameters.
+- `worldgen/density_function/surface_offset.json` — the surface height, as a `flat_cache` of:
+  `0.35 * hills` (rolling, about ±11 blocks) + `clamp(5 * (mesas - 0.25), 0, 0.55)` (flat-topped
+  plateaus up to ~17 blocks, with sheer sides where the clamp kicks in) + `0.05 * roughness`.
+- `worldgen/noise_settings/the_red_planet.json` — `y_clamped_gradient` from 4 at y=-64 to -8 at
+  y=320, which is zero at y=64 and falls 1/32 per block, so an offset of 1.0 is 32 blocks; plus
+  `surface_offset`. `final_density` wraps it in `interpolated`. Every router field not needed is
+  `0.0`. `default_fluid` is air and `sea_level` -64: no oceans, no water anywhere.
+- Surface rule: bedrock gradient at the floor, then `stone_depth` floor offset 2 → regolith three
+  deep. Rule applies only to upward faces, so mesa cliffs show bare rust stone strata.
+- Dimension generator switched from `flat` to `noise` with a fixed `red_plains` biome source.
+
+Codec facts confirmed from source first: `NoiseGeneratorSettings` requires `spawn_target` (an empty
+list is fine); `NoiseRouter` has exactly 15 fields; `clamp` is `{input, min, max}`; noise parameters
+use camelCase `firstOctave` while everything else is snake_case.
+
+**Old dev world moved, not deleted:** `run/world` → `run/world-flat-backup`. Existing chunks never
+regenerate, so the flat Red Planet would have stayed flat. The previous showcase is in the backup.
+
+**Verified** on a fresh world over RCON:
+
+- No worldgen or registry errors at world creation.
+- Surface heights on a 5x5 grid spaced 64 blocks: 59 to 90, so rolling ground with mesas, not flat.
+- At (0,0): regolith y77-79, rust stone from 76 down, bedrock at -64, air above. No water in a
+  16x31x16 sample.
+- The player starts at (0, 80, 0) on a mesa top: regolith underfoot, air at feet and head.
+- The opening move works on real terrain: an open pit is not sealed; capping it with regolith seals
+  it, and the regolith stays where it was placed.
+- Client loads the new blocks with no model or texture errors.
+
+**Progression gap to settle in M2:** the planet has no wood, so there is no way to make a pickaxe for
+rust stone. Regolith digs by hand, which is enough to survive the opening, but tools have to come
+from the wreck — the spec's `supply_locker` loot is the natural place.
+
+**Not done:** craters (would need a density term beyond add/clamp — a good later pass), ores (M3).
+
+**Next step:** M2 — `cryo_bunk` (crew bed), `supply_locker` with starter tools, the oxygen
+generator, and airlocks / proper airtightness. Then the crash-site structure that puts it all at
+spawn.
