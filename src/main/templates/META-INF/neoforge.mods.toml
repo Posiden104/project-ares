@@ -7,9 +7,9 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 description='''
-Mars as a place you have to survive. Build sealed habitats, generate your own oxygen, farm under a
-bio dome, and keep the lights on through the dust storms. Standalone, with optional integrations
-for Mekanism, JEI, Jade and WTHIT when they are installed.
+The Red Planet is where you start, and it does not want you there. Build sealed habitats, generate
+your own oxygen, farm under a bio dome, and keep the lights on through the dust storms. Standalone,
+with optional integrations for Mekanism, JEI, Jade and WTHIT when they are installed.
 '''
 
 # --- Required ---

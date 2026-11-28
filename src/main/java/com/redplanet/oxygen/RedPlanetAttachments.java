@@ -1,5 +1,6 @@
 package com.redplanet.oxygen;
 
+import com.mojang.serialization.Codec;
 import com.redplanet.RedPlanet;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -25,4 +26,17 @@ public final class RedPlanetAttachments {
             // An explicit lambda, not PlayerOxygen::new: a constructor reference is ambiguous between
             // builder(Supplier) and builder(Function<IAttachmentHolder, T>).
             () -> AttachmentType.builder(() -> new PlayerOxygen()).serialize(PlayerOxygen.CODEC).build());
+
+    /**
+     * Whether this player has already been put down on the Red Planet.
+     *
+     * <p>Persisted, and {@code copyOnDeath} so dying does not read as a fresh arrival and teleport
+     * them off their respawn point.
+     */
+    public static final Supplier<AttachmentType<Boolean>> ARRIVED = ATTACHMENT_TYPES.register(
+            "arrived",
+            () -> AttachmentType.builder(() -> Boolean.FALSE)
+                    .serialize(Codec.BOOL)
+                    .copyOnDeath()
+                    .build());
 }

@@ -64,6 +64,22 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
+        // A client that joins the local dev server the moment it launches.
+        //
+        // This is the multiplayer smoke test: run `server`, then this, and the player's arrival,
+        // oxygen and habitat state can all be inspected from the server side over RCON. Its own
+        // gameDirectory keeps it from fighting the server over run/.
+        //
+        // Set the arguments here rather than with Gradle's --args, which REPLACES a run config's
+        // program arguments wholesale; the dev client needs the asset paths the config supplies.
+        clientAutoJoin {
+            client()
+            programArgument '--quickPlayMultiplayer'
+            programArgument '127.0.0.1:25565'
+            gameDirectory = project.file('run-client-autojoin')
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
         // This run config launches GameTestServer and runs all registered gametests, then exits.
         // By default, the server will crash when no gametests are provided.
         // The gametest system is also enabled by default for other run configs under the /test command.

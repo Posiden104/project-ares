@@ -1,9 +1,9 @@
 {
-  "type": "redplanet:mars",
+  "type": "redplanet:the_red_planet",
   "generator": {
     "type": "minecraft:flat",
     "settings": {
-      "biome": "redplanet:mars_plains",
+      "biome": "redplanet:red_plains",
       "lakes": false,
       "features": false,
       "layers": [

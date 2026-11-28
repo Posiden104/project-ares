@@ -5,9 +5,17 @@ compaction. Keep paths, IDs, exact versions, what failed and why, and the next s
 
 ## What this is
 
-A standalone Minecraft **NeoForge 1.21.1** mod. Mars is the first planet: its own dimension, with
-oxygen and environmental effects outside sealed habitats. Medium pressure — hazards push the player
-to build, not kill them quickly. Server-authoritative and multiplayer-safe throughout.
+A standalone Minecraft **NeoForge 1.21.1** mod. The player **starts on the Red Planet**: its own
+dimension, with oxygen and environmental effects outside sealed habitats. Medium pressure — hazards
+push the player to build, not kill them quickly. Server-authoritative and multiplayer-safe
+throughout.
+
+**It is not Mars.** Mars is the inspiration — colour, dust, thin air, somewhere that would rather you
+weren't there — but the world is called the Red Planet and its rules are whatever makes the game
+good. This is a deliberate decision by the project owner: naming it Mars invites an argument about
+planetary science that the design should not have to win. Keep the inspiration, drop the obligation.
+No player-facing string says "Mars"; the only remaining mentions in the code are comments that say
+what the inspiration is and that it is not binding.
 
 Not an addon to Ad Astra. Ad Astra and Space Dimensions are **reference material only** — no code or
 assets taken from either.
@@ -44,22 +52,23 @@ switch to NeoForge rather than drop Mekanism interop. Then the target moved 1.20
 
 ## Milestones
 
-- **M1** — Mars dimension, gravity, sky, oxygen drain outside sealed rooms. ← in progress
-- **M2** — Habitat sealed-room detection, crew bed, basic oxygen generator.
-- **M3** — Bio dome farm, fabricator, Mars ore recipes.
+- **M1** — Red Planet dimension, gravity, sky, oxygen outside sealed rooms, player starts there. ✅
+- **M2** — Crew bed, oxygen generator, airlocks and proper airtightness. (Sealed-room detection
+  already done — pulled forward in M1, see below.)
+- **M3** — Bio dome farm, fabricator, ore recipes.
 - **M4** — Dust storms (power + visibility penalties), solar power, night penalties.
-- **M5** — Rocket build and launch, Moon dimension.
+- **M5** — Rocket build and launch, the Moon.
 - **M6** — Return trips, full progression loop.
 
 ### M1 sequencing (deliberate de-risking)
 
-- **M1a — systems first, zero assets.** Mars runs on a `minecraft:flat` generator made of *vanilla*
-  blocks (red sand / terracotta), so there are no textures, models or block registrations in the way.
-  This proves the whole vertical slice: dimension loads, teleport works, low gravity applies, oxygen
-  drains and debuffs, HUD shows it, and it all holds on a dedicated server.
+- **M1a — systems first, zero assets.** ✅ The world runs on a `minecraft:flat` generator made of
+  *vanilla* blocks (red sand / terracotta), so there are no textures, models or block registrations
+  in the way. This proved the whole vertical slice: dimension loads, travel works, low gravity
+  applies, oxygen drains and debuffs, and it all holds on a dedicated server with a real client.
 - **M1b — real terrain.** Swap the flat generator for a noise generator with an **authored** noise
   router (rolling cratered plains, no water: `default_fluid` is air, `sea_level` below the world) plus
-  custom `mars_stone` / `mars_regolith` blocks and textures.
+  custom stone / regolith blocks and textures.
 
 Reason for the split: the worldgen JSON is the highest-risk part of M1 (many exact field names, fails
 as a unit, slow to debug). Everything else is verifiable without it.
@@ -180,5 +189,86 @@ client scenario behind a system property (a `ClientModInitializer`-style entrypo
 `knowledge/techniques/a-scenario-harness-in-a-minecraft-fabric-dev-client-real-cli.md`. Worth
 building at M2, when there is a habitat and machines to photograph rather than one sky.
 
-**Next step:** M1b — swap the flat generator for authored noise terrain, add `mars_stone` /
-`mars_regolith` with textures. Then M2.
+### 2026-11-28 — renamed off "Mars", and the player now starts on the planet
+
+Two owner decisions, and one consequence of them that had to be built.
+
+**1. No more "Mars".** Renames, all verified in game afterwards:
+
+| Was | Now |
+|---|---|
+| `redplanet:mars` (dimension + type) | `redplanet:the_red_planet` (vanilla's `the_nether` / `the_end` pattern) |
+| `redplanet:mars_plains` (biome) | `redplanet:red_plains` — "Red Plains" |
+| `MarsGravity` | `PlanetGravity`, modifier ids `redplanet:low_gravity*` |
+| `MarsSpecialEffects` | `RedPlanetSkyEffects` |
+| `Tuning.MARS_*` | `Tuning.GRAVITY_FACTOR` etc. |
+| `/redplanet travel mars` | `/redplanet travel planet` |
+
+The attribute modifier ids changed, which is free: they are transient and rebuilt from the current
+dimension every tick.
+
+**2. The player starts on the Red Planet.** `environment/StartingWorld.java`.
+
+Vanilla hard-codes the overworld for a new player, and moving that properly means patching player
+placement. Instead: a persisted `arrived` attachment (`copyOnDeath`, so dying is not read as a fresh
+arrival), and on the first **tick** the player is moved and given a forced respawn point there.
+
+- On a *tick*, not `PlayerLoggedInEvent`: changing dimension while the player is still being added to
+  the world is fragile. One tick later the join has finished.
+- The `arrived` flag is set **before** the teleport, so a failure mid-teleport cannot become a loop
+  that re-teleports every tick.
+- `PlayerRespawnEvent` has a safety net that returns anyone who has arrived but woke up elsewhere.
+  Vanilla clears a forced respawn point and falls back to the overworld spawn if the spot is blocked,
+  and does it *before* that event fires, so trusting the respawn config alone is not enough (gotcha
+  from the Forge 26.3 KB note; the same trap exists here).
+- A world created without this mod has no Red Planet to send anyone to. That case marks the player
+  arrived anyway and logs a warning, rather than re-checking every tick forever.
+
+**3. The consequence: sealed-room detection had to come forward from M2.** Starting on the planet
+with the M1 stub (`isSealed` → always false) would have been a suffocation loop with no counterplay.
+So `habitat/SealedRoomCheck` is now real: a flood fill from the player through air, failing if it
+reaches open sky or outgrows `SEAL_MAX_VOLUME` (4096). Cached on the oxygen attachment and re-run
+once a second, not per tick.
+
+Two rules chosen to be predictable rather than physical:
+
+- **Only air carries the leak.** Any block at all stops it, including slabs and fences. A player
+  should be able to see whether their shelter is closed; "is there a hole in it" is a rule anyone can
+  reason about. Proper airtightness, closed doors sealing and airlocks belong with M2.
+- **"Open sky" is tested against the motion-blocking heightmap, not sky light.** This is the
+  important one: sky light passes through glass, so a light-based test would call every glass-roofed
+  build leaky — and the M3 bio dome *is* a glass roof. Verified in game: a glass roof seals.
+
+Sealed currently means breathable; the room holds the air you brought. The M2 generator becomes what
+*sustains* a habitat rather than what makes it breathable at all.
+
+**Verified in a real multiplayer session** (`runServer` + the new `runClientAutoJoin`, driven over
+RCON) — a genuine two-process test, not a single-player approximation:
+
+- `Dev[/127.0.0.1] logged in ... at (5.5, -60.0, -8.5)` in the overworld, then
+  `Dev starts on the Red Planet at BlockPos{x=0, y=64, z=0}` on the next tick.
+- `data get entity Dev Dimension` → `"redplanet:the_red_planet"`.
+- Oxygen drained on a real player: `4366/4800 (91%, about 3m 38s of air)`.
+- Standing outside → not sealed. `fill ~-2 ~-1 ~-2 ~2 ~3 ~2 stone hollow` → **sealed**. Oxygen
+  refilled to `4800/4800`. Roof block removed → **not sealed**. Replaced with **glass** → **sealed**.
+- No payload or codec errors on either side across several minutes of oxygen packets, which is the
+  evidence that the lazily-loaded client handler and the `StreamCodec` are both right.
+
+New gotchas:
+
+6. **`--quickPlayMultiplayer` does nothing while any initial screen is pending.** `Minecraft`
+   `buildInitialScreens` only runs the quick-play connect after every screen from
+   `addInitialScreens` is dismissed, and `options.onboardAccessibility` (the default for a *fresh*
+   `options.txt`) adds the accessibility onboarding screen. A client with its own `gameDirectory`
+   therefore sits on that screen forever and never connects, with nothing in the log to say so. Fix:
+   write `onboardAccessibility:false` before first launch — `tools/setup-dev-env.ps1` does it.
+7. **Do not use Gradle's `--args` to add client arguments.** It *replaces* a run config's program
+   arguments, and the dev client needs the asset paths the config supplies. Add a run config with
+   `programArgument` instead (`clientAutoJoin` in `build.gradle`).
+8. `level-type=minecraft:flat` without `generator-settings` logs `No key layers in MapLike[{}]` at
+   ERROR on every start. Harmless, but removed from the generated `server.properties`.
+9. Killing a dev client or server by PID makes Gradle report `BUILD FAILED` for that run task. That
+   is Gradle noticing its child died, not a mod problem.
+
+**Next step:** M1b — swap the flat generator for authored noise terrain, add the custom stone and
+regolith blocks with textures. Then the rest of M2 (crew bed, oxygen generator, airlocks).

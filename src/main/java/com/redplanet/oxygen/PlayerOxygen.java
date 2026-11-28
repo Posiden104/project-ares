@@ -20,8 +20,8 @@ public class PlayerOxygen {
 
     private int oxygen;
 
-    /** Ticks since this player was last sent their oxygen level. */
-    private int ticksSinceSync = Integer.MAX_VALUE;
+    /** Ticks since this player was last sent their oxygen level. Starts due. */
+    private int ticksSinceSync = Tuning.OXYGEN_SYNC_INTERVAL;
     /** The oxygen value the owning client was last told about. */
     private int lastSyncedOxygen = Integer.MIN_VALUE;
     /** The sealed state the owning client was last told about. */
@@ -30,6 +30,10 @@ public class PlayerOxygen {
     private boolean everSynced;
     /** Ticks accumulated toward the next suffocation damage instance. */
     private int suffocationTimer;
+    /** Ticks since the sealed-room flood fill last ran. Starts due. */
+    private int ticksSinceSealCheck = Tuning.SEAL_CHECK_INTERVAL;
+    /** The last answer from the sealed-room test, reused between runs of it. */
+    private boolean sealedCached;
 
     public PlayerOxygen() {
         this(Tuning.MAX_OXYGEN);
@@ -110,5 +114,31 @@ public class PlayerOxygen {
     /** Called when the player is breathing again, so the next suffocation starts from a clean clock. */
     public void resetSuffocation() {
         this.suffocationTimer = 0;
+    }
+
+    /**
+     * Whether the sealed-room flood fill is due to run again. The test is far too expensive to run
+     * every tick, and a second of lag behind reality is unnoticeable in play.
+     */
+    public boolean shouldRecheckSeal() {
+        if (++this.ticksSinceSealCheck >= Tuning.SEAL_CHECK_INTERVAL) {
+            this.ticksSinceSealCheck = 0;
+            return true;
+        }
+        return false;
+    }
+
+    public boolean isSealedCached() {
+        return this.sealedCached;
+    }
+
+    public void setSealedCached(boolean sealed) {
+        this.sealedCached = sealed;
+    }
+
+    /** Forces the seal test to run on the next tick, e.g. after arriving in a new world. */
+    public void invalidateSeal() {
+        this.ticksSinceSealCheck = Tuning.SEAL_CHECK_INTERVAL;
+        this.sealedCached = false;
     }
 }

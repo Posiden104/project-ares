@@ -9,7 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Red Planet: Mars as a place you have to survive.
+ * Red Planet: a world that does not want you on it, and the habitat you build anyway.
  *
  * <p>Everything that decides outcomes — oxygen, gravity, habitat sealing, weather — runs on the
  * server. The client is told what happened so it can draw it. Nothing in this mod reads client

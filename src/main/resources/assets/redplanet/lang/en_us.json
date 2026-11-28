@@ -5,7 +5,7 @@
   "death.attack.redplanet.oxygen_deprivation": "%1$s ran out of oxygen",
   "death.attack.redplanet.oxygen_deprivation.player": "%1$s ran out of oxygen while fighting %2$s",
 
-  "biome.redplanet.mars_plains": "Martian Plains",
+  "biome.redplanet.red_plains": "Red Plains",
 
-  "dimension.redplanet.mars": "Mars"
+  "dimension.redplanet.the_red_planet": "The Red Planet"
 }

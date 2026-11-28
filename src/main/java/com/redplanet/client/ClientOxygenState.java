@@ -9,9 +9,9 @@ import net.minecraft.client.multiplayer.ClientLevel;
  *
  * <p>Client-only, and never consulted for a gameplay decision — the server already made them all.
  *
- * <p>The state remembers which {@link ClientLevel} it arrived for. Leaving Mars gives the client a
- * new level object and the server stops sending updates, so checking level identity is what makes a
- * stale gauge disappear on the way home rather than hanging around in the overworld.
+ * <p>The state remembers which {@link ClientLevel} it arrived for. Leaving the Red Planet gives the
+ * client a new level object and the server stops sending updates, so checking level identity is what
+ * makes a stale gauge disappear on the way out rather than hanging around in another world.
  */
 public final class ClientOxygenState {
     private ClientOxygenState() {}

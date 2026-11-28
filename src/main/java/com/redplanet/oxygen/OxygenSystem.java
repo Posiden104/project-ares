@@ -4,7 +4,7 @@ import com.redplanet.RedPlanet;
 import com.redplanet.RedPlanetDamageTypes;
 import com.redplanet.RedPlanetDimensions;
 import com.redplanet.Tuning;
-import com.redplanet.environment.MarsGravity;
+import com.redplanet.environment.PlanetGravity;
 import com.redplanet.habitat.SealedRoomCheck;
 import com.redplanet.network.RedPlanetPayloads;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,8 +33,8 @@ public final class OxygenSystem {
         }
 
         // Keep the low-gravity modifiers correct. Normally a no-op — this is a cheap self-heal for
-        // any path that puts a player in a dimension without firing a dimension-change event.
-        MarsGravity.refresh(player);
+        // any path that puts a player in a world without firing a dimension-change event.
+        PlanetGravity.refresh(player);
 
         PlayerOxygen oxygen = player.getData(RedPlanetAttachments.OXYGEN);
         boolean airless = RedPlanetDimensions.isAirless(player.level().dimension());
@@ -42,7 +42,7 @@ public final class OxygenSystem {
         // Creative and spectator players are not the audience for a survival hazard.
         boolean exempt = player.isCreative() || player.isSpectator();
 
-        boolean breathing = !airless || exempt || SealedRoomCheck.isSealed(player);
+        boolean breathing = isBreathing(player, oxygen, airless, exempt);
 
         if (breathing) {
             oxygen.refill(Tuning.OXYGEN_REFILL_PER_TICK);
@@ -56,11 +56,26 @@ public final class OxygenSystem {
 
         // Only players who can actually run out need the gauge.
         if (airless && !exempt) {
-            boolean sealed = breathing;
-            if (oxygen.shouldSync(sealed)) {
-                RedPlanetPayloads.sendOxygen(player, oxygen.getOxygen(), Tuning.MAX_OXYGEN, sealed);
+            if (oxygen.shouldSync(breathing)) {
+                RedPlanetPayloads.sendOxygen(player, oxygen.getOxygen(), Tuning.MAX_OXYGEN, breathing);
             }
         }
+    }
+
+    /**
+     * Whether this player has air to breathe right now.
+     *
+     * <p>The sealed-room test is a flood fill, so it runs on an interval and its answer is reused in
+     * between. Somewhere with an atmosphere never pays for it at all.
+     */
+    private static boolean isBreathing(ServerPlayer player, PlayerOxygen oxygen, boolean airless, boolean exempt) {
+        if (!airless || exempt) {
+            return true;
+        }
+        if (oxygen.shouldRecheckSeal()) {
+            oxygen.setSealedCached(SealedRoomCheck.isSealed(player));
+        }
+        return oxygen.isSealedCached();
     }
 
     /**
@@ -84,14 +99,18 @@ public final class OxygenSystem {
     @SubscribeEvent
     public static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            player.getData(RedPlanetAttachments.OXYGEN).invalidateSync();
+            PlayerOxygen oxygen = player.getData(RedPlanetAttachments.OXYGEN);
+            oxygen.invalidateSync();
+            oxygen.invalidateSeal();
         }
     }
 
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            player.getData(RedPlanetAttachments.OXYGEN).invalidateSync();
+            PlayerOxygen oxygen = player.getData(RedPlanetAttachments.OXYGEN);
+            oxygen.invalidateSync();
+            oxygen.invalidateSeal();
         }
     }
 
@@ -102,6 +121,7 @@ public final class OxygenSystem {
             oxygen.setOxygen(Tuning.MAX_OXYGEN);
             oxygen.resetSuffocation();
             oxygen.invalidateSync();
+            oxygen.invalidateSeal();
         }
     }
 }

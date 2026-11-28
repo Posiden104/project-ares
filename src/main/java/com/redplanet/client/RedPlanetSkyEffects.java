@@ -4,7 +4,7 @@ import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * How Mars looks: a rusty sky, no clouds, and a sun that still rises and sets.
+ * How the Red Planet looks: a rusty sky, no clouds, and a sun that still rises and sets.
  *
  * <p>The sky and fog base colours come from the biome JSON; this class decides how that fog reacts
  * to brightness, which is what stops a tinted sky from washing out grey at noon.
@@ -12,11 +12,11 @@ import net.minecraft.world.phys.Vec3;
  * <p>A real day/night cycle is deliberate rather than a fixed time: solar output and the night
  * penalties in M4 both need one.
  */
-public class MarsSpecialEffects extends DimensionSpecialEffects {
+public class RedPlanetSkyEffects extends DimensionSpecialEffects {
 
-    public MarsSpecialEffects() {
-        // Float.NaN cloud level = no cloud layer. Mars has no water clouds, and a vanilla cloud
-        // deck over a rusty sky reads as an overworld bug rather than a planet.
+    public RedPlanetSkyEffects() {
+        // Float.NaN cloud level = no cloud layer. A vanilla cloud deck over a rusty sky reads as an
+        // overworld bug rather than another world.
         super(Float.NaN, true, DimensionSpecialEffects.SkyType.NORMAL, false, false);
     }
 
@@ -34,7 +34,7 @@ public class MarsSpecialEffects extends DimensionSpecialEffects {
 
     /**
      * No permanent ground fog. Dust storms in M4 are a timed, server-driven event rather than a
-     * property of the dimension, so they will not be expressed here.
+     * property of the world, so they will not be expressed here.
      */
     @Override
     public boolean isFoggyAt(int x, int y) {

@@ -16,16 +16,16 @@ public final class RedPlanetClient {
     private RedPlanetClient() {}
 
     /**
-     * Mars' sky.
+     * The Red Planet's sky.
      *
      * <p>Keyed by the {@code effects} value in the dimension type JSON, not by the dimension id —
      * vanilla looks these up through {@code DimensionType.effectsLocation()}. A dimension whose
      * effects id is not registered silently falls back to the overworld sky, so this must match
-     * {@code data/redplanet/dimension_type/mars.json}.
+     * {@code data/redplanet/dimension_type/the_red_planet.json}.
      */
     @SubscribeEvent
     public static void registerDimensionEffects(RegisterDimensionSpecialEffectsEvent event) {
-        event.register(RedPlanet.id("mars"), new MarsSpecialEffects());
+        event.register(RedPlanet.id("the_red_planet"), new RedPlanetSkyEffects());
     }
 
     @SubscribeEvent

@@ -16,43 +16,43 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /**
- * Low gravity on Mars.
+ * Low gravity on the Red Planet.
  *
  * <p>Done with vanilla's gravity attribute rather than by nudging velocity each tick. The attribute
  * is syncable, so the client predicts movement with the same number the server uses and there is no
  * rubber-banding — which is exactly what a hand-rolled velocity hack would cause in multiplayer.
  *
  * <p>The modifiers are <b>transient</b>: never written to the player's save data. A player who logs
- * out on Mars and in somewhere else cannot end up permanently floaty, and the state is rebuilt from
- * the current dimension on login.
+ * out on the Red Planet and in somewhere else cannot end up permanently floaty, and the state is
+ * rebuilt from the current world on login.
  *
  * <p>Fall damage needs its own correction. Minecraft charges fall damage by distance fallen, not
- * impact speed, so lower gravity alone would make Mars <i>more</i> dangerous to jump around in: you
- * would clear 2-3x the height and then be billed for the whole descent.
+ * impact speed, so lower gravity alone would make this world <i>more</i> dangerous to jump around
+ * in: you would clear 2-3x the height and then be billed for the whole descent.
  */
 @EventBusSubscriber(modid = RedPlanet.MOD_ID)
-public final class MarsGravity {
-    private MarsGravity() {}
+public final class PlanetGravity {
+    private PlanetGravity() {}
 
-    private static final ResourceLocation GRAVITY_ID = RedPlanet.id("mars_gravity");
-    private static final ResourceLocation FALL_DAMAGE_ID = RedPlanet.id("mars_fall_damage");
-    private static final ResourceLocation SAFE_FALL_ID = RedPlanet.id("mars_safe_fall_distance");
+    private static final ResourceLocation GRAVITY_ID = RedPlanet.id("low_gravity");
+    private static final ResourceLocation FALL_DAMAGE_ID = RedPlanet.id("low_gravity_fall_damage");
+    private static final ResourceLocation SAFE_FALL_ID = RedPlanet.id("low_gravity_safe_fall_distance");
 
     /**
-     * Brings a player's gravity modifiers in line with the dimension they are in. Idempotent and
-     * cheap — safe to call every tick.
+     * Brings a player's gravity modifiers in line with the world they are in. Idempotent and cheap
+     * — safe to call every tick.
      */
     public static void refresh(ServerPlayer player) {
         boolean lowGravity = RedPlanetDimensions.hasLowGravity(player.level().dimension());
 
         set(player, Attributes.GRAVITY, GRAVITY_ID,
-                Tuning.MARS_GRAVITY_FACTOR - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, lowGravity);
+                Tuning.GRAVITY_FACTOR - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, lowGravity);
 
         set(player, Attributes.FALL_DAMAGE_MULTIPLIER, FALL_DAMAGE_ID,
-                Tuning.MARS_FALL_DAMAGE_FACTOR - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, lowGravity);
+                Tuning.FALL_DAMAGE_FACTOR - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, lowGravity);
 
         set(player, Attributes.SAFE_FALL_DISTANCE, SAFE_FALL_ID,
-                Tuning.MARS_EXTRA_SAFE_FALL_DISTANCE, AttributeModifier.Operation.ADD_VALUE, lowGravity);
+                Tuning.EXTRA_SAFE_FALL_DISTANCE, AttributeModifier.Operation.ADD_VALUE, lowGravity);
     }
 
     /** Adds the modifier when {@code wanted} and it is missing, removes it when not wanted. */
