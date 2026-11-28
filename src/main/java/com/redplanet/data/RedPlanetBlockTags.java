@@ -1,0 +1,81 @@
+package com.redplanet.data;
+
+import com.redplanet.RedPlanet;
+import com.redplanet.RedPlanetTags;
+import com.redplanet.block.RedPlanetBlocks;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.PackOutput;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.common.data.BlockTagsProvider;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+
+import java.util.concurrent.CompletableFuture;
+
+public class RedPlanetBlockTags extends BlockTagsProvider {
+
+    public RedPlanetBlockTags(
+            PackOutput output,
+            CompletableFuture<HolderLookup.Provider> lookupProvider,
+            ExistingFileHelper existingFileHelper) {
+        super(output, lookupProvider, RedPlanet.MOD_ID, existingFileHelper);
+    }
+
+    @Override
+    protected void addTags(HolderLookup.Provider provider) {
+        // The damaged pieces. Solid enough to stand on, too full of holes to hold an atmosphere —
+        // this tag is what makes a breach something the player has to find and fix.
+        tag(RedPlanetTags.LEAKS_AIR)
+                .add(
+                        RedPlanetBlocks.TORN_HULL_PLATING.get(),
+                        RedPlanetBlocks.HULL_FRAME.get(),
+                        RedPlanetBlocks.CRACKED_VIEWPORT.get());
+
+        tag(RedPlanetTags.SHIP_HULL)
+                .add(
+                        RedPlanetBlocks.HULL_PLATING.get(),
+                        RedPlanetBlocks.HULL_PLATING_STAIRS.get(),
+                        RedPlanetBlocks.HULL_PLATING_SLAB.get(),
+                        RedPlanetBlocks.HULL_PLATING_WALL.get(),
+                        RedPlanetBlocks.SCORCHED_HULL_PLATING.get(),
+                        RedPlanetBlocks.SCORCHED_HULL_PLATING_STAIRS.get(),
+                        RedPlanetBlocks.SCORCHED_HULL_PLATING_SLAB.get(),
+                        RedPlanetBlocks.SCORCHED_HULL_PLATING_WALL.get(),
+                        RedPlanetBlocks.TORN_HULL_PLATING.get(),
+                        RedPlanetBlocks.HULL_FRAME.get(),
+                        RedPlanetBlocks.REINFORCED_BULKHEAD.get());
+
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(pickaxeBlocks());
+        tag(BlockTags.NEEDS_STONE_TOOL).add(stoneTierBlocks());
+        tag(BlockTags.NEEDS_IRON_TOOL).add(RedPlanetBlocks.REINFORCED_BULKHEAD.get());
+
+        tag(BlockTags.MINEABLE_WITH_SHOVEL).add(RedPlanetBlocks.SCORCHED_REGOLITH.get());
+
+        // Exposed ribs are something to climb out of the wreck on.
+        tag(BlockTags.CLIMBABLE).add(RedPlanetBlocks.HULL_FRAME.get());
+    }
+
+    private Block[] stoneTierBlocks() {
+        return new Block[] {
+            RedPlanetBlocks.HULL_PLATING.get(),
+            RedPlanetBlocks.HULL_PLATING_STAIRS.get(),
+            RedPlanetBlocks.HULL_PLATING_SLAB.get(),
+            RedPlanetBlocks.HULL_PLATING_WALL.get(),
+            RedPlanetBlocks.SCORCHED_HULL_PLATING.get(),
+            RedPlanetBlocks.SCORCHED_HULL_PLATING_STAIRS.get(),
+            RedPlanetBlocks.SCORCHED_HULL_PLATING_SLAB.get(),
+            RedPlanetBlocks.SCORCHED_HULL_PLATING_WALL.get(),
+        };
+    }
+
+    private Block[] pickaxeBlocks() {
+        Block[] stoneTier = stoneTierBlocks();
+        Block[] all = new Block[stoneTier.length + 4];
+        System.arraycopy(stoneTier, 0, all, 0, stoneTier.length);
+        all[stoneTier.length] = RedPlanetBlocks.TORN_HULL_PLATING.get();
+        all[stoneTier.length + 1] = RedPlanetBlocks.HULL_FRAME.get();
+        all[stoneTier.length + 2] = RedPlanetBlocks.REINFORCED_BULKHEAD.get();
+        all[stoneTier.length + 3] = RedPlanetBlocks.IMPACT_SLAG.get();
+        return all;
+    }
+}

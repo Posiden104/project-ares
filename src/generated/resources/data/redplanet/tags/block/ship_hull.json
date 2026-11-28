@@ -1,0 +1,15 @@
+{
+  "values": [
+    "redplanet:hull_plating",
+    "redplanet:hull_plating_stairs",
+    "redplanet:hull_plating_slab",
+    "redplanet:hull_plating_wall",
+    "redplanet:scorched_hull_plating",
+    "redplanet:scorched_hull_plating_stairs",
+    "redplanet:scorched_hull_plating_slab",
+    "redplanet:scorched_hull_plating_wall",
+    "redplanet:torn_hull_plating",
+    "redplanet:hull_frame",
+    "redplanet:reinforced_bulkhead"
+  ]
+}

@@ -1,4 +1,24 @@
 {
+  "itemGroup.redplanet": "Red Planet",
+
+  "block.redplanet.hull_plating": "Hull Plating",
+  "block.redplanet.hull_plating_stairs": "Hull Plating Stairs",
+  "block.redplanet.hull_plating_slab": "Hull Plating Slab",
+  "block.redplanet.hull_plating_wall": "Hull Plating Wall",
+
+  "block.redplanet.scorched_hull_plating": "Scorched Hull Plating",
+  "block.redplanet.scorched_hull_plating_stairs": "Scorched Hull Plating Stairs",
+  "block.redplanet.scorched_hull_plating_slab": "Scorched Hull Plating Slab",
+  "block.redplanet.scorched_hull_plating_wall": "Scorched Hull Plating Wall",
+
+  "block.redplanet.torn_hull_plating": "Torn Hull Plating",
+  "block.redplanet.hull_frame": "Hull Frame",
+  "block.redplanet.reinforced_bulkhead": "Reinforced Bulkhead",
+  "block.redplanet.cracked_viewport": "Cracked Viewport",
+
+  "block.redplanet.scorched_regolith": "Scorched Regolith",
+  "block.redplanet.impact_slag": "Impact Slag",
+
   "hud.redplanet.oxygen": "O₂ %s%%",
   "hud.redplanet.oxygen.sealed": "O₂ Sealed",
 

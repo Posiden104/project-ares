@@ -1,0 +1,159 @@
+package com.redplanet.block;
+
+import com.redplanet.RedPlanet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.function.Function;
+
+/**
+ * The blocks of the crashed ship and the ground it came down on.
+ *
+ * <p>Two grades of hull, so a player can read a wall at a glance: intact plating that holds air, and
+ * damaged pieces that do not. Everything damaged goes in {@link com.redplanet.RedPlanetTags#LEAKS_AIR},
+ * which is what turns "find the breach" into gameplay rather than decoration.
+ */
+public final class RedPlanetBlocks {
+    private RedPlanetBlocks() {}
+
+    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(RedPlanet.MOD_ID);
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(RedPlanet.MOD_ID);
+
+    // --- Property presets, so the set stays coherent ---
+
+    /** Intact ship structure: slow to break by hand, needs a real tool, rings like metal. */
+    private static BlockBehaviour.Properties hull() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                .strength(3.0F, 6.0F)
+                .requiresCorrectToolForDrops()
+                .sound(SoundType.METAL);
+    }
+
+    /** Wreckage: the same material, already half destroyed, so it gives up faster. */
+    private static BlockBehaviour.Properties damagedHull() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                .strength(2.0F, 4.0F)
+                .requiresCorrectToolForDrops()
+                .sound(SoundType.METAL)
+                .noOcclusion();
+    }
+
+    // --- Hull ---
+
+    public static final DeferredBlock<Block> HULL_PLATING = registerBlock("hull_plating", Block::new, hull());
+    public static final DeferredBlock<StairBlock> HULL_PLATING_STAIRS = registerStairs("hull_plating_stairs", HULL_PLATING, hull());
+    public static final DeferredBlock<SlabBlock> HULL_PLATING_SLAB = registerBlock("hull_plating_slab", SlabBlock::new, hull());
+    public static final DeferredBlock<WallBlock> HULL_PLATING_WALL = registerBlock("hull_plating_wall", WallBlock::new, hull().forceSolidOn());
+
+    public static final DeferredBlock<Block> SCORCHED_HULL_PLATING =
+            registerBlock("scorched_hull_plating", Block::new, hull().mapColor(MapColor.COLOR_GRAY));
+    public static final DeferredBlock<StairBlock> SCORCHED_HULL_PLATING_STAIRS =
+            registerStairs("scorched_hull_plating_stairs", SCORCHED_HULL_PLATING, hull().mapColor(MapColor.COLOR_GRAY));
+    public static final DeferredBlock<SlabBlock> SCORCHED_HULL_PLATING_SLAB =
+            registerBlock("scorched_hull_plating_slab", SlabBlock::new, hull().mapColor(MapColor.COLOR_GRAY));
+    public static final DeferredBlock<WallBlock> SCORCHED_HULL_PLATING_WALL =
+            registerBlock("scorched_hull_plating_wall", WallBlock::new, hull().mapColor(MapColor.COLOR_GRAY).forceSolidOn());
+
+    /** A plate ripped clean through. Still a block you can stand on; it just will not hold air. */
+    public static final DeferredBlock<Block> TORN_HULL_PLATING =
+            registerBlock("torn_hull_plating", Block::new, damagedHull());
+
+    /** Exposed structural ribs. Open to the void, and climbable — a ladder out of the wreck. */
+    public static final DeferredBlock<IronBarsBlock> HULL_FRAME =
+            registerBlock("hull_frame", IronBarsBlock::new, damagedHull());
+
+    /** The structural grade: interior dividers and the airlock surround. Iron tools and up. */
+    public static final DeferredBlock<Block> REINFORCED_BULKHEAD = registerBlock(
+            "reinforced_bulkhead",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(5.0F, 12.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.NETHERITE_BLOCK));
+
+    /** Spiderwebbed glass. Breaks easily, and lets the atmosphere straight out. */
+    public static final DeferredBlock<Block> CRACKED_VIEWPORT = registerBlock(
+            "cracked_viewport",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.NONE)
+                    .strength(0.5F, 0.5F)
+                    .sound(SoundType.GLASS)
+                    .noOcclusion()
+                    .isValidSpawn(RedPlanetBlocks::never)
+                    .isRedstoneConductor(RedPlanetBlocks::never)
+                    .isSuffocating(RedPlanetBlocks::never)
+                    .isViewBlocking(RedPlanetBlocks::never));
+
+    // --- Ground ---
+
+    /** Where the ship came down and burned. Loose, dark, and unlike the plains around it. */
+    public static final DeferredBlock<Block> SCORCHED_REGOLITH = registerBlock(
+            "scorched_regolith",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BROWN)
+                    .strength(0.6F, 0.6F)
+                    .sound(SoundType.GRAVEL));
+
+    /** Still cooling. Lights the crash site on its own, which is most of its job. */
+    public static final DeferredBlock<Block> IMPACT_SLAG = registerBlock(
+            "impact_slag",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(1.5F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .lightLevel(state -> 8)
+                    .sound(SoundType.BASALT));
+
+    // --- Plumbing ---
+
+    private static boolean never(BlockState state, BlockGetter level, BlockPos pos) {
+        return false;
+    }
+
+    private static boolean never(BlockState state, BlockGetter level, BlockPos pos, EntityType<?> entityType) {
+        return false;
+    }
+
+    /** Registers a block and the item that places it, which always go together here. */
+    private static <B extends Block> DeferredBlock<B> registerBlock(
+            String name,
+            Function<BlockBehaviour.Properties, ? extends B> factory,
+            BlockBehaviour.Properties properties) {
+        DeferredBlock<B> block = BLOCKS.registerBlock(name, factory, properties);
+        ITEMS.registerSimpleBlockItem(name, block);
+        return block;
+    }
+
+    /**
+     * Stairs need the state of the block they are cut from, which is only available once that block
+     * is registered — hence the supplier rather than a direct reference.
+     */
+    private static DeferredBlock<StairBlock> registerStairs(
+            String name, DeferredBlock<Block> base, BlockBehaviour.Properties properties) {
+        return registerBlock(name, props -> new StairBlock(base.get().defaultBlockState(), props), properties);
+    }
+
+    public static void register(IEventBus modBus) {
+        BLOCKS.register(modBus);
+        ITEMS.register(modBus);
+    }
+}

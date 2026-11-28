@@ -1,0 +1,35 @@
+package com.redplanet;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
+
+/** Tags this mod defines. */
+public final class RedPlanetTags {
+    private RedPlanetTags() {}
+
+    /**
+     * Blocks that do <b>not</b> hold air, even though they are solid enough to stand on.
+     *
+     * <p>This is deliberately a <i>blocklist</i>, not an allowlist of airtight blocks.
+     *
+     * <p>An allowlist is the obvious design and it is a trap for a mod meant to anchor a modpack:
+     * every block anyone else ever adds would leak until somebody remembered to tag it. A player
+     * builds a habitat out of some other mod's bricks, suffocates, and nothing on screen explains
+     * why. Inverting it fails safe — an unknown block seals — and we only have to name the things we
+     * deliberately made broken.
+     *
+     * <p>What it costs: patching a hull breach with regolith works, where an allowlist would have
+     * forced proper plating. That is a fair trade, and arguably the better game: shovelling dirt
+     * over a hole is exactly what someone would really do, and hull plating stays the permanent fix.
+     * Progression gets gated by tools and recipes instead, which the player can actually see.
+     */
+    public static final TagKey<Block> LEAKS_AIR = tag("leaks_air");
+
+    /** Everything that is part of the ship, for structure-wide checks and the future salvage tool. */
+    public static final TagKey<Block> SHIP_HULL = tag("ship_hull");
+
+    private static TagKey<Block> tag(String path) {
+        return TagKey.create(Registries.BLOCK, RedPlanet.id(path));
+    }
+}

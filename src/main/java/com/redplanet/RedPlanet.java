@@ -1,5 +1,7 @@
 package com.redplanet;
 
+import com.redplanet.block.RedPlanetBlocks;
+import com.redplanet.block.RedPlanetCreativeTab;
 import com.redplanet.network.RedPlanetPayloads;
 import com.redplanet.oxygen.RedPlanetAttachments;
 import net.minecraft.resources.ResourceLocation;
@@ -22,6 +24,8 @@ public class RedPlanet {
 
     public RedPlanet(IEventBus modBus) {
         RedPlanetAttachments.ATTACHMENT_TYPES.register(modBus);
+        RedPlanetBlocks.register(modBus);
+        RedPlanetCreativeTab.register(modBus);
         modBus.addListener(RedPlanetPayloads::register);
     }
 

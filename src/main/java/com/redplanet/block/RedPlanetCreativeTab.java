@@ -1,0 +1,49 @@
+package com.redplanet.block;
+
+import com.redplanet.RedPlanet;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.List;
+import java.util.function.Supplier;
+
+/** One tab for everything this mod adds. */
+public final class RedPlanetCreativeTab {
+    private RedPlanetCreativeTab() {}
+
+    public static final DeferredRegister<CreativeModeTab> TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, RedPlanet.MOD_ID);
+
+    /** Listed in build order: intact hull, then wreckage, then ground. */
+    private static final List<Supplier<? extends net.minecraft.world.level.block.Block>> CONTENTS = List.of(
+            RedPlanetBlocks.HULL_PLATING,
+            RedPlanetBlocks.HULL_PLATING_STAIRS,
+            RedPlanetBlocks.HULL_PLATING_SLAB,
+            RedPlanetBlocks.HULL_PLATING_WALL,
+            RedPlanetBlocks.SCORCHED_HULL_PLATING,
+            RedPlanetBlocks.SCORCHED_HULL_PLATING_STAIRS,
+            RedPlanetBlocks.SCORCHED_HULL_PLATING_SLAB,
+            RedPlanetBlocks.SCORCHED_HULL_PLATING_WALL,
+            RedPlanetBlocks.REINFORCED_BULKHEAD,
+            RedPlanetBlocks.TORN_HULL_PLATING,
+            RedPlanetBlocks.HULL_FRAME,
+            RedPlanetBlocks.CRACKED_VIEWPORT,
+            RedPlanetBlocks.SCORCHED_REGOLITH,
+            RedPlanetBlocks.IMPACT_SLAG);
+
+    public static final Supplier<CreativeModeTab> MAIN = TABS.register(
+            "main",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.redplanet"))
+                    .icon(() -> new ItemStack(RedPlanetBlocks.HULL_PLATING.get()))
+                    .displayItems((parameters, output) -> CONTENTS.forEach(block -> output.accept(block.get())))
+                    .build());
+
+    public static void register(IEventBus modBus) {
+        TABS.register(modBus);
+    }
+}

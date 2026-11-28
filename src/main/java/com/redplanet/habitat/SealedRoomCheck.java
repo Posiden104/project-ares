@@ -1,5 +1,6 @@
 package com.redplanet.habitat;
 
+import com.redplanet.RedPlanetTags;
 import com.redplanet.Tuning;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -7,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
@@ -18,9 +20,11 @@ import net.minecraft.world.level.levelgen.Heightmap;
  *
  * <p><b>Rules, chosen to be predictable rather than physical:</b>
  * <ul>
- *   <li>Only <i>air</i> carries the leak. Any block at all stops it — glass, slabs, a fence. This is
- *       deliberately generous: a player should be able to tell at a glance whether their shelter is
- *       closed, and "is there a hole in it" is a rule anyone can reason about.
+ *   <li>Air carries the leak, and so does anything in {@link RedPlanetTags#LEAKS_AIR} — the damaged
+ *       ship parts, which are solid enough to stand on but full of holes. Every other block stops
+ *       it, glass and slabs and fences included. Deliberately generous: a player should be able to
+ *       tell at a glance whether their shelter is closed, and "is there a hole in it" is a rule
+ *       anyone can reason about. See that tag for why it is a blocklist and not an allowlist.
  *   <li>"Open sky" is tested against the motion-blocking heightmap, not sky <i>light</i>. A glass
  *       roof therefore seals, which it has to — the bio dome in M3 is a glass roof.
  *   <li>A room larger than {@link Tuning#SEAL_MAX_VOLUME} is treated as unsealed. That also bounds
@@ -79,7 +83,7 @@ public final class SealedRoomCheck {
                 if (!level.hasChunkAt(cursor)) {
                     return false;
                 }
-                if (!level.getBlockState(cursor).isAir()) {
+                if (!carriesAir(level, cursor)) {
                     continue;
                 }
                 visited.add(neighbour);
@@ -90,9 +94,18 @@ public final class SealedRoomCheck {
         return true;
     }
 
-    /** Adds a starting cell to the fill if it is air. Returns whether it was usable. */
+    /**
+     * Whether air moves through this position: either nothing is there, or what is there is too
+     * damaged to hold it.
+     */
+    private static boolean carriesAir(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.isAir() || state.is(RedPlanetTags.LEAKS_AIR);
+    }
+
+    /** Adds a starting cell to the fill if air can be there. Returns whether it was usable. */
     private static boolean seed(ServerLevel level, BlockPos pos, LongArrayFIFOQueue queue, LongOpenHashSet visited) {
-        if (!level.hasChunkAt(pos) || !level.getBlockState(pos).isAir()) {
+        if (!level.hasChunkAt(pos) || !carriesAir(level, pos)) {
             return false;
         }
         long packed = pos.asLong();

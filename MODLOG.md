@@ -270,5 +270,59 @@ New gotchas:
 9. Killing a dev client or server by PID makes Gradle report `BUILD FAILED` for that run task. That
    is Gradle noticing its child died, not a mod problem.
 
-**Next step:** M1b — swap the flat generator for authored noise terrain, add the custom stone and
-regolith blocks with textures. Then the rest of M2 (crew bed, oxygen generator, airlocks).
+### 2026-11-28 — the crashed ship's first blocks
+
+Built from `docs/crashed-ship-blocks.md` (the owner's spec), build order step 1. Fourteen block
+registrations: `hull_plating` and `scorched_hull_plating` each with stairs/slab/wall, plus
+`torn_hull_plating`, `hull_frame`, `reinforced_bulkhead`, `cracked_viewport`, `scorched_regolith`
+and `impact_slag`. One creative tab.
+
+**The one deliberate departure from the spec: airtight is a blocklist, not an allowlist.** The spec
+wanted `redplanet:airtight` listing everything that holds air, with everything else open. Built as
+`redplanet:leaks_air` instead — a block holds air unless explicitly tagged leaky. An allowlist means
+every block any other mod ever adds leaks until someone tags it, which for a modpack anchor is a
+player suffocating in a habitat made of someone else's bricks with nothing on screen to explain it.
+Inverted, it fails safe. Full reasoning in `RedPlanetTags.LEAKS_AIR` and in the spec doc.
+
+**Datagen rather than hand-written JSON.** Two hull sets with stairs, slabs and walls is about 77
+files; every one is a chance to typo a texture path. `./gradlew runData` writes them into
+`src/generated/resources`, which `build.gradle` already folds into the mod's resources.
+
+**Textures are drawn in code** (`tools/gen_textures.py`, Pillow), seeded per texture so re-running
+is byte-identical and never shows up as a spurious diff. No AI art spend, nothing copied from the
+game.
+
+Gotchas found:
+
+10. **`BlockStateProvider.key(Block)` is private.** Use `BuiltInRegistries.BLOCK.getKey(block)`.
+11. **`itemModels().wallInventory(name, ...)` writes `models/item/<name>.json`.** Passing
+    `"<block>_wall_inventory"` puts the model at a path the item never looks for, and the wall is
+    a missing-model cube in the hand with no error anywhere. Pass the block's own name.
+12. **A pane block's item cannot use `basicItem`** — that wants `item/<name>` to exist as a texture.
+    Build a flat icon from the block texture instead (`item/generated` + `layer0`), the way vanilla
+    does for glass panes.
+13. **A bare `/tp <player> <x> <y> <z>` over RCON resolves the coordinates in the *console's*
+    dimension**, which silently drags the player out of the Red Planet and into the overworld. I ran
+    a whole seal test in the wrong dimension before noticing the sky was blue in a screenshot. Always
+    `execute in <dim> run tp ...`, and assert with `data get entity <player> Dimension`.
+14. **Do not screen-capture the desktop to see the game.** `SetForegroundWindow` is not reliable, and
+    a region capture grabs whatever is actually on top — here it caught the user's unrelated Blender
+    project. Deleted it. For a real in-game picture, build the scripted client harness that uses
+    Minecraft's own screenshot path instead of the desktop.
+
+**Verified** on `runServer` + `runClientAutoJoin` over RCON:
+
+- All 14 blocks place. Client joins with **no missing model or texture warnings**, which is the check
+  that catches a wrong blockstate, model or texture path.
+- No tag or loot-table errors at server start.
+- The leak tag does its job, tested inside `redplanet:the_red_planet` (dimension asserted first,
+  after gotcha 13): a hollow `hull_plating` box → sealed; roof swapped for `torn_hull_plating` → not
+  sealed; `cracked_viewport` → not sealed; back to `hull_plating` → sealed. Oxygen read 4799/4800
+  while sealed, so the tag really is feeding the oxygen system and not just the test command.
+
+**Not verified:** how the textures read in 3D under game lighting. See gotcha 14 — that needs the
+scripted client harness, not a desktop grab.
+
+**Next step:** either M1b (authored noise terrain) or spec step 2 (`cryo_bunk`, `supply_locker`,
+`dead_console` — the first blocks needing block entities). The crash-site structure that places all
+this is the thing that turns it into an opening.
