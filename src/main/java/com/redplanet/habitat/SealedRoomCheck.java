@@ -80,6 +80,11 @@ public final class SealedRoomCheck {
         return fill(level, starts);
     }
 
+    /** What kind of space this one cell of air belongs to. OPEN if there is no air there. */
+    public static RoomState checkFrom(ServerLevel level, BlockPos start) {
+        return fill(level, start);
+    }
+
     private static RoomState fill(ServerLevel level, BlockPos... starts) {
         LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
         LongOpenHashSet visited = new LongOpenHashSet();

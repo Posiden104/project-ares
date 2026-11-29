@@ -847,3 +847,17 @@ from the kit start to a first harvest.
 
 **M3 status:** all four slices in. Remaining from issues.md: generator yellow when powered but its
 room is not sealed; a better-looking ship.
+
+### 2026-11-29 — Generator glows yellow when it has no sealed room (issues.md)
+
+New `leaking` block state on the oxygen generator, with an amber-vent front model and a Jade/WTHIT
+line ("Running, but no sealed room — the air is venting out"). While running, the generator re-asks
+every 40 ticks (staggered by position; immediately when it starts) whether any space it touches is
+a sealed room, via a new `SealedRoomCheck.checkFrom(level, cell)`. Each side is filled separately:
+a generator set into a wall touches the room and the outdoors, and one combined fill would always
+escape outside. An outdoor side stops at its first cell, so this is cheap. It still draws power
+while leaking — the yellow is the warning that the power is being wasted.
+
+Verified over RCON: a generator in the open → `leaking=true`; one set into a sealed hull box's wall
+→ `leaking=false`; a hole punched in the roof → `true` within 4 s; patched → `false` again.
+Colour not checked by eye.

@@ -101,9 +101,15 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 modBlock("oxygen_generator_side"),
                 modBlock("oxygen_generator_front_on"),
                 modBlock("oxygen_generator_top"));
+        ModelFile generatorLeaking = models().orientable(
+                "oxygen_generator_leaking",
+                modBlock("oxygen_generator_side"),
+                modBlock("oxygen_generator_front_leaking"),
+                modBlock("oxygen_generator_top"));
         horizontalBlock(
                 RedPlanetBlocks.OXYGEN_GENERATOR.get(),
-                state -> state.getValue(OxygenGeneratorBlock.ACTIVE) ? generatorOn : generatorOff);
+                state -> !state.getValue(OxygenGeneratorBlock.ACTIVE) ? generatorOff
+                        : state.getValue(OxygenGeneratorBlock.LEAKING) ? generatorLeaking : generatorOn);
         itemFromBlockModel(RedPlanetBlocks.OXYGEN_GENERATOR.get());
 
         ModelFile fabricatorOff = models().orientable(

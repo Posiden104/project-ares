@@ -55,5 +55,6 @@
   "tooltip.redplanet.solar_panel.generating": "In sunlight — up to %s FE/t at midday",
   "tooltip.redplanet.solar_panel.dark": "Not generating — needs open sky in daylight",
   "config.jade.plugin_redplanet.solar_panel": "Solar panel status",
-  "block.redplanet.habitat_soil": "Habitat Soil"
+  "block.redplanet.habitat_soil": "Habitat Soil",
+  "tooltip.redplanet.oxygen_generator.leaking": "Running, but no sealed room — the air is venting out"
 }

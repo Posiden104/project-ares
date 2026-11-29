@@ -45,10 +45,16 @@ public class OxygenGeneratorBlock extends BaseEntityBlock {
      * something else — how a survivor with one RTG gets the fabricator through its first craft.
      */
     public static final BooleanProperty ENABLED = BooleanProperty.create("enabled");
+    /**
+     * Running, but none of the spaces it touches is a sealed room: the air it makes is venting
+     * straight out. Glows yellow instead of blue, so a player can see a leak from the generator
+     * itself rather than only from their oxygen bar.
+     */
+    public static final BooleanProperty LEAKING = BooleanProperty.create("leaking");
 
     public OxygenGeneratorBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ACTIVE, false).setValue(ENABLED, true));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ACTIVE, false).setValue(ENABLED, true).setValue(LEAKING, false));
     }
 
     @Override
@@ -58,7 +64,7 @@ public class OxygenGeneratorBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, ACTIVE, ENABLED);
+        builder.add(FACING, ACTIVE, ENABLED, LEAKING);
     }
 
     @Override
@@ -93,7 +99,9 @@ public class OxygenGeneratorBlock extends BaseEntityBlock {
         }
         boolean enabled = !state.getValue(ENABLED);
         // Switching off stops it at once, not on its next tick, so the room's state follows the click.
-        BlockState next = state.setValue(ENABLED, enabled).setValue(ACTIVE, enabled && state.getValue(ACTIVE));
+        BlockState next = state.setValue(ENABLED, enabled)
+                .setValue(ACTIVE, enabled && state.getValue(ACTIVE))
+                .setValue(LEAKING, enabled && state.getValue(LEAKING));
         level.setBlock(pos, next, Block.UPDATE_ALL);
         level.playSound(null, pos, enabled ? SoundEvents.LEVER_CLICK : SoundEvents.STONE_BUTTON_CLICK_OFF,
                 SoundSource.BLOCKS, 0.4F, enabled ? 0.7F : 0.5F);

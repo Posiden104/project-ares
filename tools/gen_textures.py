@@ -542,6 +542,18 @@ def oxygen_generator_front_on(rng: random.Random) -> Image.Image:
     return _generator_front(rng, VENT_ON, VENT_ON_HOT)
 
 
+VENT_LEAK = (235, 190, 50, 255)
+VENT_LEAK_HOT = (255, 240, 150, 255)
+
+
+def oxygen_generator_front_leaking(rng: random.Random) -> Image.Image:
+    """Running into nowhere: amber vents, the same warning colour as the hazard stripes."""
+    img = _generator_front(rng, VENT_LEAK, VENT_LEAK_HOT)
+    for x in range(4, 12):
+        img.putpixel((x, 13), HAZARD)
+    return img
+
+
 def oxygen_generator_top(rng: random.Random) -> Image.Image:
     return supply_locker_top(rng)
 
@@ -801,6 +813,7 @@ TEXTURES = {
     "oxygen_generator_front": (oxygen_generator_front, "oxygen_generator"),
     "oxygen_generator_front_on": (oxygen_generator_front_on, "oxygen_generator"),
     "oxygen_generator_top": (oxygen_generator_top, "oxygen_generator"),
+    "oxygen_generator_front_leaking": (oxygen_generator_front_leaking, "oxygen_generator"),
     "fabricator_side": (fabricator_side, "fabricator"),
     "fabricator_front": (fabricator_front, "fabricator"),
     "fabricator_front_on": (fabricator_front_on, "fabricator"),
