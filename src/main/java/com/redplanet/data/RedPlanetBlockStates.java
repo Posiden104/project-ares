@@ -54,6 +54,7 @@ public class RedPlanetBlockStates extends BlockStateProvider {
 
         solidCube(RedPlanetBlocks.REINFORCED_BULKHEAD);
         solidCube(RedPlanetBlocks.REGOLITH);
+        solidCube(RedPlanetBlocks.HABITAT_SOIL);
         solidCube(RedPlanetBlocks.HEMATITE_ORE);
         solidCube(RedPlanetBlocks.ILMENITE_ORE);
         solidCube(RedPlanetBlocks.PERMAFROST);
@@ -168,7 +169,7 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         itemModels().wallInventory(name(wall.get()), texture);
     }
 
-    private void solidCube(DeferredBlock<Block> block) {
+    private void solidCube(DeferredBlock<? extends Block> block) {
         simpleBlockWithItem(block.get(), cubeAll(block.get()));
     }
 

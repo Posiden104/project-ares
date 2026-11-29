@@ -317,6 +317,27 @@ def regolith(rng: random.Random) -> Image.Image:
     return img
 
 
+SOIL = (92, 58, 42, 255)
+SOIL_DARK = (66, 40, 30, 255)
+SOIL_LIGHT = (124, 82, 58, 255)
+SOIL_ROOT = (150, 140, 96, 255)
+
+
+def habitat_soil(rng: random.Random) -> Image.Image:
+    """Dark, damp loam: browner and wetter than the red regolith it was made from."""
+    img = new_image(SOIL)
+    noise(img, rng, [SOIL_DARK, SOIL_DARK, SOIL_LIGHT], 0.45)
+    # A few flecks of the red it came from, and pale root threads.
+    noise(img, rng, [(150, 78, 50, 255)], 0.03)
+    for _ in range(3):
+        x, y = rng.randrange(SIZE), rng.randrange(SIZE)
+        for _ in range(3):
+            img.putpixel((x % SIZE, y % SIZE), SOIL_ROOT)
+            x += rng.choice((-1, 1))
+            y += rng.choice((0, 1))
+    return img
+
+
 def rust_stone(rng: random.Random) -> Image.Image:
     """Bedrock-grade rock in horizontal strata — what the cliff faces of a mesa are made of."""
     img = new_image(ROCK)
@@ -785,6 +806,7 @@ TEXTURES = {
     "fabricator_front_on": (fabricator_front_on, "fabricator"),
     "fabricator_top": (fabricator_top, "fabricator"),
     "solar_panel_top": (solar_panel_top, "solar_panel"),
+    "habitat_soil": (habitat_soil, "habitat_soil"),
     "solar_panel_side": (solar_panel_side, "solar_panel"),
     "hematite_ore": (hematite_ore, "hematite_ore"),
     "ilmenite_ore": (ilmenite_ore, "ilmenite_ore"),

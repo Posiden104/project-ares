@@ -59,16 +59,36 @@ public final class SealedRoomCheck {
      * generator in a wall costs one extra check per wall block, not a second search.
      */
     public static RoomState check(ServerPlayer player) {
-        ServerLevel level = player.serverLevel();
+        // Eye first, then feet: standing inside solid blocks is not a room (suffocating in a wall is
+        // vanilla's job), but a player with their head in a low doorway still counts.
+        return fill(player.serverLevel(), BlockPos.containing(player.getEyePosition()), player.blockPosition());
+    }
 
-        BlockPos eye = BlockPos.containing(player.getEyePosition());
-        BlockPos feet = player.blockPosition();
+    /**
+     * What kind of space surrounds a block: the air it touches on any side, filled as one space. For
+     * things that are not players — a crop in the bio dome, say — which sit in a block of their own
+     * and touch the room's air around them.
+     *
+     * <p>Every neighbour seeds the same fill, so a block that touches two spaces (a plant in a gap in
+     * the wall) counts as open if either is.
+     */
+    public static RoomState checkAround(ServerLevel level, BlockPos pos) {
+        BlockPos[] starts = new BlockPos[DIRECTIONS.length];
+        for (int i = 0; i < DIRECTIONS.length; i++) {
+            starts[i] = pos.relative(DIRECTIONS[i]);
+        }
+        return fill(level, starts);
+    }
 
+    private static RoomState fill(ServerLevel level, BlockPos... starts) {
         LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
         LongOpenHashSet visited = new LongOpenHashSet();
 
-        if (!seed(level, eye, queue, visited) && !seed(level, feet, queue, visited)) {
-            // Standing inside solid blocks is not a room. Suffocating in a wall is vanilla's job.
+        boolean any = false;
+        for (BlockPos start : starts) {
+            any |= seed(level, start, queue, visited);
+        }
+        if (!any) {
             return RoomState.OPEN;
         }
 

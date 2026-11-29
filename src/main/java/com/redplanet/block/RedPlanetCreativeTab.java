@@ -41,6 +41,7 @@ public final class RedPlanetCreativeTab {
             RedPlanetBlocks.SOLAR_PANEL,
             RedPlanetBlocks.RTG,
             RedPlanetBlocks.REGOLITH,
+            RedPlanetBlocks.HABITAT_SOIL,
             RedPlanetBlocks.RUST_STONE,
             RedPlanetBlocks.RUST_COBBLESTONE,
             RedPlanetBlocks.HEMATITE_ORE,

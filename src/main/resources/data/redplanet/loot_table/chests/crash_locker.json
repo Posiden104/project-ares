@@ -4,31 +4,46 @@
     {
       "rolls": 1,
       "entries": [
-        { "type": "minecraft:item", "name": "redplanet:oxygen_generator" }
+        {
+          "type": "minecraft:item",
+          "name": "redplanet:oxygen_generator"
+        }
       ]
     },
     {
       "rolls": 1,
       "entries": [
-        { "type": "minecraft:item", "name": "redplanet:fabricator" }
+        {
+          "type": "minecraft:item",
+          "name": "redplanet:fabricator"
+        }
       ]
     },
     {
       "rolls": 1,
       "entries": [
-        { "type": "minecraft:item", "name": "redplanet:rtg" }
+        {
+          "type": "minecraft:item",
+          "name": "redplanet:rtg"
+        }
       ]
     },
     {
       "rolls": 1,
       "entries": [
-        { "type": "minecraft:item", "name": "minecraft:iron_pickaxe" }
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_pickaxe"
+        }
       ]
     },
     {
       "rolls": 1,
       "entries": [
-        { "type": "minecraft:item", "name": "minecraft:iron_shovel" }
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_shovel"
+        }
       ]
     },
     {
@@ -38,7 +53,14 @@
           "type": "minecraft:item",
           "name": "minecraft:bread",
           "functions": [
-            { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 6, "max": 10 } }
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 6,
+                "max": 10
+              }
+            }
           ]
         }
       ]
@@ -50,7 +72,10 @@
           "type": "minecraft:item",
           "name": "minecraft:torch",
           "functions": [
-            { "function": "minecraft:set_count", "count": 16 }
+            {
+              "function": "minecraft:set_count",
+              "count": 16
+            }
           ]
         }
       ]
@@ -62,7 +87,76 @@
           "type": "minecraft:item",
           "name": "redplanet:hull_plating",
           "functions": [
-            { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 16, "max": 24 } }
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 16,
+                "max": 24
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_hoe"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:oak_sapling",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:wheat_seeds",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 6,
+                "max": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bone_meal",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 6,
+                "max": 8
+              }
+            }
           ]
         }
       ]

@@ -202,6 +202,18 @@ public final class RedPlanetBlocks {
                     .strength(0.5F, 0.5F)
                     .sound(SoundType.SAND));
 
+    /**
+     * Regolith rinsed with meltwater: the only ground on the planet that anything grows in. Made in
+     * the fabricator; tilled with a hoe into farmland. See {@link HabitatSoilBlock}.
+     */
+    public static final DeferredBlock<HabitatSoilBlock> HABITAT_SOIL = registerBlock(
+            "habitat_soil",
+            HabitatSoilBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DIRT)
+                    .strength(0.5F)
+                    .sound(SoundType.ROOTED_DIRT));
+
     /** The rock everything else sits on. Needs a pickaxe, like stone. */
     public static final DeferredBlock<Block> RUST_STONE = registerBlock(
             "rust_stone",

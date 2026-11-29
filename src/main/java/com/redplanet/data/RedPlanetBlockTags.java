@@ -51,7 +51,12 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
         tag(BlockTags.NEEDS_IRON_TOOL).add(RedPlanetBlocks.REINFORCED_BULKHEAD.get());
 
         tag(BlockTags.MINEABLE_WITH_SHOVEL)
-                .add(RedPlanetBlocks.SCORCHED_REGOLITH.get(), RedPlanetBlocks.REGOLITH.get());
+                .add(RedPlanetBlocks.SCORCHED_REGOLITH.get(), RedPlanetBlocks.REGOLITH.get())
+                .add(RedPlanetBlocks.HABITAT_SOIL.get());
+
+        // What saplings, flowers and most plants check for "can I stand here". Habitat soil is in it;
+        // regolith is not, so the planet's own surface stays barren.
+        tag(BlockTags.DIRT).add(RedPlanetBlocks.HABITAT_SOIL.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(RedPlanetBlocks.HEMATITE_ORE.get(), RedPlanetBlocks.ILMENITE_ORE.get(), RedPlanetBlocks.PERMAFROST.get());
         tag(BlockTags.NEEDS_STONE_TOOL).add(RedPlanetBlocks.HEMATITE_ORE.get());

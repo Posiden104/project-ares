@@ -34,6 +34,7 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropSelf(RedPlanetBlocks.REINFORCED_BULKHEAD.get());
         dropSelf(RedPlanetBlocks.SCORCHED_REGOLITH.get());
         dropSelf(RedPlanetBlocks.REGOLITH.get());
+        dropSelf(RedPlanetBlocks.HABITAT_SOIL.get());
         // Ores drop their raw material, with Fortune, and themselves with Silk Touch — like vanilla's.
         add(RedPlanetBlocks.HEMATITE_ORE.get(), block -> createOreDrop(block, Items.RAW_IRON));
         add(RedPlanetBlocks.ILMENITE_ORE.get(), block -> createOreDrop(block, RedPlanetItems.RAW_TITANIUM.get()));

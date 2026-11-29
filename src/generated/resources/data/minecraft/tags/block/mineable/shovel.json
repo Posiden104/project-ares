@@ -1,6 +1,7 @@
 {
   "values": [
     "redplanet:scorched_regolith",
-    "redplanet:regolith"
+    "redplanet:regolith",
+    "redplanet:habitat_soil"
   ]
 }

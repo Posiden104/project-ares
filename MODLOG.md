@@ -806,5 +806,44 @@ Measured: 8.00 FE/t at noon (480 FE / 60 ticks), 5.60 at time 12300, 0 at midnig
 
 Also: JEI's `addAnimatedRecipeArrow(int)` is marked for removal; using `addAnimatedRecipeArrowWidget`.
 
-**Next step:** slice 4 — the bio dome (soil, water from permafrost, growth gated on a pressurised
-room, saplings and seeds in the kit).
+### 2026-11-29 — M3 slice 4: the bio dome
+
+**Growth gate** (`farming/DomeGrowth`). On the Red Planet, plants grow only in a pressurised room.
+Three hooks, all server-side: `CropGrowEvent.Pre` (crops, stems, cactus, cane… on random ticks →
+`DO_NOT_GROW`), `BlockGrowFeatureEvent` (sapling → tree, huge mushrooms/fungi → cancelled), and
+`BonemealEvent` (bone meal skips both; `setSuccessful(false)`, so none is used up). Other mods'
+crops that fire the standard events are gated for free. Answers are cached per position for 100
+ticks (cleared on server stop, since game time restarts with the next world in the same JVM).
+A sapling still advances its own stage 0→1 outside (vanilla does that without an event); it just
+never becomes a tree.
+
+**Room check from a block** (`SealedRoomCheck.checkAround`). The flood fill now takes any set of
+start cells; a block seeds all six neighbours as one fill, so a plant touching two spaces counts as
+open if either is. The player check is the same fill from eye and feet.
+
+**Habitat soil** (`block/HabitatSoilBlock`). In `minecraft:dirt` (saplings and most plants accept
+it); a hoe tills it to vanilla farmland. Regolith is not dirt, so the planet's own ground stays
+barren. Fabricator: 2 regolith + 1 ice → 2 soil. Water comes from permafrost's ice: break ice placed
+on a solid block and it melts into a source (the dimension is not ultrawarm). Also a fabricator
+iron hoe (2 iron — the vanilla recipe needs sticks).
+
+**Kit** now: + iron hoe, 2 oak saplings, 6–10 wheat seeds, 6–8 bone meal (12 stacks). Trees are the
+route to wood, and wood unlocks vanilla crafting (table, composter → sustainable bone meal).
+
+**Gotcha 25 — random ticks need a nearby non-spectator player.** `ServerChunkCache.tickChunks`
+random-ticks a chunk only if a player is close enough for spawning (spectators excluded) or the
+chunk has a NeoForge *ticking* forced ticket. Vanilla `/forceload` does not count. The first two
+test runs (forceload only, then Dev in spectator) showed nothing growing anywhere, including the
+ungated sapling stage — that was the tell.
+
+**Verified** (throwaway `world-dome-test`, deleted after; Dev in survival beside the plots,
+`randomTickSpeed 400`): inside a hull room with a running generator, wheat reached age 7 and the
+oak sapling became a tree; the identical open-sky plot stayed at wheat age 0 and sapling stage 1.
+A dispenser of bone meal at the outdoor wheat: no growth, nothing consumed; inside the dome: age
+0→2, one consumed. Kit rolls 12 stacks; 1302 recipes load (+3), no parse errors.
+
+**Not verified (owner):** tilling soil with the hoe by hand, the soil texture, and a real dome build
+from the kit start to a first harvest.
+
+**M3 status:** all four slices in. Remaining from issues.md: generator yellow when powered but its
+room is not sealed; a better-looking ship.
