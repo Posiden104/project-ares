@@ -3,6 +3,7 @@ package com.redplanet.oxygen;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.redplanet.Tuning;
+import com.redplanet.habitat.RoomState;
 
 /**
  * One player's oxygen supply. Lives as a data attachment on the player and is only ever written on
@@ -24,16 +25,18 @@ public class PlayerOxygen {
     private int ticksSinceSync = Tuning.OXYGEN_SYNC_INTERVAL;
     /** The oxygen value the owning client was last told about. */
     private int lastSyncedOxygen = Integer.MIN_VALUE;
-    /** The sealed state the owning client was last told about. */
-    private boolean lastSyncedSealed;
+    /** The room state the owning client was last told about. */
+    private RoomState lastSyncedRoom = RoomState.OPEN;
     /** Whether anything has been sent to the client yet this session. */
     private boolean everSynced;
     /** Ticks accumulated toward the next suffocation damage instance. */
     private int suffocationTimer;
+    /** Ticks accumulated toward the next unit lost to a slow leak in an unsupplied sealed room. */
+    private int leakTimer;
     /** Ticks since the sealed-room flood fill last ran. Starts due. */
     private int ticksSinceSealCheck = Tuning.SEAL_CHECK_INTERVAL;
     /** The last answer from the sealed-room test, reused between runs of it. */
-    private boolean sealedCached;
+    private RoomState roomCached = RoomState.OPEN;
 
     public PlayerOxygen() {
         this(Tuning.MAX_OXYGEN);
@@ -76,20 +79,32 @@ public class PlayerOxygen {
     }
 
     /**
-     * Decides whether the owning client should be sent an update this tick: when the sealed state
-     * flips, when nothing has been sent yet, or on the regular interval if the value moved.
+     * Decides whether the owning client should be sent an update this tick: when the room state
+     * changes, when nothing has been sent yet, or on the regular interval if the value moved.
      * Resets the bookkeeping when it answers yes.
      */
-    public boolean shouldSync(boolean sealed) {
+    public boolean shouldSync(RoomState room) {
         this.ticksSinceSync++;
-        boolean sealedChanged = sealed != this.lastSyncedSealed;
+        boolean roomChanged = room != this.lastSyncedRoom;
         boolean dueForUpdate = this.ticksSinceSync >= Tuning.OXYGEN_SYNC_INTERVAL && this.oxygen != this.lastSyncedOxygen;
 
-        if (!this.everSynced || sealedChanged || dueForUpdate) {
+        if (!this.everSynced || roomChanged || dueForUpdate) {
             this.ticksSinceSync = 0;
             this.lastSyncedOxygen = this.oxygen;
-            this.lastSyncedSealed = sealed;
+            this.lastSyncedRoom = room;
             this.everSynced = true;
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Advances the slow-leak clock for a sealed room with no air supply. Returns true on the ticks
+     * where a unit of oxygen is lost.
+     */
+    public boolean tickLeak() {
+        if (++this.leakTimer >= Tuning.SEALED_LEAK_INTERVAL) {
+            this.leakTimer = 0;
             return true;
         }
         return false;
@@ -128,17 +143,17 @@ public class PlayerOxygen {
         return false;
     }
 
-    public boolean isSealedCached() {
-        return this.sealedCached;
+    public RoomState getRoomCached() {
+        return this.roomCached;
     }
 
-    public void setSealedCached(boolean sealed) {
-        this.sealedCached = sealed;
+    public void setRoomCached(RoomState room) {
+        this.roomCached = room;
     }
 
     /** Forces the seal test to run on the next tick, e.g. after arriving in a new world. */
     public void invalidateSeal() {
         this.ticksSinceSealCheck = Tuning.SEAL_CHECK_INTERVAL;
-        this.sealedCached = false;
+        this.roomCached = RoomState.OPEN;
     }
 }

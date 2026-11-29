@@ -3,6 +3,7 @@ package com.redplanet.data;
 import com.redplanet.RedPlanet;
 import com.redplanet.block.CryoBunkBlock;
 import com.redplanet.block.RedPlanetBlocks;
+import com.redplanet.machine.OxygenGeneratorBlock;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
@@ -76,6 +77,26 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 modBlock("supply_locker_front"),
                 modBlock("supply_locker_top"));
         itemFromBlockModel(RedPlanetBlocks.SUPPLY_LOCKER.get());
+
+        simpleBlockWithItem(
+                RedPlanetBlocks.RTG.get(),
+                models().cubeBottomTop("rtg", modBlock("rtg_side"), modBlock("rtg_top"), modBlock("rtg_top")));
+
+        // Two front faces: dark when idle, lit while running, chosen by the ACTIVE state.
+        ModelFile generatorOff = models().orientable(
+                "oxygen_generator",
+                modBlock("oxygen_generator_side"),
+                modBlock("oxygen_generator_front"),
+                modBlock("oxygen_generator_top"));
+        ModelFile generatorOn = models().orientable(
+                "oxygen_generator_on",
+                modBlock("oxygen_generator_side"),
+                modBlock("oxygen_generator_front_on"),
+                modBlock("oxygen_generator_top"));
+        horizontalBlock(
+                RedPlanetBlocks.OXYGEN_GENERATOR.get(),
+                state -> state.getValue(OxygenGeneratorBlock.ACTIVE) ? generatorOn : generatorOff);
+        itemFromBlockModel(RedPlanetBlocks.OXYGEN_GENERATOR.get());
         // A pane's in-world model is posts and arms, so its item is a flat icon cut from the block
         // texture — the same trick vanilla uses for glass panes and iron bars.
         itemModels()

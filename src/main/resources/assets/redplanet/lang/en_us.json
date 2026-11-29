@@ -27,7 +27,11 @@
   "block.redplanet.impact_slag": "Impact Slag",
 
   "hud.redplanet.oxygen": "O₂ %s%%",
-  "hud.redplanet.oxygen.sealed": "O₂ Sealed",
+  "hud.redplanet.oxygen.sealed": "O₂ %s%% · Sealed, leaking",
+  "hud.redplanet.oxygen.pressurised": "O₂ %s%% · Pressurised",
+
+  "block.redplanet.rtg": "Salvaged RTG",
+  "block.redplanet.oxygen_generator": "Oxygen Generator",
 
   "death.attack.redplanet.oxygen_deprivation": "%1$s ran out of oxygen",
   "death.attack.redplanet.oxygen_deprivation.player": "%1$s ran out of oxygen while fighting %2$s",

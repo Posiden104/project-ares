@@ -54,9 +54,12 @@ public final class OxygenHud {
             graphics.fill(left, top, left + filled, top + BAR_HEIGHT, colourFor(fraction));
         }
 
-        Component label = ClientOxygenState.sealed()
-                ? Component.translatable("hud.redplanet.oxygen.sealed")
-                : Component.translatable("hud.redplanet.oxygen", Math.round(fraction * 100.0F));
+        int percent = Math.round(fraction * 100.0F);
+        Component label = switch (ClientOxygenState.room()) {
+            case OPEN -> Component.translatable("hud.redplanet.oxygen", percent);
+            case SEALED -> Component.translatable("hud.redplanet.oxygen.sealed", percent);
+            case PRESSURISED -> Component.translatable("hud.redplanet.oxygen.pressurised", percent);
+        };
         int labelWidth = minecraft.font.width(label);
         graphics.drawString(
                 minecraft.font, label, (graphics.guiWidth() - labelWidth) / 2, top - 11, COLOUR_TEXT, true);

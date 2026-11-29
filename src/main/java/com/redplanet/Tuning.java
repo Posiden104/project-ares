@@ -41,6 +41,38 @@ public final class Tuning {
      */
     public static final int OXYGEN_SYNC_INTERVAL = 10;
 
+    /**
+     * In a sealed room with no running oxygen generator, oxygen is lost once every this many ticks
+     * instead of every tick. Sealing buys time — at 4, a full tank lasts 16 minutes rather than 4 —
+     * but only a generator actually refills you.
+     */
+    public static final int SEALED_LEAK_INTERVAL = 4;
+
+    // --- Power (FE, the energy unit Mekanism and most NeoForge tech mods share) ---
+
+    /**
+     * Salvaged RTG output, per tick. Matched to one oxygen generator's draw on purpose: the RTG keeps
+     * one room alive forever and no more. Growing beyond that is what solar power (M4) is for — and
+     * because an RTG does not care about the weather, it is also what keeps that one room breathing
+     * through a dust storm.
+     */
+    public static final int RTG_OUTPUT_PER_TICK = 10;
+
+    /** How much an RTG can store before its output has nowhere to go. */
+    public static final int RTG_BUFFER = 4000;
+
+    /** The most an RTG pushes into each neighbour per tick. */
+    public static final int RTG_PUSH_PER_TICK = 100;
+
+    /** What an oxygen generator draws while running, per tick. */
+    public static final int OXYGEN_GENERATOR_COST_PER_TICK = 10;
+
+    /** How much power an oxygen generator holds, so a brief supply gap does not stop it. */
+    public static final int OXYGEN_GENERATOR_BUFFER = 2000;
+
+    /** The most an oxygen generator accepts from outside per tick. */
+    public static final int OXYGEN_GENERATOR_MAX_INPUT = 100;
+
     // --- Habitat sealing ---
 
     /**

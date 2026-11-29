@@ -7,6 +7,7 @@ import com.redplanet.RedPlanet;
 import com.redplanet.RedPlanetDimensions;
 import com.redplanet.Tuning;
 import com.redplanet.environment.Landing;
+import com.redplanet.habitat.RoomState;
 import com.redplanet.habitat.SealedRoomCheck;
 import com.redplanet.oxygen.PlayerOxygen;
 import com.redplanet.oxygen.RedPlanetAttachments;
@@ -111,13 +112,13 @@ public final class RedPlanetCommands {
     /** Runs the sealed-room test immediately and reports it, for checking a build by hand. */
     private static int checkSealed(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
-        boolean sealed = SealedRoomCheck.isSealed(player);
-        ctx.getSource()
-                .sendSuccess(
-                        () -> Component.literal(sealed
-                                ? "Sealed: this room holds air."
-                                : "Not sealed: open to the sky, too large, or you are not in a room."),
-                        false);
-        return sealed ? 1 : 0;
+        RoomState room = SealedRoomCheck.check(player);
+        String message = switch (room) {
+            case OPEN -> "Not sealed: open to the sky, too large, or you are not in a room.";
+            case SEALED -> "Sealed, but no running oxygen generator: air is slowly leaking.";
+            case PRESSURISED -> "Pressurised: sealed, with a running oxygen generator.";
+        };
+        ctx.getSource().sendSuccess(() -> Component.literal(message), false);
+        return room.ordinal();
     }
 }

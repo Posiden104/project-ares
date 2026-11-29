@@ -21,7 +21,7 @@ the rest of a tech pack plug into it.
 | Milestone | What it covers | State |
 |---|---|---|
 | M1 | The Red Planet as your starting world: terrain, low gravity, its own sky, oxygen outside a sealed room | done |
-| M2 | Crew bed, supply locker, oxygen generator, airlocks and proper airtightness | bunk, locker and door airtightness done; oxygen generator next |
+| M2 | Crew bed, supply locker, oxygen generator, airlocks and proper airtightness | bunk, locker, doors, oxygen generator and RTG done; tooltips and the crash site next |
 | M3 | Bio dome farm, fabricator, ore recipes | not started |
 | M4 | Dust storms (power and visibility penalties), solar power, night penalties | not started |
 | M5 | Rocket build and launch, the Moon | not started |
@@ -39,6 +39,11 @@ timer, so being caught outside is a problem you can still solve.
 
 A room counts as sealed when a flood fill from your position cannot reach open sky. The test reads
 terrain height rather than sky light, so a glass roof seals, as the bio dome will need.
+
+Sealing alone only buys time: in a sealed room your air leaks away at a quarter of the outdoor rate.
+To actually breathe, the room needs a running **oxygen generator** in one of its walls. A generator
+runs on FE power; the wreck gives you a **salvaged RTG**, which makes enough power for one generator
+forever — one room you can always retreat to. Growing beyond that is what solar power is for.
 
 Air escapes through two things: open space, and anything tagged `redplanet:leaks_air` — the damaged
 ship parts, which are solid enough to stand on and still full of holes. Everything else holds air.

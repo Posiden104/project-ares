@@ -1,5 +1,6 @@
 package com.redplanet.client;
 
+import com.redplanet.habitat.RoomState;
 import com.redplanet.network.OxygenSyncPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -19,13 +20,13 @@ public final class ClientOxygenState {
     private static ClientLevel level;
     private static int oxygen;
     private static int max;
-    private static boolean sealed;
+    private static RoomState room = RoomState.OPEN;
 
     public static void accept(OxygenSyncPayload payload) {
         level = Minecraft.getInstance().level;
         oxygen = payload.oxygen();
         max = payload.max();
-        sealed = payload.sealed();
+        room = payload.room();
     }
 
     /** Whether there is a current reading worth drawing. */
@@ -42,8 +43,8 @@ public final class ClientOxygenState {
         return max;
     }
 
-    public static boolean sealed() {
-        return sealed;
+    public static RoomState room() {
+        return room;
     }
 
     public static float fraction() {
@@ -55,6 +56,6 @@ public final class ClientOxygenState {
         level = null;
         oxygen = 0;
         max = 0;
-        sealed = false;
+        room = RoomState.OPEN;
     }
 }

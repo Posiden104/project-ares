@@ -4,6 +4,18 @@
     {
       "rolls": 1,
       "entries": [
+        { "type": "minecraft:item", "name": "redplanet:oxygen_generator" }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:item", "name": "redplanet:rtg" }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
         { "type": "minecraft:item", "name": "minecraft:iron_pickaxe" }
       ]
     },

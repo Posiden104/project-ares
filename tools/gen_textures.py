@@ -444,6 +444,87 @@ def supply_locker_top(rng: random.Random) -> Image.Image:
     return img
 
 
+RTG_FIN = (70, 74, 78, 255)
+RTG_CORE = (255, 150, 60, 255)
+VENT_OFF = (30, 38, 44, 255)
+VENT_ON = (110, 210, 255, 255)
+VENT_ON_HOT = (200, 245, 255, 255)
+
+
+def rtg_side(rng: random.Random) -> Image.Image:
+    """A finned canister, so it reads as something that sheds heat rather than as a crate."""
+    img = new_image(HULL_SHADOW)
+    for x in range(SIZE):
+        shade = RTG_FIN if x % 3 == 0 else (HULL_DARK if x % 3 == 1 else HULL_SHADOW)
+        for y in range(2, SIZE - 2):
+            img.putpixel((x, y), shade)
+    for x in range(SIZE):
+        for y in (0, 1):
+            img.putpixel((x, y), HULL)
+        for y in (SIZE - 2, SIZE - 1):
+            img.putpixel((x, y), HULL_DARK)
+    # Hazard band: this is the radioactive one.
+    for x in range(SIZE):
+        if (x // 2) % 2 == 0:
+            img.putpixel((x, 7), HAZARD)
+            img.putpixel((x, 8), HAZARD)
+    return img
+
+
+def rtg_top(rng: random.Random) -> Image.Image:
+    """The cap, with the warm core showing through."""
+    img = new_image(HULL_SHADOW)
+    for i in range(SIZE):
+        img.putpixel((i, 0), HULL)
+        img.putpixel((0, i), HULL)
+        img.putpixel((i, SIZE - 1), HULL_DARK)
+        img.putpixel((SIZE - 1, i), HULL_DARK)
+    for y in range(5, 11):
+        for x in range(5, 11):
+            img.putpixel((x, y), HULL_DARK)
+    for y in range(6, 10):
+        for x in range(6, 10):
+            img.putpixel((x, y), RTG_CORE)
+    return img
+
+
+def oxygen_generator_side(rng: random.Random) -> Image.Image:
+    """Machine casing with a pipe run along it."""
+    img = supply_locker_top(rng)
+    for x in range(1, SIZE - 1):
+        img.putpixel((x, 11), HULL)
+        img.putpixel((x, 12), HULL_DARK)
+    return img
+
+
+def _generator_front(rng: random.Random, vent, hot) -> Image.Image:
+    img = supply_locker_top(rng)
+    # The vent grille: what lights up when the machine is running.
+    for y in range(3, 11):
+        for x in range(3, 13):
+            img.putpixel((x, y), vent if y % 2 == 1 else HULL_DARK)
+    for x in range(6, 10):
+        img.putpixel((x, 7), hot)
+    # A label plate.
+    for x in range(4, 12):
+        img.putpixel((x, 13), LIGHT_BLUE if vent is VENT_ON else HULL)
+    return img
+
+
+def oxygen_generator_front(rng: random.Random) -> Image.Image:
+    """Idle: dark vents."""
+    return _generator_front(rng, VENT_OFF, VENT_OFF)
+
+
+def oxygen_generator_front_on(rng: random.Random) -> Image.Image:
+    """Running: lit vents, so you can see at a glance which rooms are being fed."""
+    return _generator_front(rng, VENT_ON, VENT_ON_HOT)
+
+
+def oxygen_generator_top(rng: random.Random) -> Image.Image:
+    return supply_locker_top(rng)
+
+
 def scorched_regolith(rng: random.Random) -> Image.Image:
     """Burnt ground around the crash: granular, no structure, reads as loose."""
     img = new_image(REGOLITH)
@@ -511,6 +592,12 @@ TEXTURES = {
     "supply_locker_side": (supply_locker_side, "supply_locker"),
     "supply_locker_front": (supply_locker_front, "supply_locker"),
     "supply_locker_top": (supply_locker_top, "supply_locker"),
+    "rtg_side": (rtg_side, "rtg"),
+    "rtg_top": (rtg_top, "rtg"),
+    "oxygen_generator_side": (oxygen_generator_side, "oxygen_generator"),
+    "oxygen_generator_front": (oxygen_generator_front, "oxygen_generator"),
+    "oxygen_generator_front_on": (oxygen_generator_front_on, "oxygen_generator"),
+    "oxygen_generator_top": (oxygen_generator_top, "oxygen_generator"),
     "regolith": (regolith, "regolith"),
     "rust_stone": (rust_stone, "rust_stone"),
     "rust_cobblestone": (rust_cobblestone, "rust_cobblestone"),

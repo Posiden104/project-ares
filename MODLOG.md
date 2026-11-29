@@ -567,5 +567,50 @@ Gotchas:
 **Not verified:** sleeping in the bunk and respawning at it — there is no way to right-click a block
 over RCON. It relies on vanilla's own `BedBlock` code paths, but it wants a real test by hand.
 
-**Next step:** M2 slice 3, the oxygen generator — needs two design decisions first (what a sealed
-room with no oxygen source does, and what powers the generator).
+### 2026-11-28 — M2 slice 3: oxygen generator, RTG, and the power system
+
+Owner decisions: a sealed room with no oxygen source **leaks slowly** (rather than holding or
+staying breathable), and the generator runs on **FE with a starter power source**.
+
+**Three room states** (`habitat/RoomState`): OPEN drains 1/tick; SEALED leaks 1 per
+`SEALED_LEAK_INTERVAL` (4) ticks, so a full tank lasts 16 minutes instead of 4; PRESSURISED refills
+4/tick. `SealedRoomCheck.check` returns the state. It notices a generator for free: the fill already
+reads every wall block, and a wall block that `OxygenGeneratorBlock.isRunning` marks the room
+supplied. The generator carries `active` on its block state precisely so this needs no block entity
+lookup — and it doubles as the light source and the lit front texture.
+
+**Starter source is a salvaged RTG, not a fuel cell** — a deviation from the option text, explained
+to the owner: a finite fuel cell with nothing to refuel it until M4 is a dead end. An RTG gives
+`RTG_OUTPUT_PER_TICK` (10) forever, sized to exactly one generator's draw (10), so it keeps one room
+alive and no more. That gives M4 solar a clear job, and an RTG is also what survives a dust storm.
+
+**Power is NeoForge's `Capabilities.EnergyStorage`**, registered for both block entities in
+`power/RedPlanetCapabilities`. That registration *is* the Mekanism/Powah/Thermal integration.
+`power/MachineEnergy` extends `EnergyStorage` with a change callback (a foreign cable calls
+`receiveEnergy` directly, and without the hook the block entity is never marked dirty), plus
+`generate`/`consume` for a machine's own production and use, which must ignore the
+`maxReceive`/`maxExtract` limits that apply to other blocks. The RTG pushes to any neighbour that
+answers the capability; it takes nothing in.
+
+Payload now carries the room state; `PROTOCOL_VERSION` bumped to 2 so a mismatched client is
+refused at login. HUD shows "O₂ N% · Sealed, leaking" / "· Pressurised". `/redplanet sealed` reports
+all three. Starter kit gains one generator and one RTG; there are no recipes until the M3 fabricator.
+
+**Verified** on `runServer` + `runClientAutoJoin`, inside a sealed hull box:
+
+- No generator → SEALED. Unpowered generator in the wall → still SEALED, `active=false`.
+- RTG placed against it → generator `active=true`, room PRESSURISED; oxygen rose 1000 → 1201 →
+  1601 over ~8 s (≈4/tick). Stored energy: RTG 0, generator 10 — one RTG exactly feeds one generator.
+- RTG removed → generator `active=false`, back to SEALED. Over ~10 s: sealed lost 50 (the designed
+  1 per 4 ticks); with the door open, 187 (≈1/tick, a little under because the room state is cached
+  for a second).
+- Client loads both machines with no model or texture errors.
+
+**Not verified:** Mekanism actually trading power with these blocks — it is not in the dev runtime.
+The capability is the standard one, but it is untested against a real foreign cable.
+
+**Still owed from earlier promises:** Jade/WTHIT tooltips (power, active, room supplied) and JEI
+pages were promised "as each machine ships". These are the first machines. Next.
+
+**Next step:** Jade/WTHIT tooltips for the generator and RTG, then the crash-site structure that
+puts the bunk, locker, generator, RTG and breached hull at spawn.

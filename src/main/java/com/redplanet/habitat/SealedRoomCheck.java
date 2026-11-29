@@ -2,6 +2,7 @@ package com.redplanet.habitat;
 
 import com.redplanet.RedPlanetTags;
 import com.redplanet.Tuning;
+import com.redplanet.machine.OxygenGeneratorBlock;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
@@ -36,9 +37,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
  *       what this costs.
  * </ul>
  *
- * <p>For now, sealed means breathable: the room holds the air you brought. The oxygen generator in
- * M2 becomes what <i>sustains</i> a habitat rather than what makes it breathable at all, and proper
- * airtightness (closed doors sealing, open ones not, airlocks) belongs with it.
+ * <p>Three outcomes, see {@link RoomState}: open, sealed, or pressurised. Sealing alone only slows
+ * the loss of air; a running oxygen generator in one of the room's walls is what refills it.
  *
  * <p>Server-side only: the client is never asked this, it is told the answer.
  */
@@ -47,8 +47,18 @@ public final class SealedRoomCheck {
 
     private static final Direction[] DIRECTIONS = Direction.values();
 
-    /** Whether the player is somewhere with breathable, contained air. */
+    /** Whether the player is somewhere with contained air, pressurised or not. */
     public static boolean isSealed(ServerPlayer player) {
+        return check(player) != RoomState.OPEN;
+    }
+
+    /**
+     * What kind of space the player is standing in.
+     *
+     * <p>The fill already reads every block that bounds the room, so noticing a running oxygen
+     * generator in a wall costs one extra check per wall block, not a second search.
+     */
+    public static RoomState check(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
 
         BlockPos eye = BlockPos.containing(player.getEyePosition());
@@ -59,21 +69,22 @@ public final class SealedRoomCheck {
 
         if (!seed(level, eye, queue, visited) && !seed(level, feet, queue, visited)) {
             // Standing inside solid blocks is not a room. Suffocating in a wall is vanilla's job.
-            return false;
+            return RoomState.OPEN;
         }
 
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        boolean supplied = false;
 
         while (!queue.isEmpty()) {
             if (visited.size() > Tuning.SEAL_MAX_VOLUME) {
-                return false;
+                return RoomState.OPEN;
             }
 
             long packed = queue.dequeueLong();
             cursor.set(packed);
 
             if (isOpenToSky(level, cursor)) {
-                return false;
+                return RoomState.OPEN;
             }
 
             for (Direction direction : DIRECTIONS) {
@@ -86,9 +97,12 @@ public final class SealedRoomCheck {
                 }
                 // An unloaded neighbour cannot be checked, so it cannot be vouched for.
                 if (!level.hasChunkAt(cursor)) {
-                    return false;
+                    return RoomState.OPEN;
                 }
-                if (!carriesAir(level, cursor)) {
+                BlockState state = level.getBlockState(cursor);
+                if (!carriesAir(state)) {
+                    // A wall block. If it is a working generator, this room has an air supply.
+                    supplied |= OxygenGeneratorBlock.isRunning(state);
                     continue;
                 }
                 visited.add(neighbour);
@@ -96,15 +110,14 @@ public final class SealedRoomCheck {
             }
         }
 
-        return true;
+        return supplied ? RoomState.PRESSURISED : RoomState.SEALED;
     }
 
     /**
      * Whether air moves through this position: either nothing is there, or what is there is too
      * damaged to hold it.
      */
-    private static boolean carriesAir(ServerLevel level, BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
+    private static boolean carriesAir(BlockState state) {
         return state.isAir() || state.is(RedPlanetTags.LEAKS_AIR) || isOpenPassage(state);
     }
 
@@ -128,7 +141,7 @@ public final class SealedRoomCheck {
 
     /** Adds a starting cell to the fill if air can be there. Returns whether it was usable. */
     private static boolean seed(ServerLevel level, BlockPos pos, LongArrayFIFOQueue queue, LongOpenHashSet visited) {
-        if (!level.hasChunkAt(pos) || !carriesAir(level, pos)) {
+        if (!level.hasChunkAt(pos) || !carriesAir(level.getBlockState(pos))) {
             return false;
         }
         long packed = pos.asLong();

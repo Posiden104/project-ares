@@ -1,6 +1,8 @@
 package com.redplanet.block;
 
 import com.redplanet.RedPlanet;
+import com.redplanet.machine.OxygenGeneratorBlockEntity;
+import com.redplanet.machine.RtgBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -19,6 +21,15 @@ public final class RedPlanetBlockEntities {
             "supply_locker",
             // null: no data fixer type. Mods have none, and this is what every modded type passes.
             () -> BlockEntityType.Builder.of(SupplyLockerBlockEntity::new, RedPlanetBlocks.SUPPLY_LOCKER.get())
+                    .build(null));
+
+    public static final Supplier<BlockEntityType<RtgBlockEntity>> RTG = BLOCK_ENTITY_TYPES.register(
+            "rtg",
+            () -> BlockEntityType.Builder.of(RtgBlockEntity::new, RedPlanetBlocks.RTG.get()).build(null));
+
+    public static final Supplier<BlockEntityType<OxygenGeneratorBlockEntity>> OXYGEN_GENERATOR = BLOCK_ENTITY_TYPES.register(
+            "oxygen_generator",
+            () -> BlockEntityType.Builder.of(OxygenGeneratorBlockEntity::new, RedPlanetBlocks.OXYGEN_GENERATOR.get())
                     .build(null));
 
     public static void register(IEventBus modBus) {

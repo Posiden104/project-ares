@@ -34,6 +34,8 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropSelf(RedPlanetBlocks.REGOLITH.get());
         // Contents are spilled by the block itself when broken; the table only drops the locker.
         dropSelf(RedPlanetBlocks.SUPPLY_LOCKER.get());
+        dropSelf(RedPlanetBlocks.RTG.get());
+        dropSelf(RedPlanetBlocks.OXYGEN_GENERATOR.get());
         // A bed is two blocks and one item: only the head half drops, or you would get two back.
         add(RedPlanetBlocks.CRYO_BUNK.get(),
                 block -> createSinglePropConditionTable(block, BedBlock.PART, BedPart.HEAD));

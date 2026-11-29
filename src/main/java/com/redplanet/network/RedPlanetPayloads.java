@@ -1,5 +1,6 @@
 package com.redplanet.network;
 
+import com.redplanet.habitat.RoomState;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -14,7 +15,8 @@ public final class RedPlanetPayloads {
      * Bumping this refuses a client running a mismatched Red Planet at login, instead of letting it
      * connect and then misbehave on a packet it cannot read.
      */
-    private static final String PROTOCOL_VERSION = "1";
+    // 2: the oxygen packet carries a room state instead of a sealed flag.
+    private static final String PROTOCOL_VERSION = "2";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -34,7 +36,7 @@ public final class RedPlanetPayloads {
     }
 
     /** Sends a player their own oxygen state. */
-    public static void sendOxygen(ServerPlayer player, int oxygen, int max, boolean sealed) {
-        PacketDistributor.sendToPlayer(player, new OxygenSyncPayload(oxygen, max, sealed));
+    public static void sendOxygen(ServerPlayer player, int oxygen, int max, RoomState room) {
+        PacketDistributor.sendToPlayer(player, new OxygenSyncPayload(oxygen, max, room));
     }
 }

@@ -5,6 +5,7 @@ import com.redplanet.RedPlanetDamageTypes;
 import com.redplanet.RedPlanetDimensions;
 import com.redplanet.Tuning;
 import com.redplanet.environment.PlanetGravity;
+import com.redplanet.habitat.RoomState;
 import com.redplanet.habitat.SealedRoomCheck;
 import com.redplanet.network.RedPlanetPayloads;
 import net.minecraft.server.level.ServerPlayer;
@@ -42,40 +43,49 @@ public final class OxygenSystem {
         // Creative and spectator players are not the audience for a survival hazard.
         boolean exempt = player.isCreative() || player.isSpectator();
 
-        boolean breathing = isBreathing(player, oxygen, airless, exempt);
-
-        if (breathing) {
+        if (!airless || exempt) {
+            // Somewhere with an atmosphere, or not playing survival: always breathing, and no gauge.
             oxygen.refill(Tuning.OXYGEN_REFILL_PER_TICK);
             oxygen.resetSuffocation();
-        } else {
-            oxygen.drain(Tuning.OXYGEN_DRAIN_PER_TICK);
-            if (oxygen.isEmpty()) {
-                suffocate(player, oxygen);
-            }
+            return;
         }
 
-        // Only players who can actually run out need the gauge.
-        if (airless && !exempt) {
-            if (oxygen.shouldSync(breathing)) {
-                RedPlanetPayloads.sendOxygen(player, oxygen.getOxygen(), Tuning.MAX_OXYGEN, breathing);
+        RoomState room = currentRoom(player, oxygen);
+        switch (room) {
+            case PRESSURISED -> {
+                oxygen.refill(Tuning.OXYGEN_REFILL_PER_TICK);
+                oxygen.resetSuffocation();
             }
+            case SEALED -> {
+                // Holding what air there is, and slowly losing it. Sealing buys time; only a
+                // generator gives it back.
+                if (oxygen.tickLeak()) {
+                    oxygen.drain(Tuning.OXYGEN_DRAIN_PER_TICK);
+                }
+            }
+            case OPEN -> oxygen.drain(Tuning.OXYGEN_DRAIN_PER_TICK);
+        }
+
+        if (room != RoomState.PRESSURISED && oxygen.isEmpty()) {
+            suffocate(player, oxygen);
+        }
+
+        if (oxygen.shouldSync(room)) {
+            RedPlanetPayloads.sendOxygen(player, oxygen.getOxygen(), Tuning.MAX_OXYGEN, room);
         }
     }
 
     /**
-     * Whether this player has air to breathe right now.
+     * The room the player is in.
      *
      * <p>The sealed-room test is a flood fill, so it runs on an interval and its answer is reused in
      * between. Somewhere with an atmosphere never pays for it at all.
      */
-    private static boolean isBreathing(ServerPlayer player, PlayerOxygen oxygen, boolean airless, boolean exempt) {
-        if (!airless || exempt) {
-            return true;
-        }
+    private static RoomState currentRoom(ServerPlayer player, PlayerOxygen oxygen) {
         if (oxygen.shouldRecheckSeal()) {
-            oxygen.setSealedCached(SealedRoomCheck.isSealed(player));
+            oxygen.setRoomCached(SealedRoomCheck.check(player));
         }
-        return oxygen.isSealedCached();
+        return oxygen.getRoomCached();
     }
 
     /**

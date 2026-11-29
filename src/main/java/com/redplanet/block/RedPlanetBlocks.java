@@ -1,6 +1,8 @@
 package com.redplanet.block;
 
 import com.redplanet.RedPlanet;
+import com.redplanet.machine.OxygenGeneratorBlock;
+import com.redplanet.machine.RtgBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.BedItem;
@@ -131,6 +133,31 @@ public final class RedPlanetBlocks {
                     .strength(2.5F, 2.5F)
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.METAL));
+
+    // --- Machines ---
+
+    /** Salvaged from the wreck: a small trickle of power, forever. */
+    public static final DeferredBlock<RtgBlock> RTG = registerBlock(
+            "rtg",
+            RtgBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    // A faint glow, so it reads as live even in the dark.
+                    .lightLevel(state -> 3));
+
+    /** Pressurises a sealed room while powered. Lights up when running. */
+    public static final DeferredBlock<OxygenGeneratorBlock> OXYGEN_GENERATOR = registerBlock(
+            "oxygen_generator",
+            OxygenGeneratorBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(OxygenGeneratorBlock.ACTIVE) ? 7 : 0));
 
     // --- Ground ---
 
