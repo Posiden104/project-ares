@@ -777,4 +777,34 @@ resolve.
 **Not verified (owner to look):** the screen itself — layout, slot alignment, progress and power
 bars, tooltips; JEI's page for a recipe; the generator's switch by hand; fabricator textures.
 
-**Next step:** slice 3 — the basic solar panel.
+### 2026-11-29 — M3 slice 3: basic solar panel; two fixes from the owner's issues.md
+
+**Basic solar panel** (`machine/SolarPanelBlock`, `SolarPanelBlockEntity`). A 4-pixel-high slab of
+cells. Peak 8 FE/t, 1000 FE buffer, pushes to neighbours like the RTG (that loop is now shared,
+`power/EnergyPush`). Output = peak × (11 − sky darkness) / 11, read from the level's sky darkness,
+which vanilla recomputes on the server each tick from time of day and weather — so M4's storms can
+darken panels by darkening the sky. Needs open sky above (`canSeeSky`), re-checked once a second
+per panel, staggered by position. `generating` block state for the Jade/WTHIT line. Fabricator recipe:
+2 glass + 1 iron, 80 ticks — so a first panel from raw materials (4 regolith, 1 raw iron) is ~5400
+FE of fabricator work, which a full fabricator buffer covers with the generator off. Two panels
+beside the RTG cover the generator and the fabricator together at midday.
+
+Measured: 8.00 FE/t at noon (480 FE / 60 ticks), 5.60 at time 12300, 0 at midnight; 0 and
+`generating=false` with a block two above it; a fabricator fed by one panel alone smelted iron.
+
+**From `issues.md`:**
+
+- *Sleeping does not advance to day.* **Gotcha 24:** every non-overworld dimension reads the
+  overworld's clock through `DerivedLevelData`, whose `setDayTime` is a no-op. Vanilla's sleep skip
+  runs on the Red Planet, wakes everyone, and silently fails to move time. `environment/PlanetClock`
+  listens to `SleepFinishedTimeEvent` (lowest priority, so other mods' wake time is kept) and applies
+  it to the overworld clock. Not verified by hand yet — needs a player in a bed.
+- *Cracked viewport shows internal faces.* Now a `TransparentBlock` (vanilla glass's class), which
+  skips the face between two of the same block. Not verified visually yet.
+- Left for later: the generator glowing yellow when powered but its room is not sealed (needs the
+  generator to run its own room check), and a better-looking ship.
+
+Also: JEI's `addAnimatedRecipeArrow(int)` is marked for removal; using `addAnimatedRecipeArrowWidget`.
+
+**Next step:** slice 4 — the bio dome (soil, water from permafrost, growth gated on a pressurised
+room, saplings and seeds in the kit).

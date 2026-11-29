@@ -34,6 +34,11 @@ public final class RedPlanetCapabilities {
 
         event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK,
+                RedPlanetBlockEntities.SOLAR_PANEL.get(),
+                (panel, side) -> panel.energy());
+
+        event.registerBlockEntity(
+                Capabilities.EnergyStorage.BLOCK,
                 RedPlanetBlockEntities.FABRICATOR.get(),
                 (fabricator, side) -> fabricator.energy());
 

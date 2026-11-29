@@ -72,7 +72,7 @@ final class FabricatingCategory implements IRecipeCategory<RecipeHolder<Fabricat
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, RecipeHolder<FabricatingRecipe> holder, IFocusGroup focuses) {
         int time = holder.value().time();
-        builder.addAnimatedRecipeArrow(time).setPosition(46, 10);
+        builder.addAnimatedRecipeArrowWidget(time).setPosition(46, 10);
         String seconds = String.format("%.1f", time / 20.0);
         builder.addText(Component.translatable("jei.redplanet.fabricating.time",
                         seconds, time * Tuning.FABRICATOR_COST_PER_TICK), WIDTH - 40, 10)

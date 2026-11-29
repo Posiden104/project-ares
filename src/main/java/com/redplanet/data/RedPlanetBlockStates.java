@@ -119,6 +119,24 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 RedPlanetBlocks.FABRICATOR.get(),
                 state -> state.getValue(FabricatorBlock.ACTIVE) ? fabricatorOn : fabricatorOff);
         itemFromBlockModel(RedPlanetBlocks.FABRICATOR.get());
+
+        // A 4-pixel slab of cells on a casing: the same model whether or not it is generating.
+        ModelFile solar = models().getBuilder("solar_panel")
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("particle", modBlock("solar_panel_top"))
+                .texture("top", modBlock("solar_panel_top"))
+                .texture("side", modBlock("solar_panel_side"))
+                .texture("bottom", modBlock("supply_locker_top"))
+                .element().from(0, 0, 0).to(16, 4, 16)
+                .face(Direction.UP).texture("#top").end()
+                .face(Direction.DOWN).texture("#bottom").cullface(Direction.DOWN).end()
+                .face(Direction.NORTH).texture("#side").uvs(0, 12, 16, 16).cullface(Direction.NORTH).end()
+                .face(Direction.SOUTH).texture("#side").uvs(0, 12, 16, 16).cullface(Direction.SOUTH).end()
+                .face(Direction.EAST).texture("#side").uvs(0, 12, 16, 16).cullface(Direction.EAST).end()
+                .face(Direction.WEST).texture("#side").uvs(0, 12, 16, 16).cullface(Direction.WEST).end()
+                .end();
+        simpleBlock(RedPlanetBlocks.SOLAR_PANEL.get(), solar);
+        itemFromBlockModel(RedPlanetBlocks.SOLAR_PANEL.get());
         // A pane's in-world model is posts and arms, so its item is a flat icon cut from the block
         // texture — the same trick vanilla uses for glass panes and iron bars.
         itemModels()
@@ -154,7 +172,7 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         simpleBlockWithItem(block.get(), cubeAll(block.get()));
     }
 
-    private void seeThroughCube(DeferredBlock<Block> block, String renderType) {
+    private void seeThroughCube(DeferredBlock<? extends Block> block, String renderType) {
         ModelFile model = models()
                 .cubeAll(name(block.get()), blockTexture(block.get()))
                 .renderType(renderType);

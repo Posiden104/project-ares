@@ -43,6 +43,7 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropSelf(RedPlanetBlocks.RTG.get());
         dropSelf(RedPlanetBlocks.OXYGEN_GENERATOR.get());
         dropSelf(RedPlanetBlocks.FABRICATOR.get());
+        dropSelf(RedPlanetBlocks.SOLAR_PANEL.get());
         // A bed is two blocks and one item: only the head half drops, or you would get two back.
         add(RedPlanetBlocks.CRYO_BUNK.get(),
                 block -> createSinglePropConditionTable(block, BedBlock.PART, BedPart.HEAD));

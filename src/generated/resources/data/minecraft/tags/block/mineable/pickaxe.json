@@ -21,6 +21,7 @@
     "redplanet:supply_locker",
     "redplanet:rtg",
     "redplanet:oxygen_generator",
-    "redplanet:fabricator"
+    "redplanet:fabricator",
+    "redplanet:solar_panel"
   ]
 }

@@ -86,6 +86,20 @@ public final class Tuning {
     /** The most a fabricator accepts from outside per tick. */
     public static final int FABRICATOR_MAX_INPUT = 100;
 
+    /**
+     * A basic solar panel's output at full sun, per tick. Cheap to make and weak on its own: a couple
+     * of them beside the RTG are what lets the oxygen generator and the fabricator run together in
+     * daylight. Output scales down as the sun sets and is nothing at night or under a roof (M4 adds
+     * dust storms on top).
+     */
+    public static final int SOLAR_PEAK_PER_TICK = 8;
+
+    /** A solar panel's own buffer — enough to smooth a cloud, not to carry the night. */
+    public static final int SOLAR_BUFFER = 1000;
+
+    /** The most a solar panel pushes into each neighbour per tick. */
+    public static final int SOLAR_PUSH_PER_TICK = 100;
+
     // --- Habitat sealing ---
 
     /**

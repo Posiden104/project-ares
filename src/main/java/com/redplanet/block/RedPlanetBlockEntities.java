@@ -3,6 +3,7 @@ package com.redplanet.block;
 import com.redplanet.RedPlanet;
 import com.redplanet.machine.OxygenGeneratorBlockEntity;
 import com.redplanet.machine.RtgBlockEntity;
+import com.redplanet.machine.SolarPanelBlockEntity;
 import com.redplanet.machine.fabricator.FabricatorBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -36,6 +37,10 @@ public final class RedPlanetBlockEntities {
     public static final Supplier<BlockEntityType<FabricatorBlockEntity>> FABRICATOR = BLOCK_ENTITY_TYPES.register(
             "fabricator",
             () -> BlockEntityType.Builder.of(FabricatorBlockEntity::new, RedPlanetBlocks.FABRICATOR.get()).build(null));
+
+    public static final Supplier<BlockEntityType<SolarPanelBlockEntity>> SOLAR_PANEL = BLOCK_ENTITY_TYPES.register(
+            "solar_panel",
+            () -> BlockEntityType.Builder.of(SolarPanelBlockEntity::new, RedPlanetBlocks.SOLAR_PANEL.get()).build(null));
 
     public static void register(IEventBus modBus) {
         BLOCK_ENTITY_TYPES.register(modBus);

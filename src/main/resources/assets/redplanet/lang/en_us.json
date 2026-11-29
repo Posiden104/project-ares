@@ -50,5 +50,9 @@
   "message.redplanet.oxygen_generator.off": "Oxygen generator off — power is banking",
   "config.jade.plugin_redplanet.fabricator": "Fabricator status",
   "jei.redplanet.fabricating": "Fabricating",
-  "jei.redplanet.fabricating.time": "%s s, %s FE"
+  "jei.redplanet.fabricating.time": "%s s, %s FE",
+  "block.redplanet.solar_panel": "Basic Solar Panel",
+  "tooltip.redplanet.solar_panel.generating": "In sunlight — up to %s FE/t at midday",
+  "tooltip.redplanet.solar_panel.dark": "Not generating — needs open sky in daylight",
+  "config.jade.plugin_redplanet.solar_panel": "Solar panel status"
 }

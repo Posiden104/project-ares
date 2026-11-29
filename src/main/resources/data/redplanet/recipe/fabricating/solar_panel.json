@@ -1,0 +1,16 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "minecraft:glass",
+      "count": 2
+    },
+    {
+      "tag": "c:ingots/iron"
+    }
+  ],
+  "result": {
+    "id": "redplanet:solar_panel"
+  },
+  "time": 80
+}

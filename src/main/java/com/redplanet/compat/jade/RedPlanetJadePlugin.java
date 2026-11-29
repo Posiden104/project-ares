@@ -4,6 +4,7 @@ import com.redplanet.RedPlanet;
 import com.redplanet.compat.MachineTooltips;
 import com.redplanet.machine.OxygenGeneratorBlock;
 import com.redplanet.machine.RtgBlock;
+import com.redplanet.machine.SolarPanelBlock;
 import com.redplanet.machine.fabricator.FabricatorBlock;
 import net.minecraft.resources.ResourceLocation;
 import snownee.jade.api.BlockAccessor;
@@ -32,6 +33,23 @@ public class RedPlanetJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(OxygenGeneratorProvider.INSTANCE, OxygenGeneratorBlock.class);
         registration.registerBlockComponent(RtgProvider.INSTANCE, RtgBlock.class);
         registration.registerBlockComponent(FabricatorProvider.INSTANCE, FabricatorBlock.class);
+        registration.registerBlockComponent(SolarPanelProvider.INSTANCE, SolarPanelBlock.class);
+    }
+
+    private enum SolarPanelProvider implements IBlockComponentProvider {
+        INSTANCE;
+
+        private static final ResourceLocation UID = RedPlanet.id("solar_panel");
+
+        @Override
+        public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            MachineTooltips.solarPanel(accessor.getBlockState()).forEach(tooltip::add);
+        }
+
+        @Override
+        public ResourceLocation getUid() {
+            return UID;
+        }
     }
 
     private enum FabricatorProvider implements IBlockComponentProvider {

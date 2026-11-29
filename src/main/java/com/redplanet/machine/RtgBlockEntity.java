@@ -2,23 +2,21 @@ package com.redplanet.machine;
 
 import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlockEntities;
+import com.redplanet.power.EnergyPush;
 import com.redplanet.power.MachineEnergy;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 /**
  * The RTG's buffer and its push to neighbours.
  *
- * <p>It pushes rather than waiting to be pulled, so a plain oxygen generator placed against it just
- * works. Anything next to it that exposes NeoForge's energy capability counts as a neighbour —
- * Red Planet machines, and equally another mod's cable or battery.
+ * <p>It pushes rather than waiting to be pulled ({@link EnergyPush}), so a plain oxygen generator
+ * placed against it just works.
  */
 public class RtgBlockEntity extends BlockEntity {
     /** Takes nothing in; lets anything pull out, so another mod's cable can draw from it too. */
@@ -36,19 +34,7 @@ public class RtgBlockEntity extends BlockEntity {
     public static void serverTick(Level level, BlockPos pos, BlockState state, RtgBlockEntity rtg) {
         rtg.energy.generate(Tuning.RTG_OUTPUT_PER_TICK);
 
-        for (Direction side : Direction.values()) {
-            if (rtg.energy.getEnergyStored() <= 0) {
-                return;
-            }
-            IEnergyStorage target =
-                    level.getCapability(Capabilities.EnergyStorage.BLOCK, pos.relative(side), side.getOpposite());
-            if (target == null || !target.canReceive()) {
-                continue;
-            }
-            int offer = Math.min(rtg.energy.getEnergyStored(), Tuning.RTG_PUSH_PER_TICK);
-            int accepted = target.receiveEnergy(offer, false);
-            rtg.energy.consume(accepted);
-        }
+        EnergyPush.toNeighbours(level, pos, rtg.energy, Tuning.RTG_PUSH_PER_TICK);
     }
 
     @Override

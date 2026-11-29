@@ -3,6 +3,7 @@ package com.redplanet.block;
 import com.redplanet.RedPlanet;
 import com.redplanet.machine.OxygenGeneratorBlock;
 import com.redplanet.machine.RtgBlock;
+import com.redplanet.machine.SolarPanelBlock;
 import com.redplanet.machine.fabricator.FabricatorBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
@@ -14,6 +15,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -93,9 +95,11 @@ public final class RedPlanetBlocks {
                     .sound(SoundType.NETHERITE_BLOCK));
 
     /** Spiderwebbed glass. Breaks easily, and lets the atmosphere straight out. */
-    public static final DeferredBlock<Block> CRACKED_VIEWPORT = registerBlock(
+    public static final DeferredBlock<TransparentBlock> CRACKED_VIEWPORT = registerBlock(
             "cracked_viewport",
-            Block::new,
+            // Glass's own class: it skips the face between two viewports, so a wall of them reads
+            // as one pane rather than showing every internal face through the translucency.
+            TransparentBlock::new,
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.NONE)
                     .strength(0.5F, 0.5F)
@@ -159,6 +163,17 @@ public final class RedPlanetBlocks {
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.METAL)
                     .lightLevel(state -> state.getValue(OxygenGeneratorBlock.ACTIVE) ? 7 : 0));
+
+    /** A little power in daylight under open sky. Thin, so it sits on a roof or the ground. */
+    public static final DeferredBlock<SolarPanelBlock> SOLAR_PANEL = registerBlock(
+            "solar_panel",
+            SolarPanelBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLUE)
+                    .strength(1.5F, 3.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion());
 
     /** Smelts, presses and assembles on FE: the crafting table and furnace of a world with no wood. */
     public static final DeferredBlock<FabricatorBlock> FABRICATOR = registerBlock(

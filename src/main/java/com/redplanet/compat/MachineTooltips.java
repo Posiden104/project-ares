@@ -2,6 +2,7 @@ package com.redplanet.compat;
 
 import com.redplanet.Tuning;
 import com.redplanet.machine.OxygenGeneratorBlock;
+import com.redplanet.machine.SolarPanelBlock;
 import com.redplanet.machine.fabricator.FabricatorBlock;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -47,6 +48,14 @@ public final class MachineTooltips {
         return List.of(Component.translatable(
                         "tooltip.redplanet.fabricator.idle", Tuning.FABRICATOR_COST_PER_TICK)
                 .withStyle(ChatFormatting.GRAY));
+    }
+
+    public static List<Component> solarPanel(BlockState state) {
+        if (state.getValue(SolarPanelBlock.GENERATING)) {
+            return List.of(Component.translatable("tooltip.redplanet.solar_panel.generating", Tuning.SOLAR_PEAK_PER_TICK)
+                    .withStyle(ChatFormatting.YELLOW));
+        }
+        return List.of(Component.translatable("tooltip.redplanet.solar_panel.dark").withStyle(ChatFormatting.GRAY));
     }
 
     public static List<Component> rtg() {

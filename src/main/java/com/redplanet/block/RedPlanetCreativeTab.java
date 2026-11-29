@@ -38,6 +38,7 @@ public final class RedPlanetCreativeTab {
             RedPlanetBlocks.SUPPLY_LOCKER,
             RedPlanetBlocks.OXYGEN_GENERATOR,
             RedPlanetBlocks.FABRICATOR,
+            RedPlanetBlocks.SOLAR_PANEL,
             RedPlanetBlocks.RTG,
             RedPlanetBlocks.REGOLITH,
             RedPlanetBlocks.RUST_STONE,

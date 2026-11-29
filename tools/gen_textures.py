@@ -584,6 +584,42 @@ def fabricator_top(rng: random.Random) -> Image.Image:
     return img
 
 
+SOLAR_CELL = (34, 58, 112, 255)
+SOLAR_CELL_LIGHT = (70, 110, 180, 255)
+SOLAR_GRID = (150, 160, 170, 255)
+
+
+def solar_panel_top(rng: random.Random) -> Image.Image:
+    """Four cells in a silver frame, with a highlight so it reads as glass over silicon."""
+    img = new_image(SOLAR_GRID)
+    for y in range(SIZE):
+        for x in range(SIZE):
+            on_grid = x in (0, 7, 8, 15) or y in (0, 7, 8, 15)
+            if not on_grid:
+                img.putpixel((x, y), SOLAR_CELL)
+    # Bus lines across each cell.
+    for y in (3, 4, 11, 12):
+        for x in range(1, SIZE - 1):
+            if x not in (7, 8):
+                img.putpixel((x, y), (48, 76, 132, 255) if y in (4, 12) else SOLAR_CELL)
+    # Sky reflection: a short diagonal glint per cell.
+    for ox, oy in ((1, 1), (9, 1), (1, 9), (9, 9)):
+        for i in range(3):
+            img.putpixel((ox + i + 1, oy + 3 - i), SOLAR_CELL_LIGHT)
+    noise(img, rng, [SOLAR_CELL], 0.02)
+    return img
+
+
+def solar_panel_side(rng: random.Random) -> Image.Image:
+    """The panel's rim; only the bottom four rows are used."""
+    img = supply_locker_top(rng)
+    for x in range(SIZE):
+        img.putpixel((x, 12), SOLAR_GRID)
+        img.putpixel((x, 13), SOLAR_CELL)
+        img.putpixel((x, 15), HULL_DARK)
+    return img
+
+
 def _ore(rng: random.Random, body, shade, light, centres) -> Image.Image:
     """Rust stone with rounded mineral nodules set into it, like vanilla's ores.
 
@@ -748,6 +784,8 @@ TEXTURES = {
     "fabricator_front": (fabricator_front, "fabricator"),
     "fabricator_front_on": (fabricator_front_on, "fabricator"),
     "fabricator_top": (fabricator_top, "fabricator"),
+    "solar_panel_top": (solar_panel_top, "solar_panel"),
+    "solar_panel_side": (solar_panel_side, "solar_panel"),
     "hematite_ore": (hematite_ore, "hematite_ore"),
     "ilmenite_ore": (ilmenite_ore, "ilmenite_ore"),
     "permafrost": (permafrost, "permafrost"),
