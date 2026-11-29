@@ -1,0 +1,41 @@
+package com.redplanet.data;
+
+import com.redplanet.RedPlanet;
+import com.redplanet.RedPlanetTags;
+import com.redplanet.item.RedPlanetItems;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.PackOutput;
+import net.minecraft.data.tags.ItemTagsProvider;
+import net.minecraft.data.tags.TagsProvider;
+import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+
+import java.util.concurrent.CompletableFuture;
+
+/**
+ * Item tags. Ore items get their tags by copying the block tags, so an ore block and its item can
+ * never disagree about what they are.
+ */
+public class RedPlanetItemTags extends ItemTagsProvider {
+
+    public RedPlanetItemTags(
+            PackOutput output,
+            CompletableFuture<HolderLookup.Provider> lookupProvider,
+            CompletableFuture<TagsProvider.TagLookup<Block>> blockTags,
+            ExistingFileHelper existingFileHelper) {
+        super(output, lookupProvider, blockTags, RedPlanet.MOD_ID, existingFileHelper);
+    }
+
+    @Override
+    protected void addTags(HolderLookup.Provider provider) {
+        copy(Tags.Blocks.ORES, Tags.Items.ORES);
+        copy(Tags.Blocks.ORES_IRON, Tags.Items.ORES_IRON);
+        copy(RedPlanetTags.ORES_TITANIUM_BLOCK, RedPlanetTags.ORES_TITANIUM);
+
+        tag(RedPlanetTags.RAW_TITANIUM).add(RedPlanetItems.RAW_TITANIUM.get());
+        tag(Tags.Items.RAW_MATERIALS).addTag(RedPlanetTags.RAW_TITANIUM);
+        tag(RedPlanetTags.INGOTS_TITANIUM).add(RedPlanetItems.TITANIUM_INGOT.get());
+        tag(Tags.Items.INGOTS).addTag(RedPlanetTags.INGOTS_TITANIUM);
+    }
+}

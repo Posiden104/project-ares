@@ -525,6 +525,93 @@ def oxygen_generator_top(rng: random.Random) -> Image.Image:
     return supply_locker_top(rng)
 
 
+def _ore(rng: random.Random, body, shade, light, centres) -> Image.Image:
+    """Rust stone with rounded mineral nodules set into it, like vanilla's ores.
+
+    Nodules sit at fixed, spread-out centres rather than random ones: random placement let them
+    overlap or crowd an edge, and a block that shows only a couple of pixels of ore does not read as
+    ore at all.
+    """
+    img = rust_stone(random.Random("redplanet:rust_stone"))
+    for cx, cy in centres:
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                corner = dx != 0 and dy != 0
+                if corner and rng.random() < 0.6:
+                    continue
+                img.putpixel((cx + dx, cy + dy), shade if dy == 1 or dx == 1 else body)
+        img.putpixel((cx - 1 if rng.random() < 0.5 else cx, cy - 1), light)
+    return img
+
+
+ORE_CENTRES = ((3, 3), (11, 2), (7, 7), (2, 11), (12, 11), (8, 13))
+
+
+def hematite_ore(rng: random.Random) -> Image.Image:
+    """Hematite as it really looks: steel-grey nodules with a red streak — distinct from the red rock."""
+    return _ore(rng, (92, 80, 84, 255), (58, 48, 52, 255), (214, 74, 52, 255), ORE_CENTRES)
+
+
+def ilmenite_ore(rng: random.Random) -> Image.Image:
+    """Titanium ore: near-black nodules with silver glints, so it reads as the rarer, harder metal."""
+    return _ore(rng, (34, 34, 40, 255), (20, 20, 24, 255), (205, 208, 222, 255), ORE_CENTRES[1:5] + ((5, 12),))
+
+
+def permafrost(rng: random.Random) -> Image.Image:
+    """Ice veins through the rock: pale blue seams, so water is easy to spot underground."""
+    img = rust_stone(random.Random("redplanet:rust_stone"))
+    for _ in range(3):
+        x, y = rng.randrange(SIZE), rng.randrange(SIZE)
+        for _ in range(rng.randint(8, 14)):
+            img.putpixel((x % SIZE, y % SIZE), (180, 215, 235, 255))
+            if rng.random() < 0.3:
+                img.putpixel(((x + 1) % SIZE, y % SIZE), (235, 245, 250, 255))
+            x += rng.choice((-1, 0, 1))
+            y += rng.choice((0, 1))
+    return img
+
+
+def raw_titanium(rng: random.Random) -> Image.Image:
+    """A lump of raw ore, shaped like vanilla's raw metals so it reads as the same kind of item."""
+    img = new_image()
+    for y in range(SIZE):
+        for x in range(SIZE):
+            dx, dy = (x - 7.5) / 6.0, (y - 8.5) / 5.0
+            if dx * dx + dy * dy + rng.uniform(-0.15, 0.15) <= 1.0:
+                img.putpixel((x, y), (118, 120, 128, 255))
+    for y in range(SIZE):
+        for x in range(SIZE):
+            if img.getpixel((x, y))[3] == 0:
+                continue
+            roll = rng.random()
+            if roll < 0.2:
+                img.putpixel((x, y), (70, 72, 80, 255))
+            elif roll < 0.3:
+                img.putpixel((x, y), (176, 180, 190, 255))
+    return img
+
+
+def titanium_ingot(rng: random.Random) -> Image.Image:
+    """A bar in vanilla's ingot shape, cool silver-blue so it is not mistaken for iron."""
+    img = new_image()
+    body = (168, 176, 190, 255)
+    top = (214, 222, 232, 255)
+    shade = (110, 118, 132, 255)
+    for y in range(6, 12):
+        inset = (11 - y) // 2
+        for x in range(2 + inset, 14 - inset):
+            img.putpixel((x, y), body)
+    for x in range(5, 11):
+        img.putpixel((x, 6), top)
+        img.putpixel((x, 7), top)
+    for x in range(2, 14):
+        img.putpixel((x, 11), shade)
+    for y in range(6, 12):
+        inset = (11 - y) // 2
+        img.putpixel((13 - inset, y), shade)
+    return img
+
+
 def scorched_regolith(rng: random.Random) -> Image.Image:
     """Burnt ground around the crash: granular, no structure, reads as loose."""
     img = new_image(REGOLITH)
@@ -598,6 +685,9 @@ TEXTURES = {
     "oxygen_generator_front": (oxygen_generator_front, "oxygen_generator"),
     "oxygen_generator_front_on": (oxygen_generator_front_on, "oxygen_generator"),
     "oxygen_generator_top": (oxygen_generator_top, "oxygen_generator"),
+    "hematite_ore": (hematite_ore, "hematite_ore"),
+    "ilmenite_ore": (ilmenite_ore, "ilmenite_ore"),
+    "permafrost": (permafrost, "permafrost"),
     "regolith": (regolith, "regolith"),
     "rust_stone": (rust_stone, "rust_stone"),
     "rust_cobblestone": (rust_cobblestone, "rust_cobblestone"),
@@ -608,14 +698,29 @@ TEXTURES.update(connected_tiles("reinforced_bulkhead", reinforced_bulkhead))
 TEXTURES.update(connected_tiles("cracked_viewport", cracked_viewport))
 
 
+ITEM_OUT_DIR = OUT_DIR.parent / "item"
+
+# Item textures (not blocks), written to textures/item.
+ITEM_TEXTURES = {
+    "raw_titanium": raw_titanium,
+    "titanium_ingot": titanium_ingot,
+}
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for name, (draw, seed_key) in TEXTURES.items():
         rng = random.Random(f"redplanet:{seed_key}")
         path = OUT_DIR / f"{name}.png"
         draw(rng).save(path, optimize=True)
-        print(f"wrote {path.name}")
-    print(f"\n{len(TEXTURES)} textures -> {OUT_DIR}")
+        print(f"wrote block/{path.name}")
+
+    ITEM_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    for name, draw in ITEM_TEXTURES.items():
+        path = ITEM_OUT_DIR / f"{name}.png"
+        draw(random.Random(f"redplanet:item:{name}")).save(path, optimize=True)
+        print(f"wrote item/{path.name}")
+    print(f"\n{len(TEXTURES)} block + {len(ITEM_TEXTURES)} item textures")
 
 
 if __name__ == "__main__":

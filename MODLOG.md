@@ -692,6 +692,47 @@ That test world had its breaches patched, so it was moved to `run/world-crashsit
 **Not verified by hand:** waking at night in the cabin, the buttons opening the door, sleeping in a
 bunk. All vanilla behaviour, but worth a playthrough.
 
-**Next step:** an owner playthrough of the opening, then the rest of M2 (the spec's emergency oxygen
-tank and damaged airlock door are candidates) or M3 (bio dome, fabricator, ores — and recipes for
-the generator and RTG, which today only come from the locker).
+### 2026-11-29 — M3 decisions, ores, and a real-session bug in the crash site
+
+**M3 owner decisions.** Power: the fabricator draws a little *more* than the oxygen generator, so
+the first craft means switching the generator off to bank power in the RTG's or fabricator's buffer;
+cheap basic solar panels come forward from M4 so that phase is short (M4 keeps storms and night
+penalties). Wood: grow trees in the bio dome from a sapling in the kit.
+
+M3 slices: (1) ores and titanium, (2) generator on/off + fabricator with GUI, recipe type and JEI,
+(3) basic solar panel, (4) bio dome.
+
+**Slice 1 — ores.** `hematite_ore` (drops vanilla raw iron; `c:ores/iron`), `ilmenite_ore` (drops
+`raw_titanium`; `c:ores/titanium`; iron tool), `permafrost` (drops ice — water, since ice melts on
+breaking anywhere not ultrawarm). Items `raw_titanium`, `titanium_ingot` (new `item/RedPlanetItems`)
+with `c:raw_materials/titanium` and `c:ingots/titanium` — the shared namespace, so other mods'
+titanium recipes and ore processing accept ours. Item tags copy block tags (`RedPlanetItemTags`).
+Vanilla smelting/blasting recipes for raw titanium. Worldgen: configured + placed `minecraft:ore`
+features targeting rust stone; the biome's `features` list now has the three in step 6
+(underground ores). Ore textures redrawn once: dark red on red rock was invisible; hematite is now
+steel-grey nodules with a red streak (how real hematite looks), ilmenite black with silver.
+
+Measured over four freshly generated chunks: hematite 284, ilmenite 58, permafrost 328.
+
+**Gotcha 22 — a player can be "arrived" in a world with no wreck.** Found in the owner's own
+`run/world`: a dedicated session where they joined, the wreck was built, they disconnected after
+~4.5 minutes, and the server process was then killed (closing the terminal — the Gradle window does
+not take console input, so `stop` could not be typed). The log just ends: no "Stopping the server",
+and it never reached the first 5-minute autosave. **Player data is written at logout; the world is
+not.** So the player came back flagged as arrived, onto terrain where the wreck never reached disk,
+with no locker and nothing that would ever build one. Fixed twice over:
+
+- `CrashSite.build` now calls `level.save(null, false, false)` straight away. Verified: the
+  `redplanet_crash_site.dat` record is on disk before any stop.
+- `StartingWorld` marks each player on login and, on their first tick, if they have arrived but the
+  world has no wreck, rebuilds it, gives them a locker and moves them into the cabin. Verified on a
+  **copy** of the owner's broken world: "Dev had arrived but this world has no wreck ... Rebuilt it",
+  Dev in the cabin, cabin breached, locker present. The owner's own `run/world` was not touched and
+  will heal itself on their next login.
+
+Lesson for dev sessions: stop the server with `./tools/console.ps1` → `stop`, not by closing it.
+
+**Not verified yet:** the ore textures in game; mining them and the drops; Fortune. Next slice will
+exercise the drops through the fabricator anyway.
+
+**Next step:** slice 2 — the oxygen generator's on/off switch, then the fabricator.

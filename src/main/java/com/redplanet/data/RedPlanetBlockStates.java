@@ -3,6 +3,7 @@ package com.redplanet.data;
 import com.redplanet.RedPlanet;
 import com.redplanet.block.CryoBunkBlock;
 import com.redplanet.block.RedPlanetBlocks;
+import com.redplanet.item.RedPlanetItems;
 import com.redplanet.machine.OxygenGeneratorBlock;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.properties.BedPart;
@@ -52,6 +53,11 @@ public class RedPlanetBlockStates extends BlockStateProvider {
 
         solidCube(RedPlanetBlocks.REINFORCED_BULKHEAD);
         solidCube(RedPlanetBlocks.REGOLITH);
+        solidCube(RedPlanetBlocks.HEMATITE_ORE);
+        solidCube(RedPlanetBlocks.ILMENITE_ORE);
+        solidCube(RedPlanetBlocks.PERMAFROST);
+        itemModels().basicItem(RedPlanetItems.RAW_TITANIUM.get());
+        itemModels().basicItem(RedPlanetItems.TITANIUM_INGOT.get());
         solidCube(RedPlanetBlocks.RUST_STONE);
         solidCube(RedPlanetBlocks.RUST_COBBLESTONE);
         solidCube(RedPlanetBlocks.SCORCHED_REGOLITH);

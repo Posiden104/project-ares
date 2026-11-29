@@ -5,6 +5,10 @@ import com.redplanet.RedPlanetDimensions;
 import com.redplanet.oxygen.RedPlanetAttachments;
 import com.redplanet.worldgen.CrashSite;
 import com.redplanet.worldgen.CrashSiteData;
+
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -41,6 +45,9 @@ public final class StartingWorld {
             return;
         }
         if (player.getData(RedPlanetAttachments.ARRIVED)) {
+            if (NEEDS_SITE_CHECK.remove(player.getUUID())) {
+                healMissingWreck(player);
+            }
             return;
         }
 
@@ -69,6 +76,55 @@ public final class StartingWorld {
         BlockPos landing = CrashSite.landing(site);
         place(player, target, landing);
         RedPlanet.LOGGER.info("{} wakes in the wreck at {}", player.getGameProfile().getName(), landing);
+    }
+
+    /**
+     * Players who have logged in since the server started and are still to be checked against the
+     * world: once each, on their first tick. Not saved — it only ever matters for this session.
+     */
+    private static final Set<UUID> NEEDS_SITE_CHECK = ConcurrentHashMap.newKeySet();
+
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            NEEDS_SITE_CHECK.add(player.getUUID());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        NEEDS_SITE_CHECK.remove(event.getEntity().getUUID());
+    }
+
+    /**
+     * Repairs a player who is recorded as having arrived in a world that has no wreck.
+     *
+     * <p>That combination happens when the server dies between a player's arrival and the next world
+     * save: the player's data is written as soon as they log out, but the world is not. They come back
+     * remembered as arrived, onto terrain where their wreck never existed, with no locker and nothing
+     * that would ever build one. Seen in a real session (MODLOG gotcha 22).
+     *
+     * <p>{@link CrashSite#build} now saves the level immediately, which closes most of that window;
+     * this covers the rest, and repairs worlds that already lost their wreck.
+     */
+    private static void healMissingWreck(ServerPlayer player) {
+        ServerLevel target = player.server.getLevel(RedPlanetDimensions.RED_PLANET);
+        if (target == null) {
+            return;
+        }
+        CrashSiteData site = CrashSiteData.get(target);
+        if (site.isBuilt()) {
+            return;
+        }
+        CrashSite.build(target, 0, 0, site);
+        CrashSite.placeLocker(target, site);
+        BlockPos landing = CrashSite.landing(site);
+        // Rebuilt around wherever they were standing — possibly inside what is now a wall — so they
+        // are moved into the cabin rather than left where the hull just appeared.
+        place(player, target, landing);
+        RedPlanet.LOGGER.warn(
+                "{} had arrived but this world has no wreck (lost to an unsaved shutdown?). Rebuilt it at {}.",
+                player.getGameProfile().getName(), site.origin());
     }
 
     /** Where someone who has arrived belongs: the wreck if there is one, otherwise open ground. */

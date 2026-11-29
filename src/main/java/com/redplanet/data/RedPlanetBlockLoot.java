@@ -3,7 +3,9 @@ package com.redplanet.data;
 import com.redplanet.block.RedPlanetBlocks;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.loot.BlockLootSubProvider;
+import com.redplanet.item.RedPlanetItems;
 import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.Block;
@@ -32,6 +34,10 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropSelf(RedPlanetBlocks.REINFORCED_BULKHEAD.get());
         dropSelf(RedPlanetBlocks.SCORCHED_REGOLITH.get());
         dropSelf(RedPlanetBlocks.REGOLITH.get());
+        // Ores drop their raw material, with Fortune, and themselves with Silk Touch — like vanilla's.
+        add(RedPlanetBlocks.HEMATITE_ORE.get(), block -> createOreDrop(block, Items.RAW_IRON));
+        add(RedPlanetBlocks.ILMENITE_ORE.get(), block -> createOreDrop(block, RedPlanetItems.RAW_TITANIUM.get()));
+        add(RedPlanetBlocks.PERMAFROST.get(), block -> createSingleItemTableWithSilkTouch(block, Items.ICE));
         // Contents are spilled by the block itself when broken; the table only drops the locker.
         dropSelf(RedPlanetBlocks.SUPPLY_LOCKER.get());
         dropSelf(RedPlanetBlocks.RTG.get());

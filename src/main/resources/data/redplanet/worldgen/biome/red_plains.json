@@ -20,5 +20,17 @@
   },
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "redplanet:hematite_ore",
+      "redplanet:ilmenite_ore",
+      "redplanet:permafrost"
+    ]
+  ]
 }

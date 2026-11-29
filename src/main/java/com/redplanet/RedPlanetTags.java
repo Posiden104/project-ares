@@ -1,7 +1,9 @@
 package com.redplanet;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
 /** Tags this mod defines. */
@@ -29,7 +31,22 @@ public final class RedPlanetTags {
     /** Everything that is part of the ship, for structure-wide checks and the future salvage tool. */
     public static final TagKey<Block> SHIP_HULL = tag("ship_hull");
 
+    // --- Shared "c" tags for titanium ---
+    //
+    // NeoForge's Tags class covers vanilla materials but not titanium. These use the same "c"
+    // namespace every NeoForge mod reads, so another mod that smelts, grinds or crafts with titanium
+    // accepts ours without either side knowing the other.
+
+    public static final TagKey<Block> ORES_TITANIUM_BLOCK = TagKey.create(Registries.BLOCK, common("ores/titanium"));
+    public static final TagKey<Item> ORES_TITANIUM = TagKey.create(Registries.ITEM, common("ores/titanium"));
+    public static final TagKey<Item> RAW_TITANIUM = TagKey.create(Registries.ITEM, common("raw_materials/titanium"));
+    public static final TagKey<Item> INGOTS_TITANIUM = TagKey.create(Registries.ITEM, common("ingots/titanium"));
+
     private static TagKey<Block> tag(String path) {
         return TagKey.create(Registries.BLOCK, RedPlanet.id(path));
+    }
+
+    private static ResourceLocation common(String path) {
+        return ResourceLocation.fromNamespaceAndPath("c", path);
     }
 }

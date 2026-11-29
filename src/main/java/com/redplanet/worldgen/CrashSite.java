@@ -99,6 +99,13 @@ public final class CrashSite {
         cabin(level, origin);
 
         data.markBuilt(origin);
+
+        // Save now rather than waiting for the five-minute autosave. A player's own data is written
+        // the moment they log out, but the world is not: if the server dies before the next autosave,
+        // the player is remembered as having arrived while the wreck and this record never reached
+        // disk. Seen in a real session (MODLOG gotcha 22). A single level save is cheap next to that.
+        level.save(null, false, false);
+
         RedPlanet.LOGGER.info("Crash site built at {}", origin);
         return origin;
     }

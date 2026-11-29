@@ -20,6 +20,12 @@
   "block.redplanet.supply_locker": "Supply Locker",
   "container.redplanet.supply_locker": "Supply Locker",
 
+  "block.redplanet.hematite_ore": "Hematite Ore",
+  "block.redplanet.ilmenite_ore": "Ilmenite Ore",
+  "block.redplanet.permafrost": "Permafrost",
+  "item.redplanet.raw_titanium": "Raw Titanium",
+  "item.redplanet.titanium_ingot": "Titanium Ingot",
+
   "block.redplanet.regolith": "Regolith",
   "block.redplanet.rust_stone": "Rust Stone",
   "block.redplanet.rust_cobblestone": "Rust Cobblestone",

@@ -1,10 +1,12 @@
 package com.redplanet.block;
 
 import com.redplanet.RedPlanet;
+import com.redplanet.item.RedPlanetItems;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -18,8 +20,8 @@ public final class RedPlanetCreativeTab {
     public static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, RedPlanet.MOD_ID);
 
-    /** Listed in build order: intact hull, then wreckage, then ground. */
-    private static final List<Supplier<? extends net.minecraft.world.level.block.Block>> CONTENTS = List.of(
+    /** Listed in play order: the wreck, then machines, then the ground and what is in it. */
+    private static final List<Supplier<? extends ItemLike>> CONTENTS = List.of(
             RedPlanetBlocks.HULL_PLATING,
             RedPlanetBlocks.HULL_PLATING_STAIRS,
             RedPlanetBlocks.HULL_PLATING_SLAB,
@@ -39,6 +41,11 @@ public final class RedPlanetCreativeTab {
             RedPlanetBlocks.REGOLITH,
             RedPlanetBlocks.RUST_STONE,
             RedPlanetBlocks.RUST_COBBLESTONE,
+            RedPlanetBlocks.HEMATITE_ORE,
+            RedPlanetBlocks.ILMENITE_ORE,
+            RedPlanetBlocks.PERMAFROST,
+            RedPlanetItems.RAW_TITANIUM,
+            RedPlanetItems.TITANIUM_INGOT,
             RedPlanetBlocks.SCORCHED_REGOLITH,
             RedPlanetBlocks.IMPACT_SLAG);
 
@@ -47,7 +54,7 @@ public final class RedPlanetCreativeTab {
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.redplanet"))
                     .icon(() -> new ItemStack(RedPlanetBlocks.HULL_PLATING.get()))
-                    .displayItems((parameters, output) -> CONTENTS.forEach(block -> output.accept(block.get())))
+                    .displayItems((parameters, output) -> CONTENTS.forEach(entry -> output.accept(entry.get())))
                     .build());
 
     public static void register(IEventBus modBus) {

@@ -34,8 +34,11 @@ public final class RedPlanetDataGen {
         generator.addProvider(
                 event.includeClient(), new RedPlanetBlockStates(output, existingFileHelper));
 
-        generator.addProvider(
+        RedPlanetBlockTags blockTags = generator.addProvider(
                 event.includeServer(), new RedPlanetBlockTags(output, lookupProvider, existingFileHelper));
+        generator.addProvider(
+                event.includeServer(),
+                new RedPlanetItemTags(output, lookupProvider, blockTags.contentsGetter(), existingFileHelper));
 
         generator.addProvider(
                 event.includeServer(),

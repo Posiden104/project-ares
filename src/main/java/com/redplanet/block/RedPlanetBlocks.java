@@ -185,6 +185,45 @@ public final class RedPlanetBlocks {
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.STONE));
 
+    // --- Ores ---
+
+    /**
+     * Iron, as the planet has it: hematite, which is what makes the ground red. Drops vanilla raw iron
+     * and is tagged {@code c:ores/iron}, so other mods' ore processing treats it as iron ore.
+     */
+    public static final DeferredBlock<Block> HEMATITE_ORE = registerBlock(
+            "hematite_ore",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_RED)
+                    .strength(3.0F, 3.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.STONE));
+
+    /** Titanium ore. Rarer and deeper than hematite, and needs an iron pickaxe. */
+    public static final DeferredBlock<Block> ILMENITE_ORE = registerBlock(
+            "ilmenite_ore",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(3.0F, 3.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.STONE));
+
+    /**
+     * Ice locked in the rock: where the planet keeps its water. Drops ice, which melts to a water
+     * source when broken in a place that is not too hot — so carrying it into a dome is how a farm gets
+     * watered.
+     */
+    public static final DeferredBlock<Block> PERMAFROST = registerBlock(
+            "permafrost",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.ICE)
+                    .strength(1.0F, 1.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.GLASS));
+
     /** What rust stone breaks into: the first building material that is not salvage. */
     public static final DeferredBlock<Block> RUST_COBBLESTONE = registerBlock(
             "rust_cobblestone",
