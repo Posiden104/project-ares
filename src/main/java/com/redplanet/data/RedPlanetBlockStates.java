@@ -5,6 +5,7 @@ import com.redplanet.block.CryoBunkBlock;
 import com.redplanet.block.RedPlanetBlocks;
 import com.redplanet.item.RedPlanetItems;
 import com.redplanet.machine.OxygenGeneratorBlock;
+import com.redplanet.machine.fabricator.FabricatorBlock;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
@@ -103,6 +104,21 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 RedPlanetBlocks.OXYGEN_GENERATOR.get(),
                 state -> state.getValue(OxygenGeneratorBlock.ACTIVE) ? generatorOn : generatorOff);
         itemFromBlockModel(RedPlanetBlocks.OXYGEN_GENERATOR.get());
+
+        ModelFile fabricatorOff = models().orientable(
+                "fabricator",
+                modBlock("fabricator_side"),
+                modBlock("fabricator_front"),
+                modBlock("fabricator_top"));
+        ModelFile fabricatorOn = models().orientable(
+                "fabricator_on",
+                modBlock("fabricator_side"),
+                modBlock("fabricator_front_on"),
+                modBlock("fabricator_top"));
+        horizontalBlock(
+                RedPlanetBlocks.FABRICATOR.get(),
+                state -> state.getValue(FabricatorBlock.ACTIVE) ? fabricatorOn : fabricatorOff);
+        itemFromBlockModel(RedPlanetBlocks.FABRICATOR.get());
         // A pane's in-world model is posts and arms, so its item is a flat icon cut from the block
         // texture — the same trick vanilla uses for glass panes and iron bars.
         itemModels()

@@ -27,7 +27,9 @@ public class OxygenGeneratorBlockEntity extends BlockEntity {
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, OxygenGeneratorBlockEntity generator) {
-        boolean running = generator.energy.consume(Tuning.OXYGEN_GENERATOR_COST_PER_TICK);
+        // Switched off, it draws nothing at all, so whatever feeds it banks the power instead.
+        boolean running = state.getValue(OxygenGeneratorBlock.ENABLED)
+                && generator.energy.consume(Tuning.OXYGEN_GENERATOR_COST_PER_TICK);
 
         // Only touch the block state when it actually changes. Writing it every tick would resend the
         // block to every nearby client twenty times a second.

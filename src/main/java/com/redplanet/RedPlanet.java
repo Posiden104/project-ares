@@ -4,6 +4,8 @@ import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.block.RedPlanetBlocks;
 import com.redplanet.block.RedPlanetCreativeTab;
 import com.redplanet.item.RedPlanetItems;
+import com.redplanet.machine.RedPlanetMenus;
+import com.redplanet.machine.RedPlanetRecipes;
 import com.redplanet.network.RedPlanetPayloads;
 import com.redplanet.oxygen.RedPlanetAttachments;
 import net.minecraft.resources.ResourceLocation;
@@ -29,6 +31,8 @@ public class RedPlanet {
         RedPlanetBlocks.register(modBus);
         RedPlanetItems.register(modBus);
         RedPlanetBlockEntities.register(modBus);
+        RedPlanetRecipes.register(modBus);
+        RedPlanetMenus.register(modBus);
         RedPlanetCreativeTab.register(modBus);
         modBus.addListener(RedPlanetPayloads::register);
     }

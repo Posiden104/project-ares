@@ -10,6 +10,12 @@
     {
       "rolls": 1,
       "entries": [
+        { "type": "minecraft:item", "name": "redplanet:fabricator" }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
         { "type": "minecraft:item", "name": "redplanet:rtg" }
       ]
     },

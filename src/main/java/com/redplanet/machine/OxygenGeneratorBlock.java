@@ -4,6 +4,11 @@ import com.mojang.serialization.MapCodec;
 import com.redplanet.block.RedPlanetBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -18,13 +23,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Makes a sealed room breathable.
  *
  * <p>A generator touching a sealed room's air pressurises it while it runs: anyone inside refills
- * instead of slowly leaking. It runs while it has power.
+ * instead of slowly leaking. It runs while it is switched on and has power.
  *
  * <p>{@link #ACTIVE} carries "running right now" on the block state, which is what lets the
  * sealed-room flood fill — already reading every wall block it touches — notice a working generator
@@ -34,10 +40,15 @@ public class OxygenGeneratorBlock extends BaseEntityBlock {
     public static final MapCodec<OxygenGeneratorBlock> CODEC = simpleCodec(OxygenGeneratorBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
+    /**
+     * Switched on by the player. Off, it draws nothing and leaves its RTG's power to bank up for
+     * something else — how a survivor with one RTG gets the fabricator through its first craft.
+     */
+    public static final BooleanProperty ENABLED = BooleanProperty.create("enabled");
 
     public OxygenGeneratorBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ACTIVE, false));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ACTIVE, false).setValue(ENABLED, true));
     }
 
     @Override
@@ -47,7 +58,7 @@ public class OxygenGeneratorBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, ACTIVE);
+        builder.add(FACING, ACTIVE, ENABLED);
     }
 
     @Override
@@ -71,6 +82,24 @@ public class OxygenGeneratorBlock extends BaseEntityBlock {
         return level.isClientSide
                 ? null
                 : createTickerHelper(type, RedPlanetBlockEntities.OXYGEN_GENERATOR.get(), OxygenGeneratorBlockEntity::serverTick);
+    }
+
+    /** Empty-handed use flips the switch. */
+    @Override
+    protected InteractionResult useWithoutItem(
+            BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        if (level.isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+        boolean enabled = !state.getValue(ENABLED);
+        // Switching off stops it at once, not on its next tick, so the room's state follows the click.
+        BlockState next = state.setValue(ENABLED, enabled).setValue(ACTIVE, enabled && state.getValue(ACTIVE));
+        level.setBlock(pos, next, Block.UPDATE_ALL);
+        level.playSound(null, pos, enabled ? SoundEvents.LEVER_CLICK : SoundEvents.STONE_BUTTON_CLICK_OFF,
+                SoundSource.BLOCKS, 0.4F, enabled ? 0.7F : 0.5F);
+        player.displayClientMessage(Component.translatable(
+                enabled ? "message.redplanet.oxygen_generator.on" : "message.redplanet.oxygen_generator.off"), true);
+        return InteractionResult.CONSUME;
     }
 
     /** Whether this state is a generator that is currently running. */

@@ -1,54 +1,54 @@
 {
   "itemGroup.redplanet": "Red Planet",
-
   "block.redplanet.hull_plating": "Hull Plating",
   "block.redplanet.hull_plating_stairs": "Hull Plating Stairs",
   "block.redplanet.hull_plating_slab": "Hull Plating Slab",
   "block.redplanet.hull_plating_wall": "Hull Plating Wall",
-
   "block.redplanet.scorched_hull_plating": "Scorched Hull Plating",
   "block.redplanet.scorched_hull_plating_stairs": "Scorched Hull Plating Stairs",
   "block.redplanet.scorched_hull_plating_slab": "Scorched Hull Plating Slab",
   "block.redplanet.scorched_hull_plating_wall": "Scorched Hull Plating Wall",
-
   "block.redplanet.torn_hull_plating": "Torn Hull Plating",
   "block.redplanet.hull_frame": "Hull Frame",
   "block.redplanet.reinforced_bulkhead": "Reinforced Bulkhead",
   "block.redplanet.cracked_viewport": "Cracked Viewport",
-
   "block.redplanet.cryo_bunk": "Cryo Bunk",
   "block.redplanet.supply_locker": "Supply Locker",
   "container.redplanet.supply_locker": "Supply Locker",
-
   "block.redplanet.hematite_ore": "Hematite Ore",
   "block.redplanet.ilmenite_ore": "Ilmenite Ore",
   "block.redplanet.permafrost": "Permafrost",
   "item.redplanet.raw_titanium": "Raw Titanium",
   "item.redplanet.titanium_ingot": "Titanium Ingot",
-
   "block.redplanet.regolith": "Regolith",
   "block.redplanet.rust_stone": "Rust Stone",
   "block.redplanet.rust_cobblestone": "Rust Cobblestone",
   "block.redplanet.scorched_regolith": "Scorched Regolith",
   "block.redplanet.impact_slag": "Impact Slag",
-
   "hud.redplanet.oxygen": "O₂ %s%%",
   "hud.redplanet.oxygen.sealed": "O₂ %s%% · Sealed, leaking",
   "hud.redplanet.oxygen.pressurised": "O₂ %s%% · Pressurised",
-
   "block.redplanet.rtg": "Salvaged RTG",
   "block.redplanet.oxygen_generator": "Oxygen Generator",
-
   "tooltip.redplanet.oxygen_generator.running": "Running — pressurising the room it borders",
   "tooltip.redplanet.oxygen_generator.idle": "Idle — needs %s FE/t to run",
   "tooltip.redplanet.rtg.output": "Output: %s FE/t, indefinitely",
   "config.jade.plugin_redplanet.oxygen_generator": "Oxygen generator status",
   "config.jade.plugin_redplanet.rtg": "RTG output",
-
   "death.attack.redplanet.oxygen_deprivation": "%1$s ran out of oxygen",
   "death.attack.redplanet.oxygen_deprivation.player": "%1$s ran out of oxygen while fighting %2$s",
-
   "biome.redplanet.red_plains": "Red Plains",
-
-  "dimension.redplanet.the_red_planet": "The Red Planet"
+  "dimension.redplanet.the_red_planet": "The Red Planet",
+  "block.redplanet.fabricator": "Fabricator",
+  "container.redplanet.fabricator": "Fabricator",
+  "gui.redplanet.energy": "%s / %s FE",
+  "gui.redplanet.fabricator.draw": "Draws %s FE/t while working",
+  "tooltip.redplanet.oxygen_generator.off": "Switched off — use it to switch on",
+  "tooltip.redplanet.fabricator.working": "Working",
+  "tooltip.redplanet.fabricator.idle": "Idle — needs %s FE/t to work",
+  "message.redplanet.oxygen_generator.on": "Oxygen generator on",
+  "message.redplanet.oxygen_generator.off": "Oxygen generator off — power is banking",
+  "config.jade.plugin_redplanet.fabricator": "Fabricator status",
+  "jei.redplanet.fabricating": "Fabricating",
+  "jei.redplanet.fabricating.time": "%s s, %s FE"
 }

@@ -1,0 +1,17 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/iron"
+    },
+    {
+      "item": "redplanet:rust_cobblestone",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:hull_plating",
+    "count": 4
+  },
+  "time": 80
+}

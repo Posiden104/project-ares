@@ -3,6 +3,7 @@ package com.redplanet.block;
 import com.redplanet.RedPlanet;
 import com.redplanet.machine.OxygenGeneratorBlock;
 import com.redplanet.machine.RtgBlock;
+import com.redplanet.machine.fabricator.FabricatorBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.BedItem;
@@ -158,6 +159,17 @@ public final class RedPlanetBlocks {
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.METAL)
                     .lightLevel(state -> state.getValue(OxygenGeneratorBlock.ACTIVE) ? 7 : 0));
+
+    /** Smelts, presses and assembles on FE: the crafting table and furnace of a world with no wood. */
+    public static final DeferredBlock<FabricatorBlock> FABRICATOR = registerBlock(
+            "fabricator",
+            FabricatorBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(FabricatorBlock.ACTIVE) ? 5 : 0));
 
     // --- Ground ---
 

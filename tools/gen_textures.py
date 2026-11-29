@@ -525,6 +525,65 @@ def oxygen_generator_top(rng: random.Random) -> Image.Image:
     return supply_locker_top(rng)
 
 
+FAB_WINDOW = (22, 24, 28, 255)
+FAB_GLOW = (255, 140, 40, 255)
+FAB_GLOW_HOT = (255, 220, 140, 255)
+
+
+def fabricator_side(rng: random.Random) -> Image.Image:
+    """Casing with an amber stripe low down, so it reads apart from the blue-trimmed generator."""
+    img = supply_locker_top(rng)
+    for x in range(1, SIZE - 1):
+        img.putpixel((x, 12), HAZARD if (x // 2) % 2 == 0 else HULL_DARK)
+    for y in range(3, 9):
+        img.putpixel((4, y), HULL_DARK)
+        img.putpixel((11, y), HULL_DARK)
+    return img
+
+
+def _fabricator_front(rng: random.Random, glow, hot) -> Image.Image:
+    img = supply_locker_top(rng)
+    # The work chamber: a dark window with the press head across its top.
+    for y in range(3, 11):
+        for x in range(3, 13):
+            img.putpixel((x, y), FAB_WINDOW)
+    for x in range(3, 13):
+        img.putpixel((x, 3), HULL)
+        img.putpixel((x, 4), HULL_DARK)
+    for x in range(6, 10):
+        img.putpixel((x, 5), HULL)
+    # Whatever is being worked on: glowing when the machine runs.
+    for x in range(5, 11):
+        img.putpixel((x, 9), glow)
+    for x in range(7, 9):
+        img.putpixel((x, 8), hot)
+    for x in range(3, 13):
+        img.putpixel((x, 10), HULL_DARK)
+    # Status lamp.
+    img.putpixel((12, 13), glow if glow is FAB_GLOW else HULL_DARK)
+    img.putpixel((3, 13), HAZARD)
+    return img
+
+
+def fabricator_front(rng: random.Random) -> Image.Image:
+    """Idle: an empty, dark chamber."""
+    return _fabricator_front(rng, HULL_SHADOW, HULL_SHADOW)
+
+
+def fabricator_front_on(rng: random.Random) -> Image.Image:
+    """Working: something hot on the bed."""
+    return _fabricator_front(rng, FAB_GLOW, FAB_GLOW_HOT)
+
+
+def fabricator_top(rng: random.Random) -> Image.Image:
+    """A gridded work surface."""
+    img = supply_locker_top(rng)
+    for y in range(3, 13):
+        for x in range(3, 13):
+            img.putpixel((x, y), HULL_DARK if (x % 3 == 0 or y % 3 == 0) else HULL)
+    return img
+
+
 def _ore(rng: random.Random, body, shade, light, centres) -> Image.Image:
     """Rust stone with rounded mineral nodules set into it, like vanilla's ores.
 
@@ -685,6 +744,10 @@ TEXTURES = {
     "oxygen_generator_front": (oxygen_generator_front, "oxygen_generator"),
     "oxygen_generator_front_on": (oxygen_generator_front_on, "oxygen_generator"),
     "oxygen_generator_top": (oxygen_generator_top, "oxygen_generator"),
+    "fabricator_side": (fabricator_side, "fabricator"),
+    "fabricator_front": (fabricator_front, "fabricator"),
+    "fabricator_front_on": (fabricator_front_on, "fabricator"),
+    "fabricator_top": (fabricator_top, "fabricator"),
     "hematite_ore": (hematite_ore, "hematite_ore"),
     "ilmenite_ore": (ilmenite_ore, "ilmenite_ore"),
     "permafrost": (permafrost, "permafrost"),

@@ -735,4 +735,46 @@ Lesson for dev sessions: stop the server with `./tools/console.ps1` → `stop`, 
 **Not verified yet:** the ore textures in game; mining them and the drops; Fortune. Next slice will
 exercise the drops through the fabricator anyway.
 
-**Next step:** slice 2 — the oxygen generator's on/off switch, then the fabricator.
+### 2026-11-29 — M3 slice 2: the fabricator, and the generator's off switch
+
+**Oxygen generator switch.** New `enabled` block state (default true, so generators in existing
+worlds load switched on). Empty-handed use flips it, with a click sound and an action-bar line. Off,
+it draws nothing — so an RTG beside it banks power — and `active` drops at once, so the room starts
+leaking on the next seal check. Tooltip says "Switched off".
+
+**Fabricator** (`machine/fabricator/`). 4 input slots (order-free), 1 output, 8000 FE buffer, draws
+15 FE/t while working — more than an RTG's 10, as the owner asked, so the first craft means
+switching the generator off. Work only advances on ticks it can pay for; out of power, progress is
+held. Recipe type `redplanet:fabricating` (data-driven JSON, NeoForge `SizedIngredient` so tags and
+counts work, optional `time`). Exposes FE and items (`Capabilities.ItemHandler.BLOCK`: inputs in,
+output out) to other mods. Screen drawn from fills in the ship palette, no texture yet. Starter kit
+now includes one.
+
+Recipes (fabricator replaces the furnace — no fuel on this world): raw iron → iron ingot; raw
+titanium → titanium ingot; 2 regolith → glass; rust cobblestone → rust stone; iron + 2 rust
+cobblestone → 4 hull plating; fabricator; oxygen generator. The RTG stays salvage-only on purpose:
+more power has to come from solar (slice 3).
+
+**JEI** (`compat/jei`, `@JeiPlugin`): "Fabricating" category with the 2x2 inputs, an arrow timed to
+the craft, the time and total FE; the fabricator as catalyst; a click area on the screen's progress
+bar. JEI 19.76.1.484 from maven.blamejared.com, `compileOnly` API + `localRuntime` mod
+(`-PwithJei=false` to drop it). **Gotcha 23:** JEI's runtime pulls `net.mezzdev.config` from the same
+Maven; with an `exclusiveContent` filter that group must be listed too or `runData`/runs fail to
+resolve.
+
+**Verified** in a throwaway world (`world-fab-test`, deleted after), by RCON:
+
+- Smelting: 3 raw iron with 8000 FE → ingots at exactly 15 FE/tick.
+- Stall: 1000 FE on a 2400 FE craft stopped at progress 66 with 10 FE left; given power, it finished
+  spending 1410 FE = the 94 ticks remaining. Progress held, not reset.
+- Multi-ingredient, items scattered across slots 0/1/3: built a fabricator, consumed exactly 6 iron,
+  2 titanium, 4 plating and 6000 FE.
+- Hopper above: 4 regolith → 2 glass (item capability works).
+- Generator off beside an RTG: banked a full 2000 FE, stayed inactive; the switched-on one runs.
+- Kit loot rolls 8 stacks; JEI logs "7 fabricator recipes"; category, catalyst and click area
+  registered with no errors; Jade plugin loads.
+
+**Not verified (owner to look):** the screen itself — layout, slot alignment, progress and power
+bars, tooltips; JEI's page for a recipe; the generator's switch by hand; fabricator textures.
+
+**Next step:** slice 3 — the basic solar panel.

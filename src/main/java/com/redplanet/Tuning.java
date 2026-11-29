@@ -73,6 +73,19 @@ public final class Tuning {
     /** The most an oxygen generator accepts from outside per tick. */
     public static final int OXYGEN_GENERATOR_MAX_INPUT = 100;
 
+    /**
+     * What the fabricator draws while working, per tick. Deliberately a little more than an oxygen
+     * generator: one RTG cannot run both, so the first craft means switching the generator off and
+     * letting power bank up first. Cheap solar panels make that a short phase.
+     */
+    public static final int FABRICATOR_COST_PER_TICK = 15;
+
+    /** How much power a fabricator holds — enough to finish most single crafts from a full buffer. */
+    public static final int FABRICATOR_BUFFER = 8000;
+
+    /** The most a fabricator accepts from outside per tick. */
+    public static final int FABRICATOR_MAX_INPUT = 100;
+
     // --- Habitat sealing ---
 
     /**

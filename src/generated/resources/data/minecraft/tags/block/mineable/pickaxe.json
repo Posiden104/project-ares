@@ -20,6 +20,7 @@
     "redplanet:cryo_bunk",
     "redplanet:supply_locker",
     "redplanet:rtg",
-    "redplanet:oxygen_generator"
+    "redplanet:oxygen_generator",
+    "redplanet:fabricator"
   ]
 }

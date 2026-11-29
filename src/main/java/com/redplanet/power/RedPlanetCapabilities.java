@@ -31,5 +31,16 @@ public final class RedPlanetCapabilities {
                 Capabilities.EnergyStorage.BLOCK,
                 RedPlanetBlockEntities.OXYGEN_GENERATOR.get(),
                 (generator, side) -> generator.energy());
+
+        event.registerBlockEntity(
+                Capabilities.EnergyStorage.BLOCK,
+                RedPlanetBlockEntities.FABRICATOR.get(),
+                (fabricator, side) -> fabricator.energy());
+
+        // Items too: hoppers, pipes and other mods' logistics feed the inputs and drain the output.
+        event.registerBlockEntity(
+                Capabilities.ItemHandler.BLOCK,
+                RedPlanetBlockEntities.FABRICATOR.get(),
+                (fabricator, side) -> fabricator.automation());
     }
 }

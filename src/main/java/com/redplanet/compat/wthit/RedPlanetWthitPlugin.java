@@ -3,6 +3,7 @@ package com.redplanet.compat.wthit;
 import com.redplanet.compat.MachineTooltips;
 import com.redplanet.machine.OxygenGeneratorBlock;
 import com.redplanet.machine.RtgBlock;
+import com.redplanet.machine.fabricator.FabricatorBlock;
 import mcp.mobius.waila.api.IBlockAccessor;
 import mcp.mobius.waila.api.IBlockComponentProvider;
 import mcp.mobius.waila.api.IClientRegistrar;
@@ -26,6 +27,16 @@ public class RedPlanetWthitPlugin implements IWailaClientPlugin {
     public void register(IClientRegistrar registrar) {
         registrar.body(OxygenGeneratorProvider.INSTANCE, OxygenGeneratorBlock.class);
         registrar.body(RtgProvider.INSTANCE, RtgBlock.class);
+        registrar.body(FabricatorProvider.INSTANCE, FabricatorBlock.class);
+    }
+
+    private enum FabricatorProvider implements IBlockComponentProvider {
+        INSTANCE;
+
+        @Override
+        public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
+            MachineTooltips.fabricator(accessor.getBlockState()).forEach(tooltip::addLine);
+        }
     }
 
     private enum OxygenGeneratorProvider implements IBlockComponentProvider {

@@ -40,6 +40,19 @@ repositories {
             includeGroup 'maven.modrinth'
         }
     }
+    // JEI's own Maven, run by BlameJared, the host JEI's README points to.
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'BlameJared'
+                url = 'https://maven.blamejared.com'
+            }
+        }
+        filter {
+            includeGroup 'mezz.jei'
+            includeGroup 'net.mezzdev.config' // JEI's own config library, same Maven
+        }
+    }
 }
 
 base {
@@ -160,12 +173,13 @@ dependencies {
         localRuntime "maven.modrinth:badpackets:${badpackets_version}"
     }
 
-    // Example optional mod dependency with JEI
-    // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
-    // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
-    // compileOnly "mezz.jei:jei-${mc_version}-neoforge-api:${jei_version}"
-    // We add the full version to localRuntime, not runtimeOnly, so that we do not publish a dependency on it
-    // localRuntime "mezz.jei:jei-${mc_version}-neoforge:${jei_version}"
+    // JEI: compiled against its API only, so com.redplanet.compat.jei builds; the full mod runs in dev
+    // (localRuntime, so it is never a published dependency). Off with -PwithJei=false.
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    if (project.withJei == 'true') {
+        localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    }
 
     // Example mod dependency using a mod jar from ./libs with a flat dir repository
     // This maps to ./libs/coolmod-${mc_version}-${coolmod_version}.jar

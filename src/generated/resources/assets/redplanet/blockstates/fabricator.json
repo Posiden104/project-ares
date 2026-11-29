@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "active=false,facing=east": {
+      "model": "redplanet:block/fabricator",
+      "y": 90
+    },
+    "active=false,facing=north": {
+      "model": "redplanet:block/fabricator"
+    },
+    "active=false,facing=south": {
+      "model": "redplanet:block/fabricator",
+      "y": 180
+    },
+    "active=false,facing=west": {
+      "model": "redplanet:block/fabricator",
+      "y": 270
+    },
+    "active=true,facing=east": {
+      "model": "redplanet:block/fabricator_on",
+      "y": 90
+    },
+    "active=true,facing=north": {
+      "model": "redplanet:block/fabricator_on"
+    },
+    "active=true,facing=south": {
+      "model": "redplanet:block/fabricator_on",
+      "y": 180
+    },
+    "active=true,facing=west": {
+      "model": "redplanet:block/fabricator_on",
+      "y": 270
+    }
+  }
+}

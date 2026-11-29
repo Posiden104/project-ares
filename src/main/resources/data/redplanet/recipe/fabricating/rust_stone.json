@@ -1,0 +1,12 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:rust_cobblestone"
+    }
+  ],
+  "result": {
+    "id": "redplanet:rust_stone"
+  },
+  "time": 60
+}

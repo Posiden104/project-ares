@@ -1,0 +1,12 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:raw_materials/iron"
+    }
+  ],
+  "result": {
+    "id": "minecraft:iron_ingot"
+  },
+  "time": 100
+}

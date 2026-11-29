@@ -1,6 +1,8 @@
 package com.redplanet.client;
 
 import com.redplanet.RedPlanet;
+import com.redplanet.machine.RedPlanetMenus;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -26,6 +28,11 @@ public final class RedPlanetClient {
     @SubscribeEvent
     public static void registerDimensionEffects(RegisterDimensionSpecialEffectsEvent event) {
         event.register(RedPlanet.id("the_red_planet"), new RedPlanetSkyEffects());
+    }
+
+    @SubscribeEvent
+    public static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(RedPlanetMenus.FABRICATOR.get(), FabricatorScreen::new);
     }
 
     @SubscribeEvent

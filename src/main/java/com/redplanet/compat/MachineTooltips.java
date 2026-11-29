@@ -2,6 +2,7 @@ package com.redplanet.compat;
 
 import com.redplanet.Tuning;
 import com.redplanet.machine.OxygenGeneratorBlock;
+import com.redplanet.machine.fabricator.FabricatorBlock;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,12 +26,26 @@ public final class MachineTooltips {
     private MachineTooltips() {}
 
     public static List<Component> oxygenGenerator(BlockState state) {
+        if (!state.getValue(OxygenGeneratorBlock.ENABLED)) {
+            return List.of(Component.translatable("tooltip.redplanet.oxygen_generator.off")
+                    .withStyle(ChatFormatting.YELLOW));
+        }
         if (state.getValue(OxygenGeneratorBlock.ACTIVE)) {
             return List.of(Component.translatable("tooltip.redplanet.oxygen_generator.running")
                     .withStyle(ChatFormatting.AQUA));
         }
         return List.of(Component.translatable(
                         "tooltip.redplanet.oxygen_generator.idle", Tuning.OXYGEN_GENERATOR_COST_PER_TICK)
+                .withStyle(ChatFormatting.GRAY));
+    }
+
+    public static List<Component> fabricator(BlockState state) {
+        if (state.getValue(FabricatorBlock.ACTIVE)) {
+            return List.of(Component.translatable("tooltip.redplanet.fabricator.working")
+                    .withStyle(ChatFormatting.GOLD));
+        }
+        return List.of(Component.translatable(
+                        "tooltip.redplanet.fabricator.idle", Tuning.FABRICATOR_COST_PER_TICK)
                 .withStyle(ChatFormatting.GRAY));
     }
 
