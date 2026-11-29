@@ -3,6 +3,8 @@ package com.redplanet.environment;
 import com.redplanet.RedPlanet;
 import com.redplanet.RedPlanetDimensions;
 import com.redplanet.oxygen.RedPlanetAttachments;
+import com.redplanet.worldgen.CrashSite;
+import com.redplanet.worldgen.CrashSiteData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -57,9 +59,22 @@ public final class StartingWorld {
         // a loop that teleports the player again every tick.
         player.setData(RedPlanetAttachments.ARRIVED, true);
 
-        BlockPos landing = Landing.find(target, 0, 0);
+        // The first arrival in a world brings the ship down; everyone after wakes in the same wreck.
+        CrashSiteData site = CrashSiteData.get(target);
+        if (!site.isBuilt()) {
+            CrashSite.build(target, 0, 0, site);
+        }
+        CrashSite.placeLocker(target, site);
+
+        BlockPos landing = CrashSite.landing(site);
         place(player, target, landing);
-        RedPlanet.LOGGER.info("{} starts on the Red Planet at {}", player.getGameProfile().getName(), landing);
+        RedPlanet.LOGGER.info("{} wakes in the wreck at {}", player.getGameProfile().getName(), landing);
+    }
+
+    /** Where someone who has arrived belongs: the wreck if there is one, otherwise open ground. */
+    private static BlockPos home(ServerLevel target) {
+        CrashSiteData site = CrashSiteData.get(target);
+        return site.isBuilt() ? CrashSite.landing(site) : Landing.find(target, 0, 0);
     }
 
     /**
@@ -85,7 +100,7 @@ public final class StartingWorld {
             return;
         }
 
-        BlockPos landing = Landing.find(target, 0, 0);
+        BlockPos landing = home(target);
         place(player, target, landing);
         RedPlanet.LOGGER.info(
                 "{} respawned off-world, returned to the Red Planet at {}",

@@ -32,10 +32,15 @@ with a few blocks of regolith dust over everything and no water anywhere.
 
 ### The opening minutes
 
-You arrive with about four minutes of air and no shelter. The surface digs by hand and the sand it
-drops is placeable, so the first thing you do is dig in and seal a hole over your head. Running out
-of air is a slow decline — slowness, nausea, then half a heart every three seconds — not a death
-timer, so being caught outside is a problem you can still solve.
+You wake in the cabin of your crashed ship. It is breached — a torn-out patch in the stern and one
+cracked viewport pane — so your air is draining. Your supply locker has a pickaxe, hull plating, an
+oxygen generator and a salvaged RTG. Replace the torn plates and the cracked pane and the cabin
+seals, slowing the drain to a leak; set the generator into a wall with the RTG behind it and the
+cabin pressurises, and you can breathe. In multiplayer the crew shares one wreck, and each player
+finds their own locker waiting.
+
+Running out of air is a slow decline — slowness, nausea, then half a heart every three seconds — not
+a death timer, so being caught outside is a problem you can still solve.
 
 A room counts as sealed when a flood fill from your position cannot reach open sky. The test reads
 terrain height rather than sky light, so a glass roof seals, as the bio dome will need.
@@ -133,6 +138,8 @@ Operator commands (permission level 2). Travel is a development tool — M5 repl
 /redplanet oxygen get
 /redplanet oxygen set <ticks>
 /redplanet sealed            # run the sealed-room test here and report it
+/redplanet crashsite build   # build the wreck here (for a world that predates it)
+/redplanet crashsite locker  # hand out another crew locker
 ```
 
 ## Credits

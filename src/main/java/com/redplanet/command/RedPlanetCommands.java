@@ -11,6 +11,8 @@ import com.redplanet.habitat.RoomState;
 import com.redplanet.habitat.SealedRoomCheck;
 import com.redplanet.oxygen.PlayerOxygen;
 import com.redplanet.oxygen.RedPlanetAttachments;
+import com.redplanet.worldgen.CrashSite;
+import com.redplanet.worldgen.CrashSiteData;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -51,7 +53,10 @@ public final class RedPlanetCommands {
                                 .then(Commands.literal("set")
                                         .then(Commands.argument("ticks", IntegerArgumentType.integer(0, Tuning.MAX_OXYGEN))
                                                 .executes(RedPlanetCommands::setOxygen))))
-                        .then(Commands.literal("sealed").executes(RedPlanetCommands::checkSealed)));
+                        .then(Commands.literal("sealed").executes(RedPlanetCommands::checkSealed))
+                        .then(Commands.literal("crashsite")
+                                .then(Commands.literal("build").executes(RedPlanetCommands::buildCrashSite))
+                                .then(Commands.literal("locker").executes(RedPlanetCommands::addLocker))));
     }
 
     private static int travel(CommandContext<CommandSourceStack> ctx, ResourceKey<Level> destination)
@@ -107,6 +112,35 @@ public final class RedPlanetCommands {
         oxygen.invalidateSync();
         ctx.getSource().sendSuccess(() -> Component.literal("Oxygen set to " + ticks + "."), true);
         return ticks;
+    }
+
+    /**
+     * Builds the wreck at the command's position, replacing this world's record of where it is.
+     * For an existing world that predates the crash site, or for testing.
+     */
+    private static int buildCrashSite(CommandContext<CommandSourceStack> ctx) {
+        ServerLevel level = ctx.getSource().getLevel();
+        BlockPos at = BlockPos.containing(ctx.getSource().getPosition());
+        BlockPos origin = CrashSite.build(level, at.getX(), at.getZ(), CrashSiteData.get(level));
+        ctx.getSource().sendSuccess(() -> Component.literal("Crash site built at " + origin.toShortString() + "."), true);
+        return 1;
+    }
+
+    /** Hands out another crew locker in this world's wreck. */
+    private static int addLocker(CommandContext<CommandSourceStack> ctx) {
+        ServerLevel level = ctx.getSource().getLevel();
+        CrashSiteData site = CrashSiteData.get(level);
+        if (!site.isBuilt()) {
+            ctx.getSource().sendFailure(Component.literal("There is no crash site in this world yet."));
+            return 0;
+        }
+        boolean placed = CrashSite.placeLocker(level, site);
+        if (!placed) {
+            ctx.getSource().sendFailure(Component.literal("Every locker slot in the wreck is taken."));
+            return 0;
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal("Locker placed."), true);
+        return 1;
     }
 
     /** Runs the sealed-room test immediately and reports it, for checking a build by hand. */

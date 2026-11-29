@@ -646,4 +646,52 @@ data channel at all.
 **Not verified:** the tooltip text as rendered — needs eyes. A powered generator, an idle one and an
 RTG are placed next to spawn at around (3-7, 81, 3) for that.
 
-**Next step:** the crash-site structure at spawn.
+### 2026-11-28 — the crash site
+
+`worldgen/CrashSite` builds the wreck in code, not from a structure NBT: readable, tunable, no
+binary asset, and it fits itself to the terrain. `worldgen/CrashSiteData` (SavedData on the Red
+Planet dimension, `redplanet_crash_site`) records where it is and how many lockers have gone out.
+
+**One wreck per world, one locker per crew member.** The first arrival builds it at (0, surface, 0);
+every arrival, including the first, gets a fresh supply locker in the next of eight slots along the
+cabin wall, with the loot table rolled on first open. A single shared locker would let the first
+player take everyone's kit.
+
+Layout (origin at floor level, fore +X): shell x -6..6, y 0..5, z -3..3; cabin x -5..5, y 1..4,
+z -2..2, ~220 air. Reinforced bulkhead ring amidships, scorch heavier aft. **Breaches:** a 2x2 patch
+of torn plating aft and one cracked pane in a glass viewport fore. Iron door in the +Z wall with a
+polished-blackstone button either side, both on the wall block beside the door. Two cryo bunks aft.
+Outside: a scorched elliptical crater, a skid trail aft with slag and debris (kept 10+ blocks off the
+hull so nothing plugs the aft breach), regolith fill under the hull on uneven ground, and the
+columns outside both breaches cleared to the sky — on a slope a buried breach would leak into rock
+and seal itself.
+
+`StartingWorld` now lands arrivals at the cabin floor (-1, 1, 0) and forces the respawn point there;
+its respawn safety net returns people to the wreck if it exists. Admin commands:
+`/redplanet crashsite build` (at the command position, replacing the record) and
+`/redplanet crashsite locker`.
+
+Two placement details: blocks are set with `UPDATE_CLIENTS` only, so the half-built hull does not
+ripple updates; and the door's upper half is placed before the lower, so the lower's placement does
+not make the upper re-check a partner that is not there yet.
+
+**Verified** in a fresh world, first arrival over `runClientAutoJoin`:
+
+- `Crash site built at (0, 66, 0)`, `Dev wakes in the wreck at (-1, 67, 0)`; no tick-lag warning.
+- Locker present with its loot table unrolled; both bunks, the door (closed) and both buttons in
+  place; both breaches in place.
+- The opening loop, step by step: cabin starts OPEN; patching the aft breach alone leaves it OPEN
+  (the viewport still leaks); replacing the cracked pane makes it SEALED; generator in the wall with
+  the RTG behind makes it PRESSURISED.
+- Respawn point: `SpawnDimension` the Red Planet, (-1, 67, 0), `SpawnForced` true.
+- `/redplanet crashsite locker` places a second locker in the next slot with its own loot table.
+
+That test world had its breaches patched, so it was moved to `run/world-crashsite-test`; the next
+`runServer` starts a fresh world with the opening intact.
+
+**Not verified by hand:** waking at night in the cabin, the buttons opening the door, sleeping in a
+bunk. All vanilla behaviour, but worth a playthrough.
+
+**Next step:** an owner playthrough of the opening, then the rest of M2 (the spec's emergency oxygen
+tank and damaged airlock door are candidates) or M3 (bio dome, fabricator, ores — and recipes for
+the generator and RTG, which today only come from the locker).

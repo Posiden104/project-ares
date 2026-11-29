@@ -9,8 +9,9 @@ Namespace settled: the mod id **is** `redplanet`, so the placeholder ids in this
 | Step | Status |
 |---|---|
 | 1. Hull set (plating, scorched, torn) with stairs, slabs, walls | **done** — plus `hull_frame`, `reinforced_bulkhead`, `cracked_viewport`, `scorched_regolith`, `impact_slag` |
-| 2. `cryo_bunk`, `supply_locker`, `dead_console` | not started — all need block entities |
-| 3. `oxygen_leak_vent`, `emergency_oxygen_tank` | not started |
+| 2. `cryo_bunk`, `supply_locker`, `dead_console` | **bunk and locker done**; `dead_console` not started |
+| 3. `oxygen_leak_vent`, `emergency_oxygen_tank` | not started — the opening currently uses the oxygen generator and a salvaged RTG from the locker instead |
+| Crash-site structure | **done** — built in code at first arrival, one locker per crew member |
 | 4. `damaged_airlock_door`, `salvage_panel`, items | not started |
 | 5. Remaining decoration, `sparking_wire`, `black_box_recorder` | not started |
 
