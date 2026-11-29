@@ -612,5 +612,38 @@ The capability is the standard one, but it is untested against a real foreign ca
 **Still owed from earlier promises:** Jade/WTHIT tooltips (power, active, room supplied) and JEI
 pages were promised "as each machine ships". These are the first machines. Next.
 
-**Next step:** Jade/WTHIT tooltips for the generator and RTG, then the crash-site structure that
-puts the bunk, locker, generator, RTG and breached hull at spawn.
+### 2026-11-28 — Jade and WTHIT tooltips
+
+APIs read with `javap` from the real 1.21.1 NeoForge jars (Jade 15.10.6, WTHIT neo-12.10.3), not
+from docs — after CTMLib's docs turned out to describe a different version.
+
+**Both mods already draw our power bar.** Jade ships `snownee.jade.addon.universal.EnergyStorageProvider`
+and WTHIT `mcp.mobius.waila.plugin.neo.provider.EnergyCapabilityProvider`, each reading NeoForge's
+energy capability on any block. Ours expose it, so power needs no code. The plugins add only what the
+bar cannot say — generator running/idle, RTG output — read from block state, so there is no server
+data channel at all.
+
+- Text lives in `compat/MachineTooltips` with no foreign imports; each plugin is a thin adapter.
+- **Jade:** `compat/jade/RedPlanetJadePlugin`, `@WailaPlugin`, `registerClient` →
+  `registerBlockComponent`. Discovered by Jade scanning mods for the annotation.
+- **WTHIT:** `compat/wthit/RedPlanetWthitPlugin implements IWailaClientPlugin`, `registrar.body(...)`.
+  Discovered via `waila_plugins.json` at the jar root, format
+  `{"<id>": {"entrypoints": {"client": "<class>"}, "side": "*", "required": [...]}}` — a client-only
+  entrypoint with no `common` is accepted.
+- Gradle: both `compileOnly` against Modrinth Maven; one at a time in `localRuntime`, chosen by
+  `tooltipMod` in `gradle.properties` (`jade` default, `wthit`, `none`; override with
+  `-PtooltipMod=wthit`). One at a time because a player has one or the other, and both would print
+  every line twice. WTHIT needs Bad Packets (`ftdbN0KK`) at runtime.
+
+**Verified**, three runs:
+
+- Jade: `Loaded plugin from com.redplanet.compat.jade.RedPlanetJadePlugin`, no errors.
+- WTHIT: `[WTHIT] Initializing client plugin redplanet:machines at com.redplanet.compat.wthit.RedPlanetWthitPlugin`, no errors.
+- Neither: client joins with no `NoClassDefFoundError` or any error; the plugin classes are never
+  loaded. This is the check that makes "optional" true.
+- The jar contains our plugins and `waila_plugins.json` and no Jade or WTHIT code.
+
+**Not verified:** the tooltip text as rendered — needs eyes. A powered generator, an idle one and an
+RTG are placed next to spawn at around (3-7, 81, 3) for that.
+
+**Next step:** the crash-site structure at spawn.

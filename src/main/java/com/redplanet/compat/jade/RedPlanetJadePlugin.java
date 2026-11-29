@@ -1,0 +1,66 @@
+package com.redplanet.compat.jade;
+
+import com.redplanet.RedPlanet;
+import com.redplanet.compat.MachineTooltips;
+import com.redplanet.machine.OxygenGeneratorBlock;
+import com.redplanet.machine.RtgBlock;
+import net.minecraft.resources.ResourceLocation;
+import snownee.jade.api.BlockAccessor;
+import snownee.jade.api.IBlockComponentProvider;
+import snownee.jade.api.ITooltip;
+import snownee.jade.api.IWailaClientRegistration;
+import snownee.jade.api.IWailaPlugin;
+import snownee.jade.api.WailaPlugin;
+import snownee.jade.api.config.IPluginConfig;
+
+/**
+ * Jade integration.
+ *
+ * <p>Found by Jade itself, which scans loaded mods for the {@link WailaPlugin} annotation. Nothing in
+ * Red Planet references this class, so without Jade installed it is never loaded and its Jade imports
+ * never resolve. That is the whole of what makes the integration optional.
+ *
+ * <p>Client components only: everything shown comes from the block state, and the power bar comes
+ * from Jade's own energy-capability provider.
+ */
+@WailaPlugin
+public class RedPlanetJadePlugin implements IWailaPlugin {
+
+    @Override
+    public void registerClient(IWailaClientRegistration registration) {
+        registration.registerBlockComponent(OxygenGeneratorProvider.INSTANCE, OxygenGeneratorBlock.class);
+        registration.registerBlockComponent(RtgProvider.INSTANCE, RtgBlock.class);
+    }
+
+    private enum OxygenGeneratorProvider implements IBlockComponentProvider {
+        INSTANCE;
+
+        private static final ResourceLocation UID = RedPlanet.id("oxygen_generator");
+
+        @Override
+        public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            MachineTooltips.oxygenGenerator(accessor.getBlockState()).forEach(tooltip::add);
+        }
+
+        @Override
+        public ResourceLocation getUid() {
+            return UID;
+        }
+    }
+
+    private enum RtgProvider implements IBlockComponentProvider {
+        INSTANCE;
+
+        private static final ResourceLocation UID = RedPlanet.id("rtg");
+
+        @Override
+        public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            MachineTooltips.rtg().forEach(tooltip::add);
+        }
+
+        @Override
+        public ResourceLocation getUid() {
+            return UID;
+        }
+    }
+}

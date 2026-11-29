@@ -33,6 +33,12 @@
   "block.redplanet.rtg": "Salvaged RTG",
   "block.redplanet.oxygen_generator": "Oxygen Generator",
 
+  "tooltip.redplanet.oxygen_generator.running": "Running — pressurising the room it borders",
+  "tooltip.redplanet.oxygen_generator.idle": "Idle — needs %s FE/t to run",
+  "tooltip.redplanet.rtg.output": "Output: %s FE/t, indefinitely",
+  "config.jade.plugin_redplanet.oxygen_generator": "Oxygen generator status",
+  "config.jade.plugin_redplanet.rtg": "RTG output",
+
   "death.attack.redplanet.oxygen_deprivation": "%1$s ran out of oxygen",
   "death.attack.redplanet.oxygen_deprivation.player": "%1$s ran out of oxygen while fighting %2$s",
 

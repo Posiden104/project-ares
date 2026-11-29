@@ -85,8 +85,11 @@ Optional integrations, each inert when the mod is absent:
 | Mekanism | Chemical/gas interop and ore processing recipes, beyond the power that already works |
 | [CTMLib](https://modrinth.com/mod/ctmlib) | Connected textures: hull borders trace the outside of a group instead of boxing in every block |
 | JEI | Recipe pages for Red Planet machines |
-| Jade | Block tooltips: machine power, oxygen output, progress |
-| WTHIT | The same tooltips, through WTHIT's plugin system |
+| Jade | Look at a machine: whether it is running, what it outputs. Power bars come from Jade itself |
+| WTHIT | The same, through WTHIT's plugin system |
+
+For development, the dev runs load one tooltip mod at a time: `./gradlew runClient -PtooltipMod=wthit`
+(or `jade`, the default, or `none` to check the mod runs without either).
 
 CTMLib needs a word on how it is wired, because a model that names a missing model loader does not
 degrade gracefully — it fails, and the block turns into the missing-model cube. So the connected

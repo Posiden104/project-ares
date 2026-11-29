@@ -150,6 +150,16 @@ dependencies {
     // dependency of this mod — it is optional, and the mod runs without it.
     localRuntime "maven.modrinth:ctmlib:${ctm_version}"
 
+    // Jade and WTHIT: compiled against so com.redplanet.compat builds, never bundled or published.
+    compileOnly "maven.modrinth:jade:${jade_version}"
+    compileOnly "maven.modrinth:wthit:${wthit_version}"
+    if (project.tooltipMod == 'jade') {
+        localRuntime "maven.modrinth:jade:${jade_version}"
+    } else if (project.tooltipMod == 'wthit') {
+        localRuntime "maven.modrinth:wthit:${wthit_version}"
+        localRuntime "maven.modrinth:badpackets:${badpackets_version}"
+    }
+
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"

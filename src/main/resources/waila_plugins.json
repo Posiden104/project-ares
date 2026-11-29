@@ -1,0 +1,9 @@
+{
+  "redplanet:machines": {
+    "entrypoints": {
+      "client": "com.redplanet.compat.wthit.RedPlanetWthitPlugin"
+    },
+    "side": "*",
+    "required": ["redplanet"]
+  }
+}
