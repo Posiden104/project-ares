@@ -4,6 +4,7 @@ import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.power.EnergyPush;
 import com.redplanet.power.MachineEnergy;
+import com.redplanet.weather.DustStorm;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -54,14 +55,17 @@ public class SolarPanelBlockEntity extends BlockEntity {
      *
      * <p>Read from the level's sky darkness, which vanilla recomputes on the server every tick from the
      * time of day and weather — 0 at noon, 11 at midnight. Reading that rather than the clock means
-     * anything that darkens the sky darkens the panels too, which is where M4's dust storms hook in.
+     * anything that darkens the sky darkens the panels too. Dust storms then take their own share
+     * ({@link Tuning#STORM_SOLAR_PENALTY}) on top.
      */
     public static int outputAt(Level level, BlockPos pos) {
         if (!level.dimensionType().hasSkyLight() || !level.canSeeSky(pos.above())) {
             return 0;
         }
         int darkness = level.getSkyDarken();
-        return Math.max(0, Tuning.SOLAR_PEAK_PER_TICK * (11 - darkness) / 11);
+        float sun = Tuning.SOLAR_PEAK_PER_TICK * (11 - darkness) / 11.0F;
+        float dust = 1.0F - Tuning.STORM_SOLAR_PENALTY * DustStorm.intensity(level);
+        return Math.max(0, Math.round(sun * dust));
     }
 
     @Override

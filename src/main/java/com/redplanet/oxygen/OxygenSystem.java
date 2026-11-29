@@ -1,5 +1,8 @@
 package com.redplanet.oxygen;
 
+import com.redplanet.weather.DustStorm;
+import net.minecraft.core.BlockPos;
+
 import com.redplanet.RedPlanet;
 import com.redplanet.RedPlanetDamageTypes;
 import com.redplanet.RedPlanetDimensions;
@@ -63,7 +66,12 @@ public final class OxygenSystem {
                     oxygen.drain(Tuning.OXYGEN_DRAIN_PER_TICK);
                 }
             }
-            case OPEN -> oxygen.drain(Tuning.OXYGEN_DRAIN_PER_TICK);
+            case OPEN -> {
+                oxygen.drain(Tuning.OXYGEN_DRAIN_PER_TICK);
+                if (inStorm(player)) {
+                    oxygen.drain(1);
+                }
+            }
         }
 
         if (room != RoomState.PRESSURISED && oxygen.isEmpty()) {
@@ -73,6 +81,16 @@ public final class OxygenSystem {
         if (oxygen.shouldSync(room)) {
             RedPlanetPayloads.sendOxygen(player, oxygen.getOxygen(), Tuning.MAX_OXYGEN, room);
         }
+    }
+
+    /**
+     * Out under the sky in a storm at least half strength: grit in the seals costs extra air, every
+     * {@link Tuning#STORM_EXTRA_DRAIN_INTERVAL} ticks.
+     */
+    private static boolean inStorm(ServerPlayer player) {
+        return player.tickCount % Tuning.STORM_EXTRA_DRAIN_INTERVAL == 0
+                && DustStorm.intensity(player.level()) >= 0.5F
+                && player.level().canSeeSky(BlockPos.containing(player.getEyePosition()));
     }
 
     /**

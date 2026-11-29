@@ -11,6 +11,7 @@ import com.redplanet.habitat.RoomState;
 import com.redplanet.habitat.SealedRoomCheck;
 import com.redplanet.oxygen.PlayerOxygen;
 import com.redplanet.oxygen.RedPlanetAttachments;
+import com.redplanet.weather.DustStorm;
 import com.redplanet.worldgen.CrashSite;
 import com.redplanet.worldgen.CrashSiteData;
 import net.minecraft.commands.CommandSourceStack;
@@ -56,7 +57,45 @@ public final class RedPlanetCommands {
                         .then(Commands.literal("sealed").executes(RedPlanetCommands::checkSealed))
                         .then(Commands.literal("crashsite")
                                 .then(Commands.literal("build").executes(RedPlanetCommands::buildCrashSite))
-                                .then(Commands.literal("locker").executes(RedPlanetCommands::addLocker))));
+                                .then(Commands.literal("locker").executes(RedPlanetCommands::addLocker)))
+                        .then(Commands.literal("storm")
+                                .then(Commands.literal("status").executes(RedPlanetCommands::stormStatus))
+                                .then(Commands.literal("start")
+                                        .executes(ctx -> setStorm(ctx, DustStorm.Phase.RISING)))
+                                .then(Commands.literal("full")
+                                        .executes(ctx -> setStorm(ctx, DustStorm.Phase.RAGING)))
+                                .then(Commands.literal("end")
+                                        .executes(ctx -> setStorm(ctx, DustStorm.Phase.FADING)))
+                                .then(Commands.literal("clear")
+                                        .executes(ctx -> setStorm(ctx, DustStorm.Phase.CALM)))));
+    }
+
+    private static ServerLevel planet(CommandContext<CommandSourceStack> ctx) {
+        return ctx.getSource().getServer().getLevel(RedPlanetDimensions.RED_PLANET);
+    }
+
+    private static int stormStatus(CommandContext<CommandSourceStack> ctx) {
+        ServerLevel level = planet(ctx);
+        if (level == null) {
+            ctx.getSource().sendFailure(Component.literal("This world has no Red Planet."));
+            return 0;
+        }
+        DustStorm storm = DustStorm.get(level);
+        ctx.getSource().sendSuccess(() -> Component.literal(String.format(
+                "Dust storm: %s, intensity %.2f, %d ticks left in this phase.",
+                storm.phase(), storm.intensity(), storm.remaining())), false);
+        return Math.round(storm.intensity() * 100);
+    }
+
+    private static int setStorm(CommandContext<CommandSourceStack> ctx, DustStorm.Phase phase) {
+        ServerLevel level = planet(ctx);
+        if (level == null) {
+            ctx.getSource().sendFailure(Component.literal("This world has no Red Planet."));
+            return 0;
+        }
+        DustStorm.get(level).enter(level, phase, level.getRandom());
+        ctx.getSource().sendSuccess(() -> Component.literal("Dust storm set to " + phase + "."), true);
+        return 1;
     }
 
     private static int travel(CommandContext<CommandSourceStack> ctx, ResourceKey<Level> destination)

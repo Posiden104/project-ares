@@ -100,6 +100,32 @@ public final class Tuning {
     /** The most a solar panel pushes into each neighbour per tick. */
     public static final int SOLAR_PUSH_PER_TICK = 100;
 
+    // --- Dust storms ---
+
+    /** Calm before the first storm in a new world: long enough to get a habitat up. 4 in-game days. */
+    public static final int STORM_FIRST_CALM = 96000;
+
+    /** Calm between storms, in ticks: 2 to 4 in-game days. */
+    public static final int STORM_CALM_MIN = 48000;
+    public static final int STORM_CALM_MAX = 96000;
+
+    /** How long a storm takes to build, and to fade. One minute each. */
+    public static final int STORM_RAMP = 1200;
+
+    /** How long a storm rages at full strength: 3 to 5 minutes. */
+    public static final int STORM_RAGE_MIN = 3600;
+    public static final int STORM_RAGE_MAX = 6000;
+
+    /** The share of solar output a full storm takes away. The RTG is untouched. */
+    public static final float STORM_SOLAR_PENALTY = 0.75F;
+
+    /**
+     * Out in the open, under the sky, in a storm at least half strength, a player loses one extra
+     * unit of oxygen every this many ticks; 2 makes it 1.5x the normal drain. Grit in the seals,
+     * not a death sentence: it makes the walk home matter.
+     */
+    public static final int STORM_EXTRA_DRAIN_INTERVAL = 2;
+
     // --- Habitat sealing ---
 
     /**

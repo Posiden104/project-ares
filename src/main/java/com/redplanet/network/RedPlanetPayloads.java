@@ -16,12 +16,24 @@ public final class RedPlanetPayloads {
      * connect and then misbehave on a packet it cannot read.
      */
     // 2: the oxygen packet carries a room state instead of a sealed flag.
-    private static final String PROTOCOL_VERSION = "2";
+    // 3: dust storm sync.
+    private static final String PROTOCOL_VERSION = "3";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
         registrar.playToClient(
                 OxygenSyncPayload.TYPE, OxygenSyncPayload.STREAM_CODEC, RedPlanetPayloads::receiveOxygenOnClient);
+        registrar.playToClient(
+                StormSyncPayload.TYPE, StormSyncPayload.STREAM_CODEC, RedPlanetPayloads::receiveStormOnClient);
+    }
+
+    private static void receiveStormOnClient(StormSyncPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.redplanet.client.ClientStormState.accept(payload));
+    }
+
+    /** Sends a player on the Red Planet the dust storm's intensity. */
+    public static void sendStorm(ServerPlayer player, float intensity) {
+        PacketDistributor.sendToPlayer(player, new StormSyncPayload(intensity));
     }
 
     /**

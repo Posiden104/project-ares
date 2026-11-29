@@ -861,3 +861,35 @@ while leaking — the yellow is the warning that the power is being wasted.
 Verified over RCON: a generator in the open → `leaking=true`; one set into a sealed hull box's wall
 → `leaking=false`; a hole punched in the roof → `true` within 4 s; patched → `false` again.
 Colour not checked by eye.
+
+### 2026-11-29 — M4: dust storms
+
+**Cycle** (`weather/DustStorm`, SavedData `redplanet_dust_storm` on the planet). Calm → rising →
+raging → fading → calm, counted down in `LevelTickEvent` on the planet only. A new world's first
+calm is 4 in-game days; then 2–4 days calm, 1 min rise, 3–5 min raging, 1 min fade (all in
+`Tuning`). `intensity()` 0→1→0 over the ramps; everything reads that one number. Not vanilla rain:
+non-overworld dimensions share the overworld's weather, so the planet would storm whenever it
+rained at home. Chat warning to everyone on the planet when one rolls in and when it passes.
+`/redplanet storm status|start|full|end|clear`.
+
+**Effects.**
+- Solar: × (1 − 0.75·intensity), on top of the sun curve. The RTG is untouched — its whole point.
+- Oxygen: in an OPEN room, eyes under open sky (`canSeeSky`, sky-light based), storm ≥ 0.5 → one
+  extra unit every 2 ticks = 1.5× drain. A pressurised dome under glass is unaffected.
+- Client (`client/StormEffects`, `ClientStormState`): fog closes in to ~22 blocks and tints toward
+  the ground's colour, lit by the sky (dark brown at night); wind-blown dust particles only where
+  the sky is open; all at 30% inside a sealed room. Intensity synced by `StormSyncPayload` (protocol
+  "3") once a second while ramping, on each phase change, and on login/respawn/arrival; the client
+  eases toward it so the fog never steps. Respects the particle setting.
+
+**Verified** (throwaway `world-storm-test`, deleted after; Dev joined): new world CALM with 95k
+ticks left; calm at noon 8.00 FE/t and 80 oxygen over 80 ticks; full storm 2.00 FE/t and 120 over 80
+ticks (1.5×); `start` → RISING at 0.08 after 100 of 1200 ticks; the client printed the "rolling in"
+message with no errors; stopped mid-storm, restarted: RAGING, 5015 ticks left.
+
+**Not verified (owner, by eye):** the fog, its colour by day and night, the dust particles, and
+how it all feels from inside a habitat. Tuning knobs are `STORM_*` in `Tuning` and the constants
+at the top of `StormEffects`.
+
+**Night** needed nothing new: solar already falls to 0, and sleeping skips it. Candidates if night
+should bite harder: colder nights costing extra oxygen outside, or darker ambient light.

@@ -56,5 +56,7 @@
   "tooltip.redplanet.solar_panel.dark": "Not generating — needs open sky in daylight",
   "config.jade.plugin_redplanet.solar_panel": "Solar panel status",
   "block.redplanet.habitat_soil": "Habitat Soil",
-  "tooltip.redplanet.oxygen_generator.leaking": "Running, but no sealed room — the air is venting out"
+  "tooltip.redplanet.oxygen_generator.leaking": "Running, but no sealed room — the air is venting out",
+  "message.redplanet.storm.rising": "A dust storm is rolling in. Solar output will fall; get under cover.",
+  "message.redplanet.storm.fading": "The dust storm is passing."
 }
