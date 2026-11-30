@@ -2,6 +2,7 @@ package com.redplanet.machine;
 
 import com.redplanet.RedPlanet;
 import com.redplanet.machine.fabricator.FabricatingRecipe;
+import com.redplanet.machine.recycler.RecyclingRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -24,6 +25,12 @@ public final class RedPlanetRecipes {
 
     public static final Supplier<RecipeSerializer<FabricatingRecipe>> FABRICATING_SERIALIZER =
             SERIALIZERS.register("fabricating", FabricatingRecipe.Serializer::new);
+
+    public static final Supplier<RecipeType<RecyclingRecipe>> RECYCLING =
+            TYPES.register("recycling", () -> RecipeType.simple(RedPlanet.id("recycling")));
+
+    public static final Supplier<RecipeSerializer<RecyclingRecipe>> RECYCLING_SERIALIZER =
+            SERIALIZERS.register("recycling", RecyclingRecipe.Serializer::new);
 
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);

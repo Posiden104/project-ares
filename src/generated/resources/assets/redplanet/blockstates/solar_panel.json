@@ -1,7 +1,16 @@
 {
   "variants": {
-    "": {
+    "dust=0": {
       "model": "redplanet:block/solar_panel"
+    },
+    "dust=1": {
+      "model": "redplanet:block/solar_panel_dust1"
+    },
+    "dust=2": {
+      "model": "redplanet:block/solar_panel_dust2"
+    },
+    "dust=3": {
+      "model": "redplanet:block/solar_panel_dust3"
     }
   }
 }

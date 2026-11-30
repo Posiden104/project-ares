@@ -1,0 +1,17 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 2
+    },
+    {
+      "item": "redplanet:cable",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:resistor"
+  },
+  "time": 120
+}

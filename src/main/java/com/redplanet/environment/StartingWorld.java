@@ -3,6 +3,7 @@ package com.redplanet.environment;
 import com.redplanet.RedPlanet;
 import com.redplanet.RedPlanetDimensions;
 import com.redplanet.oxygen.RedPlanetAttachments;
+import com.redplanet.item.SpaceSuit;
 import com.redplanet.worldgen.CrashSite;
 import com.redplanet.worldgen.CrashSiteData;
 
@@ -75,6 +76,9 @@ public final class StartingWorld {
 
         BlockPos landing = CrashSite.landing(site);
         place(player, target, landing);
+        // They wake in their suit, tank full, helmet cracked in the crash: it leaks, so the tank runs
+        // at double rate (two minutes) until the repair kit in the locker is used.
+        SpaceSuit.equipStarter(player);
         RedPlanet.LOGGER.info("{} wakes in the wreck at {}", player.getGameProfile().getName(), landing);
     }
 

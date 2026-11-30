@@ -20,13 +20,37 @@ public final class Tuning {
 
     // --- Oxygen ---
 
-    /** A full tank, in ticks of breathing. 4800 ticks = 4 minutes. */
-    public static final int MAX_OXYGEN = 4800;
+    /**
+     * The air a player holds in their own lungs, in ticks of breathing: 600 = 30 seconds. This is
+     * what the HUD bar shows. Without a working space suit it is all there is.
+     */
+    public static final int PLAYER_MAX_OXYGEN = 600;
+
+    /**
+     * A full suit O2 tank, in ticks of breathing: 4800 = 4 minutes. Worn in a complete suit, the
+     * tank keeps the player's own air topped up; a broken suit piece doubles what it uses (2 min).
+     */
+    public static final int SUIT_TANK_CAPACITY = 4800;
+
+    /** How much more a suit with any broken piece takes from its tank. */
+    public static final int BROKEN_SUIT_DRAIN_MULTIPLIER = 2;
+
+    /**
+     * Oxygen each tank in a running oxygen generator's slots takes on per tick: a full refill in a
+     * minute. A worn tank never refills on its own, not even in a pressurised room.
+     */
+    public static final int SUIT_TANK_REFILL_PER_TICK = 4;
+
+    /**
+     * Space suit durability multiplier, as vanilla's armor materials use it. 15 is iron's: the same
+     * durability as iron armor, piece for piece.
+     */
+    public static final int SPACE_SUIT_DURABILITY = 15;
 
     /** Oxygen spent per tick while outside a sealed habitat on an airless world. */
     public static final int OXYGEN_DRAIN_PER_TICK = 1;
 
-    /** Oxygen recovered per tick while somewhere breathable. ~1 minute to refill a drained tank. */
+    /** Oxygen recovered per tick while somewhere breathable: 7.5 s to refill empty lungs. */
     public static final int OXYGEN_REFILL_PER_TICK = 4;
 
     /** Ticks between damage instances once the tank is empty. */
@@ -87,6 +111,25 @@ public final class Tuning {
     public static final int FABRICATOR_MAX_INPUT = 100;
 
     /**
+     * What the recycler draws while grinding, per tick. Cheap: it is the way back from a broken
+     * pickaxe, so a single RTG must run it comfortably (with the oxygen generator switched off, or
+     * with a solar panel helping by day).
+     */
+    public static final int RECYCLER_COST_PER_TICK = 4;
+
+    /**
+     * Ticks to grind one item. A raw iron from regolith (128 items) takes 1024 ticks, about 51
+     * seconds; from rust cobblestone (32), about 13.
+     */
+    public static final int RECYCLER_TICKS_PER_ITEM = 8;
+
+    /** How much power a recycler holds. */
+    public static final int RECYCLER_BUFFER = 4000;
+
+    /** The most a recycler accepts from outside per tick. */
+    public static final int RECYCLER_MAX_INPUT = 100;
+
+    /**
      * A basic solar panel's output at full sun, per tick. Cheap to make and weak on its own: a couple
      * of them beside the RTG are what lets the oxygen generator and the fabricator run together in
      * daylight. Output scales down as the sun sets and is nothing at night or under a roof (M4 adds
@@ -95,10 +138,75 @@ public final class Tuning {
     public static final int SOLAR_PEAK_PER_TICK = 8;
 
     /** A solar panel's own buffer — enough to smooth a cloud, not to carry the night. */
-    public static final int SOLAR_BUFFER = 1000;
+    public static final int SOLAR_BUFFER = 100;
 
-    /** The most a solar panel pushes into each neighbour per tick. */
+    /** The most a solar panel pushes into its power network per tick. */
     public static final int SOLAR_PUSH_PER_TICK = 100;
+
+    /**
+     * Dust settling on a solar panel, in ticks under open sky per dust level on a calm day: two
+     * in-game days. Each level takes {@link #SOLAR_DUST_PENALTY} of the panel's output, up to three.
+     */
+    public static final int SOLAR_DUST_TICKS_PER_LEVEL = 48000;
+
+    /**
+     * How much faster dust settles in a full dust storm. At 26 (x27 in all) a level lands every
+     * ~1.5 minutes of raging storm, so one full storm leaves an uncleaned panel at the worst level.
+     */
+    public static final int SOLAR_DUST_STORM_MULTIPLIER = 26;
+
+    /** The share of a panel's output each dust level takes away. Three levels leave a quarter. */
+    public static final float SOLAR_DUST_PENALTY = 0.25F;
+
+    /** The deepest dust gets. Cleaning a panel (use it with an empty hand) takes it back to 0. */
+    public static final int SOLAR_DUST_MAX = 3;
+
+    // --- Cables, batteries, lights ---
+
+    /** The most cable blocks one network follows. Past this, the rest of the run is ignored. */
+    public static final int CABLE_MAX_NETWORK = 4096;
+
+    /** A battery's capacity when undamaged. Wear shrinks it in proportion to the health lost. */
+    public static final int BATTERY_CAPACITY = 40000;
+
+    /** The most a battery takes in, and gives out of its front, per tick. */
+    public static final int BATTERY_MAX_INPUT = 100;
+    public static final int BATTERY_MAX_OUTPUT = 100;
+
+    /** How many new, empty batteries stack. A charged or worn one never stacks. */
+    public static final int BATTERY_STACK = 16;
+
+    /** A battery's health when new. At 0 it is dead: it holds nothing until repaired with a wrench. */
+    public static final int BATTERY_MAX_HEALTH = 100;
+
+    /**
+     * Ticks of overcharging per point of battery health lost. Solar panels push power into a full
+     * battery with nothing to stop them; at 100 a battery left full under a sunny array dies in
+     * about eight minutes of sun. A charge controller between them prevents it.
+     */
+    public static final int BATTERY_OVERCHARGE_TICKS_PER_DAMAGE = 100;
+
+    /** Health one use of a wrench gives back to a battery. */
+    public static final int WRENCH_REPAIR = 25;
+
+    /** A wrench's durability, in repairs. */
+    public static final int WRENCH_DURABILITY = 128;
+
+    /** A charge controller's buffer and its throughput per tick. */
+    public static final int CHARGE_CONTROLLER_BUFFER = 1000;
+    public static final int CHARGE_CONTROLLER_THROUGHPUT = 200;
+
+    /** What a habitat lamp draws per tick while lit, and how much it holds. */
+    public static final int LAMP_COST_PER_TICK = 2;
+    public static final int LAMP_BUFFER = 400;
+    public static final int LAMP_MAX_INPUT = 20;
+
+    /** The resistor's (test load's) setting when placed, and the most it can be set to, in FE/t. */
+    public static final int RESISTOR_DEFAULT = 10;
+    public static final int RESISTOR_MAX = 2000;
+
+    /** Glow sticks are softer than a torch (14). */
+    public static final int GLOW_STICK_LIGHT = 12;
 
     // --- Dust storms ---
 
@@ -125,6 +233,13 @@ public final class Tuning {
      * not a death sentence: it makes the walk home matter.
      */
     public static final int STORM_EXTRA_DRAIN_INTERVAL = 2;
+
+    /**
+     * Out in the open in a storm at least half strength, every worn space suit piece takes one point
+     * of wear this often. At 120, a whole storm spent outside costs about 50 points a piece — a third
+     * of the helmet. The suit never breaks outright; it wears down to broken.
+     */
+    public static final int STORM_SUIT_WEAR_INTERVAL = 120;
 
     // --- Habitat sealing ---
 

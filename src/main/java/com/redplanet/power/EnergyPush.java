@@ -20,14 +20,25 @@ public final class EnergyPush {
             if (energy.getEnergyStored() <= 0) {
                 return;
             }
-            IEnergyStorage target =
-                    level.getCapability(Capabilities.EnergyStorage.BLOCK, pos.relative(side), side.getOpposite());
-            if (target == null || !target.canReceive()) {
-                continue;
-            }
-            int offer = Math.min(energy.getEnergyStored(), maxPerSide);
-            int accepted = target.receiveEnergy(offer, false);
-            energy.consume(accepted);
+            toSide(level, pos, energy, side, maxPerSide);
         }
+    }
+
+    /**
+     * Offers up to {@code max} to the neighbour on one side, spending what it takes. A regulated push:
+     * the target takes what it has room for and nothing it does not.
+     */
+    public static void toSide(Level level, BlockPos pos, MachineEnergy energy, Direction side, int max) {
+        if (energy.getEnergyStored() <= 0) {
+            return;
+        }
+        IEnergyStorage target =
+                level.getCapability(Capabilities.EnergyStorage.BLOCK, pos.relative(side), side.getOpposite());
+        if (target == null || !target.canReceive()) {
+            return;
+        }
+        int offer = Math.min(energy.getEnergyStored(), max);
+        int accepted = target.receiveEnergy(offer, false);
+        energy.consume(accepted);
     }
 }

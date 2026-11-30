@@ -33,11 +33,16 @@ with a few blocks of regolith dust over everything and no water anywhere.
 ### The opening minutes
 
 You wake in the cabin of your crashed ship. It is breached — a torn-out patch in the stern and one
-cracked viewport pane — so your air is draining. Your supply locker has a pickaxe, hull plating, an
-oxygen generator and a salvaged RTG. Replace the torn plates and the cracked pane and the cabin
-seals, slowing the drain to a leak; set the generator into a wall with the RTG behind it and the
-cabin pressurises, and you can breathe. In multiplayer the crew shares one wreck, and each player
-finds their own locker waiting.
+cracked viewport pane — so your air is draining. Your supply locker has a pickaxe, hull plating and a
+wrench. Replace the torn plates and the cracked pane and the cabin seals, slowing the drain to a leak.
+The ship's oxygen generator is built into the wall of a small utility room, but the RTG under it was
+knocked dead in the crash: put it right with the wrench, the generator starts, and through the air
+vent over the utility room's door the whole cabin pressurises. A lever beside the generator switches
+it off when you need the RTG's power for something else. In multiplayer the crew shares one wreck,
+and each player finds their own locker waiting.
+
+Your suit's O₂ tank does not refill by itself, even indoors: put it in one of the oxygen generator's
+four tank slots and a running generator fills it in about a minute.
 
 Running out of air is a slow decline — slowness, nausea, then half a heart every three seconds — not
 a death timer, so being caught outside is a problem you can still solve.

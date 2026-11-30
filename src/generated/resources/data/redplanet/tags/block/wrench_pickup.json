@@ -1,0 +1,15 @@
+{
+  "values": [
+    "redplanet:rtg",
+    "redplanet:oxygen_generator",
+    "redplanet:fabricator",
+    "redplanet:recycler",
+    "redplanet:solar_panel",
+    "redplanet:cable",
+    "redplanet:battery",
+    "redplanet:charge_controller",
+    "redplanet:lamp",
+    "redplanet:resistor",
+    "redplanet:vent"
+  ]
+}

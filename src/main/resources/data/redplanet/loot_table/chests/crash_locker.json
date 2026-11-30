@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "redplanet:oxygen_generator"
+          "name": "redplanet:wrench"
         }
       ]
     },
@@ -24,7 +24,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "redplanet:rtg"
+          "name": "redplanet:recycler"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "redplanet:suit_repair_kit"
         }
       ]
     },
@@ -70,7 +79,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:torch",
+          "name": "redplanet:glow_stick",
           "functions": [
             {
               "function": "minecraft:set_count",

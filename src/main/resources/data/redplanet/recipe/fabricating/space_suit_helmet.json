@@ -1,0 +1,17 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 5
+    },
+    {
+      "item": "minecraft:glass",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:space_suit_helmet"
+  },
+  "time": 200
+}

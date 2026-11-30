@@ -1,6 +1,8 @@
 package com.redplanet.network;
 
 import com.redplanet.habitat.RoomState;
+import com.redplanet.item.SuitTankSlot;
+import com.redplanet.machine.fabricator.FabricatorMenu;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -17,14 +19,58 @@ public final class RedPlanetPayloads {
      */
     // 2: the oxygen packet carries a room state instead of a sealed flag.
     // 3: dust storm sync.
-    private static final String PROTOCOL_VERSION = "3";
+    // 4: the oxygen packet carries the suit tank and suit state.
+    // 5: fabricator queue and cancel requests.
+    // 6: clicks on the suit's O2 tank slot.
+    // 7: shift-clicking a tank into the suit's tank slot.
+    private static final String PROTOCOL_VERSION = "7";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
+        registrar.playToServer(
+                FabricatorQueuePayload.TYPE, FabricatorQueuePayload.STREAM_CODEC, RedPlanetPayloads::receiveFabricatorQueue);
+        registrar.playToServer(
+                FabricatorCancelPayload.TYPE, FabricatorCancelPayload.STREAM_CODEC, RedPlanetPayloads::receiveFabricatorCancel);
+        registrar.playToServer(
+                SuitTankSlotPayload.TYPE, SuitTankSlotPayload.STREAM_CODEC, RedPlanetPayloads::receiveSuitTankSlot);
         registrar.playToClient(
                 OxygenSyncPayload.TYPE, OxygenSyncPayload.STREAM_CODEC, RedPlanetPayloads::receiveOxygenOnClient);
         registrar.playToClient(
                 StormSyncPayload.TYPE, StormSyncPayload.STREAM_CODEC, RedPlanetPayloads::receiveStormOnClient);
+    }
+
+    /** Only acts if the sender still has that very fabricator screen open and is in reach of the machine. */
+    private static void receiveFabricatorQueue(FabricatorQueuePayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player().containerMenu instanceof FabricatorMenu menu
+                    && menu.containerId == payload.containerId() && menu.stillValid(context.player())) {
+                menu.requestQueue(payload.recipe(), payload.amount());
+            }
+        });
+    }
+
+    private static void receiveFabricatorCancel(FabricatorCancelPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player().containerMenu instanceof FabricatorMenu menu
+                    && menu.containerId == payload.containerId() && menu.stillValid(context.player())) {
+                menu.requestCancel(payload.index(), payload.amount(), context.player());
+            }
+        });
+    }
+
+    /** Only acts while the sender has their own inventory open — the one screen that shows the slot. */
+    private static void receiveSuitTankSlot(SuitTankSlotPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player
+                    && player.containerMenu == player.inventoryMenu
+                    && player.inventoryMenu.containerId == payload.containerId()) {
+                if (payload.fromSlot() == SuitTankSlotPayload.TANK_SLOT) {
+                    SuitTankSlot.click(player, payload.quickMove());
+                } else {
+                    SuitTankSlot.fitFrom(player, payload.fromSlot());
+                }
+            }
+        });
     }
 
     private static void receiveStormOnClient(StormSyncPayload payload, IPayloadContext context) {
@@ -48,7 +94,8 @@ public final class RedPlanetPayloads {
     }
 
     /** Sends a player their own oxygen state. */
-    public static void sendOxygen(ServerPlayer player, int oxygen, int max, RoomState room) {
-        PacketDistributor.sendToPlayer(player, new OxygenSyncPayload(oxygen, max, room));
+    public static void sendOxygen(ServerPlayer player, int oxygen, int max, RoomState room,
+            int tank, int tankMax, int suitFlags) {
+        PacketDistributor.sendToPlayer(player, new OxygenSyncPayload(oxygen, max, room, tank, tankMax, suitFlags));
     }
 }

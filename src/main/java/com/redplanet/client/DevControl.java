@@ -1,0 +1,163 @@
+package com.redplanet.client;
+
+import com.redplanet.RedPlanet;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.neoforged.neoforge.client.ClientHooks;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.List;
+
+/**
+ * A dev-only remote control for the test client, so an agent can check screens without touching the
+ * user's mouse, keyboard or desktop.
+ *
+ * <p>Off unless the JVM has {@code -Dredplanet.devcontrol=true} (the {@code clientAutoJoin} run config
+ * sets it). Then, twice a second, it looks for {@code devcontrol.txt} in the game directory, deletes
+ * it, and runs its lines one per tick:
+ *
+ * <ul>
+ *   <li>{@code use} — use the block under the crosshair with the main hand.</li>
+ *   <li>{@code inventory} — open the player's own inventory screen.</li>
+ *   <li>{@code respawn} — leave the death screen.</li>
+ *   <li>{@code click <x> <y> [button]} — click a container screen at panel-relative coordinates.</li>
+ *   <li>{@code scroll <x> <y> <amount>} — mouse wheel at panel-relative coordinates.</li>
+ *   <li>{@code shot <name>} — save a screenshot through Minecraft's own path ({@code screenshots/}).</li>
+ *   <li>{@code close} — close the open screen.</li>
+ *   <li>{@code wait <ticks>} — pause the script.</li>
+ *   <li>{@code sneak on|off} — hold or release the sneak key (for sneak-use).</li>
+ * </ul>
+ *
+ * <p>Each command is logged as {@code [devcontrol]}, so the client log is the transcript.
+ */
+@EventBusSubscriber(modid = RedPlanet.MOD_ID, value = Dist.CLIENT)
+public final class DevControl {
+    private DevControl() {}
+
+    private static final boolean ENABLED = Boolean.getBoolean("redplanet.devcontrol");
+    private static final Deque<String> PENDING = new ArrayDeque<>();
+    private static int ticks;
+    private static int waiting;
+
+    @SubscribeEvent
+    public static void onClientTick(ClientTickEvent.Post event) {
+        if (!ENABLED) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        if (++ticks % 10 == 0) {
+            Path file = mc.gameDirectory.toPath().resolve("devcontrol.txt");
+            if (Files.exists(file)) {
+                try {
+                    List<String> lines = Files.readAllLines(file);
+                    Files.delete(file);
+                    lines.stream().map(String::trim).filter(l -> !l.isEmpty()).forEach(PENDING::add);
+                } catch (IOException e) {
+                    RedPlanet.LOGGER.warn("[devcontrol] could not read {}", file, e);
+                }
+            }
+        }
+        if (waiting > 0) {
+            waiting--;
+            return;
+        }
+        String line = PENDING.poll();
+        if (line != null) {
+            try {
+                run(mc, line.split("\\s+"));
+            } catch (RuntimeException e) {
+                RedPlanet.LOGGER.warn("[devcontrol] {} failed", line, e);
+            }
+        }
+    }
+
+    private static void run(Minecraft mc, String[] args) {
+        switch (args[0]) {
+            case "use" -> {
+                HitResult hit = mc.hitResult;
+                if (mc.player != null && mc.gameMode != null && hit instanceof BlockHitResult block
+                        && hit.getType() == HitResult.Type.BLOCK) {
+                    mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, block);
+                    RedPlanet.LOGGER.info("[devcontrol] use {}", block.getBlockPos());
+                } else {
+                    RedPlanet.LOGGER.info("[devcontrol] use: no block under the crosshair");
+                }
+            }
+            case "respawn" -> {
+                if (mc.player != null && mc.player.isDeadOrDying()) {
+                    mc.player.respawn();
+                    mc.setScreen(null);
+                }
+                RedPlanet.LOGGER.info("[devcontrol] respawn");
+            }
+            case "inventory" -> {
+                if (mc.player != null) {
+                    mc.setScreen(new InventoryScreen(mc.player));
+                }
+                RedPlanet.LOGGER.info("[devcontrol] inventory");
+            }
+            case "click", "scroll" -> {
+                if (mc.screen instanceof AbstractContainerScreen<?> screen) {
+                    double x = screen.getGuiLeft() + Double.parseDouble(args[1]);
+                    double y = screen.getGuiTop() + Double.parseDouble(args[2]);
+                    int button = args.length > 3 && args[0].equals("click") ? Integer.parseInt(args[3]) : 0;
+                    // Through NeoForge's screen hooks, as a real mouse is, so screen event listeners
+                    // (like the suit tank slot overlay) see the click too.
+                    boolean handled = args[0].equals("click")
+                            ? press(screen, x, y, button) | release(screen, x, y, button)
+                            : screen.mouseScrolled(x, y, 0, Double.parseDouble(args[3]));
+                    RedPlanet.LOGGER.info("[devcontrol] {} {} {} -> {}", args[0], args[1], args[2], handled);
+                } else {
+                    RedPlanet.LOGGER.info("[devcontrol] {}: no container screen open ({})", args[0], mc.screen);
+                }
+            }
+            case "shot" -> {
+                String name = args.length > 1 ? args[1] + ".png" : null;
+                Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(),
+                        message -> RedPlanet.LOGGER.info("[devcontrol] shot: {}", message.getString()));
+            }
+            case "close" -> {
+                if (mc.player != null && mc.screen != null) {
+                    mc.player.closeContainer();
+                }
+                RedPlanet.LOGGER.info("[devcontrol] close");
+            }
+            case "wait" -> waiting = Integer.parseInt(args[1]);
+            case "sneak" -> {
+                // Holds the sneak key down (or lets it go), as the player's own input sees it.
+                boolean down = args.length > 1 && args[1].equals("on");
+                mc.options.keyShift.setDown(down);
+                RedPlanet.LOGGER.info("[devcontrol] sneak {}", down);
+            }
+            default -> RedPlanet.LOGGER.info("[devcontrol] unknown command {}", args[0]);
+        }
+    }
+
+    private static boolean press(Screen screen, double x, double y, int button) {
+        if (ClientHooks.onScreenMouseClickedPre(screen, x, y, button)) {
+            return true;
+        }
+        return ClientHooks.onScreenMouseClickedPost(screen, x, y, button, screen.mouseClicked(x, y, button));
+    }
+
+    private static boolean release(Screen screen, double x, double y, int button) {
+        if (ClientHooks.onScreenMouseReleasedPre(screen, x, y, button)) {
+            return true;
+        }
+        return ClientHooks.onScreenMouseReleasedPost(screen, x, y, button, screen.mouseReleased(x, y, button));
+    }
+}

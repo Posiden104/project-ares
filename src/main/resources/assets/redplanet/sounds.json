@@ -1,0 +1,29 @@
+{
+  "weather.storm_wind": {
+    "subtitle": "subtitles.redplanet.weather.storm_wind",
+    "sounds": [
+      {
+        "name": "redplanet:storm_wind",
+        "stream": true
+      }
+    ]
+  },
+  "suit.grit": {
+    "subtitle": "subtitles.redplanet.suit.grit",
+    "sounds": [
+      "redplanet:suit_grit"
+    ]
+  },
+  "suit.o2_low": {
+    "subtitle": "subtitles.redplanet.suit.o2_low",
+    "sounds": [
+      "redplanet:suit_o2_low"
+    ]
+  },
+  "suit.o2_critical": {
+    "subtitle": "subtitles.redplanet.suit.o2_critical",
+    "sounds": [
+      "redplanet:suit_o2_critical"
+    ]
+  }
+}

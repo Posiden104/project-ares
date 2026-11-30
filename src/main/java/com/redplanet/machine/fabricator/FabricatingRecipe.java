@@ -18,8 +18,8 @@ import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import java.util.List;
 
 /**
- * A fabricator recipe: up to four ingredients, each with a count, in any slot order, turned into one
- * result over {@code time} ticks of powered work.
+ * A fabricator recipe: up to six ingredients, each with a count, anywhere in the inputs, turned into
+ * one result over {@code time} ticks of powered work. The player chooses which recipe to run.
  *
  * <p>Data-driven ({@code data/<ns>/recipe/*.json}, type {@code redplanet:fabricating}), so a pack
  * author can add or change recipes without code:
@@ -29,9 +29,12 @@ import java.util.List;
  *   "type": "redplanet:fabricating",
  *   "ingredients": [ { "item": "minecraft:raw_iron", "count": 1 } ],
  *   "result": { "id": "minecraft:iron_ingot" },
- *   "time": 100
+ *   "time": 100,
+ *   "experience": 0.7
  * }
  * }</pre>
+ *
+ * <p>{@code experience} is optional, for the recipes that are smelting by another name.
  *
  * <p>Ingredients use NeoForge's {@link SizedIngredient}, so {@code "tag": "c:ingots/iron"} works as
  * well as a single item — which is what lets another mod's iron count.
@@ -43,11 +46,21 @@ public class FabricatingRecipe implements Recipe<FabricatorInput> {
     private final List<SizedIngredient> ingredients;
     private final ItemStack result;
     private final int time;
+    private final float experience;
 
-    public FabricatingRecipe(List<SizedIngredient> ingredients, ItemStack result, int time) {
+    public FabricatingRecipe(List<SizedIngredient> ingredients, ItemStack result, int time, float experience) {
         this.ingredients = List.copyOf(ingredients);
         this.result = result;
         this.time = time;
+        this.experience = experience;
+    }
+
+    /**
+     * Experience one craft gives, as a furnace gives it for smelting: banked in the machine and paid
+     * out when a player takes from its output. 0 for anything that is not smelting.
+     */
+    public float experience() {
+        return experience;
     }
 
     public List<SizedIngredient> ingredients() {
@@ -63,39 +76,13 @@ public class FabricatingRecipe implements Recipe<FabricatorInput> {
         return time;
     }
 
+    /**
+     * Whether the inputs hold enough for one craft, counting across slots. The fabricator does not use
+     * this to choose what to make — the player picks from a list — but other mods may ask.
+     */
     @Override
     public boolean matches(FabricatorInput input, Level level) {
-        return assignSlots(input) != null;
-    }
-
-    /**
-     * Which input slot satisfies each ingredient, or null if the inputs do not satisfy this recipe.
-     *
-     * <p>Order-free: each ingredient takes the first unused slot holding enough of a matching item.
-     * Greedy rather than a full matching, which is only wrong if two ingredients of one recipe could
-     * both be satisfied by the same item — none of ours can, and a recipe that did would only ever
-     * fail to match, never consume the wrong things.
-     */
-    int[] assignSlots(FabricatorInput input) {
-        int[] assignment = new int[ingredients.size()];
-        boolean[] used = new boolean[input.size()];
-        for (int i = 0; i < ingredients.size(); i++) {
-            SizedIngredient wanted = ingredients.get(i);
-            int found = -1;
-            for (int slot = 0; slot < input.size(); slot++) {
-                ItemStack stack = input.getItem(slot);
-                if (!used[slot] && !stack.isEmpty() && wanted.ingredient().test(stack) && stack.getCount() >= wanted.count()) {
-                    found = slot;
-                    break;
-                }
-            }
-            if (found < 0) {
-                return null;
-            }
-            used[found] = true;
-            assignment[i] = found;
-        }
-        return assignment;
+        return FabricatorPlanner.take(input.stacks(), this) != null;
     }
 
     @Override
@@ -134,13 +121,15 @@ public class FabricatingRecipe implements Recipe<FabricatorInput> {
                         SizedIngredient.FLAT_CODEC.listOf(1, MAX_INGREDIENTS).fieldOf("ingredients")
                                 .forGetter(FabricatingRecipe::ingredients),
                         ItemStack.STRICT_CODEC.fieldOf("result").forGetter(FabricatingRecipe::result),
-                        Codec.intRange(1, 72000).optionalFieldOf("time", DEFAULT_TIME).forGetter(FabricatingRecipe::time))
+                        Codec.intRange(1, 72000).optionalFieldOf("time", DEFAULT_TIME).forGetter(FabricatingRecipe::time),
+                        Codec.floatRange(0.0F, 1000.0F).optionalFieldOf("experience", 0.0F).forGetter(FabricatingRecipe::experience))
                 .apply(instance, FabricatingRecipe::new));
 
         private static final StreamCodec<RegistryFriendlyByteBuf, FabricatingRecipe> STREAM_CODEC = StreamCodec.composite(
                 SizedIngredient.STREAM_CODEC.apply(ByteBufCodecs.list()), FabricatingRecipe::ingredients,
                 ItemStack.STREAM_CODEC, FabricatingRecipe::result,
                 ByteBufCodecs.VAR_INT, FabricatingRecipe::time,
+                ByteBufCodecs.FLOAT, FabricatingRecipe::experience,
                 FabricatingRecipe::new);
 
         @Override

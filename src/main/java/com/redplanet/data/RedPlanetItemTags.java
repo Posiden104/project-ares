@@ -37,5 +37,9 @@ public class RedPlanetItemTags extends ItemTagsProvider {
         tag(Tags.Items.RAW_MATERIALS).addTag(RedPlanetTags.RAW_TITANIUM);
         tag(RedPlanetTags.INGOTS_TITANIUM).add(RedPlanetItems.TITANIUM_INGOT.get());
         tag(Tags.Items.INGOTS).addTag(RedPlanetTags.INGOTS_TITANIUM);
+
+        // The tag every tech mod's wrench carries, so wrenches are interchangeable across mods.
+        tag(Tags.Items.TOOLS_WRENCH).add(RedPlanetItems.WRENCH.get());
+        tag(Tags.Items.TOOLS).addTag(Tags.Items.TOOLS_WRENCH);
     }
 }

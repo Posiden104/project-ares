@@ -1,0 +1,13 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "redplanet:wrench"
+  },
+  "time": 60
+}

@@ -1,7 +1,11 @@
 package com.redplanet.client;
 
 import com.redplanet.RedPlanet;
+import com.redplanet.item.RedPlanetItems;
+import com.redplanet.item.SpaceSuitItem;
 import com.redplanet.machine.RedPlanetMenus;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -30,9 +34,24 @@ public final class RedPlanetClient {
         event.register(RedPlanet.id("the_red_planet"), new RedPlanetSkyEffects());
     }
 
+    /** Lets a broken suit piece's item model switch to its cracked texture. */
+    @SubscribeEvent
+    public static void clientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            for (var piece : java.util.List.of(RedPlanetItems.SPACE_SUIT_HELMET, RedPlanetItems.SPACE_SUIT_CHESTPLATE,
+                    RedPlanetItems.SPACE_SUIT_LEGGINGS, RedPlanetItems.SPACE_SUIT_BOOTS)) {
+                ItemProperties.register(piece.get(), RedPlanet.id("broken"),
+                        (stack, level, entity, seed) -> SpaceSuitItem.isBroken(stack) ? 1.0F : 0.0F);
+            }
+        });
+    }
+
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(RedPlanetMenus.FABRICATOR.get(), FabricatorScreen::new);
+        event.register(RedPlanetMenus.RECYCLER.get(), RecyclerScreen::new);
+        event.register(RedPlanetMenus.OXYGEN_GENERATOR.get(), OxygenGeneratorScreen::new);
+        event.register(RedPlanetMenus.RESISTOR.get(), ResistorScreen::new);
     }
 
     @SubscribeEvent

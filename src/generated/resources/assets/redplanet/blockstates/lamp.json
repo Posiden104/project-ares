@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "redplanet:block/lamp"
+    },
+    "lit=true": {
+      "model": "redplanet:block/lamp_on"
+    }
+  }
+}

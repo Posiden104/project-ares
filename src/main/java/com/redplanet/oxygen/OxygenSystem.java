@@ -6,12 +6,18 @@ import net.minecraft.core.BlockPos;
 import com.redplanet.RedPlanet;
 import com.redplanet.RedPlanetDamageTypes;
 import com.redplanet.RedPlanetDimensions;
+import com.redplanet.RedPlanetSounds;
 import com.redplanet.Tuning;
+import net.minecraft.sounds.SoundSource;
 import com.redplanet.environment.PlanetGravity;
 import com.redplanet.habitat.RoomState;
 import com.redplanet.habitat.SealedRoomCheck;
 import com.redplanet.network.RedPlanetPayloads;
+import com.redplanet.item.RedPlanetDataComponents;
+import com.redplanet.item.SpaceSuit;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -46,40 +52,95 @@ public final class OxygenSystem {
         // Creative and spectator players are not the audience for a survival hazard.
         boolean exempt = player.isCreative() || player.isSpectator();
 
+        ItemStack chest = SpaceSuit.tankedChest(player);
+        boolean complete = SpaceSuit.isComplete(player);
+        boolean breached = complete && SpaceSuit.isBreached(player);
+
         if (!airless || exempt) {
             // Somewhere with an atmosphere, or not playing survival: always breathing, and no gauge.
+            // The suit tank is left alone; only an oxygen generator's tank slots fill it.
             oxygen.refill(Tuning.OXYGEN_REFILL_PER_TICK);
             oxygen.resetSuffocation();
+            flushTank(oxygen, chest, true);
             return;
         }
 
         RoomState room = currentRoom(player, oxygen);
-        switch (room) {
-            case PRESSURISED -> {
-                oxygen.refill(Tuning.OXYGEN_REFILL_PER_TICK);
-                oxygen.resetSuffocation();
+
+        // How much air breathing costs this tick, before the suit has its say.
+        int cost = switch (room) {
+            case PRESSURISED -> 0;
+            // Holding what air there is, and slowly losing it. Sealing buys time; only a generator
+            // gives it back.
+            case SEALED -> oxygen.tickLeak() ? Tuning.OXYGEN_DRAIN_PER_TICK : 0;
+            case OPEN -> Tuning.OXYGEN_DRAIN_PER_TICK + (inStorm(player) ? 1 : 0);
+        };
+
+        if (room == RoomState.OPEN && player.tickCount % Tuning.STORM_SUIT_WEAR_INTERVAL == 0 && exposedToStorm(player)) {
+            wearSuit(player);
+        }
+
+        int tank = tankLevel(oxygen, chest);
+        if (room == RoomState.PRESSURISED) {
+            // Breathing the room's air. The worn tank is left alone: it is not plugged into anything,
+            // and only an oxygen generator's tank slots refill it.
+            oxygen.refill(Tuning.OXYGEN_REFILL_PER_TICK);
+            oxygen.resetSuffocation();
+        } else if (complete && tank > 0) {
+            // A complete suit breathes from its tank and keeps the wearer's own air topped up. A
+            // broken piece leaks: the tank pays double.
+            int suitCost = cost * (breached ? Tuning.BROKEN_SUIT_DRAIN_MULTIPLIER : 1);
+            int topUp = Math.min(Tuning.OXYGEN_REFILL_PER_TICK, Tuning.PLAYER_MAX_OXYGEN - oxygen.getOxygen());
+            int fromTank = Math.min(tank, suitCost + topUp);
+            oxygen.addTankDebt(fromTank);
+            // Whatever the tank covered goes to the cost first, then to topping up; any shortfall on
+            // the cost (the tank just ran dry) comes out of the player's own air.
+            int coveredCost = Math.min(suitCost, fromTank);
+            oxygen.refill(fromTank - coveredCost);
+            int unpaid = suitCost - coveredCost;
+            if (unpaid > 0) {
+                oxygen.drain(breached ? (unpaid + 1) / Tuning.BROKEN_SUIT_DRAIN_MULTIPLIER : unpaid);
             }
-            case SEALED -> {
-                // Holding what air there is, and slowly losing it. Sealing buys time; only a
-                // generator gives it back.
-                if (oxygen.tickLeak()) {
-                    oxygen.drain(Tuning.OXYGEN_DRAIN_PER_TICK);
-                }
-            }
-            case OPEN -> {
-                oxygen.drain(Tuning.OXYGEN_DRAIN_PER_TICK);
-                if (inStorm(player)) {
-                    oxygen.drain(1);
-                }
-            }
+        } else {
+            // No working suit: the player's own lungs, at the plain rate.
+            oxygen.drain(cost);
         }
 
         if (room != RoomState.PRESSURISED && oxygen.isEmpty()) {
             suffocate(player, oxygen);
         }
 
-        if (oxygen.shouldSync(room)) {
-            RedPlanetPayloads.sendOxygen(player, oxygen.getOxygen(), Tuning.MAX_OXYGEN, room);
+        flushTank(oxygen, chest, false);
+
+        int shownTank = tankLevel(oxygen, chest);
+        int suitFlags = (complete ? 1 : 0) | (breached ? 2 : 0);
+        if (oxygen.shouldSync(room, shownTank, suitFlags)) {
+            RedPlanetPayloads.sendOxygen(player, oxygen.getOxygen(), Tuning.PLAYER_MAX_OXYGEN, room,
+                    shownTank, Tuning.SUIT_TANK_CAPACITY, suitFlags);
+        }
+    }
+
+    /** The worn tank's real level, counting what has not been written to the item yet; -1 if none. */
+    private static int tankLevel(PlayerOxygen oxygen, ItemStack chest) {
+        if (chest.isEmpty()) {
+            return -1;
+        }
+        int stored = chest.getOrDefault(RedPlanetDataComponents.INSTALLED_TANK, 0);
+        return Math.max(0, Math.min(Tuning.SUIT_TANK_CAPACITY, stored - oxygen.tankDebt()));
+    }
+
+    /**
+     * Writes the pending tank change to the chest piece, once a second (or now, if {@code force}).
+     * With no tank worn there is nothing to write it to, and it is dropped — at most a second's air.
+     */
+    private static void flushTank(PlayerOxygen oxygen, ItemStack chest, boolean force) {
+        if (oxygen.tankDebt() == 0 || (!force && !oxygen.tankFlushDue())) {
+            return;
+        }
+        int level = tankLevel(oxygen, chest);
+        oxygen.takeTankDebt();
+        if (level >= 0) {
+            chest.set(RedPlanetDataComponents.INSTALLED_TANK, level);
         }
     }
 
@@ -88,9 +149,42 @@ public final class OxygenSystem {
      * {@link Tuning#STORM_EXTRA_DRAIN_INTERVAL} ticks.
      */
     private static boolean inStorm(ServerPlayer player) {
-        return player.tickCount % Tuning.STORM_EXTRA_DRAIN_INTERVAL == 0
-                && DustStorm.intensity(player.level()) >= 0.5F
+        return player.tickCount % Tuning.STORM_EXTRA_DRAIN_INTERVAL == 0 && exposedToStorm(player);
+    }
+
+    /** Under open sky in a storm at least half strength. */
+    private static boolean exposedToStorm(ServerPlayer player) {
+        return DustStorm.intensity(player.level()) >= 0.5F
                 && player.level().canSeeSky(BlockPos.containing(player.getEyePosition()));
+    }
+
+    /**
+     * Blowing grit scours every worn suit piece by one point. Suit pieces stop at broken rather than
+     * breaking ({@link com.redplanet.item.SpaceSuitItem#damageItem}), so a storm can ruin a suit's
+     * seals but never strip it off the wearer.
+     */
+    private static void wearSuit(ServerPlayer player) {
+        boolean worn = false;
+        for (EquipmentSlot slot : SpaceSuit.SLOTS) {
+            ItemStack piece = player.getItemBySlot(slot);
+            if (piece.getItem() instanceof com.redplanet.item.SpaceSuitItem && !com.redplanet.item.SpaceSuitItem.isBroken(piece)) {
+                piece.hurtAndBreak(1, player, slot);
+                worn = true;
+            }
+        }
+        if (worn) {
+            // Grit pattering on the visor, heard by the wearer alone.
+            player.playNotifySound(RedPlanetSounds.SUIT_GRIT.get(), SoundSource.PLAYERS,
+                    0.55F, 0.9F + player.getRandom().nextFloat() * 0.2F);
+        }
+    }
+
+    /**
+     * Writes the worn tank's pending change to the chest piece now. Call before anything else reads or
+     * replaces the fitted tank, or up to a second of use would be lost or double counted.
+     */
+    public static void flushTankNow(ServerPlayer player) {
+        flushTank(player.getData(RedPlanetAttachments.OXYGEN), SpaceSuit.tankedChest(player), true);
     }
 
     /**
@@ -146,7 +240,7 @@ public final class OxygenSystem {
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             PlayerOxygen oxygen = player.getData(RedPlanetAttachments.OXYGEN);
-            oxygen.setOxygen(Tuning.MAX_OXYGEN);
+            oxygen.setOxygen(Tuning.PLAYER_MAX_OXYGEN);
             oxygen.resetSuffocation();
             oxygen.invalidateSync();
             oxygen.invalidateSeal();

@@ -1,13 +1,21 @@
 package com.redplanet.compat;
 
 import com.redplanet.Tuning;
+import com.redplanet.machine.ChargeControllerBlock;
+import com.redplanet.machine.LampBlock;
 import com.redplanet.machine.OxygenGeneratorBlock;
 import com.redplanet.machine.SolarPanelBlock;
+import com.redplanet.machine.SolarPanelBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import org.jetbrains.annotations.Nullable;
+import com.redplanet.machine.battery.BatteryBlock;
 import com.redplanet.machine.fabricator.FabricatorBlock;
+import com.redplanet.machine.recycler.RecyclerBlock;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -54,12 +62,69 @@ public final class MachineTooltips {
                 .withStyle(ChatFormatting.GRAY));
     }
 
-    public static List<Component> solarPanel(BlockState state) {
-        if (state.getValue(SolarPanelBlock.GENERATING)) {
-            return List.of(Component.translatable("tooltip.redplanet.solar_panel.generating", Tuning.SOLAR_PEAK_PER_TICK)
-                    .withStyle(ChatFormatting.YELLOW));
+    public static List<Component> recycler(BlockState state) {
+        if (state.getValue(RecyclerBlock.ACTIVE)) {
+            return List.of(Component.translatable("tooltip.redplanet.recycler.working")
+                    .withStyle(ChatFormatting.GOLD));
         }
-        return List.of(Component.translatable("tooltip.redplanet.solar_panel.dark").withStyle(ChatFormatting.GRAY));
+        return List.of(Component.translatable("tooltip.redplanet.recycler.idle").withStyle(ChatFormatting.GRAY));
+    }
+
+    /**
+     * One line: how much sun the panel gets, with "Dusty" in front if it needs a wipe. Crouching
+     * expands it with the exact output and what the dust is costing.
+     *
+     * <p>The sun reading comes from the panel's block entity, which the server keeps synced (it only
+     * changes as the sun moves); without one, the block state's generating flag stands in.
+     */
+    public static List<Component> solarPanel(BlockState state, @Nullable BlockEntity blockEntity, boolean detailed) {
+        List<Component> lines = new ArrayList<>(3);
+        SolarPanelBlockEntity panel = blockEntity instanceof SolarPanelBlockEntity p ? p : null;
+        int sun = panel != null ? panel.sunPercent() : state.getValue(SolarPanelBlock.GENERATING) ? 50 : 0;
+        int dust = state.getValue(SolarPanelBlock.DUST);
+
+        String sunKey = sun >= 95 ? "full_sun" : sun > 0 ? "partial_sun" : "no_sun";
+        ChatFormatting colour = sun >= 95 ? ChatFormatting.YELLOW : sun > 0 ? ChatFormatting.GOLD : ChatFormatting.GRAY;
+        Component reading = Component.translatable("tooltip.redplanet.solar_panel." + sunKey);
+        if (dust > 0) {
+            reading = Component.translatable("tooltip.redplanet.solar_panel.dusty", reading);
+        }
+        lines.add(reading.copy().withStyle(colour));
+
+        if (detailed) {
+            if (panel != null) {
+                lines.add(Component.translatable("tooltip.redplanet.solar_panel.generating", panel.output())
+                        .withStyle(ChatFormatting.GRAY));
+            }
+            if (dust > 0) {
+                lines.add(Component.translatable("tooltip.redplanet.solar_panel.dust",
+                        Math.round(dust * Tuning.SOLAR_DUST_PENALTY * 100)).withStyle(ChatFormatting.GRAY));
+            }
+        }
+        return lines;
+    }
+
+    public static List<Component> battery(BlockState state) {
+        List<Component> lines = new ArrayList<>(2);
+        int condition = state.getValue(BatteryBlock.CONDITION);
+        lines.add(Component.translatable("tooltip.redplanet.battery.condition." + condition)
+                .withStyle(condition == 0 ? ChatFormatting.GREEN : condition == 1 ? ChatFormatting.YELLOW : ChatFormatting.RED));
+        if (state.getValue(BatteryBlock.OVERCHARGING)) {
+            lines.add(Component.translatable("tooltip.redplanet.battery.overcharging").withStyle(ChatFormatting.RED));
+        }
+        return lines;
+    }
+
+    public static List<Component> chargeController(BlockState state) {
+        return List.of(state.getValue(ChargeControllerBlock.ACTIVE)
+                ? Component.translatable("tooltip.redplanet.charge_controller.active").withStyle(ChatFormatting.AQUA)
+                : Component.translatable("tooltip.redplanet.charge_controller.idle").withStyle(ChatFormatting.GRAY));
+    }
+
+    public static List<Component> lamp(BlockState state) {
+        return List.of(state.getValue(LampBlock.LIT)
+                ? Component.translatable("tooltip.redplanet.lamp.lit").withStyle(ChatFormatting.YELLOW)
+                : Component.translatable("tooltip.redplanet.lamp.unlit").withStyle(ChatFormatting.GRAY));
     }
 
     public static List<Component> rtg() {

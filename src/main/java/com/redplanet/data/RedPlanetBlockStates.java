@@ -4,8 +4,18 @@ import com.redplanet.RedPlanet;
 import com.redplanet.block.CryoBunkBlock;
 import com.redplanet.block.RedPlanetBlocks;
 import com.redplanet.item.RedPlanetItems;
+import com.redplanet.Tuning;
+import com.redplanet.block.GlowStickBlock;
+import com.redplanet.habitat.VentBlock;
+import com.redplanet.machine.ChargeControllerBlock;
+import com.redplanet.machine.ResistorBlock;
+import com.redplanet.machine.LampBlock;
 import com.redplanet.machine.OxygenGeneratorBlock;
+import com.redplanet.machine.SolarPanelBlock;
+import com.redplanet.machine.battery.BatteryBlock;
+import com.redplanet.power.CableBlock;
 import com.redplanet.machine.fabricator.FabricatorBlock;
+import com.redplanet.machine.recycler.RecyclerBlock;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
@@ -60,6 +70,12 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         solidCube(RedPlanetBlocks.PERMAFROST);
         itemModels().basicItem(RedPlanetItems.RAW_TITANIUM.get());
         itemModels().basicItem(RedPlanetItems.TITANIUM_INGOT.get());
+        itemModels().basicItem(RedPlanetItems.OXYGEN_TANK.get());
+        itemModels().basicItem(RedPlanetItems.SUIT_REPAIR_KIT.get());
+        suitPiece(RedPlanetItems.SPACE_SUIT_HELMET.get());
+        suitPiece(RedPlanetItems.SPACE_SUIT_CHESTPLATE.get());
+        suitPiece(RedPlanetItems.SPACE_SUIT_LEGGINGS.get());
+        suitPiece(RedPlanetItems.SPACE_SUIT_BOOTS.get());
         solidCube(RedPlanetBlocks.RUST_STONE);
         solidCube(RedPlanetBlocks.RUST_COBBLESTONE);
         solidCube(RedPlanetBlocks.SCORCHED_REGOLITH);
@@ -106,9 +122,17 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 modBlock("oxygen_generator_side"),
                 modBlock("oxygen_generator_front_leaking"),
                 modBlock("oxygen_generator_top"));
+        ModelFile generatorUnpowered = models().orientable(
+                "oxygen_generator_unpowered",
+                modBlock("oxygen_generator_side"),
+                modBlock("oxygen_generator_front_unpowered"),
+                modBlock("oxygen_generator_top"));
+        // Switched off: dark. Switched on but not running: it has no power, so red. Running: blue,
+        // or yellow when there is no sealed room for the air to go into.
         horizontalBlock(
                 RedPlanetBlocks.OXYGEN_GENERATOR.get(),
-                state -> !state.getValue(OxygenGeneratorBlock.ACTIVE) ? generatorOff
+                state -> !state.getValue(OxygenGeneratorBlock.ENABLED) ? generatorOff
+                        : !state.getValue(OxygenGeneratorBlock.ACTIVE) ? generatorUnpowered
                         : state.getValue(OxygenGeneratorBlock.LEAKING) ? generatorLeaking : generatorOn);
         itemFromBlockModel(RedPlanetBlocks.OXYGEN_GENERATOR.get());
 
@@ -127,11 +151,82 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 state -> state.getValue(FabricatorBlock.ACTIVE) ? fabricatorOn : fabricatorOff);
         itemFromBlockModel(RedPlanetBlocks.FABRICATOR.get());
 
-        // A 4-pixel slab of cells on a casing: the same model whether or not it is generating.
-        ModelFile solar = models().getBuilder("solar_panel")
+        ModelFile recyclerOff = models().orientable(
+                "recycler",
+                modBlock("recycler_side"),
+                modBlock("recycler_front"),
+                modBlock("recycler_top"));
+        ModelFile recyclerOn = models().orientable(
+                "recycler_on",
+                modBlock("recycler_side"),
+                modBlock("recycler_front_on"),
+                modBlock("recycler_top"));
+        horizontalBlock(
+                RedPlanetBlocks.RECYCLER.get(),
+                state -> state.getValue(RecyclerBlock.ACTIVE) ? recyclerOn : recyclerOff);
+        itemFromBlockModel(RedPlanetBlocks.RECYCLER.get());
+
+        // A 4-pixel slab of cells on a casing. Generating or not looks the same; dust shows on the cells.
+        ModelFile[] solar = new ModelFile[Tuning.SOLAR_DUST_MAX + 1];
+        for (int dust = 0; dust <= Tuning.SOLAR_DUST_MAX; dust++) {
+            String suffix = dust == 0 ? "" : "_dust" + dust;
+            solar[dust] = solarPanelModel("solar_panel" + suffix, modBlock("solar_panel_top" + suffix));
+        }
+        getVariantBuilder(RedPlanetBlocks.SOLAR_PANEL.get()).forAllStatesExcept(
+                state -> ConfiguredModel.builder().modelFile(solar[state.getValue(SolarPanelBlock.DUST)]).build(),
+                SolarPanelBlock.GENERATING);
+        itemFromBlockModel(RedPlanetBlocks.SOLAR_PANEL.get());
+
+        cable();
+        battery();
+
+        ModelFile controllerOff = models().orientable("charge_controller",
+                modBlock("charge_controller_side"), modBlock("charge_controller_front"), modBlock("charge_controller_top"));
+        ModelFile controllerOn = models().orientable("charge_controller_on",
+                modBlock("charge_controller_side"), modBlock("charge_controller_front_on"), modBlock("charge_controller_top"));
+        horizontalBlock(RedPlanetBlocks.CHARGE_CONTROLLER.get(),
+                state -> state.getValue(ChargeControllerBlock.ACTIVE) ? controllerOn : controllerOff);
+        itemFromBlockModel(RedPlanetBlocks.CHARGE_CONTROLLER.get());
+
+        ModelFile lampOff = models().cubeAll("lamp", modBlock("lamp"));
+        ModelFile lampOn = models().cubeAll("lamp_on", modBlock("lamp_on"));
+        getVariantBuilder(RedPlanetBlocks.LAMP.get()).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(LampBlock.LIT) ? lampOn : lampOff).build());
+        itemFromBlockModel(RedPlanetBlocks.LAMP.get());
+
+        // Vent: open slats you can see darkness through, or shut louvres.
+        ModelFile ventOpen = models().cubeAll("vent", modBlock("vent"));
+        ModelFile ventClosed = models().cubeAll("vent_closed", modBlock("vent_closed"));
+        getVariantBuilder(RedPlanetBlocks.VENT.get()).forAllStatesExcept(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(VentBlock.OPEN) ? ventOpen : ventClosed).build(), VentBlock.POWERED);
+        itemFromBlockModel(RedPlanetBlocks.VENT.get());
+
+        simpleBlockWithItem(RedPlanetBlocks.BROKEN_RTG.get(), models().cubeBottomTop("broken_rtg",
+                modBlock("broken_rtg_side"), modBlock("broken_rtg_top"), modBlock("broken_rtg_top")));
+
+        ModelFile resistorOff = models().cubeBottomTop("resistor",
+                modBlock("resistor_side"), modBlock("resistor_top"), modBlock("resistor_top"));
+        ModelFile resistorOn = models().cubeBottomTop("resistor_on",
+                modBlock("resistor_side_on"), modBlock("resistor_top"), modBlock("resistor_top"));
+        getVariantBuilder(RedPlanetBlocks.RESISTOR.get()).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(ResistorBlock.ACTIVE) ? resistorOn : resistorOff).build());
+        itemFromBlockModel(RedPlanetBlocks.RESISTOR.get());
+
+        glowStick();
+        itemModels().basicItem(RedPlanetItems.WRENCH.get());
+        // A pane's in-world model is posts and arms, so its item is a flat icon cut from the block
+        // texture — the same trick vanilla uses for glass panes and iron bars.
+        itemModels()
+                .withExistingParent("hull_frame", mcLoc("item/generated"))
+                .texture("layer0", modBlock("hull_frame"));
+    }
+
+    /** One dust level's solar panel model. */
+    private ModelFile solarPanelModel(String name, ResourceLocation top) {
+        return models().getBuilder(name)
                 .parent(models().getExistingFile(mcLoc("block/block")))
-                .texture("particle", modBlock("solar_panel_top"))
-                .texture("top", modBlock("solar_panel_top"))
+                .texture("particle", top)
+                .texture("top", top)
                 .texture("side", modBlock("solar_panel_side"))
                 .texture("bottom", modBlock("supply_locker_top"))
                 .element().from(0, 0, 0).to(16, 4, 16)
@@ -142,13 +237,73 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 .face(Direction.EAST).texture("#side").uvs(0, 12, 16, 16).cullface(Direction.EAST).end()
                 .face(Direction.WEST).texture("#side").uvs(0, 12, 16, 16).cullface(Direction.WEST).end()
                 .end();
-        simpleBlock(RedPlanetBlocks.SOLAR_PANEL.get(), solar);
-        itemFromBlockModel(RedPlanetBlocks.SOLAR_PANEL.get());
-        // A pane's in-world model is posts and arms, so its item is a flat icon cut from the block
-        // texture — the same trick vanilla uses for glass panes and iron bars.
-        itemModels()
-                .withExistingParent("hull_frame", mcLoc("item/generated"))
-                .texture("layer0", modBlock("hull_frame"));
+    }
+
+    /**
+     * Cable: a 4-pixel core, plus an arm toward each connected side. The arm is modelled pointing north
+     * and rotated for the rest — y for the sides, x for up and down (x=270 turns north to up).
+     */
+    private void cable() {
+        ResourceLocation texture = modBlock("cable");
+        ModelFile core = beams("cable_core", texture, new float[] {6, 6, 6, 10, 10, 10});
+        ModelFile arm = beams("cable_arm", texture, new float[] {6, 6, 0, 10, 10, 6});
+        // Toward a solar panel alongside: down from the core, then out along the ground at the panel's
+        // own height, so the cable plugs into its edge instead of hanging over it.
+        ModelFile lowArm = beams("cable_arm_panel", texture,
+                new float[] {6, 0, 6, 10, 6, 10}, new float[] {6, 0, 0, 10, 4, 6});
+        // Onto a panel below: on down through the empty top of the panel's block to its surface.
+        ModelFile dropArm = beams("cable_arm_panel_down", texture, new float[] {6, -12, 6, 10, 6, 10});
+        var builder = getMultipartBuilder(RedPlanetBlocks.CABLE.get());
+        builder.part().modelFile(core).addModel().end();
+        int[] turns = {0, 90, 180, 270};
+        net.minecraft.world.level.block.state.properties.EnumProperty<CableBlock.Link>[] sides =
+                new net.minecraft.world.level.block.state.properties.EnumProperty[] {
+                        CableBlock.NORTH, CableBlock.EAST, CableBlock.SOUTH, CableBlock.WEST};
+        for (int i = 0; i < 4; i++) {
+            builder.part().modelFile(arm).rotationY(turns[i]).addModel().condition(sides[i], CableBlock.Link.CABLE).end();
+            builder.part().modelFile(lowArm).rotationY(turns[i]).addModel().condition(sides[i], CableBlock.Link.PANEL).end();
+        }
+        builder.part().modelFile(arm).rotationX(270).addModel()
+                .condition(CableBlock.UP, CableBlock.Link.CABLE, CableBlock.Link.PANEL).end();
+        builder.part().modelFile(arm).rotationX(90).addModel().condition(CableBlock.DOWN, CableBlock.Link.CABLE).end();
+        builder.part().modelFile(dropArm).addModel().condition(CableBlock.DOWN, CableBlock.Link.PANEL).end();
+
+        // In the hand: a short straight run.
+        itemModels().getBuilder("cable")
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("metal", texture)
+                .texture("particle", texture)
+                .element().from(6, 6, 0).to(10, 10, 16).allFaces((face, f) -> f.texture("#metal")).end();
+    }
+
+    /** Battery: one front per condition (lights from green to dark), and a flashing red one when overcharged. */
+    private void battery() {
+        ModelFile[] fronts = new ModelFile[4];
+        for (int condition = 0; condition < 4; condition++) {
+            fronts[condition] = models().orientable("battery_" + condition,
+                    modBlock("battery_side"), modBlock("battery_front_" + condition), modBlock("battery_top"));
+        }
+        ModelFile overcharging = models().orientable("battery_overcharging",
+                modBlock("battery_side"), modBlock("battery_front_overcharging"), modBlock("battery_top"));
+        horizontalBlock(RedPlanetBlocks.BATTERY.get(), state -> state.getValue(BatteryBlock.OVERCHARGING)
+                ? overcharging : fronts[state.getValue(BatteryBlock.CONDITION)]);
+        itemModels().withExistingParent("battery", modLoc("block/battery_0"));
+    }
+
+    /** Glow sticks use vanilla's torch templates, so they stand and lean exactly like torches. */
+    private void glowStick() {
+        ResourceLocation texture = modBlock("glow_stick");
+        ModelFile standing = models().withExistingParent("glow_stick", mcLoc("block/template_torch"))
+                .texture("torch", texture).renderType("cutout");
+        ModelFile wall = models().withExistingParent("wall_glow_stick", mcLoc("block/template_torch_wall"))
+                .texture("torch", texture).renderType("cutout");
+        simpleBlock(RedPlanetBlocks.GLOW_STICK.get(), standing);
+        // The wall template leans toward east; rotate it for the other facings, as vanilla's wall torch does.
+        getVariantBuilder(RedPlanetBlocks.WALL_GLOW_STICK.get()).forAllStates(state -> {
+            int rotation = ((int) state.getValue(GlowStickBlock.Wall.FACING).toYRot() + 90) % 360;
+            return ConfiguredModel.builder().modelFile(wall).rotationY(rotation).build();
+        });
+        itemModels().withExistingParent("glow_stick", mcLoc("item/generated")).texture("layer0", texture);
     }
 
     /** A base block plus its stairs, slab and wall, all cut from one texture. */
@@ -177,6 +332,18 @@ public class RedPlanetBlockStates extends BlockStateProvider {
 
     private void solidCube(DeferredBlock<? extends Block> block) {
         simpleBlockWithItem(block.get(), cubeAll(block.get()));
+    }
+
+    /**
+     * A suit piece's item model, with an override to a cracked texture when it is broken. The
+     * {@code redplanet:broken} predicate is registered on the client in {@code RedPlanetClient}.
+     */
+    private void suitPiece(net.minecraft.world.item.Item item) {
+        String name = BuiltInRegistries.ITEM.getKey(item).getPath();
+        ModelFile broken = itemModels().withExistingParent(name + "_broken", "item/generated")
+                .texture("layer0", RedPlanet.id("item/" + name + "_broken"));
+        itemModels().basicItem(item)
+                .override().predicate(RedPlanet.id("broken"), 1.0F).model(broken).end();
     }
 
     private void seeThroughCube(DeferredBlock<? extends Block> block, String renderType) {
@@ -267,7 +434,11 @@ public class RedPlanetBlockStates extends BlockStateProvider {
 
     /** Like {@link #beams}, but each box names its own texture variable. */
     private BlockModelBuilder texturedBoxes(String name, ResourceLocation particle, Box... boxes) {
-        BlockModelBuilder model = models().getBuilder(name).texture("particle", particle);
+        // Parent block/block for its display transforms: without them the item (the bunk uses its
+        // head model) is drawn full block size when dropped or held.
+        BlockModelBuilder model = models().getBuilder(name)
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("particle", particle);
         for (Box box : boxes) {
             float[] b = box.bounds();
             var element = model.element().from(b[0], b[1], b[2]).to(b[3], b[4], b[5]);
@@ -328,6 +499,9 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         ResourceLocation texture = blockTexture(block);
         BlockModelBuilder model = models()
                 .getBuilder(name(block))
+                // block/block carries the display transforms. Without a parent the item had none, and a
+                // dropped torn plate lay on the ground at full block size (issues.md).
+                .parent(models().getExistingFile(mcLoc("block/block")))
                 .renderType(renderType)
                 .texture("all", texture)
                 .texture("particle", texture);

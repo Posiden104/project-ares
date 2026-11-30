@@ -103,6 +103,8 @@ neoForge {
             programArgument '127.0.0.1:25565'
             gameDirectory = project.file('run-client-autojoin')
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // Lets an agent drive screens and take screenshots through devcontrol.txt (client/DevControl).
+            systemProperty 'redplanet.devcontrol', 'true'
         }
 
         // This run config launches GameTestServer and runs all registered gametests, then exits.
@@ -179,6 +181,14 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     if (project.withJei == 'true') {
         localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    }
+
+    // Inventory mods, present in dev runs only.
+    if (project.withInventoryMods == 'true') {
+        localRuntime "maven.modrinth:mouse-tweaks:${mousetweaks_version}"
+        localRuntime "maven.modrinth:inventory-profiles-next:${ipn_version}"
+        localRuntime "maven.modrinth:libipn:${libipn_version}"
+        localRuntime "maven.modrinth:kotlin-for-forge:${kotlinforforge_version}"
     }
 
     // Example mod dependency using a mod jar from ./libs with a flat dir repository

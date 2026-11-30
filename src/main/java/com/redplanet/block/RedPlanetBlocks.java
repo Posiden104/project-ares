@@ -1,14 +1,25 @@
 package com.redplanet.block;
 
 import com.redplanet.RedPlanet;
+import com.redplanet.habitat.VentBlock;
+import com.redplanet.machine.BrokenRtgBlock;
+import com.redplanet.machine.ChargeControllerBlock;
+import com.redplanet.machine.ResistorBlock;
+import com.redplanet.machine.LampBlock;
 import com.redplanet.machine.OxygenGeneratorBlock;
 import com.redplanet.machine.RtgBlock;
 import com.redplanet.machine.SolarPanelBlock;
+import com.redplanet.machine.battery.BatteryBlock;
+import com.redplanet.machine.battery.BatteryItem;
 import com.redplanet.machine.fabricator.FabricatorBlock;
+import com.redplanet.machine.recycler.RecyclerBlock;
+import com.redplanet.power.CableBlock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.BedItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.block.Block;
@@ -110,6 +121,19 @@ public final class RedPlanetBlocks {
                     .isSuffocating(RedPlanetBlocks::never)
                     .isViewBlocking(RedPlanetBlocks::never));
 
+    /**
+     * A grille that lets air through while open, so one generator can feed rooms either side of a
+     * closed door. Use it, or give it a redstone signal, to shut it.
+     */
+    public static final DeferredBlock<VentBlock> VENT = registerBlock(
+            "vent",
+            VentBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL));
+
     // --- Interior ---
 
     /** Crew quarters: sleep here to set your respawn point. Holds two blocks, like a bed. */
@@ -153,6 +177,16 @@ public final class RedPlanetBlocks {
                     // A faint glow, so it reads as live even in the dark.
                     .lightLevel(state -> 3));
 
+    /** The ship's RTG as the crash left it: dead until a wrench puts it right. */
+    public static final DeferredBlock<BrokenRtgBlock> BROKEN_RTG = registerBlock(
+            "broken_rtg",
+            BrokenRtgBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL));
+
     /** Pressurises a sealed room while powered. Lights up when running. */
     public static final DeferredBlock<OxygenGeneratorBlock> OXYGEN_GENERATOR = registerBlock(
             "oxygen_generator",
@@ -185,6 +219,101 @@ public final class RedPlanetBlocks {
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.METAL)
                     .lightLevel(state -> state.getValue(FabricatorBlock.ACTIVE) ? 5 : 0));
+
+    /** Grinds regolith and rust cobblestone for their trace of iron: iron without a pickaxe. */
+    public static final DeferredBlock<RecyclerBlock> RECYCLER = registerBlock(
+            "recycler",
+            RecyclerBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(RecyclerBlock.ACTIVE) ? 3 : 0));
+
+    // --- Power ---
+
+    /** Carries power between machines, batteries and solar panels. */
+    public static final DeferredBlock<CableBlock> CABLE = registerBlock(
+            "cable",
+            CableBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(0.5F, 1.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion());
+
+    /** A load bank for testing: burns as many FE per tick as it is set to. */
+    public static final DeferredBlock<ResistorBlock> RESISTOR = registerBlock(
+            "resistor",
+            ResistorBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(ResistorBlock.ACTIVE) ? 6 : 0));
+
+    /** Stores power. Wears if solar panels overcharge it; a wrench repairs it. */
+    public static final DeferredBlock<BatteryBlock> BATTERY = BLOCKS.registerBlock(
+            "battery",
+            BatteryBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL));
+
+    static {
+        // Its own item: one to a stack, and it carries the battery's charge and health.
+        ITEMS.register("battery", () -> new BatteryItem(BATTERY.get(), new Item.Properties()));
+    }
+
+    /** Between solar panels and a battery: passes on only what the battery has room for. */
+    public static final DeferredBlock<ChargeControllerBlock> CHARGE_CONTROLLER = registerBlock(
+            "charge_controller",
+            ChargeControllerBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(ChargeControllerBlock.ACTIVE) ? 3 : 0));
+
+    /** Full light on a trickle of power. */
+    public static final DeferredBlock<LampBlock> LAMP = registerBlock(
+            "lamp",
+            LampBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(1.5F, 3.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(LampBlock.LIT) ? 15 : 0));
+
+    // --- Light ---
+
+    /** A torch with no fire: soft blue light, placed on floors and walls. */
+    public static final DeferredBlock<GlowStickBlock> GLOW_STICK = BLOCKS.registerBlock(
+            "glow_stick", GlowStickBlock::new, glowStick());
+
+    /** The glow stick against a wall. Drops a glow stick; has no item of its own. */
+    public static final DeferredBlock<GlowStickBlock.Wall> WALL_GLOW_STICK = BLOCKS.registerBlock(
+            "wall_glow_stick", props -> new GlowStickBlock.Wall(props.dropsLike(GLOW_STICK.get())), glowStick());
+
+    static {
+        ITEMS.register("glow_stick", () -> new StandingAndWallBlockItem(
+                GLOW_STICK.get(), WALL_GLOW_STICK.get(), new Item.Properties(), Direction.DOWN));
+    }
+
+    private static BlockBehaviour.Properties glowStick() {
+        return BlockBehaviour.Properties.of()
+                .noCollission()
+                .instabreak()
+                .lightLevel(state -> com.redplanet.Tuning.GLOW_STICK_LIGHT)
+                .sound(SoundType.CANDLE)
+                .pushReaction(PushReaction.DESTROY);
+    }
 
     // --- Ground ---
 

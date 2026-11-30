@@ -52,7 +52,7 @@ public final class RedPlanetCommands {
                         .then(Commands.literal("oxygen")
                                 .then(Commands.literal("get").executes(RedPlanetCommands::getOxygen))
                                 .then(Commands.literal("set")
-                                        .then(Commands.argument("ticks", IntegerArgumentType.integer(0, Tuning.MAX_OXYGEN))
+                                        .then(Commands.argument("ticks", IntegerArgumentType.integer(0, Tuning.PLAYER_MAX_OXYGEN))
                                                 .executes(RedPlanetCommands::setOxygen))))
                         .then(Commands.literal("sealed").executes(RedPlanetCommands::checkSealed))
                         .then(Commands.literal("crashsite")
@@ -137,7 +137,7 @@ public final class RedPlanetCommands {
                 .sendSuccess(
                         () -> Component.literal(String.format(
                                 "Oxygen %d/%d (%.0f%%, about %dm %02ds of air)",
-                                oxygen.getOxygen(), Tuning.MAX_OXYGEN, oxygen.fraction() * 100.0F,
+                                oxygen.getOxygen(), Tuning.PLAYER_MAX_OXYGEN, oxygen.fraction() * 100.0F,
                                 seconds / 60, seconds % 60)),
                         false);
         return oxygen.getOxygen();

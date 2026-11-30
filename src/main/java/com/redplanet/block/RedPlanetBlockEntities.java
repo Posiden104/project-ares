@@ -1,10 +1,14 @@
 package com.redplanet.block;
 
 import com.redplanet.RedPlanet;
+import com.redplanet.machine.ChargeControllerBlockEntity;
+import com.redplanet.machine.LampBlock;
+import com.redplanet.machine.battery.BatteryBlockEntity;
 import com.redplanet.machine.OxygenGeneratorBlockEntity;
 import com.redplanet.machine.RtgBlockEntity;
 import com.redplanet.machine.SolarPanelBlockEntity;
 import com.redplanet.machine.fabricator.FabricatorBlockEntity;
+import com.redplanet.machine.recycler.RecyclerBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -38,9 +42,29 @@ public final class RedPlanetBlockEntities {
             "fabricator",
             () -> BlockEntityType.Builder.of(FabricatorBlockEntity::new, RedPlanetBlocks.FABRICATOR.get()).build(null));
 
+    public static final Supplier<BlockEntityType<RecyclerBlockEntity>> RECYCLER = BLOCK_ENTITY_TYPES.register(
+            "recycler",
+            () -> BlockEntityType.Builder.of(RecyclerBlockEntity::new, RedPlanetBlocks.RECYCLER.get()).build(null));
+
     public static final Supplier<BlockEntityType<SolarPanelBlockEntity>> SOLAR_PANEL = BLOCK_ENTITY_TYPES.register(
             "solar_panel",
             () -> BlockEntityType.Builder.of(SolarPanelBlockEntity::new, RedPlanetBlocks.SOLAR_PANEL.get()).build(null));
+
+    public static final Supplier<BlockEntityType<BatteryBlockEntity>> BATTERY = BLOCK_ENTITY_TYPES.register(
+            "battery",
+            () -> BlockEntityType.Builder.of(BatteryBlockEntity::new, RedPlanetBlocks.BATTERY.get()).build(null));
+
+    public static final Supplier<BlockEntityType<ChargeControllerBlockEntity>> CHARGE_CONTROLLER = BLOCK_ENTITY_TYPES.register(
+            "charge_controller",
+            () -> BlockEntityType.Builder.of(ChargeControllerBlockEntity::new, RedPlanetBlocks.CHARGE_CONTROLLER.get()).build(null));
+
+    public static final Supplier<BlockEntityType<LampBlock.Entity>> LAMP = BLOCK_ENTITY_TYPES.register(
+            "lamp",
+            () -> BlockEntityType.Builder.of(LampBlock.Entity::new, RedPlanetBlocks.LAMP.get()).build(null));
+
+    public static final Supplier<BlockEntityType<com.redplanet.machine.ResistorBlockEntity>> RESISTOR = BLOCK_ENTITY_TYPES.register(
+            "resistor",
+            () -> BlockEntityType.Builder.of(com.redplanet.machine.ResistorBlockEntity::new, RedPlanetBlocks.RESISTOR.get()).build(null));
 
     public static void register(IEventBus modBus) {
         BLOCK_ENTITY_TYPES.register(modBus);

@@ -14,7 +14,8 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
  * for {@code Capabilities.EnergyStorage.BLOCK}; we answer it, so they connect to and trade power with
  * Red Planet machines without either side knowing the other exists.
  *
- * <p>Every side answers the same way. Machines do not yet have input or output faces.
+ * <p>Most machines answer the same way on every side. Batteries and charge controllers have a front
+ * that gives power out and other faces that take it in.
  */
 @EventBusSubscriber(modid = RedPlanet.MOD_ID)
 public final class RedPlanetCapabilities {
@@ -32,6 +33,17 @@ public final class RedPlanetCapabilities {
                 RedPlanetBlockEntities.OXYGEN_GENERATOR.get(),
                 (generator, side) -> generator.energy());
 
+        // Its tank slots: hoppers feed it tanks and take back only full ones.
+        event.registerBlockEntity(
+                Capabilities.ItemHandler.BLOCK,
+                RedPlanetBlockEntities.OXYGEN_GENERATOR.get(),
+                (generator, side) -> generator.automation());
+
+        event.registerBlockEntity(
+                Capabilities.EnergyStorage.BLOCK,
+                RedPlanetBlockEntities.RESISTOR.get(),
+                (resistor, side) -> resistor.energy());
+
         event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK,
                 RedPlanetBlockEntities.SOLAR_PANEL.get(),
@@ -47,5 +59,35 @@ public final class RedPlanetCapabilities {
                 Capabilities.ItemHandler.BLOCK,
                 RedPlanetBlockEntities.FABRICATOR.get(),
                 (fabricator, side) -> fabricator.automation());
+
+        event.registerBlockEntity(
+                Capabilities.EnergyStorage.BLOCK,
+                RedPlanetBlockEntities.RECYCLER.get(),
+                (recycler, side) -> recycler.energy());
+
+        // Batteries and charge controllers answer differently on their front (power out) and on
+        // their other faces (power in).
+        event.registerBlockEntity(
+                Capabilities.EnergyStorage.BLOCK,
+                RedPlanetBlockEntities.BATTERY.get(),
+                (battery, side) -> battery.energy(side));
+        event.registerBlockEntity(
+                Capabilities.EnergyStorage.BLOCK,
+                RedPlanetBlockEntities.CHARGE_CONTROLLER.get(),
+                (controller, side) -> controller.energy(side));
+        event.registerBlockEntity(
+                Capabilities.EnergyStorage.BLOCK,
+                RedPlanetBlockEntities.LAMP.get(),
+                (lamp, side) -> lamp.energy());
+
+        // Cables have no block entity: each face is a view onto the network the cable belongs to.
+        event.registerBlock(
+                Capabilities.EnergyStorage.BLOCK,
+                (level, pos, state, blockEntity, side) -> CableBlock.energy(level, pos, side),
+                com.redplanet.block.RedPlanetBlocks.CABLE.get());
+        event.registerBlockEntity(
+                Capabilities.ItemHandler.BLOCK,
+                RedPlanetBlockEntities.RECYCLER.get(),
+                (recycler, side) -> recycler.automation());
     }
 }

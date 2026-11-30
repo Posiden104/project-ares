@@ -3,8 +3,10 @@ package com.redplanet.compat.jei;
 import com.redplanet.RedPlanet;
 import com.redplanet.block.RedPlanetBlocks;
 import com.redplanet.client.FabricatorScreen;
+import com.redplanet.client.RecyclerScreen;
 import com.redplanet.machine.RedPlanetRecipes;
 import com.redplanet.machine.fabricator.FabricatingRecipe;
+import com.redplanet.machine.recycler.RecyclingRecipe;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.recipe.RecipeType;
@@ -29,6 +31,8 @@ import java.util.List;
 public class RedPlanetJeiPlugin implements IModPlugin {
     public static final RecipeType<RecipeHolder<FabricatingRecipe>> FABRICATING =
             RecipeType.createRecipeHolderType(RedPlanet.id("fabricating"));
+    public static final RecipeType<RecipeHolder<RecyclingRecipe>> RECYCLING =
+            RecipeType.createRecipeHolderType(RedPlanet.id("recycling"));
 
     private static final ResourceLocation UID = RedPlanet.id("jei_plugin");
 
@@ -39,7 +43,9 @@ public class RedPlanetJeiPlugin implements IModPlugin {
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
-        registration.addRecipeCategories(new FabricatingCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(
+                new FabricatingCategory(registration.getJeiHelpers().getGuiHelper()),
+                new RecyclingCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -54,18 +60,24 @@ public class RedPlanetJeiPlugin implements IModPlugin {
                 level.getRecipeManager().getAllRecipesFor(RedPlanetRecipes.FABRICATING.get());
         registration.addRecipes(FABRICATING, recipes);
         RedPlanet.LOGGER.info("JEI: {} fabricator recipes", recipes.size());
+        registration.addRecipes(RECYCLING, level.getRecipeManager().getAllRecipesFor(RedPlanetRecipes.RECYCLING.get()));
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(RedPlanetBlocks.FABRICATOR.get(), FABRICATING);
+        registration.addRecipeCatalyst(RedPlanetBlocks.RECYCLER.get(), RECYCLING);
     }
 
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
         registration.addRecipeClickArea(FabricatorScreen.class,
-                FabricatorScreen.ARROW_X, FabricatorScreen.ARROW_Y - 4,
-                FabricatorScreen.ARROW_W, FabricatorScreen.ARROW_H + 8,
+                FabricatorScreen.PROGRESS_X, FabricatorScreen.PROGRESS_Y - 1,
+                FabricatorScreen.PROGRESS_W, FabricatorScreen.PROGRESS_H + 2,
                 FABRICATING);
+        registration.addRecipeClickArea(RecyclerScreen.class,
+                RecyclerScreen.ARROW_X, RecyclerScreen.ARROW_Y - 4,
+                RecyclerScreen.ARROW_W, RecyclerScreen.ARROW_H + 8,
+                RECYCLING);
     }
 }

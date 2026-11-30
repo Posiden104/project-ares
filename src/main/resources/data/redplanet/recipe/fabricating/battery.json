@@ -1,0 +1,21 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 4
+    },
+    {
+      "tag": "c:ingots/titanium",
+      "count": 2
+    },
+    {
+      "item": "redplanet:hull_plating",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:battery"
+  },
+  "time": 200
+}

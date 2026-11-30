@@ -27,14 +27,18 @@ final class FabricatorItemAccess implements IItemHandler {
         return items.getStackInSlot(slot);
     }
 
+    private static boolean isOutput(int slot) {
+        return slot >= FabricatorBlockEntity.FIRST_OUTPUT;
+    }
+
     @Override
     public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-        return slot == FabricatorBlockEntity.OUTPUT_SLOT ? stack : items.insertItem(slot, stack, simulate);
+        return isOutput(slot) ? stack : items.insertItem(slot, stack, simulate);
     }
 
     @Override
     public ItemStack extractItem(int slot, int amount, boolean simulate) {
-        return slot == FabricatorBlockEntity.OUTPUT_SLOT ? items.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
+        return isOutput(slot) ? items.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
     }
 
     @Override
@@ -44,6 +48,6 @@ final class FabricatorItemAccess implements IItemHandler {
 
     @Override
     public boolean isItemValid(int slot, ItemStack stack) {
-        return slot != FabricatorBlockEntity.OUTPUT_SLOT;
+        return !isOutput(slot);
     }
 }

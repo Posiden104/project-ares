@@ -1,0 +1,16 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "minecraft:glass"
+    },
+    {
+      "item": "redplanet:regolith"
+    }
+  ],
+  "result": {
+    "id": "redplanet:glow_stick",
+    "count": 8
+  },
+  "time": 40
+}

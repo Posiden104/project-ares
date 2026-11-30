@@ -31,6 +31,12 @@ public final class RedPlanetTags {
     /** Everything that is part of the ship, for structure-wide checks and the future salvage tool. */
     public static final TagKey<Block> SHIP_HULL = tag("ship_hull");
 
+    /**
+     * Machines and power blocks a wrench picks up whole with a sneak-use: no mining, nothing lost, a
+     * battery keeps its charge. Decorative and structural blocks are left out on purpose.
+     */
+    public static final TagKey<Block> WRENCH_PICKUP = tag("wrench_pickup");
+
     // --- Shared "c" tags for titanium ---
     //
     // NeoForge's Tags class covers vanilla materials but not titanium. These use the same "c"

@@ -46,6 +46,24 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.HULL_FRAME.get(),
                         RedPlanetBlocks.REINFORCED_BULKHEAD.get());
 
+        // What a wrench picks up whole: the machines and power blocks, never the structure.
+        tag(RedPlanetTags.WRENCH_PICKUP)
+                .add(
+                        RedPlanetBlocks.RTG.get(),
+                        RedPlanetBlocks.OXYGEN_GENERATOR.get(),
+                        RedPlanetBlocks.FABRICATOR.get(),
+                        RedPlanetBlocks.RECYCLER.get(),
+                        RedPlanetBlocks.SOLAR_PANEL.get(),
+                        RedPlanetBlocks.CABLE.get(),
+                        RedPlanetBlocks.BATTERY.get(),
+                        RedPlanetBlocks.CHARGE_CONTROLLER.get(),
+                        RedPlanetBlocks.LAMP.get(),
+                        RedPlanetBlocks.RESISTOR.get(),
+                        RedPlanetBlocks.VENT.get());
+
+        tag(BlockTags.MINEABLE_WITH_PICKAXE)
+                .add(RedPlanetBlocks.VENT.get(), RedPlanetBlocks.BROKEN_RTG.get(), RedPlanetBlocks.RESISTOR.get());
+
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(pickaxeBlocks());
         tag(BlockTags.NEEDS_STONE_TOOL).add(stoneTierBlocks());
         tag(BlockTags.NEEDS_IRON_TOOL).add(RedPlanetBlocks.REINFORCED_BULKHEAD.get());
@@ -70,7 +88,8 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(RedPlanetBlocks.RUST_STONE.get(), RedPlanetBlocks.RUST_COBBLESTONE.get())
                 .add(RedPlanetBlocks.CRYO_BUNK.get(), RedPlanetBlocks.SUPPLY_LOCKER.get())
-                .add(RedPlanetBlocks.RTG.get(), RedPlanetBlocks.OXYGEN_GENERATOR.get(), RedPlanetBlocks.FABRICATOR.get(), RedPlanetBlocks.SOLAR_PANEL.get());
+                .add(RedPlanetBlocks.RTG.get(), RedPlanetBlocks.OXYGEN_GENERATOR.get(), RedPlanetBlocks.FABRICATOR.get(), RedPlanetBlocks.RECYCLER.get(), RedPlanetBlocks.SOLAR_PANEL.get())
+                .add(RedPlanetBlocks.CABLE.get(), RedPlanetBlocks.BATTERY.get(), RedPlanetBlocks.CHARGE_CONTROLLER.get(), RedPlanetBlocks.LAMP.get());
 
         // Without this, walls do not connect to each other. WallBlock.connectsTo only joins to a
         // neighbour that is in this tag or presents a sturdy face, and a wall's own side is a thin

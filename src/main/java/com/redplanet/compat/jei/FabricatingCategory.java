@@ -18,11 +18,11 @@ import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import java.util.Arrays;
 import java.util.List;
 
-/** How a fabricator recipe looks in JEI: the 2x2 inputs, an arrow timed to the craft, the result, and its cost. */
+/** How a fabricator recipe looks in JEI: the 2x3 inputs, an arrow timed to the craft, the result, and its cost. */
 final class FabricatingCategory implements IRecipeCategory<RecipeHolder<FabricatingRecipe>> {
     private static final int WIDTH = 116;
-    private static final int HEIGHT = 50;
-    private static final int[][] INPUTS = {{1, 1}, {19, 1}, {1, 19}, {19, 19}};
+    private static final int HEIGHT = 56;
+    private static final int[][] INPUTS = {{1, 1}, {19, 1}, {1, 19}, {19, 19}, {1, 37}, {19, 37}};
 
     private final IDrawable icon;
 
@@ -64,7 +64,7 @@ final class FabricatingCategory implements IRecipeCategory<RecipeHolder<Fabricat
                     .setStandardSlotBackground()
                     .addItemStacks(Arrays.asList(ingredients.get(i).getItems()));
         }
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 81, 10)
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 81, 19)
                 .setOutputSlotBackground()
                 .addItemStack(holder.value().result());
     }
@@ -72,11 +72,11 @@ final class FabricatingCategory implements IRecipeCategory<RecipeHolder<Fabricat
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, RecipeHolder<FabricatingRecipe> holder, IFocusGroup focuses) {
         int time = holder.value().time();
-        builder.addAnimatedRecipeArrowWidget(time).setPosition(46, 10);
+        builder.addAnimatedRecipeArrowWidget(time).setPosition(46, 19);
         String seconds = String.format("%.1f", time / 20.0);
         builder.addText(Component.translatable("jei.redplanet.fabricating.time",
                         seconds, time * Tuning.FABRICATOR_COST_PER_TICK), WIDTH - 40, 10)
-                .setPosition(40, 40)
+                .setPosition(40, 44)
                 .setColor(0xFF808080);
     }
 }

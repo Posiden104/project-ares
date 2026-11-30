@@ -59,6 +59,12 @@ public final class SealedRoomCheck {
      * generator in a wall costs one extra check per wall block, not a second search.
      */
     public static RoomState check(ServerPlayer player) {
+        // Asleep, the player lies inside the bed block, which is not air: filling from there would
+        // find nothing and call the room open, so a sleeper's suit would breathe from its tank in a
+        // pressurised cabin. Use the space around the bed instead, as for a crop.
+        if (player.isSleeping()) {
+            return checkAround(player.serverLevel(), player.getSleepingPos().orElse(player.blockPosition()));
+        }
         // Eye first, then feet: standing inside solid blocks is not a room (suffocating in a wall is
         // vanilla's job), but a player with their head in a low doorway still counts.
         return fill(player.serverLevel(), BlockPos.containing(player.getEyePosition()), player.blockPosition());
@@ -126,7 +132,7 @@ public final class SealedRoomCheck {
                 }
                 BlockState state = level.getBlockState(cursor);
                 if (!carriesAir(state)) {
-                    // A wall block. If it is a working generator, this room has an air supply.
+                    // A solid block. If it is a working generator, this room has an air supply.
                     supplied |= OxygenGeneratorBlock.isRunning(state);
                     continue;
                 }
@@ -143,7 +149,7 @@ public final class SealedRoomCheck {
      * damaged to hold it.
      */
     private static boolean carriesAir(BlockState state) {
-        return state.isAir() || state.is(RedPlanetTags.LEAKS_AIR) || isOpenPassage(state);
+        return state.isAir() || state.is(RedPlanetTags.LEAKS_AIR) || isOpenPassage(state) || VentBlock.isOpen(state);
     }
 
     /**

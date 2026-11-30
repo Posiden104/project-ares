@@ -1,0 +1,282 @@
+package com.redplanet.machine.battery;
+
+import com.redplanet.Tuning;
+import com.redplanet.block.RedPlanetBlockEntities;
+import com.redplanet.item.RedPlanetDataComponents;
+import com.redplanet.power.EnergyPush;
+import com.redplanet.power.MachineEnergy;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.energy.IEnergyStorage;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * A battery: a big buffer that takes power in on five faces and gives it out of its front.
+ *
+ * <p><b>It wears.</b> Health runs from {@link Tuning#BATTERY_MAX_HEALTH} down to 0, and capacity
+ * shrinks with it; a dead battery holds nothing. What wears it is overcharging: solar power pushed into
+ * it that it has no room for ({@link Input#receiveUnregulated}). A charge controller in between
+ * stops that, and a wrench repairs the damage. Health and charge stay with the item when it is broken.
+ */
+public class BatteryBlockEntity extends BlockEntity {
+    /** How long the "overcharging" look stays on after the last overcharge. */
+    private static final int OVERCHARGE_SHOW_TICKS = 40;
+
+    private final Storage energy = new Storage();
+    private final Input input = new Input();
+    private final Output output = new Output();
+
+    private int health = Tuning.BATTERY_MAX_HEALTH;
+    private int overchargeTicks;
+    private long lastOvercharge = Long.MIN_VALUE;
+
+    public BatteryBlockEntity(BlockPos pos, BlockState state) {
+        super(RedPlanetBlockEntities.BATTERY.get(), pos, state);
+    }
+
+    /** The face power comes out of is the front; every other face takes power in. */
+    public @Nullable IEnergyStorage energy(@Nullable Direction side) {
+        if (side == null) {
+            return energy;
+        }
+        return side == getBlockState().getValue(BatteryBlock.FACING) ? output : input;
+    }
+
+    public int health() {
+        return health;
+    }
+
+    public int stored() {
+        return energy.getEnergyStored();
+    }
+
+    public int capacity() {
+        return energy.getMaxEnergyStored();
+    }
+
+    public static int capacityFor(int health) {
+        return (int) ((long) Tuning.BATTERY_CAPACITY * Math.max(0, health) / Tuning.BATTERY_MAX_HEALTH);
+    }
+
+    /** Wrench repair. Returns false if there was nothing to repair. */
+    public boolean repair(int amount) {
+        if (health >= Tuning.BATTERY_MAX_HEALTH) {
+            return false;
+        }
+        setHealth(Math.min(Tuning.BATTERY_MAX_HEALTH, health + amount));
+        overchargeTicks = 0;
+        return true;
+    }
+
+    private void setHealth(int value) {
+        health = Math.max(0, Math.min(Tuning.BATTERY_MAX_HEALTH, value));
+        energy.setCapacity(capacityFor(health));
+        setChanged();
+        updateLook();
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, BatteryBlockEntity battery) {
+        Direction front = state.getValue(BatteryBlock.FACING);
+        EnergyPush.toSide(level, pos, battery.energy, front, Tuning.BATTERY_MAX_OUTPUT);
+
+        if (state.getValue(BatteryBlock.OVERCHARGING)
+                && level.getGameTime() - battery.lastOvercharge > OVERCHARGE_SHOW_TICKS) {
+            battery.updateLook();
+        }
+    }
+
+    /** Solar power was refused because the battery is full: wear, smoke, and a warning look on the front. */
+    private void overcharge() {
+        if (level == null || health <= 0) {
+            return;
+        }
+        long now = level.getGameTime();
+        if (now == lastOvercharge) {
+            return; // once per tick, however many panels pushed
+        }
+        lastOvercharge = now;
+        overchargeTicks++;
+        if (overchargeTicks % 20 == 1 && level instanceof ServerLevel server) {
+            server.sendParticles(ParticleTypes.SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 1.05,
+                    worldPosition.getZ() + 0.5, 3, 0.25, 0.05, 0.25, 0.01);
+            server.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.15F, 1.8F);
+        }
+        if (overchargeTicks >= Tuning.BATTERY_OVERCHARGE_TICKS_PER_DAMAGE) {
+            overchargeTicks = 0;
+            setHealth(health - 1);
+        }
+        updateLook();
+    }
+
+    /** Puts the condition and the overcharge warning on the block state, where the model and tooltips read them. */
+    private void updateLook() {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        BlockState state = getBlockState();
+        boolean overcharging = level.getGameTime() - lastOvercharge <= OVERCHARGE_SHOW_TICKS;
+        BlockState next = state.setValue(BatteryBlock.CONDITION, BatteryBlock.conditionFor(health))
+                .setValue(BatteryBlock.OVERCHARGING, overcharging);
+        if (next != state) {
+            level.setBlock(worldPosition, next, Block.UPDATE_CLIENTS);
+        }
+    }
+
+    // --- Saving, and keeping charge and health on the item ---
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putInt("energy", energy.getEnergyStored());
+        tag.putInt("health", health);
+        tag.putInt("overcharge", overchargeTicks);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        health = tag.contains("health") ? tag.getInt("health") : Tuning.BATTERY_MAX_HEALTH;
+        energy.setCapacity(capacityFor(health));
+        energy.setStored(tag.getInt("energy"));
+        overchargeTicks = tag.getInt("overcharge");
+    }
+
+    @Override
+    protected void applyImplicitComponents(BlockEntity.DataComponentInput components) {
+        super.applyImplicitComponents(components);
+        health = components.getOrDefault(RedPlanetDataComponents.BATTERY_HEALTH.get(), Tuning.BATTERY_MAX_HEALTH);
+        energy.setCapacity(capacityFor(health));
+        energy.setStored(components.getOrDefault(RedPlanetDataComponents.STORED_ENERGY.get(), 0));
+    }
+
+    /**
+     * Only what differs from a new battery goes on the item, so an empty, undamaged battery comes
+     * back as a plain one and stacks with the rest.
+     */
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        if (health != Tuning.BATTERY_MAX_HEALTH) {
+            components.set(RedPlanetDataComponents.BATTERY_HEALTH.get(), health);
+        }
+        if (energy.getEnergyStored() > 0) {
+            components.set(RedPlanetDataComponents.STORED_ENERGY.get(), energy.getEnergyStored());
+        }
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void removeComponentsFromTag(CompoundTag tag) {
+        tag.remove("energy");
+        tag.remove("health");
+    }
+
+    // --- The three views of the store ---
+
+    /** The store itself; its capacity follows health. */
+    private final class Storage extends MachineEnergy {
+        Storage() {
+            super(Tuning.BATTERY_CAPACITY, Tuning.BATTERY_MAX_INPUT, Tuning.BATTERY_MAX_OUTPUT,
+                    BatteryBlockEntity.this::setChanged);
+        }
+
+        void setCapacity(int value) {
+            capacity = Math.max(0, value);
+            energy = Math.min(energy, capacity);
+        }
+    }
+
+    /** The five input faces: take power in, give none out. */
+    public final class Input implements IEnergyStorage {
+        /**
+         * Unregulated (solar) power pushed in. Whatever the battery takes, it takes; if that leaves it
+         * full with power still being offered, the surplus is an overcharge.
+         *
+         * <p>Judged on what was refused, not on whether the battery was full beforehand. A battery
+         * feeding a machine is never quite full at the start of a tick — the machine just drew a few FE
+         * — so a "full beforehand" test let any battery with a load on it soak up an array's surplus
+         * forever without wearing.
+         */
+        public int receiveUnregulated(int amount) {
+            int received = energy.receiveEnergy(amount, false);
+            if (received < amount && energy.getEnergyStored() >= energy.getMaxEnergyStored()) {
+                overcharge();
+            }
+            return received;
+        }
+
+        @Override
+        public int receiveEnergy(int amount, boolean simulate) {
+            return energy.receiveEnergy(amount, simulate);
+        }
+
+        @Override
+        public int extractEnergy(int amount, boolean simulate) {
+            return 0;
+        }
+
+        @Override
+        public int getEnergyStored() {
+            return energy.getEnergyStored();
+        }
+
+        @Override
+        public int getMaxEnergyStored() {
+            return energy.getMaxEnergyStored();
+        }
+
+        @Override
+        public boolean canExtract() {
+            return false;
+        }
+
+        @Override
+        public boolean canReceive() {
+            return true;
+        }
+    }
+
+    /** The front: gives power out, takes none in. */
+    private final class Output implements IEnergyStorage {
+        @Override
+        public int receiveEnergy(int amount, boolean simulate) {
+            return 0;
+        }
+
+        @Override
+        public int extractEnergy(int amount, boolean simulate) {
+            return energy.extractEnergy(amount, simulate);
+        }
+
+        @Override
+        public int getEnergyStored() {
+            return energy.getEnergyStored();
+        }
+
+        @Override
+        public int getMaxEnergyStored() {
+            return energy.getMaxEnergyStored();
+        }
+
+        @Override
+        public boolean canExtract() {
+            return true;
+        }
+
+        @Override
+        public boolean canReceive() {
+            return false;
+        }
+    }
+}

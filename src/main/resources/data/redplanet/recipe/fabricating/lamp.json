@@ -1,0 +1,20 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/iron"
+    },
+    {
+      "item": "minecraft:glass",
+      "count": 2
+    },
+    {
+      "item": "redplanet:glow_stick",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:lamp"
+  },
+  "time": 80
+}

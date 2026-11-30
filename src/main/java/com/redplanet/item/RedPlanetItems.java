@@ -1,6 +1,7 @@
 package com.redplanet.item;
 
 import com.redplanet.RedPlanet;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -20,6 +21,29 @@ public final class RedPlanetItems {
      * use titanium accept it.
      */
     public static final DeferredItem<Item> TITANIUM_INGOT = ITEMS.registerSimpleItem("titanium_ingot");
+
+    // --- Space suit ---
+
+    public static final DeferredItem<SpaceSuitItem> SPACE_SUIT_HELMET = ITEMS.registerItem(
+            "space_suit_helmet", props -> new SpaceSuitItem(ArmorItem.Type.HELMET, props));
+    /** Has the slot for an O2 tank. */
+    public static final DeferredItem<SpaceSuitItem> SPACE_SUIT_CHESTPLATE = ITEMS.registerItem(
+            "space_suit_chestplate", props -> new SpaceSuitItem(ArmorItem.Type.CHESTPLATE, props));
+    public static final DeferredItem<SpaceSuitItem> SPACE_SUIT_LEGGINGS = ITEMS.registerItem(
+            "space_suit_leggings", props -> new SpaceSuitItem(ArmorItem.Type.LEGGINGS, props));
+    public static final DeferredItem<SpaceSuitItem> SPACE_SUIT_BOOTS = ITEMS.registerItem(
+            "space_suit_boots", props -> new SpaceSuitItem(ArmorItem.Type.BOOTS, props));
+
+    /** Fits in the suit chest piece. Made empty; filled in an oxygen generator's tank slots. */
+    public static final DeferredItem<OxygenTankItem> OXYGEN_TANK = ITEMS.registerItem("oxygen_tank", OxygenTankItem::new);
+
+    /** Fully repairs one suit piece. */
+    public static final DeferredItem<SuitRepairKitItem> SUIT_REPAIR_KIT = ITEMS.registerItem(
+            "suit_repair_kit", props -> new SuitRepairKitItem(props.stacksTo(16)));
+
+    /** Repairs batteries. Tagged {@code c:tools/wrench}, like every tech mod's wrench. */
+    public static final DeferredItem<WrenchItem> WRENCH = ITEMS.registerItem(
+            "wrench", props -> new WrenchItem(props.durability(com.redplanet.Tuning.WRENCH_DURABILITY)));
 
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);

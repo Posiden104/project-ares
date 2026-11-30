@@ -2,7 +2,10 @@ package com.redplanet.machine.fabricator;
 
 import com.redplanet.block.RedPlanetBlocks;
 import com.redplanet.machine.RedPlanetMenus;
+import com.redplanet.machine.fabricator.FabricatorPlanner.QueueEntry;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -14,55 +17,78 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The fabricator's screen, server and client side.
  *
  * <p>The server builds it on the real machine. The client builds it on empty stand-ins, which vanilla
- * then fills: slot contents through the usual slot sync, and progress and power through
+ * then fills: slot contents through the usual slot sync, and progress, power and status through
  * {@link ContainerData}. That sync sends 16-bit values, which is why the fabricator's buffer stays
- * under 32767.
+ * under 32767. The queue is not menu data: the client reads it from its copy of the block entity,
+ * which the server refreshes with a block update whenever the queue changes.
  */
 public class FabricatorMenu extends AbstractContainerMenu {
-    // Layout, in pixels from the top-left of the 176x166 panel. The screen draws to the same numbers.
-    public static final int[][] INPUT_POS = {{38, 22}, {56, 22}, {38, 40}, {56, 40}};
-    public static final int OUTPUT_X = 116;
-    public static final int OUTPUT_Y = 31;
-    public static final int INVENTORY_Y = 84;
+    // Layout, in pixels from the top-left of the panel. The screen draws to the same numbers.
+    public static final int WIDTH = 176;
+    public static final int HEIGHT = 198;
+    public static final int INPUT_X = 8, INPUT_Y = 18;
+    public static final int OUTPUT_X = 136, OUTPUT_Y = 18;
+    public static final int INVENTORY_Y = 116;
 
-    private static final int MACHINE_SLOTS = FabricatorBlockEntity.INPUT_SLOTS + 1;
     private static final int PLAYER_SLOTS = 36;
 
     private final ContainerData data;
     private final ContainerLevelAccess access;
+    private final @Nullable FabricatorBlockEntity machine;
 
     /** Server side: the real machine. */
     public FabricatorMenu(int id, Inventory inventory, FabricatorBlockEntity fabricator) {
         this(id, inventory, fabricator.items(), fabricator.data(),
-                ContainerLevelAccess.create(fabricator.getLevel(), fabricator.getBlockPos()));
+                ContainerLevelAccess.create(fabricator.getLevel(), fabricator.getBlockPos()), fabricator);
     }
 
-    /** Client side, from the open-menu packet. */
+    /** Client side, from the open-menu packet. The client's own copy of the machine supplies the queue. */
     public static FabricatorMenu fromNetwork(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
-        buf.readBlockPos(); // Sent for future use (e.g. side config); the client needs nothing from it yet.
-        return new FabricatorMenu(id, inventory, new ItemStackHandler(MACHINE_SLOTS),
-                new SimpleContainerData(FabricatorBlockEntity.DATA_COUNT), ContainerLevelAccess.NULL);
+        BlockPos pos = buf.readBlockPos();
+        FabricatorBlockEntity machine =
+                inventory.player.level().getBlockEntity(pos) instanceof FabricatorBlockEntity f ? f : null;
+        return new FabricatorMenu(id, inventory, new ItemStackHandler(FabricatorBlockEntity.TOTAL_SLOTS),
+                new SimpleContainerData(FabricatorBlockEntity.DATA_COUNT), ContainerLevelAccess.NULL, machine);
     }
 
-    private FabricatorMenu(int id, Inventory inventory, IItemHandler items, ContainerData data, ContainerLevelAccess access) {
+    private FabricatorMenu(int id, Inventory inventory, IItemHandler items, ContainerData data,
+            ContainerLevelAccess access, @Nullable FabricatorBlockEntity machine) {
         super(RedPlanetMenus.FABRICATOR.get(), id);
         this.data = data;
         this.access = access;
+        this.machine = machine;
 
+        // Inputs: two columns, three rows.
         for (int i = 0; i < FabricatorBlockEntity.INPUT_SLOTS; i++) {
-            addSlot(new SlotItemHandler(items, i, INPUT_POS[i][0], INPUT_POS[i][1]));
+            addSlot(new SlotItemHandler(items, i, INPUT_X + (i % 2) * 18, INPUT_Y + (i / 2) * 18));
         }
-        addSlot(new SlotItemHandler(items, FabricatorBlockEntity.OUTPUT_SLOT, OUTPUT_X, OUTPUT_Y) {
-            @Override
-            public boolean mayPlace(ItemStack stack) {
-                return false;
-            }
-        });
+        // Outputs: one column.
+        for (int i = 0; i < FabricatorBlockEntity.OUTPUT_SLOTS; i++) {
+            addSlot(new SlotItemHandler(items, FabricatorBlockEntity.FIRST_OUTPUT + i, OUTPUT_X, OUTPUT_Y + i * 18) {
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return false;
+                }
+
+                /** Taking a result pays out the experience smelting banked, as a furnace does. */
+                @Override
+                public void onTake(Player player, ItemStack stack) {
+                    super.onTake(player, stack);
+                    if (machine != null && !player.level().isClientSide) {
+                        machine.awardExperience(player);
+                    }
+                }
+            });
+        }
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
@@ -92,6 +118,37 @@ public class FabricatorMenu extends AbstractContainerMenu {
         return data.get(FabricatorBlockEntity.DATA_CAPACITY);
     }
 
+    public int status() {
+        return data.get(FabricatorBlockEntity.DATA_STATUS);
+    }
+
+    public List<QueueEntry> queue() {
+        return machine == null ? List.of() : machine.queue();
+    }
+
+    /** The input slots' stacks as this side sees them. Not to be modified. */
+    public List<ItemStack> inputs() {
+        List<ItemStack> stacks = new ArrayList<>(FabricatorBlockEntity.INPUT_SLOTS);
+        for (int i = 0; i < FabricatorBlockEntity.INPUT_SLOTS; i++) {
+            stacks.add(slots.get(i).getItem());
+        }
+        return stacks;
+    }
+
+    /** Server side, from {@code FabricatorQueuePayload}. */
+    public void requestQueue(ResourceLocation recipe, int amount) {
+        if (machine != null) {
+            machine.enqueue(recipe, amount);
+        }
+    }
+
+    /** Server side, from {@code FabricatorCancelPayload}. The materials go back to {@code player} if the inputs are full. */
+    public void requestCancel(int index, int amount, Player player) {
+        if (machine != null) {
+            machine.cancel(index, amount, player);
+        }
+    }
+
     /** Shift-click: machine slots go to the player; the player's items go into the inputs. */
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
@@ -101,9 +158,10 @@ public class FabricatorMenu extends AbstractContainerMenu {
         }
         ItemStack stack = slot.getItem();
         ItemStack original = stack.copy();
+        int machineSlots = FabricatorBlockEntity.TOTAL_SLOTS;
 
-        if (index < MACHINE_SLOTS) {
-            if (!moveItemStackTo(stack, MACHINE_SLOTS, MACHINE_SLOTS + PLAYER_SLOTS, true)) {
+        if (index < machineSlots) {
+            if (!moveItemStackTo(stack, machineSlots, machineSlots + PLAYER_SLOTS, true)) {
                 return ItemStack.EMPTY;
             }
         } else if (!moveItemStackTo(stack, 0, FabricatorBlockEntity.INPUT_SLOTS, false)) {

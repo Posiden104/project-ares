@@ -1,0 +1,94 @@
+package com.redplanet.machine;
+
+import com.mojang.serialization.MapCodec;
+import com.redplanet.Tuning;
+import com.redplanet.block.RedPlanetBlockEntities;
+import com.redplanet.power.MachineEnergy;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.neoforged.neoforge.energy.IEnergyStorage;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * A habitat lamp: full light while it has power, dark without. The powered step up from glow sticks.
+ */
+public class LampBlock extends BaseEntityBlock {
+    public static final MapCodec<LampBlock> CODEC = simpleCodec(LampBlock::new);
+    public static final BooleanProperty LIT = BooleanProperty.create("lit");
+
+    public LampBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+        registerDefaultState(stateDefinition.any().setValue(LIT, false));
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(LIT);
+    }
+
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new Entity(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(
+            Level level, BlockState state, BlockEntityType<T> type) {
+        return level.isClientSide ? null : createTickerHelper(type, RedPlanetBlockEntities.LAMP.get(), Entity::serverTick);
+    }
+
+    /** The lamp's small buffer and its on/off decision. */
+    public static class Entity extends BlockEntity {
+        private final MachineEnergy energy =
+                new MachineEnergy(Tuning.LAMP_BUFFER, Tuning.LAMP_MAX_INPUT, 0, this::setChanged);
+
+        public Entity(BlockPos pos, BlockState state) {
+            super(RedPlanetBlockEntities.LAMP.get(), pos, state);
+        }
+
+        public IEnergyStorage energy() {
+            return energy;
+        }
+
+        static void serverTick(Level level, BlockPos pos, BlockState state, Entity lamp) {
+            boolean lit = lamp.energy.consume(Tuning.LAMP_COST_PER_TICK);
+            if (state.getValue(LIT) != lit) {
+                level.setBlock(pos, state.setValue(LIT, lit), Block.UPDATE_ALL);
+            }
+        }
+
+        @Override
+        protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.saveAdditional(tag, registries);
+            tag.putInt("energy", energy.getEnergyStored());
+        }
+
+        @Override
+        protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.loadAdditional(tag, registries);
+            energy.setStored(tag.getInt("energy"));
+        }
+    }
+}

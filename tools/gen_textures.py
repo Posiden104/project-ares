@@ -554,6 +554,18 @@ def oxygen_generator_front_leaking(rng: random.Random) -> Image.Image:
     return img
 
 
+VENT_NO_POWER = (200, 44, 36, 255)
+VENT_NO_POWER_HOT = (255, 110, 90, 255)
+
+
+def oxygen_generator_front_unpowered(rng: random.Random) -> Image.Image:
+    """Switched on but starved of power: red vents, so a dead generator reads apart from one that is off."""
+    img = _generator_front(rng, VENT_NO_POWER, VENT_NO_POWER_HOT)
+    for x in range(4, 12):
+        img.putpixel((x, 13), VENT_NO_POWER)
+    return img
+
+
 def oxygen_generator_top(rng: random.Random) -> Image.Image:
     return supply_locker_top(rng)
 
@@ -617,6 +629,66 @@ def fabricator_top(rng: random.Random) -> Image.Image:
     return img
 
 
+RECYCLER_DUST = (150, 74, 46, 255)
+RECYCLER_GLOW = (232, 112, 52, 255)
+RECYCLER_GLOW_HOT = (255, 186, 120, 255)
+
+
+def recycler_side(rng: random.Random) -> Image.Image:
+    """Casing with a rust-dust stripe, so it reads apart from the fabricator's amber hazard band."""
+    img = supply_locker_top(rng)
+    for x in range(1, SIZE - 1):
+        img.putpixel((x, 12), RECYCLER_DUST if (x // 2) % 2 == 0 else HULL_DARK)
+    for x in range(3, 13):
+        img.putpixel((x, 4), HULL_DARK)
+    return img
+
+
+def _recycler_front(rng: random.Random, glow, hot) -> Image.Image:
+    img = supply_locker_top(rng)
+    # The grinding chamber: two toothed rollers meeting in the middle.
+    for y in range(3, 11):
+        for x in range(3, 13):
+            img.putpixel((x, y), FAB_WINDOW)
+    for y in range(4, 10):
+        for x in (5, 6, 9, 10):
+            img.putpixel((x, y), HULL if (y + x) % 2 == 0 else HULL_SHADOW)
+    # The nip between the rollers: hot dust when it runs.
+    for y in range(4, 10):
+        img.putpixel((7, y), glow)
+        img.putpixel((8, y), hot if y in (6, 7) else glow)
+    for x in range(3, 13):
+        img.putpixel((x, 10), HULL_DARK)
+    # Output chute and status lamp.
+    for x in range(6, 10):
+        img.putpixel((x, 12), HULL_DARK)
+    img.putpixel((12, 13), glow if glow is RECYCLER_GLOW else HULL_DARK)
+    return img
+
+
+def recycler_front(rng: random.Random) -> Image.Image:
+    """Idle: still rollers."""
+    return _recycler_front(rng, HULL_SHADOW, HULL_SHADOW)
+
+
+def recycler_front_on(rng: random.Random) -> Image.Image:
+    """Grinding: glowing dust in the nip."""
+    return _recycler_front(rng, RECYCLER_GLOW, RECYCLER_GLOW_HOT)
+
+
+def recycler_top(rng: random.Random) -> Image.Image:
+    """An intake hopper: a dark funnel with a grate."""
+    img = supply_locker_top(rng)
+    for y in range(2, 14):
+        for x in range(2, 14):
+            ring = min(x - 2, y - 2, 13 - x, 13 - y)
+            img.putpixel((x, y), (HULL_SHADOW, HULL_DARK, VOID)[min(ring, 2)])
+    for i in range(4, 12, 2):
+        for j in range(4, 12):
+            img.putpixel((i, j), HULL_DARK)
+    return img
+
+
 SOLAR_CELL = (34, 58, 112, 255)
 SOLAR_CELL_LIGHT = (70, 110, 180, 255)
 SOLAR_GRID = (150, 160, 170, 255)
@@ -650,6 +722,288 @@ def solar_panel_side(rng: random.Random) -> Image.Image:
         img.putpixel((x, 12), SOLAR_GRID)
         img.putpixel((x, 13), SOLAR_CELL)
         img.putpixel((x, 15), HULL_DARK)
+    return img
+
+
+def _solar_dusty(level: int):
+    """The clean panel with red dust settled on it; each level keeps the last one's dust and adds more.
+
+    Every level ranks the pixels by the same random key and dusts the top share, so dust only ever
+    accumulates — a level-2 panel shows all of level 1's specks plus more, never a different pattern.
+    """
+    def draw(rng: random.Random) -> Image.Image:
+        img = solar_panel_top(random.Random("redplanet:solar_panel"))
+        order = random.Random("redplanet:solar_dust")
+        keyed = sorted(((order.random(), x, y) for y in range(SIZE) for x in range(SIZE)))
+        share = (0.0, 0.18, 0.38, 0.62)[level]
+        tone = random.Random(f"redplanet:solar_dust_tone")
+        tones = [tone.choice((DUST, DUST_DARK, DUST_LIGHT, (160, 84, 54, 255))) for _ in keyed]
+        for i, (_, x, y) in enumerate(keyed[: int(len(keyed) * share)]):
+            img.putpixel((x, y), tones[i])
+        return img
+    return draw
+
+
+CABLE = (54, 58, 62, 255)
+CABLE_LIGHT = (84, 90, 96, 255)
+CABLE_DARK = (34, 36, 40, 255)
+CABLE_STRIPE = (214, 150, 46, 255)
+
+
+def cable(rng: random.Random) -> Image.Image:
+    """Insulated cable: dark sheath with an amber power stripe.
+
+    The cable model samples the middle of this texture (pixels 6-9) on every face of the core and the
+    arms, so the stripe runs through rows and columns 7-8 and shows down the length of each run.
+    """
+    img = new_image(CABLE)
+    noise(img, rng, [CABLE_DARK, CABLE_LIGHT], 0.08)
+    for i in range(SIZE):
+        for j in (7, 8):
+            img.putpixel((i, j), CABLE_STRIPE)
+            img.putpixel((j, i), CABLE_STRIPE)
+        img.putpixel((i, 6), CABLE_LIGHT)
+        img.putpixel((i, 9), CABLE_DARK)
+    return img
+
+
+BATTERY_CELL = (62, 70, 78, 255)
+BATTERY_TERM_POS = (196, 58, 46, 255)
+BATTERY_TERM_NEG = (40, 40, 44, 255)
+LIGHT_RED = (232, 60, 48, 255)
+LIGHT_DEAD = (40, 34, 32, 255)
+
+
+def battery_side(rng: random.Random) -> Image.Image:
+    """Casing with ribbed cells behind a yellow charge stripe."""
+    img = supply_locker_top(rng)
+    for x in range(2, 14):
+        for y in range(3, 13):
+            img.putpixel((x, y), BATTERY_CELL if x % 3 else HULL_DARK)
+    for x in range(2, 14):
+        img.putpixel((x, 7), HAZARD)
+    return img
+
+
+def battery_top(rng: random.Random) -> Image.Image:
+    """The lid, with a red positive and a black negative terminal."""
+    img = supply_locker_top(rng)
+    for cx, colour in ((4, BATTERY_TERM_POS), (11, BATTERY_TERM_NEG)):
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                img.putpixel((cx + dx, 7 + dy), colour)
+        img.putpixel((cx - 1, 6), HULL_LIGHT)
+    return img
+
+
+def _battery_front(light, segments: int, hazard: bool = False):
+    """The output face: a big socket and a row of condition lights."""
+    def draw(rng: random.Random) -> Image.Image:
+        img = supply_locker_top(rng)
+        # The output socket, where power leaves.
+        for y in range(3, 9):
+            for x in range(5, 11):
+                img.putpixel((x, y), VOID if 6 <= x <= 9 and 4 <= y <= 7 else HULL_DARK)
+        img.putpixel((7, 5), CABLE_STRIPE)
+        img.putpixel((8, 6), CABLE_STRIPE)
+        # Four lamps: how many are lit says how healthy the battery is.
+        for i in range(4):
+            x = 3 + i * 3
+            colour = light if i < segments else LIGHT_DEAD
+            for dx in (0, 1):
+                img.putpixel((x + dx, 11), colour)
+                img.putpixel((x + dx, 12), colour)
+        if hazard:
+            for x in range(1, SIZE - 1):
+                img.putpixel((x, 14), HAZARD if (x // 2) % 2 == 0 else LIGHT_RED)
+        return img
+    return draw
+
+
+CONTROLLER_SCREEN = (20, 34, 30, 255)
+CONTROLLER_TRACE = (80, 210, 120, 255)
+
+
+def charge_controller_side(rng: random.Random) -> Image.Image:
+    """Casing with a row of cooling fins."""
+    img = supply_locker_top(rng)
+    for y in range(4, 12, 2):
+        for x in range(3, 13):
+            img.putpixel((x, y), HULL_DARK)
+    return img
+
+
+def charge_controller_top(rng: random.Random) -> Image.Image:
+    img = supply_locker_top(rng)
+    for x in range(3, 13):
+        img.putpixel((x, 8), CABLE_STRIPE if x % 2 else HULL_DARK)
+    return img
+
+
+def _controller_front(lit: bool):
+    def draw(rng: random.Random) -> Image.Image:
+        img = supply_locker_top(rng)
+        for y in range(3, 9):
+            for x in range(3, 13):
+                img.putpixel((x, y), CONTROLLER_SCREEN)
+        # A charge curve on the readout, rising then flattening: "regulated".
+        if lit:
+            for x, y in ((4, 7), (5, 6), (6, 5), (7, 5), (8, 4), (9, 4), (10, 4), (11, 4)):
+                img.putpixel((x, y), CONTROLLER_TRACE)
+        # An arrow pointing out of the front, toward the battery.
+        for x, y in ((6, 11), (7, 11), (8, 11), (9, 11), (8, 10), (8, 12)):
+            img.putpixel((x, y), CABLE_STRIPE if lit else HULL_DARK)
+        img.putpixel((12, 12), CONTROLLER_TRACE if lit else HULL_DARK)
+        return img
+    return draw
+
+
+LAMP_GLASS_OFF = (150, 156, 160, 255)
+LAMP_GLASS_OFF_DARK = (122, 128, 132, 255)
+LAMP_GLASS_ON = (236, 246, 255, 255)
+LAMP_GLASS_ON_EDGE = (176, 220, 246, 255)
+
+
+def _lamp(on: bool):
+    """A frosted panel in a metal frame: grey and dull off, near-white with a cool rim when lit."""
+    def draw(rng: random.Random) -> Image.Image:
+        img = supply_locker_top(rng)
+        for y in range(2, 14):
+            for x in range(2, 14):
+                edge = x in (2, 13) or y in (2, 13)
+                if on:
+                    img.putpixel((x, y), LAMP_GLASS_ON_EDGE if edge else LAMP_GLASS_ON)
+                else:
+                    img.putpixel((x, y), LAMP_GLASS_OFF_DARK if edge else LAMP_GLASS_OFF)
+        # Frosting.
+        tone = random.Random("redplanet:lamp_frost")
+        for y in range(3, 13):
+            for x in range(3, 13):
+                if tone.random() < 0.12:
+                    img.putpixel((x, y), (212, 232, 248, 255) if on else LAMP_GLASS_OFF_DARK)
+        return img
+    return draw
+
+
+VENT_FRAME = (112, 120, 126, 255)
+VENT_SLOT = (16, 18, 20, 255)
+VENT_SLAT = (150, 158, 164, 255)
+VENT_SLAT_SHADE = (88, 96, 102, 255)
+
+
+def _vent(open_: bool):
+    """A louvred grille in a heavy frame. Open, the slats are tilted and dark gaps show between them;
+    shut, they lie flat and overlap into one closed face."""
+    def draw(rng: random.Random) -> Image.Image:
+        img = new_image(VENT_FRAME)
+        for i in range(SIZE):
+            img.putpixel((i, 0), HULL_LIGHT)
+            img.putpixel((0, i), HULL_LIGHT)
+            img.putpixel((i, SIZE - 1), HULL_DARK)
+            img.putpixel((SIZE - 1, i), HULL_DARK)
+        for y in range(2, 14):
+            for x in range(2, 14):
+                row = (y - 2) % 3
+                if open_:
+                    colour = VENT_SLAT if row == 0 else VENT_SLAT_SHADE if row == 1 else VENT_SLOT
+                else:
+                    colour = VENT_SLAT if row == 0 else VENT_SLAT_SHADE if row == 2 else HULL_SHADOW
+                img.putpixel((x, y), colour)
+        # Corner bolts.
+        for cx, cy in ((1, 1), (14, 1), (1, 14), (14, 14)):
+            img.putpixel((cx, cy), RIVET)
+        noise(img, rng, [HULL_SHADOW], 0.02)
+        return img
+    return draw
+
+
+RTG_DEAD = (60, 44, 34, 255)
+SPARK = (255, 214, 120, 255)
+
+
+def broken_rtg_side(rng: random.Random) -> Image.Image:
+    """The RTG's finned canister, scorched, a fin bent out and the hazard band half burnt away."""
+    img = rtg_side(random.Random("redplanet:rtg"))
+    for _ in range(40):
+        x, y = rng.randrange(SIZE), rng.randrange(2, SIZE - 2)
+        img.putpixel((x, y), SOOT if rng.random() < 0.6 else SOOT_LIGHT)
+    # A sheared coupling: a dark gash across the band.
+    for x in range(4, 12):
+        y = 7 + (x - 4) // 3
+        img.putpixel((x, y), VOID)
+        img.putpixel((x, y + 1), SOOT)
+    img.putpixel((9, 8), SPARK)
+    return img
+
+
+def broken_rtg_top(rng: random.Random) -> Image.Image:
+    """The cap with its core gone cold and dark."""
+    img = rtg_top(random.Random("redplanet:rtg"))
+    for y in range(6, 10):
+        for x in range(6, 10):
+            img.putpixel((x, y), RTG_DEAD)
+    img.putpixel((7, 7), SOOT)
+    noise(img, rng, [SOOT, SOOT_LIGHT], 0.08)
+    return img
+
+
+COIL_COLD = (96, 62, 40, 255)
+COIL_COLD_SHADE = (66, 42, 28, 255)
+COIL_HOT = (255, 120, 40, 255)
+COIL_HOT_SHADE = (210, 70, 24, 255)
+
+
+def _resistor_side(hot: bool):
+    """A ventilated load bank: a cage of coiled elements behind bars, glowing orange while it burns."""
+    def draw(rng: random.Random) -> Image.Image:
+        img = supply_locker_top(random.Random("redplanet:supply_locker_top"))
+        for y in range(3, 13):
+            for x in range(2, 14):
+                if x % 3 == 2:
+                    img.putpixel((x, y), HULL_LIGHT)  # bars
+                else:
+                    loop = (y + x // 3) % 2 == 0
+                    if hot:
+                        img.putpixel((x, y), COIL_HOT if loop else COIL_HOT_SHADE)
+                    else:
+                        img.putpixel((x, y), COIL_COLD if loop else COIL_COLD_SHADE)
+        for x in range(4, 12):
+            img.putpixel((x, 14), HAZARD if (x // 2) % 2 == 0 else HULL_DARK)
+        return img
+    return draw
+
+
+def resistor_top(rng: random.Random) -> Image.Image:
+    """Its top: a fan grille."""
+    img = supply_locker_top(random.Random("redplanet:supply_locker_top"))
+    for y in range(3, 13):
+        for x in range(3, 13):
+            dx, dy = x - 7.5, y - 7.5
+            if dx * dx + dy * dy <= 25:
+                img.putpixel((x, y), VENT_SLOT if (x + y) % 2 == 0 else HULL_DARK)
+    img.putpixel((7, 7), HULL)
+    img.putpixel((8, 8), HULL)
+    return img
+
+
+GLOW = (90, 200, 255, 255)
+GLOW_BRIGHT = (200, 240, 255, 255)
+GLOW_DEEP = (52, 140, 214, 255)
+GLOW_CAP = (120, 128, 136, 255)
+
+
+def glow_stick(rng: random.Random) -> Image.Image:
+    """A chemical light stick, drawn where vanilla's torch model samples it: columns 7-8, rows 6-15."""
+    img = new_image()
+    for y in range(6, 16):
+        for x in (7, 8):
+            if y >= 14:
+                colour = GLOW_CAP
+            elif y <= 7:
+                colour = GLOW_BRIGHT
+            else:
+                colour = GLOW if x == 7 else GLOW_DEEP
+            img.putpixel((x, y), colour)
     return img
 
 
@@ -814,10 +1168,15 @@ TEXTURES = {
     "oxygen_generator_front_on": (oxygen_generator_front_on, "oxygen_generator"),
     "oxygen_generator_top": (oxygen_generator_top, "oxygen_generator"),
     "oxygen_generator_front_leaking": (oxygen_generator_front_leaking, "oxygen_generator"),
+    "oxygen_generator_front_unpowered": (oxygen_generator_front_unpowered, "oxygen_generator"),
     "fabricator_side": (fabricator_side, "fabricator"),
     "fabricator_front": (fabricator_front, "fabricator"),
     "fabricator_front_on": (fabricator_front_on, "fabricator"),
     "fabricator_top": (fabricator_top, "fabricator"),
+    "recycler_side": (recycler_side, "recycler"),
+    "recycler_front": (recycler_front, "recycler"),
+    "recycler_front_on": (recycler_front_on, "recycler"),
+    "recycler_top": (recycler_top, "recycler"),
     "solar_panel_top": (solar_panel_top, "solar_panel"),
     "habitat_soil": (habitat_soil, "habitat_soil"),
     "solar_panel_side": (solar_panel_side, "solar_panel"),
@@ -829,9 +1188,295 @@ TEXTURES = {
     "rust_cobblestone": (rust_cobblestone, "rust_cobblestone"),
     "scorched_regolith": (scorched_regolith, "scorched_regolith"),
     "impact_slag": (impact_slag, "impact_slag"),
+    "solar_panel_top_dust1": (_solar_dusty(1), "solar_panel"),
+    "solar_panel_top_dust2": (_solar_dusty(2), "solar_panel"),
+    "solar_panel_top_dust3": (_solar_dusty(3), "solar_panel"),
+    "cable": (cable, "cable"),
+    "battery_side": (battery_side, "battery"),
+    "battery_top": (battery_top, "battery"),
+    "battery_front_0": (_battery_front(LIGHT_GREEN, 4), "battery"),
+    "battery_front_1": (_battery_front(LIGHT_AMBER, 3), "battery"),
+    "battery_front_2": (_battery_front(LIGHT_RED, 1), "battery"),
+    "battery_front_3": (_battery_front(LIGHT_DEAD, 0), "battery"),
+    "battery_front_overcharging": (_battery_front(LIGHT_RED, 4, hazard=True), "battery"),
+    "charge_controller_side": (charge_controller_side, "charge_controller"),
+    "charge_controller_top": (charge_controller_top, "charge_controller"),
+    "charge_controller_front": (_controller_front(False), "charge_controller"),
+    "charge_controller_front_on": (_controller_front(True), "charge_controller"),
+    "lamp": (_lamp(False), "lamp"),
+    "lamp_on": (_lamp(True), "lamp"),
+    "vent": (_vent(True), "vent"),
+    "vent_closed": (_vent(False), "vent"),
+    "broken_rtg_side": (broken_rtg_side, "broken_rtg"),
+    "broken_rtg_top": (broken_rtg_top, "broken_rtg"),
+    "resistor_side": (_resistor_side(False), "resistor"),
+    "resistor_side_on": (_resistor_side(True), "resistor"),
+    "resistor_top": (resistor_top, "resistor"),
+    "glow_stick": (glow_stick, "glow_stick"),
 }
 TEXTURES.update(connected_tiles("reinforced_bulkhead", reinforced_bulkhead))
 TEXTURES.update(connected_tiles("cracked_viewport", cracked_viewport))
+
+
+# --- Space suit -------------------------------------------------------------------------------
+
+SUIT = (222, 224, 218, 255)
+SUIT_SHADE = (176, 180, 178, 255)
+SUIT_DARK = (120, 124, 126, 255)
+SUIT_ACCENT = (214, 110, 44, 255)
+VISOR = (58, 48, 30, 255)
+VISOR_GLINT = (196, 164, 92, 255)
+CRACK = (30, 28, 26, 255)
+TANK = (150, 172, 186, 255)
+TANK_SHADE = (98, 116, 128, 255)
+KIT_RED = (190, 48, 40, 255)
+
+# Letters in the masks below map to these colours; '.' is transparent.
+SUIT_PALETTE = {
+    "w": SUIT, "s": SUIT_SHADE, "d": SUIT_DARK, "o": SUIT_ACCENT, "v": VISOR, "g": VISOR_GLINT,
+    "t": TANK, "u": TANK_SHADE, "k": HULL_DARK, "r": KIT_RED, "c": CRACK,
+}
+
+
+def from_mask(rows) -> Image.Image:
+    img = new_image()
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                img.putpixel((x, y), SUIT_PALETTE[ch])
+    return img
+
+
+HELMET_MASK = [
+    "................",
+    "................",
+    ".....swwwws.....",
+    "....swwwwwwws...",
+    "...swwwwwwwwws..",
+    "...wwvvvvvvvww..",
+    "..swvvgvvvvvvws.",
+    "..swvgvvvvvvvws.",
+    "..swvvvvvvvvvws.",
+    "..swwvvvvvvvwws.",
+    "...swwwwwwwwws..",
+    "...sddddddddds..",
+    "....oooooooo....",
+    "................",
+    "................",
+    "................",
+]
+CHEST_MASK = [
+    "................",
+    "...ss......ss...",
+    "..swwss..sswws..",
+    ".swwwwwwwwwwwws.",
+    ".swwwwwwwwwwwws.",
+    ".oww.wdkkdw.wwo.",
+    ".sww.wkrokw.wws.",
+    ".sww.wdkkdw.wws.",
+    "..ss.wwwwww.ss..",
+    ".....wwwwww.....",
+    ".....wwwwww.....",
+    ".....wwwwww.....",
+    ".....oooooo.....",
+    ".....ssssss.....",
+    "................",
+    "................",
+]
+LEGGINGS_MASK = [
+    "................",
+    "................",
+    "....oooooooo....",
+    "....wwwwwwww....",
+    "....wwwwwwww....",
+    "....wwws.www....",
+    "....wwws.www....",
+    "....wwws.www....",
+    "....swws.sww....",
+    "....oows.oow....",
+    "....wwws.www....",
+    "....wwws.www....",
+    "....swws.sww....",
+    "....ssss.sss....",
+    "................",
+    "................",
+]
+BOOTS_MASK = [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "..wwws....swww..",
+    "..wwws....swww..",
+    "..oows....swoo..",
+    "..wwws....swww..",
+    "..wwwws..swwww..",
+    ".swwwwws.swwwwws",
+    ".dddddds.sdddddd",
+    "................",
+    "................",
+    "................",
+]
+TANK_MASK = [
+    "................",
+    "......kkkk......",
+    ".......dd.......",
+    "......tttt......",
+    ".....ttttuu.....",
+    ".....wttttu.....",
+    ".....ttttuu.....",
+    ".....ttttuu.....",
+    ".....oooooo.....",
+    ".....ttttuu.....",
+    ".....ttttuu.....",
+    ".....ttttuu.....",
+    ".....ttttuu.....",
+    "......uuuu......",
+    "................",
+    "................",
+]
+REPAIR_KIT_MASK = [
+    "................",
+    "................",
+    "......kkkk......",
+    "......k..k......",
+    "..oooooooooooo..",
+    "..owwwwwwwwwwo..",
+    "..owwwwrrwwwwo..",
+    "..owwwwrrwwwwo..",
+    "..owwrrrrrrwwo..",
+    "..owwrrrrrrwwo..",
+    "..owwwwrrwwwwo..",
+    "..owwwwrrwwwwo..",
+    "..owwwwwwwwwwo..",
+    "..oooooooooooo..",
+    "................",
+    "................",
+]
+
+# A jagged split, drawn over a piece's icon where it is opaque, to mark it broken.
+CRACK_PATH = [(9, 2), (8, 3), (8, 4), (7, 5), (8, 6), (7, 7), (6, 8), (7, 9), (6, 10), (5, 11), (6, 12), (5, 13),
+              (10, 4), (11, 5), (11, 6)]
+
+
+def wrench(rng: random.Random) -> Image.Image:
+    """An open-ended wrench, diagonal like vanilla's tools, with the hazard-orange grip of the kit.
+
+    Drawn rather than masked: the jaw is a ring with a notch cut toward the top-right corner, the
+    shaft a two-pixel diagonal, the grip the last stretch of it in orange.
+    """
+    img = new_image()
+    metal, metal_light, metal_dark = (170, 178, 186, 255), (214, 220, 226, 255), (96, 104, 110, 255)
+    # Jaw: a ring around (11, 4) with an opening toward the top-right.
+    for y in range(SIZE):
+        for x in range(SIZE):
+            dx, dy = x - 11, y - 4
+            d2 = dx * dx + dy * dy
+            notch = dx >= 0 and dy <= 0 and abs(dx + dy) <= 1 + (dx - dy) // 2
+            if 3 <= d2 <= 12 and not (dx > 0 and dy < 0 and dx - dy >= 2 and abs(dx + dy) <= 1):
+                img.putpixel((x, y), metal_light if dx + dy < 0 else metal)
+    # Shaft from the jaw down to the grip, two pixels wide.
+    for i in range(7):
+        x, y = 8 - i, 7 + i
+        img.putpixel((x, y), metal_light)
+        img.putpixel((x + 1, y), metal_dark)
+    # Grip.
+    for i in range(4):
+        x, y = 2 - i + 3, 13 + i - 3
+        img.putpixel((x - 3, y + 3) if False else (x, y), SUIT_ACCENT)
+    for x, y in ((1, 14), (2, 13), (3, 12), (2, 14), (3, 13), (4, 12)):
+        img.putpixel((x, y), SUIT_ACCENT if (x + y) % 2 else (176, 86, 32, 255))
+    return img
+
+
+def broken(draw):
+    def drawn(rng: random.Random) -> Image.Image:
+        img = draw(rng)
+        for x, y in CRACK_PATH:
+            if img.getpixel((x, y))[3] > 0:
+                img.putpixel((x, y), CRACK)
+        return img
+    return drawn
+
+
+def space_suit_helmet(rng: random.Random) -> Image.Image:
+    return from_mask(HELMET_MASK)
+
+
+def space_suit_chestplate(rng: random.Random) -> Image.Image:
+    return from_mask(CHEST_MASK)
+
+
+def space_suit_leggings(rng: random.Random) -> Image.Image:
+    return from_mask(LEGGINGS_MASK)
+
+
+def space_suit_boots(rng: random.Random) -> Image.Image:
+    return from_mask(BOOTS_MASK)
+
+
+def oxygen_tank(rng: random.Random) -> Image.Image:
+    return from_mask(TANK_MASK)
+
+
+def suit_repair_kit(rng: random.Random) -> Image.Image:
+    return from_mask(REPAIR_KIT_MASK)
+
+
+def _fill(img, x0, y0, x1, y1, colour):
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            img.putpixel((x, y), colour)
+
+
+def _suit_fabric(img, rng, x0, y0, x1, y1):
+    """Off-white suit fabric with a little shading, so large faces are not flat."""
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            img.putpixel((x, y), SUIT_SHADE if rng.random() < 0.12 else SUIT)
+
+
+def space_suit_layer_1(rng: random.Random) -> Image.Image:
+    """Worn helmet, chest piece (body and arms) and boots, on vanilla's 64x32 humanoid armor layout."""
+    img = Image.new("RGBA", (64, 32), CLEAR)
+    # Helmet: the head box at (0,0), 8x8x8. Fabric all round, a visor on the front face (8..16, 8..16).
+    _suit_fabric(img, rng, 0, 0, 32, 16)
+    _fill(img, 16, 0, 24, 8, SUIT_SHADE)
+    _fill(img, 9, 10, 15, 14, VISOR)
+    img.putpixel((10, 10), VISOR_GLINT)
+    img.putpixel((10, 11), VISOR_GLINT)
+    _fill(img, 0, 15, 32, 16, SUIT_ACCENT)
+    # Body at (16,16), 8x12x4: a control panel on the front (20..28), the tank on the back (32..40).
+    _suit_fabric(img, rng, 16, 16, 40, 32)
+    _fill(img, 22, 22, 26, 25, HULL_DARK)
+    img.putpixel((23, 23), SUIT_ACCENT)
+    img.putpixel((24, 23), KIT_RED)
+    _fill(img, 33, 21, 39, 30, TANK)
+    _fill(img, 37, 21, 39, 30, TANK_SHADE)
+    _fill(img, 33, 24, 39, 25, SUIT_ACCENT)
+    _fill(img, 16, 30, 40, 31, SUIT_DARK)
+    # Arms at (40,16), 4x12x4: an accent band and dark gloves.
+    _suit_fabric(img, rng, 40, 16, 56, 32)
+    _fill(img, 40, 23, 56, 24, SUIT_ACCENT)
+    _fill(img, 40, 28, 56, 32, SUIT_DARK)
+    _fill(img, 48, 16, 52, 20, SUIT_DARK)
+    # Boots: the leg box at (0,16), 4x12x4, lower rows only, and the soles.
+    _fill(img, 0, 26, 16, 32, SUIT_DARK)
+    _fill(img, 0, 26, 16, 27, SUIT_ACCENT)
+    _fill(img, 8, 16, 12, 20, SUIT_DARK)
+    return img
+
+
+def space_suit_layer_2(rng: random.Random) -> Image.Image:
+    """Worn leggings: the legs and the lower body, on vanilla's 64x32 layout."""
+    img = Image.new("RGBA", (64, 32), CLEAR)
+    _suit_fabric(img, rng, 0, 16, 16, 32)
+    _fill(img, 0, 22, 16, 23, SUIT_ACCENT)
+    _suit_fabric(img, rng, 16, 16, 40, 32)
+    _fill(img, 16, 20, 40, 22, SUIT_DARK)
+    return img
 
 
 ITEM_OUT_DIR = OUT_DIR.parent / "item"
@@ -840,6 +1485,25 @@ ITEM_OUT_DIR = OUT_DIR.parent / "item"
 ITEM_TEXTURES = {
     "raw_titanium": raw_titanium,
     "titanium_ingot": titanium_ingot,
+    "space_suit_helmet": space_suit_helmet,
+    "space_suit_chestplate": space_suit_chestplate,
+    "space_suit_leggings": space_suit_leggings,
+    "space_suit_boots": space_suit_boots,
+    "space_suit_helmet_broken": broken(space_suit_helmet),
+    "space_suit_chestplate_broken": broken(space_suit_chestplate),
+    "space_suit_leggings_broken": broken(space_suit_leggings),
+    "space_suit_boots_broken": broken(space_suit_boots),
+    "oxygen_tank": oxygen_tank,
+    "suit_repair_kit": suit_repair_kit,
+    "wrench": wrench,
+}
+
+ARMOR_OUT_DIR = OUT_DIR.parent / "models/armor"
+
+# Worn armor layers (64x32), written to textures/models/armor.
+ARMOR_TEXTURES = {
+    "space_suit_layer_1": space_suit_layer_1,
+    "space_suit_layer_2": space_suit_layer_2,
 }
 
 
@@ -856,7 +1520,12 @@ def main() -> None:
         path = ITEM_OUT_DIR / f"{name}.png"
         draw(random.Random(f"redplanet:item:{name}")).save(path, optimize=True)
         print(f"wrote item/{path.name}")
-    print(f"\n{len(TEXTURES)} block + {len(ITEM_TEXTURES)} item textures")
+    ARMOR_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    for name, draw in ARMOR_TEXTURES.items():
+        path = ARMOR_OUT_DIR / f"{name}.png"
+        draw(random.Random(f"redplanet:armor:{name}")).save(path, optimize=True)
+        print(f"wrote models/armor/{path.name}")
+    print(f"\n{len(TEXTURES)} block + {len(ITEM_TEXTURES)} item + {len(ARMOR_TEXTURES)} armor textures")
 
 
 if __name__ == "__main__":

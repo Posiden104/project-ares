@@ -8,5 +8,6 @@
   "result": {
     "id": "redplanet:rust_stone"
   },
-  "time": 60
+  "time": 60,
+  "experience": 0.1
 }

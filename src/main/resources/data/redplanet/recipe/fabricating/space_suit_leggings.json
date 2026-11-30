@@ -1,0 +1,13 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 7
+    }
+  ],
+  "result": {
+    "id": "redplanet:space_suit_leggings"
+  },
+  "time": 250
+}

@@ -1,0 +1,105 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "redplanet:block/cable_core"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/cable_arm"
+      },
+      "when": {
+        "north": "cable"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/cable_arm_panel"
+      },
+      "when": {
+        "north": "panel"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/cable_arm",
+        "y": 90
+      },
+      "when": {
+        "east": "cable"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/cable_arm_panel",
+        "y": 90
+      },
+      "when": {
+        "east": "panel"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/cable_arm",
+        "y": 180
+      },
+      "when": {
+        "south": "cable"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/cable_arm_panel",
+        "y": 180
+      },
+      "when": {
+        "south": "panel"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/cable_arm",
+        "y": 270
+      },
+      "when": {
+        "west": "cable"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/cable_arm_panel",
+        "y": 270
+      },
+      "when": {
+        "west": "panel"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/cable_arm",
+        "x": 270
+      },
+      "when": {
+        "up": "cable|panel"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/cable_arm",
+        "x": 90
+      },
+      "when": {
+        "down": "cable"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/cable_arm_panel_down"
+      },
+      "when": {
+        "down": "panel"
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "redplanet:block/wall_glow_stick"
+    },
+    "facing=north": {
+      "model": "redplanet:block/wall_glow_stick",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "redplanet:block/wall_glow_stick",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "redplanet:block/wall_glow_stick",
+      "y": 180
+    }
+  }
+}

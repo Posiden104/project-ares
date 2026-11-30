@@ -2,10 +2,18 @@ package com.redplanet.compat.jade;
 
 import com.redplanet.RedPlanet;
 import com.redplanet.compat.MachineTooltips;
+import com.redplanet.machine.ChargeControllerBlock;
+import com.redplanet.machine.LampBlock;
 import com.redplanet.machine.OxygenGeneratorBlock;
+import com.redplanet.machine.battery.BatteryBlock;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.state.BlockState;
+import java.util.List;
+import java.util.function.Function;
 import com.redplanet.machine.RtgBlock;
 import com.redplanet.machine.SolarPanelBlock;
 import com.redplanet.machine.fabricator.FabricatorBlock;
+import com.redplanet.machine.recycler.RecyclerBlock;
 import net.minecraft.resources.ResourceLocation;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
@@ -33,7 +41,21 @@ public class RedPlanetJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(OxygenGeneratorProvider.INSTANCE, OxygenGeneratorBlock.class);
         registration.registerBlockComponent(RtgProvider.INSTANCE, RtgBlock.class);
         registration.registerBlockComponent(FabricatorProvider.INSTANCE, FabricatorBlock.class);
+        registration.registerBlockComponent(RecyclerProvider.INSTANCE, RecyclerBlock.class);
         registration.registerBlockComponent(SolarPanelProvider.INSTANCE, SolarPanelBlock.class);
+        registration.registerBlockComponent(new Lines(RedPlanet.id("battery"), MachineTooltips::battery), BatteryBlock.class);
+        registration.registerBlockComponent(
+                new Lines(RedPlanet.id("charge_controller"), MachineTooltips::chargeController), ChargeControllerBlock.class);
+        registration.registerBlockComponent(new Lines(RedPlanet.id("lamp"), MachineTooltips::lamp), LampBlock.class);
+    }
+
+    /** Lines read from the block state alone. */
+    private record Lines(ResourceLocation getUid, Function<BlockState, List<Component>> lines)
+            implements IBlockComponentProvider {
+        @Override
+        public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            lines.apply(accessor.getBlockState()).forEach(tooltip::add);
+        }
     }
 
     private enum SolarPanelProvider implements IBlockComponentProvider {
@@ -43,7 +65,8 @@ public class RedPlanetJadePlugin implements IWailaPlugin {
 
         @Override
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-            MachineTooltips.solarPanel(accessor.getBlockState()).forEach(tooltip::add);
+            MachineTooltips.solarPanel(accessor.getBlockState(), accessor.getBlockEntity(),
+                    accessor.getPlayer().isShiftKeyDown()).forEach(tooltip::add);
         }
 
         @Override
@@ -60,6 +83,22 @@ public class RedPlanetJadePlugin implements IWailaPlugin {
         @Override
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
             MachineTooltips.fabricator(accessor.getBlockState()).forEach(tooltip::add);
+        }
+
+        @Override
+        public ResourceLocation getUid() {
+            return UID;
+        }
+    }
+
+    private enum RecyclerProvider implements IBlockComponentProvider {
+        INSTANCE;
+
+        private static final ResourceLocation UID = RedPlanet.id("recycler");
+
+        @Override
+        public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            MachineTooltips.recycler(accessor.getBlockState()).forEach(tooltip::add);
         }
 
         @Override

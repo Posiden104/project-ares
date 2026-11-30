@@ -1,10 +1,18 @@
 package com.redplanet.compat.wthit;
 
 import com.redplanet.compat.MachineTooltips;
+import com.redplanet.machine.ChargeControllerBlock;
+import com.redplanet.machine.LampBlock;
 import com.redplanet.machine.OxygenGeneratorBlock;
+import com.redplanet.machine.battery.BatteryBlock;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.state.BlockState;
+import java.util.List;
+import java.util.function.Function;
 import com.redplanet.machine.RtgBlock;
 import com.redplanet.machine.SolarPanelBlock;
 import com.redplanet.machine.fabricator.FabricatorBlock;
+import com.redplanet.machine.recycler.RecyclerBlock;
 import mcp.mobius.waila.api.IBlockAccessor;
 import mcp.mobius.waila.api.IBlockComponentProvider;
 import mcp.mobius.waila.api.IClientRegistrar;
@@ -29,7 +37,19 @@ public class RedPlanetWthitPlugin implements IWailaClientPlugin {
         registrar.body(OxygenGeneratorProvider.INSTANCE, OxygenGeneratorBlock.class);
         registrar.body(RtgProvider.INSTANCE, RtgBlock.class);
         registrar.body(FabricatorProvider.INSTANCE, FabricatorBlock.class);
+        registrar.body(RecyclerProvider.INSTANCE, RecyclerBlock.class);
         registrar.body(SolarPanelProvider.INSTANCE, SolarPanelBlock.class);
+        registrar.body(new Lines(MachineTooltips::battery), BatteryBlock.class);
+        registrar.body(new Lines(MachineTooltips::chargeController), ChargeControllerBlock.class);
+        registrar.body(new Lines(MachineTooltips::lamp), LampBlock.class);
+    }
+
+    /** Lines read from the block state alone. */
+    private record Lines(Function<BlockState, List<Component>> lines) implements IBlockComponentProvider {
+        @Override
+        public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
+            lines.apply(accessor.getBlockState()).forEach(tooltip::addLine);
+        }
     }
 
     private enum SolarPanelProvider implements IBlockComponentProvider {
@@ -37,7 +57,8 @@ public class RedPlanetWthitPlugin implements IWailaClientPlugin {
 
         @Override
         public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
-            MachineTooltips.solarPanel(accessor.getBlockState()).forEach(tooltip::addLine);
+            MachineTooltips.solarPanel(accessor.getBlockState(), accessor.getBlockEntity(),
+                    accessor.getPlayer().isShiftKeyDown()).forEach(tooltip::addLine);
         }
     }
 
@@ -47,6 +68,15 @@ public class RedPlanetWthitPlugin implements IWailaClientPlugin {
         @Override
         public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
             MachineTooltips.fabricator(accessor.getBlockState()).forEach(tooltip::addLine);
+        }
+    }
+
+    private enum RecyclerProvider implements IBlockComponentProvider {
+        INSTANCE;
+
+        @Override
+        public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
+            MachineTooltips.recycler(accessor.getBlockState()).forEach(tooltip::addLine);
         }
     }
 

@@ -16,7 +16,7 @@ import com.redplanet.habitat.RoomState;
 public class PlayerOxygen {
     public static final Codec<PlayerOxygen> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                            Codec.INT.fieldOf("oxygen").orElse(Tuning.MAX_OXYGEN).forGetter(PlayerOxygen::getOxygen))
+                            Codec.INT.fieldOf("oxygen").orElse(Tuning.PLAYER_MAX_OXYGEN).forGetter(PlayerOxygen::getOxygen))
                     .apply(instance, PlayerOxygen::new));
 
     private int oxygen;
@@ -27,6 +27,17 @@ public class PlayerOxygen {
     private int lastSyncedOxygen = Integer.MIN_VALUE;
     /** The room state the owning client was last told about. */
     private RoomState lastSyncedRoom = RoomState.OPEN;
+    /** The suit tank reading and suit flags the owning client was last told about. */
+    private int lastSyncedTank = Integer.MIN_VALUE;
+    private int lastSyncedSuitFlags = -1;
+    /**
+     * Oxygen taken from (positive) or put into (negative) the worn suit tank but not yet written to
+     * the chest piece. Changing a worn item resends the player's equipment to everyone nearby, so the
+     * tank is only written once a second rather than every tick.
+     */
+    private int tankDebt;
+    /** Ticks since the tank was last written. */
+    private int ticksSinceTankFlush;
     /** Whether anything has been sent to the client yet this session. */
     private boolean everSynced;
     /** Ticks accumulated toward the next suffocation damage instance. */
@@ -39,7 +50,7 @@ public class PlayerOxygen {
     private RoomState roomCached = RoomState.OPEN;
 
     public PlayerOxygen() {
-        this(Tuning.MAX_OXYGEN);
+        this(Tuning.PLAYER_MAX_OXYGEN);
     }
 
     public PlayerOxygen(int oxygen) {
@@ -47,7 +58,7 @@ public class PlayerOxygen {
     }
 
     private static int clamp(int value) {
-        return Math.max(0, Math.min(Tuning.MAX_OXYGEN, value));
+        return Math.max(0, Math.min(Tuning.PLAYER_MAX_OXYGEN, value));
     }
 
     public int getOxygen() {
@@ -67,7 +78,7 @@ public class PlayerOxygen {
     /** Puts oxygen back. Returns true if the tank is now full. */
     public boolean refill(int amount) {
         this.oxygen = clamp(this.oxygen + amount);
-        return this.oxygen == Tuning.MAX_OXYGEN;
+        return this.oxygen == Tuning.PLAYER_MAX_OXYGEN;
     }
 
     public boolean isEmpty() {
@@ -75,7 +86,7 @@ public class PlayerOxygen {
     }
 
     public float fraction() {
-        return (float) this.oxygen / Tuning.MAX_OXYGEN;
+        return (float) this.oxygen / Tuning.PLAYER_MAX_OXYGEN;
     }
 
     /**
@@ -83,15 +94,19 @@ public class PlayerOxygen {
      * changes, when nothing has been sent yet, or on the regular interval if the value moved.
      * Resets the bookkeeping when it answers yes.
      */
-    public boolean shouldSync(RoomState room) {
+    public boolean shouldSync(RoomState room, int tank, int suitFlags) {
         this.ticksSinceSync++;
-        boolean roomChanged = room != this.lastSyncedRoom;
-        boolean dueForUpdate = this.ticksSinceSync >= Tuning.OXYGEN_SYNC_INTERVAL && this.oxygen != this.lastSyncedOxygen;
+        boolean stateChanged = room != this.lastSyncedRoom || suitFlags != this.lastSyncedSuitFlags
+                || (tank < 0) != (this.lastSyncedTank < 0);
+        boolean dueForUpdate = this.ticksSinceSync >= Tuning.OXYGEN_SYNC_INTERVAL
+                && (this.oxygen != this.lastSyncedOxygen || tank != this.lastSyncedTank);
 
-        if (!this.everSynced || roomChanged || dueForUpdate) {
+        if (!this.everSynced || stateChanged || dueForUpdate) {
             this.ticksSinceSync = 0;
             this.lastSyncedOxygen = this.oxygen;
             this.lastSyncedRoom = room;
+            this.lastSyncedTank = tank;
+            this.lastSyncedSuitFlags = suitFlags;
             this.everSynced = true;
             return true;
         }
@@ -108,6 +123,34 @@ public class PlayerOxygen {
             return true;
         }
         return false;
+    }
+
+    // --- Suit tank bookkeeping ---
+
+    public int tankDebt() {
+        return this.tankDebt;
+    }
+
+    /** Records oxygen taken from the tank (negative: put into it), to be written on the next flush. */
+    public void addTankDebt(int amount) {
+        this.tankDebt += amount;
+    }
+
+    /** Whether the pending tank change is due to be written to the chest piece. Resets the clock if so. */
+    public boolean tankFlushDue() {
+        if (this.tankDebt != 0 && ++this.ticksSinceTankFlush >= 20) {
+            this.ticksSinceTankFlush = 0;
+            return true;
+        }
+        return false;
+    }
+
+    /** Takes the pending tank change, leaving none. */
+    public int takeTankDebt() {
+        int debt = this.tankDebt;
+        this.tankDebt = 0;
+        this.ticksSinceTankFlush = 0;
+        return debt;
     }
 
     /** Forces the next tick to send an update, e.g. after a respawn or a dimension change. */

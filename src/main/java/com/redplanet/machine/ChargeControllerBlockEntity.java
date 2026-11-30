@@ -1,0 +1,128 @@
+package com.redplanet.machine;
+
+import com.redplanet.Tuning;
+import com.redplanet.block.RedPlanetBlockEntities;
+import com.redplanet.power.EnergyPush;
+import com.redplanet.power.MachineEnergy;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.energy.IEnergyStorage;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * A solar charge controller: takes power in on five faces and passes it out of the front, never
+ * offering more than the block in front has room for.
+ *
+ * <p>That is the whole trick. Solar panels push unregulated power, and a full battery they push into
+ * is overcharged. A controller in between buffers what the battery cannot take and only hands it on
+ * when there is room, so the battery is never pushed past full.
+ */
+public class ChargeControllerBlockEntity extends BlockEntity {
+    private final MachineEnergy energy = new MachineEnergy(Tuning.CHARGE_CONTROLLER_BUFFER,
+            Tuning.CHARGE_CONTROLLER_THROUGHPUT, Tuning.CHARGE_CONTROLLER_THROUGHPUT, this::setChanged);
+
+    /** The front face: power out only. */
+    private final IEnergyStorage output = new IEnergyStorage() {
+        @Override
+        public int receiveEnergy(int amount, boolean simulate) {
+            return 0;
+        }
+
+        @Override
+        public int extractEnergy(int amount, boolean simulate) {
+            return energy.extractEnergy(amount, simulate);
+        }
+
+        @Override
+        public int getEnergyStored() {
+            return energy.getEnergyStored();
+        }
+
+        @Override
+        public int getMaxEnergyStored() {
+            return energy.getMaxEnergyStored();
+        }
+
+        @Override
+        public boolean canExtract() {
+            return true;
+        }
+
+        @Override
+        public boolean canReceive() {
+            return false;
+        }
+    };
+
+    /** The other faces: power in only. */
+    private final IEnergyStorage input = new IEnergyStorage() {
+        @Override
+        public int receiveEnergy(int amount, boolean simulate) {
+            return energy.receiveEnergy(amount, simulate);
+        }
+
+        @Override
+        public int extractEnergy(int amount, boolean simulate) {
+            return 0;
+        }
+
+        @Override
+        public int getEnergyStored() {
+            return energy.getEnergyStored();
+        }
+
+        @Override
+        public int getMaxEnergyStored() {
+            return energy.getMaxEnergyStored();
+        }
+
+        @Override
+        public boolean canExtract() {
+            return false;
+        }
+
+        @Override
+        public boolean canReceive() {
+            return true;
+        }
+    };
+
+    public ChargeControllerBlockEntity(BlockPos pos, BlockState state) {
+        super(RedPlanetBlockEntities.CHARGE_CONTROLLER.get(), pos, state);
+    }
+
+    public @Nullable IEnergyStorage energy(@Nullable Direction side) {
+        if (side == null) {
+            return energy;
+        }
+        return side == getBlockState().getValue(ChargeControllerBlock.FACING) ? output : input;
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, ChargeControllerBlockEntity controller) {
+        int before = controller.energy.getEnergyStored();
+        EnergyPush.toSide(level, pos, controller.energy, state.getValue(ChargeControllerBlock.FACING),
+                Tuning.CHARGE_CONTROLLER_THROUGHPUT);
+        boolean active = controller.energy.getEnergyStored() < before;
+        if (state.getValue(ChargeControllerBlock.ACTIVE) != active) {
+            level.setBlock(pos, state.setValue(ChargeControllerBlock.ACTIVE, active), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putInt("energy", energy.getEnergyStored());
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        energy.setStored(tag.getInt("energy"));
+    }
+}

@@ -31,63 +31,63 @@
       "y": 270
     },
     "active=false,enabled=true,facing=east,leaking=false": {
-      "model": "redplanet:block/oxygen_generator",
+      "model": "redplanet:block/oxygen_generator_unpowered",
       "y": 90
     },
     "active=false,enabled=true,facing=east,leaking=true": {
-      "model": "redplanet:block/oxygen_generator",
+      "model": "redplanet:block/oxygen_generator_unpowered",
       "y": 90
     },
     "active=false,enabled=true,facing=north,leaking=false": {
-      "model": "redplanet:block/oxygen_generator"
+      "model": "redplanet:block/oxygen_generator_unpowered"
     },
     "active=false,enabled=true,facing=north,leaking=true": {
-      "model": "redplanet:block/oxygen_generator"
+      "model": "redplanet:block/oxygen_generator_unpowered"
     },
     "active=false,enabled=true,facing=south,leaking=false": {
-      "model": "redplanet:block/oxygen_generator",
+      "model": "redplanet:block/oxygen_generator_unpowered",
       "y": 180
     },
     "active=false,enabled=true,facing=south,leaking=true": {
-      "model": "redplanet:block/oxygen_generator",
+      "model": "redplanet:block/oxygen_generator_unpowered",
       "y": 180
     },
     "active=false,enabled=true,facing=west,leaking=false": {
-      "model": "redplanet:block/oxygen_generator",
+      "model": "redplanet:block/oxygen_generator_unpowered",
       "y": 270
     },
     "active=false,enabled=true,facing=west,leaking=true": {
-      "model": "redplanet:block/oxygen_generator",
+      "model": "redplanet:block/oxygen_generator_unpowered",
       "y": 270
     },
     "active=true,enabled=false,facing=east,leaking=false": {
-      "model": "redplanet:block/oxygen_generator_on",
+      "model": "redplanet:block/oxygen_generator",
       "y": 90
     },
     "active=true,enabled=false,facing=east,leaking=true": {
-      "model": "redplanet:block/oxygen_generator_leaking",
+      "model": "redplanet:block/oxygen_generator",
       "y": 90
     },
     "active=true,enabled=false,facing=north,leaking=false": {
-      "model": "redplanet:block/oxygen_generator_on"
+      "model": "redplanet:block/oxygen_generator"
     },
     "active=true,enabled=false,facing=north,leaking=true": {
-      "model": "redplanet:block/oxygen_generator_leaking"
+      "model": "redplanet:block/oxygen_generator"
     },
     "active=true,enabled=false,facing=south,leaking=false": {
-      "model": "redplanet:block/oxygen_generator_on",
+      "model": "redplanet:block/oxygen_generator",
       "y": 180
     },
     "active=true,enabled=false,facing=south,leaking=true": {
-      "model": "redplanet:block/oxygen_generator_leaking",
+      "model": "redplanet:block/oxygen_generator",
       "y": 180
     },
     "active=true,enabled=false,facing=west,leaking=false": {
-      "model": "redplanet:block/oxygen_generator_on",
+      "model": "redplanet:block/oxygen_generator",
       "y": 270
     },
     "active=true,enabled=false,facing=west,leaking=true": {
-      "model": "redplanet:block/oxygen_generator_leaking",
+      "model": "redplanet:block/oxygen_generator",
       "y": 270
     },
     "active=true,enabled=true,facing=east,leaking=false": {

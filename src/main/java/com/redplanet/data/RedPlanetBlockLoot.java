@@ -3,8 +3,14 @@ package com.redplanet.data;
 import com.redplanet.block.RedPlanetBlocks;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.loot.BlockLootSubProvider;
+import com.redplanet.item.RedPlanetDataComponents;
 import com.redplanet.item.RedPlanetItems;
 import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.properties.BedPart;
@@ -44,7 +50,24 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropSelf(RedPlanetBlocks.RTG.get());
         dropSelf(RedPlanetBlocks.OXYGEN_GENERATOR.get());
         dropSelf(RedPlanetBlocks.FABRICATOR.get());
+        dropSelf(RedPlanetBlocks.RECYCLER.get());
         dropSelf(RedPlanetBlocks.SOLAR_PANEL.get());
+        dropSelf(RedPlanetBlocks.CABLE.get());
+        dropSelf(RedPlanetBlocks.CHARGE_CONTROLLER.get());
+        dropSelf(RedPlanetBlocks.LAMP.get());
+        dropSelf(RedPlanetBlocks.VENT.get());
+        dropSelf(RedPlanetBlocks.BROKEN_RTG.get());
+        dropSelf(RedPlanetBlocks.RESISTOR.get());
+        // The wall glow stick drops like the standing one (dropsLike), so it shares this table.
+        dropSelf(RedPlanetBlocks.GLOW_STICK.get());
+        // A battery keeps its charge and its wear: breaking one must not be a free repair.
+        add(RedPlanetBlocks.BATTERY.get(), block -> LootTable.lootTable().withPool(applyExplosionCondition(block,
+                LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(block)
+                                .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                        .include(RedPlanetDataComponents.STORED_ENERGY.get())
+                                        .include(RedPlanetDataComponents.BATTERY_HEALTH.get()))))));
         // A bed is two blocks and one item: only the head half drops, or you would get two back.
         add(RedPlanetBlocks.CRYO_BUNK.get(),
                 block -> createSinglePropConditionTable(block, BedBlock.PART, BedPart.HEAD));

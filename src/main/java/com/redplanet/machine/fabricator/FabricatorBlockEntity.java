@@ -2,69 +2,110 @@ package com.redplanet.machine.fabricator;
 
 import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlockEntities;
-import com.redplanet.machine.RedPlanetRecipes;
+import com.redplanet.machine.fabricator.FabricatorPlanner.QueueEntry;
 import com.redplanet.power.MachineEnergy;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
 /**
- * The fabricator: inventory, power, and the crafting loop.
+ * The fabricator: a 2x3 store of materials, a few output slots, power, and a queue of crafts the
+ * player picked from the list of what the materials can make.
+ *
+ * <p>Nothing is made unless it was queued, so what comes out is never a surprise. Queueing a craft
+ * takes its materials out of the inputs at once, so what is left in the slots is exactly what is still
+ * free to use. Cancelling gives them back: into the inputs, then the cancelling player's inventory,
+ * then onto the ground at their feet.
+ *
+ * <p>Smelting recipes bank experience as they finish, like a furnace, and pay it out to the next player
+ * who takes something from the outputs.
  *
  * <p>Work only advances on ticks it can pay for. Out of power, a craft pauses where it is rather than
- * failing or resetting — which is what makes "switch the oxygen generator off for a moment" a fair
- * way to get the first craft done.
+ * failing or resetting.
  */
 public class FabricatorBlockEntity extends BlockEntity implements MenuProvider {
-    public static final int INPUT_SLOTS = 4;
-    public static final int OUTPUT_SLOT = INPUT_SLOTS;
+    public static final int INPUT_SLOTS = 6;
+    public static final int OUTPUT_SLOTS = 3;
+    public static final int FIRST_OUTPUT = INPUT_SLOTS;
+    public static final int TOTAL_SLOTS = INPUT_SLOTS + OUTPUT_SLOTS;
+
+    /** Distinct lines in the queue, and the most one line can hold. */
+    public static final int MAX_QUEUE = 8;
+    public static final int MAX_PER_ENTRY = 64;
 
     /** Indices into {@link #data}, which the menu mirrors to the client. */
     public static final int DATA_PROGRESS = 0;
     public static final int DATA_MAX_PROGRESS = 1;
     public static final int DATA_ENERGY = 2;
     public static final int DATA_CAPACITY = 3;
-    public static final int DATA_COUNT = 4;
+    public static final int DATA_STATUS = 4;
+    public static final int DATA_COUNT = 5;
 
-    private final ItemStackHandler items = new ItemStackHandler(INPUT_SLOTS + 1) {
+    /** Values of {@link #DATA_STATUS}: what the head of the queue is doing. */
+    public static final int STATUS_IDLE = 0;
+    public static final int STATUS_WORKING = 1;
+    /** No longer set: queued crafts are paid for up front, so their materials cannot go missing. */
+    public static final int STATUS_MISSING = 2;
+    public static final int STATUS_OUTPUT_FULL = 3;
+    public static final int STATUS_NO_POWER = 4;
+
+    private final ItemStackHandler items = new ItemStackHandler(TOTAL_SLOTS) {
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
-            recipeDirty = true;
         }
     };
 
     private final MachineEnergy energy = new MachineEnergy(
             Tuning.FABRICATOR_BUFFER, Tuning.FABRICATOR_MAX_INPUT, 0, this::setChanged);
 
-    /** What automation sees: insert into the inputs, take from the output, nothing else. */
+    /** What automation sees: insert into the inputs, take from the outputs, nothing else. */
     private final IItemHandler automation = new FabricatorItemAccess(items);
 
+    private final List<QueueEntry> queue = new ArrayList<>();
+    /**
+     * Server side: what each queued craft was paid with, line by line and craft by craft, head first.
+     * Kept apart from {@link #queue} because the client never needs it.
+     */
+    private final List<List<List<ItemStack>>> paid = new ArrayList<>();
+    /** Lines loaded from a save made before queueing took materials; paid for on the first tick. */
+    private boolean legacyUnpaid;
+    /** Experience banked by finished smelting crafts, paid out when a player takes from the outputs. */
+    private float storedExperience;
     private int progress;
     private int maxProgress;
-    /** Set when the inputs change, so the recipe lookup only runs when it could give a new answer. */
-    private boolean recipeDirty = true;
-    private @Nullable RecipeHolder<FabricatingRecipe> current;
+    private int status = STATUS_IDLE;
 
     private final ContainerData data = new ContainerData() {
         @Override
@@ -74,6 +115,7 @@ public class FabricatorBlockEntity extends BlockEntity implements MenuProvider {
                 case DATA_MAX_PROGRESS -> maxProgress;
                 case DATA_ENERGY -> energy.getEnergyStored();
                 case DATA_CAPACITY -> energy.getMaxEnergyStored();
+                case DATA_STATUS -> status;
                 default -> 0;
             };
         }
@@ -109,80 +151,308 @@ public class FabricatorBlockEntity extends BlockEntity implements MenuProvider {
         return data;
     }
 
+    /** The queue, head first. On the client this is the copy the last block update carried. */
+    public List<QueueEntry> queue() {
+        return Collections.unmodifiableList(queue);
+    }
+
+    /** The input slots' live stacks. Callers must not modify them; the planner works on copies. */
+    public List<ItemStack> inputs() {
+        List<ItemStack> stacks = new ArrayList<>(INPUT_SLOTS);
+        for (int i = 0; i < INPUT_SLOTS; i++) {
+            stacks.add(items.getStackInSlot(i));
+        }
+        return stacks;
+    }
+
+    private @Nullable FabricatingRecipe lookup(ResourceLocation id) {
+        return level == null ? null : FabricatorPlanner.lookup(level.getRecipeManager(), id);
+    }
+
+    // --- Queue (server side, from the menu's packets) ---
+
+    /**
+     * Queues up to {@code amount} crafts of a recipe, or as many as the materials allow if
+     * {@code amount} is 0 or less, taking each craft's materials out of the inputs as it is queued.
+     */
+    public void enqueue(ResourceLocation id, int amount) {
+        FabricatingRecipe recipe = lookup(id);
+        if (recipe == null) {
+            return;
+        }
+        int possible = FabricatorPlanner.maxCrafts(inputs(), recipe, MAX_PER_ENTRY);
+        int n = amount <= 0 ? possible : Math.min(amount, possible);
+        if (n <= 0) {
+            return;
+        }
+        // Onto the end of the last line if it is the same recipe, else a new line.
+        int line;
+        if (!queue.isEmpty() && queue.get(queue.size() - 1).recipe().equals(id)) {
+            line = queue.size() - 1;
+        } else if (queue.size() < MAX_QUEUE) {
+            queue.add(new QueueEntry(id, 0));
+            paid.add(new ArrayList<>());
+            line = queue.size() - 1;
+        } else {
+            return;
+        }
+        int wanted = Math.min(n, MAX_PER_ENTRY - queue.get(line).count());
+        int added = 0;
+        while (added < wanted) {
+            List<ItemStack> payment = takeIngredients(recipe);
+            if (payment == null) {
+                break;
+            }
+            paid.get(line).add(payment);
+            added++;
+        }
+        if (queue.get(line).count() + added == 0) {
+            queue.remove(line);
+            paid.remove(line);
+            return;
+        }
+        queue.set(line, new QueueEntry(id, queue.get(line).count() + added));
+        queueChanged();
+    }
+
+    /**
+     * Takes {@code amount} crafts off a queue line, or the whole line if {@code amount} is 0 or less,
+     * and gives back what they were paid with (see {@link #refund}). Crafts come off the end of the
+     * line, so the one in progress is the last to go.
+     */
+    public void cancel(int index, int amount, @Nullable Player player) {
+        if (index < 0 || index >= queue.size()) {
+            return;
+        }
+        QueueEntry entry = queue.get(index);
+        int removed = amount <= 0 ? entry.count() : Math.min(amount, entry.count());
+        List<List<ItemStack>> payments = paid.get(index);
+        for (int i = 0; i < removed && !payments.isEmpty(); i++) {
+            for (ItemStack stack : payments.remove(payments.size() - 1)) {
+                refund(stack, player);
+            }
+        }
+        int left = entry.count() - removed;
+        if (left > 0) {
+            queue.set(index, new QueueEntry(entry.recipe(), left));
+        } else {
+            queue.remove(index);
+            paid.remove(index);
+            if (index == 0) {
+                // The craft in progress was cancelled: its work is lost, its materials come back.
+                progress = 0;
+            }
+        }
+        queueChanged();
+    }
+
+    /**
+     * Gives a cancelled craft's materials back: into the input slots first, then the player's
+     * inventory, and whatever still does not fit onto the ground at their feet (or the machine's, with
+     * no player).
+     */
+    private void refund(ItemStack stack, @Nullable Player player) {
+        ItemStack left = stack.copy();
+        // Stack onto matching inputs first, then fill empty slots.
+        for (int slot = 0; slot < INPUT_SLOTS && !left.isEmpty(); slot++) {
+            if (!items.getStackInSlot(slot).isEmpty()) {
+                left = items.insertItem(slot, left, false);
+            }
+        }
+        for (int slot = 0; slot < INPUT_SLOTS && !left.isEmpty(); slot++) {
+            left = items.insertItem(slot, left, false);
+        }
+        if (left.isEmpty()) {
+            return;
+        }
+        if (player != null) {
+            if (!player.getInventory().add(left)) {
+                player.drop(left, false);
+            }
+        } else if (level != null) {
+            Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0,
+                    worldPosition.getZ() + 0.5, left);
+        }
+    }
+
+    private void queueChanged() {
+        setChanged();
+        if (level != null && !level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    // --- Crafting ---
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, FabricatorBlockEntity fabricator) {
-        boolean working = fabricator.tickCraft(level);
+        if (fabricator.legacyUnpaid) {
+            fabricator.payLegacyQueue();
+        }
+        boolean working = fabricator.tickCraft();
         if (state.getValue(FabricatorBlock.ACTIVE) != working) {
             level.setBlock(pos, state.setValue(FabricatorBlock.ACTIVE, working), Block.UPDATE_ALL);
         }
     }
 
-    /** One tick of work. Returns whether the machine did work this tick. */
-    private boolean tickCraft(Level level) {
-        if (recipeDirty) {
-            recipeDirty = false;
-            Optional<RecipeHolder<FabricatingRecipe>> found =
-                    level.getRecipeManager().getRecipeFor(RedPlanetRecipes.FABRICATING.get(), input(), level);
-            RecipeHolder<FabricatingRecipe> next = found.orElse(null);
-            if (next == null || current == null || !next.id().equals(current.id())) {
-                // A different recipe, or none: start over rather than carrying progress across.
-                progress = 0;
-            }
-            current = next;
-            maxProgress = current == null ? 0 : current.value().time();
+    /** One tick of work on the head of the queue. Returns whether the machine did work this tick. */
+    private boolean tickCraft() {
+        if (queue.isEmpty()) {
+            progress = 0;
+            maxProgress = 0;
+            status = STATUS_IDLE;
+            return false;
         }
+        QueueEntry head = queue.get(0);
+        FabricatingRecipe recipe = lookup(head.recipe());
+        if (recipe == null) {
+            // The recipe is gone (a datapack reload removed it): drop the line, materials returned.
+            cancel(0, 0, null);
+            return false;
+        }
+        maxProgress = recipe.time();
 
-        if (current == null || !outputHasRoom(current.value().result())) {
+        if (!outputHasRoom(recipe.result())) {
+            status = STATUS_OUTPUT_FULL;
             return false;
         }
         if (!energy.consume(Tuning.FABRICATOR_COST_PER_TICK)) {
             // Out of power: hold progress where it is.
+            status = STATUS_NO_POWER;
             return false;
         }
 
+        status = STATUS_WORKING;
         progress++;
         setChanged();
         if (progress >= maxProgress) {
-            finishCraft(current.value());
             progress = 0;
+            insertOutput(recipe.result().copy(), false);
+            storedExperience += recipe.experience();
+            List<List<ItemStack>> payments = paid.get(0);
+            if (!payments.isEmpty()) {
+                payments.remove(0); // spent
+            }
+            if (head.count() > 1) {
+                queue.set(0, new QueueEntry(head.recipe(), head.count() - 1));
+            } else {
+                queue.remove(0);
+                paid.remove(0);
+            }
+            queueChanged();
         }
         return true;
     }
 
-    private void finishCraft(FabricatingRecipe recipe) {
-        int[] slots = recipe.assignSlots(input());
-        if (slots == null) {
-            // The inputs changed under us on this very tick; the next tick will re-resolve.
-            recipeDirty = true;
-            return;
+    /**
+     * Takes one craft's ingredients out of the input slots, counting across slots, and returns what was
+     * taken; or takes nothing and returns null if the inputs cannot pay for it.
+     */
+    private @Nullable List<ItemStack> takeIngredients(FabricatingRecipe recipe) {
+        if (FabricatorPlanner.take(inputs(), recipe) == null) {
+            return null;
         }
-        for (int i = 0; i < slots.length; i++) {
-            items.extractItem(slots[i], recipe.ingredients().get(i).count(), false);
+        List<ItemStack> taken = new ArrayList<>();
+        for (SizedIngredient wanted : recipe.ingredients()) {
+            int need = wanted.count();
+            for (int slot = 0; slot < INPUT_SLOTS && need > 0; slot++) {
+                ItemStack stack = items.getStackInSlot(slot);
+                if (!stack.isEmpty() && wanted.ingredient().test(stack)) {
+                    ItemStack out = items.extractItem(slot, need, false);
+                    need -= out.getCount();
+                    taken.add(out);
+                }
+            }
         }
-        items.insertItem(OUTPUT_SLOT, recipe.result().copy(), false);
+        return taken;
+    }
+
+    /**
+     * A queue saved before queueing took materials: pay for each line now from the inputs, as far as
+     * they go. Crafts the inputs cannot cover are dropped from the queue.
+     */
+    private void payLegacyQueue() {
+        legacyUnpaid = false;
+        for (int line = 0; line < queue.size(); line++) {
+            QueueEntry entry = queue.get(line);
+            FabricatingRecipe recipe = lookup(entry.recipe());
+            List<List<ItemStack>> payments = paid.get(line);
+            while (recipe != null && payments.size() < entry.count()) {
+                List<ItemStack> payment = takeIngredients(recipe);
+                if (payment == null) {
+                    break;
+                }
+                payments.add(payment);
+            }
+            if (payments.isEmpty()) {
+                queue.remove(line);
+                paid.remove(line);
+                if (line == 0) {
+                    progress = 0;
+                }
+                line--;
+            } else {
+                queue.set(line, new QueueEntry(entry.recipe(), payments.size()));
+            }
+        }
+        queueChanged();
+    }
+
+    // --- Experience ---
+
+    /** Pays the banked experience out to a player taking from the outputs, as a furnace does. */
+    public void awardExperience(Player player) {
+        if (storedExperience > 0.0F && level instanceof ServerLevel server) {
+            releaseExperience(server, player.position());
+        }
+    }
+
+    private void releaseExperience(ServerLevel server, Vec3 at) {
+        int whole = Mth.floor(storedExperience);
+        float fraction = Mth.frac(storedExperience);
+        if (fraction > 0.0F && server.getRandom().nextFloat() < fraction) {
+            whole++;
+        }
+        storedExperience = 0.0F;
+        setChanged();
+        if (whole > 0) {
+            ExperienceOrb.award(server, at, whole);
+        }
+    }
+
+    /** Puts a result into the output slots, stacking first. Returns what did not fit. */
+    private ItemStack insertOutput(ItemStack result, boolean simulate) {
+        ItemStack left = result;
+        for (int slot = FIRST_OUTPUT; slot < TOTAL_SLOTS && !left.isEmpty(); slot++) {
+            if (!items.getStackInSlot(slot).isEmpty()) {
+                left = items.insertItem(slot, left, simulate);
+            }
+        }
+        for (int slot = FIRST_OUTPUT; slot < TOTAL_SLOTS && !left.isEmpty(); slot++) {
+            left = items.insertItem(slot, left, simulate);
+        }
+        return left;
     }
 
     private boolean outputHasRoom(ItemStack result) {
-        ItemStack out = items.getStackInSlot(OUTPUT_SLOT);
-        if (out.isEmpty()) {
-            return true;
-        }
-        return ItemStack.isSameItemSameComponents(out, result)
-                && out.getCount() + result.getCount() <= out.getMaxStackSize();
+        return insertOutput(result.copy(), true).isEmpty();
     }
 
-    private FabricatorInput input() {
-        List<ItemStack> stacks = new ArrayList<>(INPUT_SLOTS);
-        for (int i = 0; i < INPUT_SLOTS; i++) {
-            stacks.add(items.getStackInSlot(i));
-        }
-        return new FabricatorInput(stacks);
-    }
-
-    /** Everything in the machine, for spilling when it is broken. */
+    /**
+     * Everything in the machine, for spilling when it is broken: the slots, and the materials still
+     * tied up in the queue. Any banked experience is let out where it stands.
+     */
     public List<ItemStack> contents() {
         List<ItemStack> all = new ArrayList<>();
         for (int i = 0; i < items.getSlots(); i++) {
             all.add(items.getStackInSlot(i));
+        }
+        for (List<List<ItemStack>> line : paid) {
+            for (List<ItemStack> payment : line) {
+                all.addAll(payment);
+            }
+        }
+        if (storedExperience > 0.0F && level instanceof ServerLevel server) {
+            releaseExperience(server, Vec3.atCenterOf(worldPosition));
         }
         return all;
     }
@@ -199,7 +469,7 @@ public class FabricatorBlockEntity extends BlockEntity implements MenuProvider {
         return new FabricatorMenu(id, inventory, this);
     }
 
-    // --- Saving ---
+    // --- Saving and client sync ---
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
@@ -207,14 +477,126 @@ public class FabricatorBlockEntity extends BlockEntity implements MenuProvider {
         tag.put("items", items.serializeNBT(registries));
         tag.putInt("energy", energy.getEnergyStored());
         tag.putInt("progress", progress);
+        tag.putFloat("experience", storedExperience);
+        tag.put("queue", saveQueue(registries, true));
     }
 
+    /**
+     * Each key is read only if present, because the client's block update carries just the queue and
+     * goes through this same method.
+     */
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        items.deserializeNBT(registries, tag.getCompound("items"));
-        energy.setStored(tag.getInt("energy"));
-        progress = tag.getInt("progress");
-        recipeDirty = true;
+        if (tag.contains("items")) {
+            loadItems(tag.getCompound("items"), registries);
+        }
+        if (tag.contains("energy")) {
+            energy.setStored(tag.getInt("energy"));
+        }
+        if (tag.contains("progress")) {
+            progress = tag.getInt("progress");
+        }
+        if (tag.contains("experience")) {
+            storedExperience = tag.getFloat("experience");
+        }
+        if (tag.contains("queue")) {
+            loadQueue(tag.getList("queue", Tag.TAG_COMPOUND), registries);
+        }
+    }
+
+    /**
+     * Reads the inventory, moving a fabricator saved before the 2x3 rework (four inputs, then one
+     * output) into the new layout instead of letting the handler shrink to the old size.
+     */
+    private void loadItems(CompoundTag itemsTag, HolderLookup.Provider registries) {
+        int saved = itemsTag.contains("Size", Tag.TAG_INT) ? itemsTag.getInt("Size") : TOTAL_SLOTS;
+        if (saved == TOTAL_SLOTS) {
+            items.deserializeNBT(registries, itemsTag);
+            return;
+        }
+        ItemStackHandler old = new ItemStackHandler(saved);
+        old.deserializeNBT(registries, itemsTag);
+        for (int i = 0; i < TOTAL_SLOTS; i++) {
+            items.setStackInSlot(i, ItemStack.EMPTY);
+        }
+        int oldInputs = Math.min(saved - 1, INPUT_SLOTS);
+        for (int i = 0; i < oldInputs; i++) {
+            items.setStackInSlot(i, old.getStackInSlot(i));
+        }
+        if (saved > 0) {
+            items.setStackInSlot(FIRST_OUTPUT, old.getStackInSlot(saved - 1));
+        }
+    }
+
+    /** The queue as NBT. With {@code withPayments}, each line also carries what its crafts were paid with. */
+    private ListTag saveQueue(HolderLookup.Provider registries, boolean withPayments) {
+        ListTag list = new ListTag();
+        for (int i = 0; i < queue.size(); i++) {
+            QueueEntry entry = queue.get(i);
+            CompoundTag line = new CompoundTag();
+            line.putString("recipe", entry.recipe().toString());
+            line.putInt("count", entry.count());
+            if (withPayments && i < paid.size()) {
+                ListTag crafts = new ListTag();
+                for (List<ItemStack> payment : paid.get(i)) {
+                    ListTag stacks = new ListTag();
+                    for (ItemStack stack : payment) {
+                        if (!stack.isEmpty()) {
+                            stacks.add(stack.save(registries));
+                        }
+                    }
+                    crafts.add(stacks);
+                }
+                line.put("paid", crafts);
+            }
+            list.add(line);
+        }
+        return list;
+    }
+
+    private void loadQueue(ListTag list, HolderLookup.Provider registries) {
+        queue.clear();
+        paid.clear();
+        for (int i = 0; i < list.size() && queue.size() < MAX_QUEUE; i++) {
+            CompoundTag line = list.getCompound(i);
+            ResourceLocation id = ResourceLocation.tryParse(line.getString("recipe"));
+            int count = Math.min(line.getInt("count"), MAX_PER_ENTRY);
+            if (id == null || count <= 0) {
+                continue;
+            }
+            queue.add(new QueueEntry(id, count));
+            List<List<ItemStack>> payments = new ArrayList<>();
+            if (line.contains("paid", Tag.TAG_LIST)) {
+                ListTag crafts = line.getList("paid", Tag.TAG_LIST);
+                for (int c = 0; c < crafts.size(); c++) {
+                    ListTag stacks = (ListTag) crafts.get(c);
+                    List<ItemStack> payment = new ArrayList<>();
+                    for (int k = 0; k < stacks.size(); k++) {
+                        ItemStack stack = ItemStack.parseOptional(registries, stacks.getCompound(k));
+                        if (!stack.isEmpty()) {
+                            payment.add(stack);
+                        }
+                    }
+                    payments.add(payment);
+                }
+            } else if (level == null || !level.isClientSide) {
+                // Saved before queueing paid up front: settle it on the first tick.
+                legacyUnpaid = true;
+            }
+            paid.add(payments);
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        tag.put("queue", saveQueue(registries, false));
+        return tag;
+    }
+
+    @Override
+    public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 }

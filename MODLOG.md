@@ -893,3 +893,393 @@ at the top of `StormEffects`.
 
 **Night** needed nothing new: solar already falls to 0, and sleeping skips it. Candidates if night
 should bite harder: colder nights costing extra oxygen outside, or darker ambient light.
+
+### 2026-11-29 — Generator red without power; hematite more common; a pickaxe without sticks (issues.md)
+
+**Generator, no power → red.** No new property: switched on (`ENABLED`) but not running (`ACTIVE`)
+can only mean it is short of power, so the blockstate maps that to a new
+`oxygen_generator_unpowered` model with red vents. The face now reads: dark = off, red = no power,
+blue = running, yellow = running with no sealed room. Note a freshly placed generator shows red until
+something feeds it, which is true.
+
+**Hematite.** Was 14 veins/chunk, uniform from the world bottom (−64) to y 100, so ~0.6 ore blocks per
+layer per chunk at best, and a 240-block strip mine at y≈46 found none. Now 28 veins, trapezoid
+(triangle) −24..104 peaking at y 40. Measured in a fresh world: ~158 hematite per chunk in −24..103,
+~70 per chunk in y 30–62 (≈2 per layer, ~3× before).
+
+**Iron pickaxe in the fabricator (3 iron ingots, no sticks).** There is no wood on the planet until a
+dome grows a tree, so when the kit's iron pickaxe wore out there was no way to make another: a soft
+lock. Same reasoning as the hoe recipe.
+
+**Verified** (throwaway `world-ore-test`, deleted after) over RCON: a generator alone →
+`enabled=true,active=false` (the red state); RTG beside it → `active=true`; ore counts above;
+1303 recipes load (+1), no parse errors. **Not verified by eye:** the red texture in game.
+
+**Not fixed: cracked viewport internal faces.** Looked at CTMLib 1.21.1.2's baked model: its quads
+keep a cullface (computed from the element bounds, full cube by default) and `TransparentBlock`
+skips the face between two viewports, so viewport-to-viewport faces should be culled. Needs a look in
+game to see which faces show — e.g. against vanilla glass, which only culls against itself.
+
+### 2026-11-29 — The pickaxe soft lock, properly (issues.md)
+
+Second playtest (`New World (3)`, built with the denser hematite): a full pickaxe at y≈40, still no
+iron. Measured in a copy of that world: hematite is ~1.2% of the stone at y 36–44, as designed — but a
+125-block tunnel only passes 2–3 veins, so finding none happens about 1 time in 10. The ore texture
+reads fine against rust stone. More ore cannot make this impossible; it only makes it rarer. And the
+real lock is a loop: iron only comes from ore, ore needs a pickaxe, a pickaxe needs iron.
+
+**Fix: iron without a pickaxe.** Fabricator recipes (owner's ratio, a stack per iron):
+- 64 regolith → 1 raw iron. Regolith drops by **hand**, so this can never run dry: the guaranteed way
+  out. Also true to the planet — the dust is iron oxide, and magnetic.
+- 64 rust cobblestone → 1 raw iron. A worn-out pickaxe leaves ~250 cobble = 3 raw iron = a new pick.
+- With the 3-ingot pickaxe recipe from earlier, the chain is closed.
+
+Deterministic rather than the 1-in-64 sifting chance from issues.md, on purpose: at 1/64, the ~250
+cobble from a broken pick gives fewer than the 3 iron a pickaxe needs about a quarter of the time.
+
+**Fabricator recipe choice.** A full stack now matches two recipes (regolith → glass and → raw iron;
+cobble → rust stone and → raw iron), and `getRecipeFor` returns whichever it meets first. The
+fabricator now takes the matching recipe that consumes the most items (`totalItems()`). So a full
+stack is sifted, anything less is made into glass/stone. Gotcha: a hopper feeding one item at a time
+will always make the small recipe.
+
+**Verified** (throwaway `world-sift-test`, deleted after; slots set with `data merge block`, since
+`item replace` cannot reach an ItemStackHandler): 64 regolith → 1 raw iron; 64 cobble → 1 raw iron;
+10 regolith → 3 glass, 4 left; 63 cobble → rust stone one at a time; 3 iron ingots → iron pickaxe.
+1305 recipes, no parse errors.
+
+### 2026-11-29 — The recycler (replaces the fabricator "sifting" recipes above)
+
+Owner: the stack-to-iron fabricator recipes collided with regolith → glass and cobble → rust stone;
+make it its own machine, and price regolith at 4x rust cobblestone. Those recipes and the "largest
+recipe wins" selection are gone; the fabricator is back to `getRecipeFor`. The 3-ingot iron pickaxe
+stays.
+
+**Recycler** (`machine/recycler`). One input, one output, FE, a fill meter. Grinds one item every
+`RECYCLER_TICKS_PER_ITEM` (8) ticks at `RECYCLER_COST_PER_TICK` (4 FE/t) — cheap enough for one RTG.
+Each item adds `1/count` of its recipe's result to the meter; a full meter emits one result. The
+batch never sits in a slot, so a recipe can ask for more than a stack:
+- 128 regolith → 1 raw iron (~51 s, 4096 FE). Regolith drops by hand: the guaranteed way out.
+- 32 rust cobblestone → 1 raw iron (~13 s, 1024 FE).
+
+Meter resolution is `PARTS_PER_OUTPUT = 40320` (8!), so 1/128 and 1/32 are exact and inputs with the
+same result mix freely. An input with a *different* result waits until the meter is empty. Breaking
+the machine loses a partial meter. New recipe type `redplanet:recycling` {ingredient, count (1–40320),
+result}; JEI category (shows the full batch, e.g. "128"), catalyst and click area; Jade/WTHIT line;
+screen with the meter under the arrow (tooltip "Next output: N%").
+
+**Getting one:** in the crash locker kit (13 stacks now) — it has to be, or it cannot rescue a player
+whose pick broke before they found iron. More from the fabricator: 4 iron + 2 hull plating.
+
+**Verified** (throwaway `world-recycler-test`, deleted after; inputs via `data merge block`):
+64 regolith → meter 20160 (exactly half), +64 → 1 raw iron, meter 0; 32 cobble → 1 raw iron; 32
+regolith (10080) + 24 cobble → 1 raw iron, meter 0; 32 cobble fed by a hopper → 1 raw iron; fabricator
+with 64 regolith now only makes glass; kit loot rolls the recycler; 1306 recipes, no parse errors.
+**Not verified:** the screen, JEI page and textures by eye.
+
+### 2026-11-29 — The space suit
+
+Owner's design: a suit with iron armor's durability; the chest piece holds one O2 tank that keeps
+your own air topped up; the HUD bar shows your own air; ~30 s of air without a suit, the old 4 min
+with a suit and a full tank; pieces never break, they become broken (Tinkers-style); a broken piece
+doubles the suit's consumption; the tank needs the whole suit; you wake in the full suit with a full
+tank and a broken helmet (so 2 min), and the locker has a suit repair kit.
+
+**Air.** `PLAYER_MAX_OXYGEN = 600` (30 s, the bar). `SUIT_TANK_CAPACITY = 4800` (4 min). Each tick
+the room sets a cost (open 1, +1 in a storm; sealed 1 every 4 ticks; pressurised 0). With all four
+pieces worn and air in the tank, the tank pays the cost — x2 if any piece is broken — and also tops
+your own air up at the refill rate; otherwise your own air pays at the plain rate (a broken piece
+does not double the no-suit rate). In a pressurised room your air refills and a worn tank refills at
+4/tick (a minute), suit complete or not. Overworld/creative never touch the tank.
+
+**Tank storage.** The fill lives on the chest piece (`redplanet:installed_tank`; the tank item has
+`redplanet:tank_oxygen`). Changing a worn item resends equipment to every nearby player, so tank use
+accumulates in `PlayerOxygen.tankDebt` and is written once a second. Fitting/removing works like a
+bundle: right-click the chest piece with a tank / with an empty cursor.
+
+**Never breaks.** `SpaceSuitItem.damageItem` caps damage at max-1 = broken. Broken: no armor
+(`getDefaultAttributeModifiers(stack)` returns empty), red tooltip, cracked icon via the
+`redplanet:broken` item predicate. The repair kit, used while wearing the suit, fully repairs one piece
+(broken first, else most worn); it is also the material's anvil repair ingredient.
+
+**Recipes** (fabricator): helmet 5 iron + 2 glass, chest 8 iron, legs 7, boots 4, O2 tank 4 iron +
+1 glass (made empty), repair kit 1 iron + 2 hull plating. Kit: + suit repair kit (14 stacks).
+Oxygen packet carries tank, tank max and suit flags (protocol "4"). HUD: a thin tank strip under the
+bar, label "· Tank N%", grey if the suit is incomplete, red "· suit breached".
+
+**Verified** (throwaway `world-suit-test`, deleted after; `runServer` + `runClientAutoJoin`): Dev wakes
+wearing all four pieces, helmet at damage 164/165, tank fitted; armor 13 (iron's 15 minus the broken
+helmet); breached suit in the open cabin: tank −2/tick, own air held at 600; helmet repaired: tank
+−1.02/tick, armor 15; boots off: tank stops, own air −1/tick. 1312 recipes, no parse errors.
+
+**Not verified:** the test client was closed mid-run, so not yet seen: a tank running dry handing
+over to your own air; a tank refilling in a pressurised room; fitting/removing a tank by clicking;
+using the repair kit by hand; the HUD, icons and worn suit by eye.
+
+### 2026-11-29 — Fabricator rework: 2x3 materials, a recipe list, and a queue
+
+Owner: "really hard to tell what it's gonna make". The fabricator no longer picks a recipe on its
+own. It holds materials in a **2x3 input grid** and has **3 output slots** (stacking first). The
+screen lists every recipe the materials can pay for (a 4x3 grid of result icons with a scrollbar and
+mouse wheel; tooltip shows ingredients, time/FE and how many the materials cover). Click queues one,
+shift-click queues as many as the materials allow. The **queue** (8 lines, up to 64 each, same recipe
+merges into the last line) runs head first; click a queue entry to cancel one, shift-click the line.
+
+- `FabricatorPlanner`: shared client/server arithmetic on copies of the inputs. Ingredients count
+  **across slots** now (2+2 iron in two slots pays for 4). The list subtracts what the queue already
+  needs, so it only offers what can really be made; the server re-checks on every request.
+- Materials stay in the inputs until a craft finishes. If the player pulls them out, the head waits
+  (status "Missing materials", head cell red) rather than skipping ahead.
+- Status in `ContainerData` slot 4: idle / working / missing / output full / no power, shown
+  top-right of the screen.
+- Client → server: `FabricatorQueuePayload`, `FabricatorCancelPayload` (protocol "5"), checked
+  against the open menu's containerId and `stillValid`. Server → client: the queue rides the block
+  entity update packet (`getUpdateTag` = queue only; `loadAdditional` reads each key only if present).
+- Old saves: a 5-slot inventory (4 inputs + output) is moved into the new layout on load instead of
+  letting `ItemStackHandler.deserializeNBT` shrink the handler.
+- JEI category is 2x3; its click area is the progress bar under the queue.
+- **Behaviour change:** hoppers can still fill the inputs and empty the outputs, but nothing is made
+  without a queue — the old "hopper in, glass out" automation no longer crafts by itself.
+
+**Verified** (throwaway `world-fabq-test`, deleted after; `runServer` + `runClientAutoJoin`, inputs set
+with `data merge block`, checked with `data get block` and screenshots via `DevControl` below):
+
+- Old save: a 5-slot `{raw iron@0, glass@3, iron ingot@4}` loads as Size 9 with the ingot in output 6.
+- Screen opens; 2 raw iron, 3+3 ingots, 3 glass, 4 rust cobble, 4 regolith list exactly the 10
+  affordable recipes, sorted by name. 15 recipes scroll by one row on the wheel.
+- Clicked ingot ×2 + hull plating: queue `[ingot 2, plating 1]`, ingot leaves the list (raw iron
+  reserved). Result: 2 ingots in output 6, 4 plating in output 7, one ingot and 2 cobble taken from
+  the inputs, 8000 → 3800 FE = 280 ticks × 15.
+- Helmet queued then plating clicked 50 ms later: server refused the plating (helmet had reserved all
+  the iron). Clicking the queued helmet cancelled it; nothing consumed, progress 0.
+- Glass removed mid-craft → "Missing materials", progress held at 35; outputs filled with dirt →
+  "Output full", held at 35; both cleared → helmet finished from 5 iron + 2 glass.
+- After the first look: the stalled head's tint was too faint (now a red frame) and "Add materials"
+  ran over empty wells (now one recessed panel). Both re-checked by screenshot.
+
+**Not verified:** tooltips (they follow the real mouse, which the harness does not move), shift-click
+(reads the real keyboard), hoppers against the new slot layout.
+
+**Dev harness: `client/DevControl`.** The `clientAutoJoin` run sets `-Dredplanet.devcontrol=true`.
+The client then reads `run-client-autojoin/devcontrol.txt` twice a second, deletes it and runs one
+line per tick: `use` (block under crosshair), `click x y [button]` / `scroll x y amount`
+(panel-relative), `shot name` (Minecraft's own screenshot path → `screenshots/`), `close`,
+`wait ticks`. Results go to the client log as `[devcontrol]`. This is the scripted harness gotcha 14
+asked for; no desktop capture or real input. Aim the player with `tp Dev x y z yaw pitch` — a `facing`
+target left the camera level.
+
+### 2026-11-29 — Everything in issues.md and ideas.md
+
+Owner: "take a look at issues and ideas. implement everything". Done, all in one pass.
+
+**Issues.**
+- *Ship looks bad.* `CrashSite.exterior()` reshapes the outside without touching the cabin: edge and
+  corner cells chamfered with stairs (octagonal section; these cells never border cabin air, since the
+  flood fill moves through faces only), a chin and cheeks under the windscreen (nothing above y=1 in
+  front of the viewport), two engine nacelles aft with glowing slag nozzles (either side of the aft
+  breach, whose columns stay clear), swept slab wings (starboard torn short), a raked tail fin,
+  portholes at y=3 both sides, a bent antenna. Stairs, walls and frames are settled with
+  `Block.updateFromNeighbourShapes` after placing, since a block placed in one pass never updates
+  itself. Only new worlds get it: the wreck is built once.
+- *Torn plating drops full size.* Its generated model had no parent, so no display transforms. Parent
+  is now `block/block` (same fix for the cryo bunk models, which the bunk item uses).
+- *Slag to iron.* Recycler: 4 impact slag → 1 raw iron (`recycling/raw_iron_from_impact_slag.json`).
+  Read "iron clump" as raw iron, vanilla's clump of iron; no new item.
+- *O2 slot when the suit is worn.* `client/SuitTankSlotOverlay`: with a suit chest piece on, the
+  inventory screen grows a tab beside the armor slots (right side while the recipe book is open) with
+  the tank slot. Not a real menu slot (the tank is a component on the chest piece), so clicks go to the
+  server as `SuitTankSlotPayload` (protocol "6"), handled by `item/SuitTankSlot`: an empty cursor takes
+  the tank, a tank on the cursor goes in (swapping), shift-click sends it to the inventory. The tank's
+  pending use is flushed first (`OxygenSystem.flushTankNow`). The release after our press is swallowed
+  too, so the screen never sees half a click.
+
+**Ideas.**
+- *Wrench* (`item/WrenchItem`, 3 iron, 128 durability), tagged `c:tools/wrench` (and that tag in
+  `c:tools`). The battery checks the tag, so any mod's wrench repairs it.
+- *Glow sticks* (`block/GlowStickBlock` + `.Wall`, on vanilla's torch classes): light 12, glow motes
+  instead of flame and smoke, vanilla torch templates for the models. 8 from 1 glass + 1 regolith. The
+  kit's 16 torches are now 16 glow sticks. *Powered light:* `machine/LampBlock`, light 15 while it has
+  power, 2 FE/t; 1 iron + 2 glass + 2 glow sticks.
+- *Cables, and panels sharing power:* `power/PowerNetworks`. Cables and solar panels are conduits;
+  touching conduits form one network, cached per level (flood fill, ≤4096), dropped on any neighbour
+  change and on every chunk load/unload, and never loading a chunk. Anything else touching it with the
+  energy capability is an endpoint. Cables hold nothing: power pushed into one is shared out to the
+  endpoints at once, minus the pusher. Panels pool their buffers and the network's first panel
+  delivers once a tick. Cable: `power/CableBlock` (a `PipeBlock`; capability registered per block, no
+  block entity), 8 from 1 iron.
+- *Battery* (`machine/battery`): 40k FE, 100 in/out; the front gives out, the other faces take in.
+  Health 100, capacity scales with it, dead at 0. **Overcharge:** unregulated (solar) power offered to
+  it while full costs 1 health per 100 such ticks (smoke, a hiss, a red front). Charge and health ride
+  on the item (`stored_energy`, `battery_health` components; loot `copy_components`). Wrench: +25
+  health per use. Empty-handed use prints its status. 4 iron + 2 titanium + 2 plating.
+- *Solar charge controller* (`machine/ChargeController*`): in on five faces, out of the front, a
+  regulated push (only what the battery has room for). Solar → controller → battery never overcharges.
+  2 iron + 1 titanium + 2 cable.
+- *Dusty panels:* `dust` 0–3 on the panel; a level per 2 in-game days under open sky, x27 in a full
+  storm (one storm ≈ fully dusty); each level −25% output; use empty-handed or with a brush to clean.
+- *Storms wear the suit:* outside, exposed, storm ≥ 0.5: every worn piece takes 1 wear per 120 ticks
+  (stops at broken, never destroys it).
+- Jade/WTHIT lines for battery condition and overcharge, the controller, the lamp, and panel dust.
+
+**Verified** (throwaway `world-batch-test`, deleted after; `runServer` + `runClientAutoJoin`, RCON and
+`DevControl` screenshots):
+- New wreck built. Still OPEN, still OPEN with only the aft breach patched, SEALED with both patched.
+  Screenshots from fore, aft and side read as a ship.
+- RTG → 5 cables → switched-off generator: 1550 FE in ~155 ticks = 10/t. Cable arms connect.
+- 3 touching panels → battery 3704 FE, against 1240 from a single panel (3.0x).
+- Full battery under 3 panels: health 99 and `overcharging=true` after ~155 ticks; capacity fell to
+  39600 with it. Behind a controller: health 100, controller buffer full.
+- Battery front → 2 cables → lamp: lamp lit.
+- Recycler: 8 slag → 2 raw iron.
+- Dust 0→1→2 at the progress threshold; drawn on the panel; empty-hand use cleaned it to 0.
+- Wrench on a 50-health battery → 75, wrench damage 1. A broken battery drops with
+  `{battery_health:75, stored_energy:30000}`.
+- Dropped torn plating is item-sized next to normal plating; standing and wall glow sticks light the
+  test platform at midnight.
+- Full storm, survival, ~14 s outside: every suit piece's damage 0 → 3.
+- Inventory tab shows the fitted tank with its bar; click → tank on the cursor, slot ghosted, chest has
+  no tank; click again → fitted, fill 3793 kept. JEI: 24 fabricator recipes. No model, texture or
+  parse errors in either log.
+
+**Not verified:** shift-click on the tank slot and the tab's right-hand position with the recipe book
+open (DevControl cannot hold shift or open the book); the tank slot tooltip (it follows the real mouse);
+cables with another mod's machines; dust levels 1 and 3 by eye (level 2 was seen).
+
+**DevControl** gained `inventory` (open your own inventory) and `respawn`, and clicks now go through
+NeoForge's `ClientHooks.onScreenMouse*` hooks like a real mouse, so screen event listeners see them.
+
+Gotcha 26: an RCON `tp` off the edge of a test platform drops a survival test player onto the planet
+to suffocate. Set `keepInventory` and use creative except for the tests that need survival.
+
+Textures: run `C:\Python311\python.exe tools/gen_textures.py`. The miniconda Python's Pillow is broken
+(`cannot import name '_imaging'`). Regenerating left every existing texture pixel-identical.
+
+### 2026-11-30 — Everything in issues.md, plus four ideas.md items the owner approved
+
+Owner: "read the issues and ideas files and implement the changes". ideas.md says ask first, so I
+asked about the four ideas these issues touch; the owner said yes to all of them (vent block,
+redstone-only generator switch, tanks stop refilling in rooms + generator tank slots, resistor).
+
+**Start.**
+- *Utility room* (`CrashSite.utilityRoom`): bulkhead closet `x 3..4, z -2..-1` fore-port. Iron door
+  in its west wall at `(2,1..2,-1)` with buttons on `(2,2,-2)` both sides, an open **vent** above it
+  at `(2,3,-1)`. The **oxygen generator** is in the hull wall `(4,2,-3)` facing in, a **broken RTG**
+  under it `(4,1,-3)`, a lever on the wall above `(4,3,-2)` (thrown, it powers `(4,3,-3)` and the
+  generator switches off). Walls stop at `z 0` short of the fore wall, so the cracked viewport still
+  opens into the main cabin. The locker's O2 generator and RTG are gone; it has a **wrench** instead
+  (needed: the RTG must be fixed before the fabricator has any power to make one).
+- *Skid trench* (`CrashSite.skidTrench`): carved `x -32..-7`, half-width 1.2 → 3.5, centre depth
+  1 → 3.2 (deepest two thirds along), easing up over the last 5 blocks to the hull's belly
+  (`origin.y - 1`); floor scorched with 16% slag; spoil ridges 1–2 high either side; debris on the
+  floor from `x <= -12`. Crater slag 6% → 10%. Only new worlds get it.
+
+**Red Planet.**
+- *Suffocation knockback*: `data/minecraft/tags/damage_type/no_knockback.json` takes
+  `redplanet:oxygen_deprivation`. Vanilla's knockback(0.4) launched low-gravity players.
+- *Storm wind*: `client/StormWindSound`, a looping tickable sound in the Weather category, volume =
+  intensity² × 0.6 × config, ×0.35 indoors, eased. Client config `config/redplanet-client.toml`
+  (`stormWindVolume` 0–1, default 0.5; `suitAlarms`), editable from the Mods list (NeoForge
+  `ConfigurationScreen`, registered by the new `@Mod(dist = CLIENT)` class `RedPlanetClientMod`).
+
+**Items.**
+- *Suit breathing from its tank in bed*: a sleeper lies inside the bed block, so the fill from eye
+  and feet found no air → OPEN. `SealedRoomCheck.check` now fills around the bed for a sleeper.
+- *Wrench*: `WrenchItem.onItemUseFirst` (runs before the block's own use, so it turns a fabricator
+  instead of opening it). Sneak-use on anything in `redplanet:wrench_pickup` picks it up into the
+  inventory (its loot table drops, so a battery keeps charge and health; stored items still spill).
+  Plain use turns any machine with a horizontal facing toward the clicked face (top/bottom: quarter
+  turn) and invalidates capabilities. Batteries handle a wrench themselves: a side moves the output
+  there, the front (or top/bottom) repairs.
+- *Battery stacking*: stacks to 16 only while empty and undamaged (`BatteryItem.getMaxStackSize`);
+  the block entity now leaves default health/charge off the item, so a broken empty one stacks
+  with new ones.
+- *Shift-click a tank into the suit*: the inventory overlay catches a shift-click on a tank while
+  the worn chest piece has no tank and sends `SuitTankSlotPayload(containerId, true, slot)`
+  (protocol "7"); `SuitTankSlot.fitFrom` fits it.
+- *Storm grit sound* (`suit.grit`, heard by the wearer alone, on each storm wear tick) and *tank
+  alarms* (`client/SuitAlarms`: soft double tone at 25%, louder triple beeps at 10%, each once on
+  the way down, re-armed 2% above). Sounds are drawn by `tools/gen_sounds.py` (numpy, encoded with
+  ffmpeg/libvorbis; the wind is circular FFT-filtered noise so it loops seamlessly).
+- *Brush*: cleans the 3x3 of panels around the one used, same level.
+
+**Tooltips.** Solar panel: "Full sun" (≥95% of clear midday) / "Partial sun" / "No sun", with
+"Dusty - " in front if dusty; crouching adds "Generating N FE/t" and the dust loss. The panel's
+block entity syncs `output` and `sun` (percent) in its update tag when they change.
+
+**Blocks / power.**
+- *Battery not wearing while it has a load*: overcharge used to need the battery full *before* the
+  push, and a load drains a few FE every tick. Now `Input.receiveUnregulated` wears it when solar
+  power is refused and the battery is full after taking what it could.
+- *Panels share as one buffer*: `PowerNetworks.pushSolar` pools all panels' stored power and spreads
+  what is left evenly across them after delivery.
+- *Cable look at panels*: `CableBlock` is no longer a `PipeBlock`: each side is
+  `none|cable|panel`. Toward a panel alongside, the arm drops to the ground and runs in at the
+  panel's height (`cable_arm_panel`); onto a panel below, it reaches down to its surface
+  (`cable_arm_panel_down`, element to y=-12). Hitboxes are built per state. Old saved cables load
+  with default (unconnected) look until a neighbour updates them; power is unaffected.
+
+**Machines.**
+- *Fabricator pays up front*: queueing takes each craft's ingredients out of the inputs at once and
+  keeps them per craft (`paid`, saved with the queue, never sent to clients). Cancelling refunds
+  into the inputs, then the cancelling player's inventory, then at their feet. Breaking it spills
+  queued materials too. A queue saved before this is paid for on the first tick (crafts the inputs
+  cannot cover are dropped). `STATUS_MISSING` is no longer set; `FabricatorPlanner.reserve` removed.
+- *Smelting XP*: optional `experience` on fabricating recipes (iron ingot 0.7, titanium 0.7, glass
+  0.1, rust stone 0.1), banked and paid out as orbs when a player takes from an output slot (or let
+  out when the machine is broken).
+
+**Ideas (approved).**
+- *Vent* (`habitat/VentBlock`): open = air passes (`SealedRoomCheck.carriesAir`); use toggles;
+  redstone shuts it and holds it shut, signal gone opens it. 2 from 1 iron + 2 hull plating.
+- *Generator switch is redstone*: no empty-hand toggle; `ENABLED = !hasNeighborSignal`, set on
+  placement and neighbour change, re-read every 20 ticks so old hand-switched-off generators recover.
+- *Tank slots*: empty-hand use opens `OxygenGeneratorMenu` (2x2, tanks only, one each). Running, it
+  fills each tank 40 every 10 ticks (4/t, a minute for a full tank). Hoppers insert tanks and take
+  only full ones. Worn tanks no longer refill in a pressurised room.
+- *Resistor bank* (`machine/Resistor*`): takes up to its setting per tick from anything and burns it.
+  Screen: slider + number box bound together (0–2000 FE/t, default 10), sent with vanilla's
+  container-button packet (button id = value); the open-menu data carries the current setting.
+  2 iron + 2 cable.
+
+**Verified** (throwaway `world-issues-test`, deleted after; `runServer` + `runClientAutoJoin`
+with `-PwithInventoryMods=false`, RCON and DevControl screenshots):
+- New wreck: every utility-room block where planned; screenshots show the door with the vent over
+  it, the red (unpowered) generator, and the trench with ridges and slag from the air.
+- Breaches patched → "sealed, leaking". Wrench used on the broken RTG → `redplanet:rtg`, wrench
+  damage 1, generator `active=true, leaking=false`, and the main cabin (utility door shut) reads
+  **Pressurised** through the vent. Vent shut by hand → cabin "sealed, leaking"; reopened →
+  pressurised; redstone block on it → `open=false, powered=true`; removed → open again.
+- Lever thrown → generator `enabled=false`; back → running.
+- Asleep in a bunk at night: "Pressurised", worn tank unchanged (180 before and after). In a
+  pressurised cabin the worn tank no longer rises.
+- Generator GUI: tank clicked into slot 0 → O2 280 → 680 in 5 s (4/t). Screenshot reads
+  "Running · fills tanks".
+- 9 panels → full battery whose front feeds an O2 generator: health 100 → 98 in ~10 s,
+  `overcharging=true` (before: no wear at all with a load). Panel buffers all 99–100.
+- Sneak-wrench on a fresh empty battery with one in hand → one stack of 2; on the worn one → a
+  separate item `{battery_health:91, stored_energy:36390}`. Wrench on a charge controller's south
+  face → `facing=south`.
+- Resistor GUI: one slider click → `resistance: 1760`, box shows 1760, "Burning 72 FE/t" (9 panels).
+- Fabricator: 3 raw iron, 3 queue clicks → inputs empty, 3 paid crafts; cancel 1 → 1 raw iron back
+  in the inputs. 2 ingots made, `experience: 1.4f`; taking them → player XpTotal 2, bank 0. Queued
+  again, inputs filled with 6×64 cobble, cancel → raw iron in the player's inventory.
+- Jade on a dust-2 panel at noon: "Dusty - Full sun"; crouching adds "Generating 4 FE/t" and
+  "Dust: −50% output". Brush on the near middle panel of a dust-3 3x3 field → the 3x3 around it
+  (rows z 1–2) clean, the far row (z 0) still dusty.
+- Suffocating in the open with regen off: three damage ticks, height never left 100.0.
+- Full storm outdoors in a suit: helmet damage 0 → 2. No missing-sound or model warnings from our
+  namespace in either log; `redplanet-client.toml` written with both settings.
+
+**Not verified:** anything heard — the wind loop, the grit, both alarms (I cannot listen; they load
+with no errors). Shift-clicking a tank into the suit (DevControl cannot hold the real shift key that
+`Screen.hasShiftDown` reads). The config screen from the Mods list. Refund dropping at the player's
+feet with both inventories full. Old saves' fabricator queues being paid on load.
+
+Gotcha 27: **`runData` and dev runs crash with Mouse Tweaks present** (`yalter.mousetweaks.Main.mc`
+is null outside a real client). Run datagen and the server with `-PwithInventoryMods=false`.
+
+Gotcha 28: **Python's text mode on Windows writes CRLF.** A scripted find-and-replace silently
+missed in the CRLF files (`FabricatingRecipe`, `RedPlanetPayloads`, ...) and turned an LF file
+into CRLF. Use `newline=''` and assert each replacement matched, or use the Edit tool.
+
+DevControl gained `sneak on|off` (holds the sneak key, for sneak-use).

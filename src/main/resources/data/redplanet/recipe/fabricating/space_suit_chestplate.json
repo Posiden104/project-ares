@@ -1,0 +1,13 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 8
+    }
+  ],
+  "result": {
+    "id": "redplanet:space_suit_chestplate"
+  },
+  "time": 300
+}

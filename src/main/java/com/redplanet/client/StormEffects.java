@@ -48,6 +48,8 @@ public final class StormEffects {
         if (minecraft.isPaused() || minecraft.level == null || minecraft.player == null) {
             return;
         }
+        StormWindSound.tickClient();
+        SuitAlarms.tickClient();
         float strength = strength(1.0F);
         if (strength > 0.05F) {
             blowDust(minecraft, minecraft.level, minecraft.player, strength);

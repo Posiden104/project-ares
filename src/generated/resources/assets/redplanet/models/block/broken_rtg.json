@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "redplanet:block/broken_rtg_top",
+    "side": "redplanet:block/broken_rtg_side",
+    "top": "redplanet:block/broken_rtg_top"
+  }
+}

@@ -2,6 +2,7 @@ package com.redplanet.machine;
 
 import com.redplanet.RedPlanet;
 import com.redplanet.machine.fabricator.FabricatorMenu;
+import com.redplanet.machine.recycler.RecyclerMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.bus.api.IEventBus;
@@ -18,6 +19,15 @@ public final class RedPlanetMenus {
 
     public static final Supplier<MenuType<FabricatorMenu>> FABRICATOR =
             MENUS.register("fabricator", () -> IMenuTypeExtension.create(FabricatorMenu::fromNetwork));
+
+    public static final Supplier<MenuType<RecyclerMenu>> RECYCLER =
+            MENUS.register("recycler", () -> IMenuTypeExtension.create(RecyclerMenu::fromNetwork));
+
+    public static final Supplier<MenuType<OxygenGeneratorMenu>> OXYGEN_GENERATOR =
+            MENUS.register("oxygen_generator", () -> IMenuTypeExtension.create(OxygenGeneratorMenu::fromNetwork));
+
+    public static final Supplier<MenuType<ResistorMenu>> RESISTOR =
+            MENUS.register("resistor", () -> IMenuTypeExtension.create(ResistorMenu::fromNetwork));
 
     public static void register(IEventBus modBus) {
         MENUS.register(modBus);

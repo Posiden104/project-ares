@@ -3,6 +3,8 @@ package com.redplanet;
 import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.block.RedPlanetBlocks;
 import com.redplanet.block.RedPlanetCreativeTab;
+import com.redplanet.item.RedPlanetArmorMaterials;
+import com.redplanet.item.RedPlanetDataComponents;
 import com.redplanet.item.RedPlanetItems;
 import com.redplanet.machine.RedPlanetMenus;
 import com.redplanet.machine.RedPlanetRecipes;
@@ -29,11 +31,14 @@ public class RedPlanet {
     public RedPlanet(IEventBus modBus) {
         RedPlanetAttachments.ATTACHMENT_TYPES.register(modBus);
         RedPlanetBlocks.register(modBus);
+        RedPlanetDataComponents.register(modBus);
+        RedPlanetArmorMaterials.register(modBus);
         RedPlanetItems.register(modBus);
         RedPlanetBlockEntities.register(modBus);
         RedPlanetRecipes.register(modBus);
         RedPlanetMenus.register(modBus);
         RedPlanetCreativeTab.register(modBus);
+        RedPlanetSounds.register(modBus);
         modBus.addListener(RedPlanetPayloads::register);
     }
 

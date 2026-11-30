@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "redplanet:block/vent_closed"
+    },
+    "open=true": {
+      "model": "redplanet:block/vent"
+    }
+  }
+}

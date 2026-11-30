@@ -9,5 +9,6 @@
   "result": {
     "id": "minecraft:glass"
   },
-  "time": 80
+  "time": 80,
+  "experience": 0.1
 }
