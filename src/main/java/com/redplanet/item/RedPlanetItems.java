@@ -37,6 +37,10 @@ public final class RedPlanetItems {
     /** Fits in the suit chest piece. Made empty; filled in an oxygen generator's tank slots. */
     public static final DeferredItem<OxygenTankItem> OXYGEN_TANK = ITEMS.registerItem("oxygen_tank", OxygenTankItem::new);
 
+    /** Hold it to read the air around you on its screen. */
+    public static final DeferredItem<Item> HANDHELD_AIR_MONITOR = ITEMS.registerItem(
+            "handheld_air_monitor", props -> new Item(props.stacksTo(1)));
+
     /** Fully repairs one suit piece. */
     public static final DeferredItem<SuitRepairKitItem> SUIT_REPAIR_KIT = ITEMS.registerItem(
             "suit_repair_kit", props -> new SuitRepairKitItem(props.stacksTo(16)));

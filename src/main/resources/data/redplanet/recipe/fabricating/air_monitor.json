@@ -1,0 +1,18 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/iron"
+    },
+    {
+      "item": "minecraft:glass"
+    },
+    {
+      "item": "redplanet:cable"
+    }
+  ],
+  "result": {
+    "id": "redplanet:air_monitor"
+  },
+  "time": 80
+}

@@ -3,7 +3,6 @@ package com.redplanet.oxygen;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.redplanet.Tuning;
-import com.redplanet.habitat.RoomState;
 
 /**
  * One player's oxygen supply. Lives as a data attachment on the player and is only ever written on
@@ -25,8 +24,8 @@ public class PlayerOxygen {
     private int ticksSinceSync = Tuning.OXYGEN_SYNC_INTERVAL;
     /** The oxygen value the owning client was last told about. */
     private int lastSyncedOxygen = Integer.MIN_VALUE;
-    /** The room state the owning client was last told about. */
-    private RoomState lastSyncedRoom = RoomState.OPEN;
+    /** The air reading the owning client was last told about. */
+    private long lastSyncedAir = Long.MIN_VALUE;
     /** The suit tank reading and suit flags the owning client was last told about. */
     private int lastSyncedTank = Integer.MIN_VALUE;
     private int lastSyncedSuitFlags = -1;
@@ -42,12 +41,8 @@ public class PlayerOxygen {
     private boolean everSynced;
     /** Ticks accumulated toward the next suffocation damage instance. */
     private int suffocationTimer;
-    /** Ticks accumulated toward the next unit lost to a slow leak in an unsupplied sealed room. */
-    private int leakTimer;
-    /** Ticks since the sealed-room flood fill last ran. Starts due. */
-    private int ticksSinceSealCheck = Tuning.SEAL_CHECK_INTERVAL;
-    /** The last answer from the sealed-room test, reused between runs of it. */
-    private RoomState roomCached = RoomState.OPEN;
+    /** Ticks accumulated toward the next unit spent breathing thin air. */
+    private int thinTimer;
 
     public PlayerOxygen() {
         this(Tuning.PLAYER_MAX_OXYGEN);
@@ -90,21 +85,24 @@ public class PlayerOxygen {
     }
 
     /**
-     * Decides whether the owning client should be sent an update this tick: when the room state
-     * changes, when nothing has been sent yet, or on the regular interval if the value moved.
-     * Resets the bookkeeping when it answers yes.
+     * Decides whether the owning client should be sent an update this tick: when the suit or whether
+     * the player is indoors changes, when nothing has been sent yet, or on the regular interval if a
+     * value moved. Resets the bookkeeping when it answers yes.
+     *
+     * @param air the air reading packed into one number by the caller: any change to it counts
      */
-    public boolean shouldSync(RoomState room, int tank, int suitFlags) {
+    public boolean shouldSync(boolean enclosed, long air, int tank, int suitFlags) {
         this.ticksSinceSync++;
-        boolean stateChanged = room != this.lastSyncedRoom || suitFlags != this.lastSyncedSuitFlags
+        boolean wasEnclosed = (this.lastSyncedAir & 1L) != 0;
+        boolean stateChanged = suitFlags != this.lastSyncedSuitFlags || enclosed != wasEnclosed
                 || (tank < 0) != (this.lastSyncedTank < 0);
         boolean dueForUpdate = this.ticksSinceSync >= Tuning.OXYGEN_SYNC_INTERVAL
-                && (this.oxygen != this.lastSyncedOxygen || tank != this.lastSyncedTank);
+                && (this.oxygen != this.lastSyncedOxygen || tank != this.lastSyncedTank || air != this.lastSyncedAir);
 
         if (!this.everSynced || stateChanged || dueForUpdate) {
             this.ticksSinceSync = 0;
             this.lastSyncedOxygen = this.oxygen;
-            this.lastSyncedRoom = room;
+            this.lastSyncedAir = air;
             this.lastSyncedTank = tank;
             this.lastSyncedSuitFlags = suitFlags;
             this.everSynced = true;
@@ -113,13 +111,10 @@ public class PlayerOxygen {
         return false;
     }
 
-    /**
-     * Advances the slow-leak clock for a sealed room with no air supply. Returns true on the ticks
-     * where a unit of oxygen is lost.
-     */
-    public boolean tickLeak() {
-        if (++this.leakTimer >= Tuning.SEALED_LEAK_INTERVAL) {
-            this.leakTimer = 0;
+    /** Advances the thin-air clock. Returns true on the ticks where a unit of oxygen is spent. */
+    public boolean tickThin() {
+        if (++this.thinTimer >= Tuning.THIN_AIR_DRAIN_INTERVAL) {
+            this.thinTimer = 0;
             return true;
         }
         return false;
@@ -172,31 +167,5 @@ public class PlayerOxygen {
     /** Called when the player is breathing again, so the next suffocation starts from a clean clock. */
     public void resetSuffocation() {
         this.suffocationTimer = 0;
-    }
-
-    /**
-     * Whether the sealed-room flood fill is due to run again. The test is far too expensive to run
-     * every tick, and a second of lag behind reality is unnoticeable in play.
-     */
-    public boolean shouldRecheckSeal() {
-        if (++this.ticksSinceSealCheck >= Tuning.SEAL_CHECK_INTERVAL) {
-            this.ticksSinceSealCheck = 0;
-            return true;
-        }
-        return false;
-    }
-
-    public RoomState getRoomCached() {
-        return this.roomCached;
-    }
-
-    public void setRoomCached(RoomState room) {
-        this.roomCached = room;
-    }
-
-    /** Forces the seal test to run on the next tick, e.g. after arriving in a new world. */
-    public void invalidateSeal() {
-        this.ticksSinceSealCheck = Tuning.SEAL_CHECK_INTERVAL;
-        this.roomCached = RoomState.OPEN;
     }
 }

@@ -2,8 +2,7 @@ package com.redplanet.farming;
 
 import com.redplanet.RedPlanet;
 import com.redplanet.RedPlanetDimensions;
-import com.redplanet.habitat.RoomState;
-import com.redplanet.habitat.SealedRoomCheck;
+import com.redplanet.habitat.AirSpaces;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -16,7 +15,8 @@ import net.neoforged.neoforge.event.level.block.CropGrowEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 /**
- * Nothing grows on the Red Planet except inside a pressurised room: the bio dome.
+ * Nothing grows on the Red Planet except inside a pressurised room, at 70% O2 pressure or more: the
+ * bio dome.
  *
  * <p>Gates the three ways vanilla plants grow, all on the server:
  * <ul>
@@ -92,7 +92,7 @@ public final class DomeGrowth {
                 }
             }
         }
-        boolean pressurised = SealedRoomCheck.checkAround(level, pos) == RoomState.PRESSURISED;
+        boolean pressurised = AirSpaces.readAround(level, pos).breathable();
         synchronized (CACHE) {
             if (CACHE.size() >= CACHE_MAX) {
                 CACHE.clear();

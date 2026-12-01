@@ -514,6 +514,10 @@ public final class CrashSite {
             level.setBlock(origin.offset(-4, 1, dz), bunk.setValue(BedBlock.PART, BedPart.HEAD), FLAGS);
             level.setBlock(origin.offset(-3, 1, dz), bunk.setValue(BedBlock.PART, BedPart.FOOT), FLAGS);
         }
+        // An air monitor on the aft bulkhead beside the utility room's door, so a new arrival can watch
+        // the cabin fill once the generator is running.
+        level.setBlock(origin.offset(AFT_BULKHEAD + 1, 2, 1), RedPlanetBlocks.AIR_MONITOR.get().defaultBlockState()
+                .setValue(com.redplanet.habitat.AirMonitorBlock.FACING, Direction.EAST), FLAGS);
     }
 
     // --- Terrain helpers ---

@@ -37,10 +37,11 @@ builds, kills a player caught in the open, and on clear ground leaves a crater, 
 
 You wake in the cabin of your crashed ship. It is breached — a torn-out patch in the stern and one
 cracked viewport pane — so your air is draining. Your supply locker has a pickaxe, hull plating, a
-wrench, and the **Survival Manual**, a book that walks you through the first few hours. Replace the torn plates and the cracked pane and the cabin seals, slowing the drain to a leak.
+wrench, and the **Survival Manual**, a book that walks you through the first few hours. Replace the torn plates and the cracked pane and the cabin seals, though it holds no air yet.
 The ship's oxygen generator is built into the wall of the utility room at the stern, but the RTG under it was
-knocked dead in the crash: put it right with the wrench, the generator starts, and through the air
-vent over the utility room's door the whole cabin pressurises. A lever beside the generator switches
+knocked dead in the crash: put it right with the wrench, the generator starts filling the room, and
+through the air vent over the utility room's door the whole cabin fills too, in under a minute. An
+air monitor on the bulkhead beside that door shows the cabin's air. A lever beside the generator switches
 it off when you need the RTG's power for something else. In multiplayer the crew shares one wreck,
 and each player finds their own locker waiting.
 
@@ -50,13 +51,39 @@ four tank slots and a running generator fills it in about a minute.
 Running out of air is a slow decline — slowness, nausea, then half a heart every three seconds — not
 a death timer, so being caught outside is a problem you can still solve.
 
-A room counts as sealed when a flood fill from your position cannot reach open sky. The test reads
-terrain height rather than sky light, so a glass roof seals, as the bio dome will need.
+### Air and pressure
 
-Sealing alone only buys time: in a sealed room your air leaks away at a quarter of the outdoor rate.
-To actually breathe, the room needs a running **oxygen generator** in one of its walls. A generator
-runs on FE power; the wreck gives you a **salvaged RTG**, which makes enough power for one generator
-forever — one room you can always retreat to. Growing beyond that is what solar power is for.
+Rooms hold real air. A room is a space closed off from the sky, and the game remembers how much air
+is in it; its **pressure** is that air divided by the room's size. It changes only when something
+moves air: an **oxygen generator** in one of its walls fills it (four blocks of air a second, so a
+bigger room takes longer), opening it to the sky loses the air, and opening it to another space
+shares the air between them. Walk into an empty airlock and the air in the airlock and the room
+behind it evens out; open the outer door with the inner one open and you vent the lot. The test for
+open sky reads terrain height rather than sky light, so a glass roof seals, as the bio dome needs.
+
+What you breathe goes by **O₂ pressure** (the room's pressure, less any CO₂ in it, which arrives in a
+later update):
+
+| O₂ pressure | Breathing | Suit tank |
+|---|---|---|
+| 70% and up | your own air refills | untouched |
+| 40–70% | your air drains at half rate | half rate |
+| below 40% | as outside | full rate |
+
+Plants grow and water stays liquid only at 70% or more. A generator starts when a room it feeds drops
+below 90% and stops at 100%, drawing no power while it waits. It runs on FE power; the wreck gives
+you a **salvaged RTG**, which makes enough power for one generator forever — one room you can always
+retreat to. Growing beyond that is what solar power is for. A space larger than 32,000 blocks counts
+as outside.
+
+An **air vent** joins two rooms while it is open. If a breach would take a sudden drop of pressure
+from one side — more than 12% of full, or half of what is left — every open vent around the leaking
+part slams shut first, and shows a small red light, so the rest of the base keeps its air. It never
+opens by itself. The **air monitor** is a thin panel for a wall: its screen shows O₂ pressure, CO₂
+and total pressure, coloured safe, warning or danger, and it gives a redstone signal on a reading you
+choose (use it to set that). The **handheld air monitor** shows the same for the air around you while
+you hold it. The HUD shows no room readings: on the left are your suit tank (the wide bar) and your
+own air (the thin bar, only when it is not full).
 
 Air escapes through two things: open space, and anything tagged `redplanet:leaks_air` — the damaged
 ship parts, regolith (scorched too) and cobblestone, all solid enough to stand on and still full of
@@ -149,7 +176,9 @@ Operator commands (permission level 2). Travel is a development tool — M5 repl
 /redplanet travel overworld
 /redplanet oxygen get
 /redplanet oxygen set <ticks>
-/redplanet sealed            # run the sealed-room test here and report it
+/redplanet sealed            # report the air where you stand: size, air, pressure
+/redplanet rooms             # list the rooms holding air within 64 blocks
+/redplanet pressure <percent>  # set the pressure of the room here (testing)
 /redplanet crashsite build   # build the wreck here (for a world that predates it)
 /redplanet crashsite locker  # hand out another crew locker
 /redplanet storm status|start|full|end|clear

@@ -134,6 +134,19 @@ public final class RedPlanetBlocks {
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.METAL));
 
+    /**
+     * The wall air monitor: a thin panel with a screen showing the air in front of it, and a redstone
+     * signal on a reading. Air passes through it, so it never seals a gap.
+     */
+    public static final DeferredBlock<com.redplanet.habitat.AirMonitorBlock> AIR_MONITOR = registerBlock(
+            "air_monitor",
+            com.redplanet.habitat.AirMonitorBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(1.5F, 6.0F)
+                    .noOcclusion()
+                    .sound(SoundType.METAL));
+
     // --- Interior ---
 
     /** Crew quarters: sleep here to set your respawn point. Holds two blocks, like a bed. */

@@ -7,7 +7,9 @@ import com.redplanet.RedPlanet;
 import com.redplanet.RedPlanetDimensions;
 import com.redplanet.Tuning;
 import com.redplanet.environment.Landing;
-import com.redplanet.habitat.RoomState;
+import com.redplanet.habitat.AirReading;
+import com.redplanet.habitat.AirSpace;
+import com.redplanet.habitat.AirSpaces;
 import com.redplanet.habitat.SealedRoomCheck;
 import com.redplanet.oxygen.PlayerOxygen;
 import com.redplanet.oxygen.RedPlanetAttachments;
@@ -57,6 +59,10 @@ public final class RedPlanetCommands {
                                         .then(Commands.argument("ticks", IntegerArgumentType.integer(0, Tuning.PLAYER_MAX_OXYGEN))
                                                 .executes(RedPlanetCommands::setOxygen))))
                         .then(Commands.literal("sealed").executes(RedPlanetCommands::checkSealed))
+                        .then(Commands.literal("rooms").executes(RedPlanetCommands::listRooms))
+                        .then(Commands.literal("pressure").then(Commands.argument("percent",
+                                        com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg(0.0, 110.0))
+                                .executes(RedPlanetCommands::setPressure)))
                         .then(Commands.literal("crashsite")
                                 .then(Commands.literal("build").executes(RedPlanetCommands::buildCrashSite))
                                 .then(Commands.literal("locker").executes(RedPlanetCommands::addLocker)))
@@ -247,16 +253,67 @@ public final class RedPlanetCommands {
         return 1;
     }
 
-    /** Runs the sealed-room test immediately and reports it, for checking a build by hand. */
+    /** Reports the air where the player stands, for checking a build by hand. */
     private static int checkSealed(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
-        RoomState room = SealedRoomCheck.check(player);
-        String message = switch (room) {
-            case OPEN -> "Not sealed: open to the sky, too large, or you are not in a room.";
-            case SEALED -> "Sealed, but no running oxygen generator: air is slowly leaking.";
-            case PRESSURISED -> "Pressurised: sealed, with a running oxygen generator.";
-        };
+        AirReading air = SealedRoomCheck.player(player);
+        AirSpace room = AirSpaces.trackedAt(player.serverLevel(), BlockPos.containing(player.getEyePosition()));
+        if (room == null) {
+            room = AirSpaces.trackedAt(player.serverLevel(), player.blockPosition());
+        }
+        String message;
+        if (air == AirReading.ATMOSPHERE) {
+            message = "This world has an atmosphere.";
+        } else if (!air.enclosed()) {
+            message = "Not sealed: open to the sky, more than " + Tuning.SEAL_MAX_VOLUME
+                    + " blocks, or you are not in a room.";
+        } else {
+            message = String.format(java.util.Locale.ROOT,
+                    "Sealed: %d blocks, %s. Pressure %.1f%%, O2 %.1f%%, CO2 %.2f%%. %s.",
+                    air.volume(), room == null ? "no air yet (not tracked)" : String.format(java.util.Locale.ROOT, "%.1f blocks of air", room.air()),
+                    air.pressure() * 100.0, air.o2Pressure() * 100.0, air.co2Fraction() * 100.0,
+                    air.breathable() ? "Breathable" : air.thin() ? "Thin" : "Not breathable");
+        }
         ctx.getSource().sendSuccess(() -> Component.literal(message), false);
-        return room.ordinal();
+        return air.enclosed() ? (int) Math.round(air.pressure() * 100.0) : -1;
+    }
+
+    /** Lists the rooms holding air within 64 blocks of the command, nearest first. */
+    private static int listRooms(CommandContext<CommandSourceStack> ctx) {
+        ServerLevel level = ctx.getSource().getLevel();
+        Vec3 at = ctx.getSource().getPosition();
+        java.util.List<AirSpace> near = new java.util.ArrayList<>();
+        for (AirSpace room : com.redplanet.habitat.AirData.get(level).spaces()) {
+            if (BlockPos.of(room.anyCell()).getCenter().distanceTo(at) <= 64.0) {
+                near.add(room);
+            }
+        }
+        near.sort(java.util.Comparator.comparingDouble(room -> BlockPos.of(room.anyCell()).getCenter().distanceTo(at)));
+        StringBuilder text = new StringBuilder(near.size() + " room(s) within 64 blocks.");
+        for (AirSpace room : near) {
+            text.append(String.format(java.util.Locale.ROOT, "%n %s: %d blocks, %.2f air, %.1f%%",
+                    BlockPos.of(room.anyCell()).toShortString(), room.volume(), room.air(), room.pressure() * 100.0));
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal(text.toString()), false);
+        return near.size();
+    }
+
+    /** Sets the pressure of the room at the command's position (a player's eyes, if a player), for testing. */
+    private static int setPressure(CommandContext<CommandSourceStack> ctx) {
+        double percent = com.mojang.brigadier.arguments.DoubleArgumentType.getDouble(ctx, "percent");
+        ServerLevel level = ctx.getSource().getLevel();
+        Vec3 at = ctx.getSource().getEntity() != null
+                ? ctx.getSource().getEntity().getEyePosition() : ctx.getSource().getPosition();
+        AirSpace room = AirSpaces.roomAt(level, BlockPos.containing(at));
+        if (room == null) {
+            room = AirSpaces.roomAt(level, BlockPos.containing(at).below());
+        }
+        if (room == null) {
+            ctx.getSource().sendFailure(Component.literal("Not in a sealed room."));
+            return 0;
+        }
+        AirSpaces.setPressure(level, room, percent / 100.0);
+        ctx.getSource().sendSuccess(() -> Component.literal("Room pressure set to " + percent + "%."), true);
+        return 1;
     }
 }

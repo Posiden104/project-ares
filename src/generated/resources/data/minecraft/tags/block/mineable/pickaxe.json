@@ -1,6 +1,7 @@
 {
   "values": [
     "redplanet:vent",
+    "redplanet:air_monitor",
     "redplanet:broken_rtg",
     "redplanet:resistor",
     "redplanet:sealed_cable",

@@ -1,6 +1,5 @@
 package com.redplanet.network;
 
-import com.redplanet.habitat.RoomState;
 import com.redplanet.item.SuitTankSlot;
 import com.redplanet.machine.fabricator.FabricatorMenu;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,7 +22,8 @@ public final class RedPlanetPayloads {
     // 5: fabricator queue and cancel requests.
     // 6: clicks on the suit's O2 tank slot.
     // 7: shift-clicking a tank into the suit's tank slot.
-    private static final String PROTOCOL_VERSION = "7";
+    // 8: the oxygen packet carries the room's air instead of a room state; air monitor settings.
+    private static final String PROTOCOL_VERSION = "8";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -33,10 +33,24 @@ public final class RedPlanetPayloads {
                 FabricatorCancelPayload.TYPE, FabricatorCancelPayload.STREAM_CODEC, RedPlanetPayloads::receiveFabricatorCancel);
         registrar.playToServer(
                 SuitTankSlotPayload.TYPE, SuitTankSlotPayload.STREAM_CODEC, RedPlanetPayloads::receiveSuitTankSlot);
+        registrar.playToServer(
+                AirMonitorConfigPayload.TYPE, AirMonitorConfigPayload.STREAM_CODEC, RedPlanetPayloads::receiveAirMonitorConfig);
         registrar.playToClient(
                 OxygenSyncPayload.TYPE, OxygenSyncPayload.STREAM_CODEC, RedPlanetPayloads::receiveOxygenOnClient);
         registrar.playToClient(
                 StormSyncPayload.TYPE, StormSyncPayload.STREAM_CODEC, RedPlanetPayloads::receiveStormOnClient);
+    }
+
+    /** Only acts on a loaded monitor within reach of the sender. */
+    private static void receiveAirMonitorConfig(AirMonitorConfigPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            var player = context.player();
+            if (player.level().isLoaded(payload.pos())
+                    && player.canInteractWithBlock(payload.pos(), 4.0)
+                    && player.level().getBlockEntity(payload.pos()) instanceof com.redplanet.habitat.AirMonitorBlockEntity monitor) {
+                monitor.configure(payload.signal(), payload.threshold(), payload.above());
+            }
+        });
     }
 
     /** Only acts if the sender still has that very fabricator screen open and is in reach of the machine. */
@@ -94,8 +108,7 @@ public final class RedPlanetPayloads {
     }
 
     /** Sends a player their own oxygen state. */
-    public static void sendOxygen(ServerPlayer player, int oxygen, int max, RoomState room,
-            int tank, int tankMax, int suitFlags) {
-        PacketDistributor.sendToPlayer(player, new OxygenSyncPayload(oxygen, max, room, tank, tankMax, suitFlags));
+    public static void sendOxygen(ServerPlayer player, OxygenSyncPayload payload) {
+        PacketDistributor.sendToPlayer(player, payload);
     }
 }

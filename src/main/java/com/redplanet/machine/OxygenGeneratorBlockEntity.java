@@ -7,7 +7,10 @@ import com.redplanet.item.OxygenTankItem;
 import com.redplanet.item.RedPlanetItems;
 import com.redplanet.power.MachineEnergy;
 import com.redplanet.power.PoweredBlockEntity;
-import com.redplanet.habitat.RoomState;
+import com.redplanet.RedPlanetDimensions;
+import com.redplanet.habitat.AirSpace;
+import com.redplanet.habitat.AirSpaces;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
 import com.redplanet.habitat.SealedRoomCheck;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -59,6 +62,8 @@ public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements Me
     public static final int STATUS_NO_POWER = 1;
     public static final int STATUS_RUNNING = 2;
     public static final int STATUS_LEAKING = 3;
+    /** Switched on with power, but every room it feeds is full and its tanks need nothing. */
+    public static final int STATUS_STANDBY = 4;
 
     /** Accepts power from anything; gives none back. */
     private final MachineEnergy energy = new MachineEnergy(
@@ -69,6 +74,13 @@ public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements Me
      * runs and empties into the tank slots fast, so a spent tank swapped in comes out full in seconds.
      */
     private int oxygen;
+
+    /** The air cells beside it that belong to rooms, found every couple of seconds. Not saved. */
+    private @Nullable LongArrayList fedCells;
+    /** It touches air, but none of it is a closed room: the yellow light. */
+    private boolean noRoom;
+    /** Started by a room below 90%, and filling until every room it feeds is full. */
+    private boolean pumping;
 
     /** Four O2 tanks, one to a slot. Nothing else fits. */
     private final ItemStackHandler tanks = new ItemStackHandler(TANK_SLOTS) {
@@ -182,7 +194,10 @@ public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements Me
         if (!state.getValue(OxygenGeneratorBlock.ACTIVE)) {
             return STATUS_NO_POWER;
         }
-        return state.getValue(OxygenGeneratorBlock.LEAKING) ? STATUS_LEAKING : STATUS_RUNNING;
+        if (state.getValue(OxygenGeneratorBlock.LEAKING)) {
+            return STATUS_LEAKING;
+        }
+        return state.getValue(OxygenGeneratorBlock.WORKING) ? STATUS_RUNNING : STATUS_STANDBY;
     }
 
     @Override
@@ -191,47 +206,150 @@ public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements Me
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, OxygenGeneratorBlockEntity generator) {
+        long now = level.getGameTime();
         // The switch is the redstone signal. Re-read now and then too, so a generator saved switched off
         // by hand (before redstone took over) comes back on by itself.
-        if (Math.floorMod(level.getGameTime() + pos.asLong(), 20) == 0) {
+        if (Math.floorMod(now + pos.asLong(), 20) == 0) {
             boolean enabled = !level.hasNeighborSignal(pos);
             if (state.getValue(OxygenGeneratorBlock.ENABLED) != enabled) {
                 state = OxygenGeneratorBlock.switched(state, enabled);
                 level.setBlock(pos, state, Block.UPDATE_ALL);
             }
         }
+        boolean enabled = state.getValue(OxygenGeneratorBlock.ENABLED);
+        ServerLevel server = (ServerLevel) level;
 
-        // Switched off, it draws nothing at all, so whatever feeds it banks the power instead.
-        boolean running = state.getValue(OxygenGeneratorBlock.ENABLED)
-                && generator.energy.consume(Tuning.OXYGEN_GENERATOR_COST_PER_TICK);
-
-        // Whether it is feeding a sealed room is a flood fill, so it is re-asked every couple of
-        // seconds (staggered by position) rather than every tick. Not running, it is never leaking.
-        boolean leaking = state.getValue(OxygenGeneratorBlock.LEAKING);
-        if (!running) {
-            leaking = false;
-        } else if (level instanceof ServerLevel server
-                && (!state.getValue(OxygenGeneratorBlock.ACTIVE)
-                        || Math.floorMod(level.getGameTime() + pos.asLong(), ROOM_CHECK_INTERVAL) == 0)) {
-            leaking = !feedsSealedRoom(server, pos);
+        // Which rooms it borders is re-asked every couple of seconds (staggered by position); in
+        // between, each tick only looks up the rooms holding the cells it found.
+        if (generator.fedCells == null || Math.floorMod(now + pos.asLong(), ROOM_CHECK_INTERVAL) == 0) {
+            generator.findRooms(server, pos);
         }
+        List<AirSpace> rooms = generator.rooms(server);
+        boolean urgent = false;
+        boolean low = false;
+        boolean notFull = false;
+        for (AirSpace room : rooms) {
+            double pressure = room.pressure();
+            urgent |= pressure < Tuning.OXYGEN_GENERATOR_URGENT_PRESSURE;
+            low |= pressure < Tuning.OXYGEN_GENERATOR_START_PRESSURE;
+            notFull |= pressure < Tuning.OXYGEN_GENERATOR_TARGET_PRESSURE - 1.0E-6;
+        }
+        // Started by a room below 90%, it keeps going until every room it feeds is full.
+        if (low) {
+            generator.pumping = true;
+        }
+        if (!notFull) {
+            generator.pumping = false;
+        }
+        boolean tanksWant = generator.tanksNeedMoreThanStored();
+        boolean storeWants = generator.oxygen < Tuning.OXYGEN_GENERATOR_O2_BUFFER;
+        boolean roomsWant = urgent || generator.pumping;
 
-        if (running && generator.oxygen < Tuning.OXYGEN_GENERATOR_O2_BUFFER) {
-            generator.oxygen = Math.min(Tuning.OXYGEN_GENERATOR_O2_BUFFER,
-                    generator.oxygen + Tuning.OXYGEN_GENERATOR_O2_PER_TICK);
-            generator.setChanged();
+        // Nothing to do, or switched off: it draws no power at all, so whatever feeds it banks it.
+        boolean working = enabled && (roomsWant || tanksWant || storeWants)
+                && generator.energy.consume(Tuning.OXYGEN_GENERATOR_COST_PER_TICK);
+        if (working) {
+            // First rooms below 70%, then the tanks in its slots, then rooms up to full, then its store.
+            if (urgent) {
+                feed(server, rooms, Tuning.OXYGEN_GENERATOR_URGENT_PRESSURE);
+            } else if (tanksWant) {
+                generator.makeStoredAir();
+                // Running anyway: top the rooms up to full afterwards too.
+                generator.pumping |= notFull;
+            } else if (generator.pumping) {
+                feed(server, rooms, Tuning.OXYGEN_GENERATOR_TARGET_PRESSURE);
+            } else {
+                generator.makeStoredAir();
+                generator.pumping |= notFull;
+            }
         }
         // Stored air fills tanks even with the power off.
-        if (generator.oxygen > 0 && Math.floorMod(level.getGameTime() + pos.asLong(), FILL_INTERVAL) == 0) {
+        if (generator.oxygen > 0 && Math.floorMod(now + pos.asLong(), FILL_INTERVAL) == 0) {
             generator.fillTanks(Tuning.OXYGEN_GENERATOR_TANK_FILL_PER_TICK * FILL_INTERVAL);
         }
 
+        // Its face: blue while switched on with power to run, yellow when it has no room to feed.
+        boolean powered = enabled
+                && (working || generator.energy.getEnergyStored() >= Tuning.OXYGEN_GENERATOR_COST_PER_TICK);
+        boolean leaking = powered && generator.noRoom;
         // Only touch the block state when it actually changes. Writing it every tick would resend the
         // block to every nearby client twenty times a second.
-        if (state.getValue(OxygenGeneratorBlock.ACTIVE) != running || state.getValue(OxygenGeneratorBlock.LEAKING) != leaking) {
-            level.setBlock(pos, state.setValue(OxygenGeneratorBlock.ACTIVE, running)
-                    .setValue(OxygenGeneratorBlock.LEAKING, leaking), Block.UPDATE_ALL);
+        if (state.getValue(OxygenGeneratorBlock.ACTIVE) != powered
+                || state.getValue(OxygenGeneratorBlock.LEAKING) != leaking
+                || state.getValue(OxygenGeneratorBlock.WORKING) != working) {
+            level.setBlock(pos, state.setValue(OxygenGeneratorBlock.ACTIVE, powered)
+                    .setValue(OxygenGeneratorBlock.LEAKING, leaking)
+                    .setValue(OxygenGeneratorBlock.WORKING, working), Block.UPDATE_ALL);
         }
+    }
+
+    /** One tick's worth of air into its store, which fills the tanks in its slots. */
+    private void makeStoredAir() {
+        if (oxygen < Tuning.OXYGEN_GENERATOR_O2_BUFFER) {
+            oxygen = Math.min(Tuning.OXYGEN_GENERATOR_O2_BUFFER, oxygen + Tuning.OXYGEN_GENERATOR_O2_PER_TICK);
+            setChanged();
+        }
+    }
+
+    /** Whether the tanks in its slots need more air than it has stored. */
+    private boolean tanksNeedMoreThanStored() {
+        int wanted = 0;
+        for (int slot = 0; slot < TANK_SLOTS; slot++) {
+            ItemStack tank = tanks.getStackInSlot(slot);
+            if (!tank.isEmpty()) {
+                wanted += Tuning.SUIT_TANK_CAPACITY - OxygenTankItem.oxygen(tank);
+            }
+        }
+        return wanted > oxygen;
+    }
+
+    /** One tick's air shared between the rooms below {@code below}, filling them no further than full. */
+    private static void feed(ServerLevel level, List<AirSpace> rooms, double below) {
+        List<AirSpace> wanting = new ArrayList<>(rooms.size());
+        for (AirSpace room : rooms) {
+            if (room.pressure() < below - 1.0E-6) {
+                wanting.add(room);
+            }
+        }
+        double left = Tuning.OXYGEN_GENERATOR_ROOM_AIR_PER_TICK;
+        for (int i = 0; i < wanting.size() && left > 0.0; i++) {
+            left -= AirSpaces.addAir(level, wanting.get(i), left / (wanting.size() - i),
+                    Tuning.OXYGEN_GENERATOR_TARGET_PRESSURE);
+        }
+    }
+
+    /**
+     * Finds the rooms it borders, one side at a time, making a room of any closed space it touches
+     * that nobody has fed before. Each side is asked on its own: a generator set into a wall touches
+     * a room on one side and the outdoors on the other.
+     */
+    private void findRooms(ServerLevel level, BlockPos pos) {
+        LongArrayList cells = new LongArrayList(6);
+        boolean anyAir = false;
+        for (Direction side : Direction.values()) {
+            BlockPos cell = pos.relative(side);
+            if (!level.hasChunkAt(cell) || !SealedRoomCheck.carriesAir(level.getBlockState(cell))) {
+                continue;
+            }
+            anyAir = true;
+            if (AirSpaces.roomAt(level, cell) != null) {
+                cells.add(cell.asLong());
+            }
+        }
+        fedCells = cells;
+        noRoom = RedPlanetDimensions.isAirless(level.dimension()) && cells.isEmpty() && anyAir;
+    }
+
+    /** The rooms holding the cells it feeds, each once. */
+    private List<AirSpace> rooms(ServerLevel level) {
+        List<AirSpace> rooms = new ArrayList<>(2);
+        for (long cell : fedCells) {
+            AirSpace room = AirSpaces.trackedAt(level, BlockPos.of(cell));
+            if (room != null && !rooms.contains(room)) {
+                rooms.add(room);
+            }
+        }
+        return rooms;
     }
 
     /** Moves stored air into the tanks in the slots, up to {@code amount} each, first slot first. */
@@ -248,23 +366,6 @@ public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements Me
                 setChanged();
             }
         }
-    }
-
-    /**
-     * Whether any space this generator touches is a sealed room.
-     *
-     * <p>Each side is filled on its own rather than all six together: a generator set into a wall
-     * touches the room on one side and the outdoors on the other, and one combined fill would always
-     * escape through the outdoor side. An outdoor side gives up at its first cell (it can see the
-     * sky), so the extra fills cost little.
-     */
-    private static boolean feedsSealedRoom(ServerLevel level, BlockPos pos) {
-        for (Direction side : Direction.values()) {
-            if (SealedRoomCheck.checkFrom(level, pos.relative(side)) != RoomState.OPEN) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /** The tanks, for spilling when it is broken. */

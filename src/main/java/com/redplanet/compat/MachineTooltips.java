@@ -43,8 +43,12 @@ public final class MachineTooltips {
             return List.of(Component.translatable("tooltip.redplanet.oxygen_generator.leaking")
                     .withStyle(ChatFormatting.YELLOW));
         }
-        if (state.getValue(OxygenGeneratorBlock.ACTIVE)) {
+        if (state.getValue(OxygenGeneratorBlock.WORKING)) {
             return List.of(Component.translatable("tooltip.redplanet.oxygen_generator.running")
+                    .withStyle(ChatFormatting.AQUA));
+        }
+        if (state.getValue(OxygenGeneratorBlock.ACTIVE)) {
+            return List.of(Component.translatable("tooltip.redplanet.oxygen_generator.standby")
                     .withStyle(ChatFormatting.AQUA));
         }
         return List.of(Component.translatable(

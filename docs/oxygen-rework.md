@@ -1,6 +1,7 @@
 # Oxygen rework
 
-**Status:** design plan. Nothing here is built yet.
+**Status:** stage 1 (pressure) is built and in testing — see [MODLOG.md:1591](../MODLOG.md#L1591),
+including the choices made while building it. Stages 2–5 are not started.
 
 **Goal:** make life support more realistic. Rooms hold real air that takes time to build up, so
 breaches and sloppy airlock use have consequences, and a well laid out base is worth building.
@@ -354,7 +355,12 @@ biggest piece of work, and everything else depends on it.
 Each stage should be playable and tested before the next one starts. Making `/redplanet sealed`
 report room size and air in stage 1 will make these tests much easier.
 
-### Stage 1: Pressure
+### Stage 1: Pressure — built
+
+Choices made while building, beyond what is above: the generator fills rooms at **4 blocks of air a
+second** (2 was too slow for the starting cabin); its yellow light means it touches no closed room at
+all; the wall monitor's signal can follow O₂ or total pressure; a closed door squeezes its cells' air
+into the room, up to 110%, so closing and reopening it loses nothing.
 
 Saved rooms, doors, breathing bands, generator start/stop and priority (without storage tanks), both
 monitors (pressure only), wall monitor redstone output, suit tank screens, the new HUD, the vent's

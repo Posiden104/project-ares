@@ -1,6 +1,5 @@
 package com.redplanet.client;
 
-import com.redplanet.habitat.RoomState;
 import com.redplanet.network.OxygenSyncPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -20,7 +19,10 @@ public final class ClientOxygenState {
     private static ClientLevel level;
     private static int oxygen;
     private static int max;
-    private static RoomState room = RoomState.OPEN;
+    private static int airFlags;
+    private static int pressure;
+    private static int o2;
+    private static int co2;
     private static int tank = -1;
     private static int tankMax;
     private static int suitFlags;
@@ -29,7 +31,10 @@ public final class ClientOxygenState {
         level = Minecraft.getInstance().level;
         oxygen = payload.oxygen();
         max = payload.max();
-        room = payload.room();
+        airFlags = payload.airFlags();
+        pressure = payload.pressure();
+        o2 = payload.o2();
+        co2 = payload.co2();
         tank = payload.tank();
         tankMax = payload.tankMax();
         suitFlags = payload.suitFlags();
@@ -68,8 +73,29 @@ public final class ClientOxygenState {
         return max;
     }
 
-    public static RoomState room() {
-        return room;
+    /** In a closed space rather than outdoors: the storm is drawn softened. */
+    public static boolean sheltered() {
+        return (airFlags & OxygenSyncPayload.AIR_ENCLOSED) != 0;
+    }
+
+    /** Somewhere with a real atmosphere. */
+    public static boolean atmosphere() {
+        return (airFlags & OxygenSyncPayload.AIR_ATMOSPHERE) != 0;
+    }
+
+    /** Total pressure where the player stands, as a fraction of full. */
+    public static float pressure() {
+        return pressure / 1000.0F;
+    }
+
+    /** O2 pressure where the player stands, as a fraction of full. */
+    public static float o2Pressure() {
+        return o2 / 1000.0F;
+    }
+
+    /** How much of the air where the player stands is CO2, as a fraction. */
+    public static float co2Fraction() {
+        return co2 / 10000.0F;
     }
 
     public static float fraction() {
@@ -81,7 +107,10 @@ public final class ClientOxygenState {
         level = null;
         oxygen = 0;
         max = 0;
-        room = RoomState.OPEN;
+        airFlags = 0;
+        pressure = 0;
+        o2 = 0;
+        co2 = 0;
         tank = -1;
         tankMax = 0;
         suitFlags = 0;

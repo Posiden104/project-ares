@@ -66,6 +66,10 @@ public final class RedPlanetBlockEntities {
             "resistor",
             () -> BlockEntityType.Builder.of(com.redplanet.machine.ResistorBlockEntity::new, RedPlanetBlocks.RESISTOR.get()).build(null));
 
+    public static final Supplier<BlockEntityType<com.redplanet.habitat.AirMonitorBlockEntity>> AIR_MONITOR =
+            BLOCK_ENTITY_TYPES.register("air_monitor", () -> BlockEntityType.Builder.of(
+                    com.redplanet.habitat.AirMonitorBlockEntity::new, RedPlanetBlocks.AIR_MONITOR.get()).build(null));
+
     public static void register(IEventBus modBus) {
         BLOCK_ENTITY_TYPES.register(modBus);
     }

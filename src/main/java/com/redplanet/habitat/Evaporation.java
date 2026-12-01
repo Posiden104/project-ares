@@ -15,8 +15,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.BlockEvent;
 
 /**
- * On the Red Planet, water only stays liquid under pressure. Water that appears anywhere that is not a
- * pressurised room — poured from a bucket, melted out of ice, or flowing out of a dome through a gap —
+ * On the Red Planet, water only stays liquid under pressure: 70% O2 pressure or more. Water that
+ * appears anywhere that is not a pressurised room — poured from a bucket, melted out of ice, or flowing out of a dome through a gap —
  * boils away at once with a hiss and a puff of steam.
  *
  * <p>Hooked on NeoForge's neighbour-notify event, which fires for every block change that updates its
@@ -40,7 +40,7 @@ public final class Evaporation {
             return;
         }
         BlockPos pos = event.getPos();
-        if (SealedRoomCheck.checkWater(level, pos) == RoomState.PRESSURISED) {
+        if (SealedRoomCheck.water(level, pos).breathable()) {
             return;
         }
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);

@@ -2,7 +2,6 @@ package com.redplanet.client;
 
 import com.redplanet.RedPlanetDimensions;
 import com.redplanet.RedPlanetSounds;
-import com.redplanet.habitat.RoomState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -58,7 +57,7 @@ public final class StormWindSound extends AbstractTickableSoundInstance {
         if (intensity <= 0.0F) {
             return 0.0F;
         }
-        boolean indoors = ClientOxygenState.hasState() && ClientOxygenState.room() != RoomState.OPEN;
+        boolean indoors = ClientOxygenState.hasState() && ClientOxygenState.sheltered();
         // Squared, so the opening and closing minutes of a storm stay soft and the peak stands out.
         float shaped = intensity * intensity;
         return (float) (shaped * MAX_VOLUME * RedPlanetClientConfig.STORM_WIND_VOLUME.get() * (indoors ? INDOORS : 1.0F));

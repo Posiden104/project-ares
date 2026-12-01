@@ -102,6 +102,7 @@ public class OxygenGeneratorScreen extends AbstractContainerScreen<OxygenGenerat
         int colour;
         switch (menu.status()) {
             case OxygenGeneratorBlockEntity.STATUS_RUNNING -> { key = "running"; colour = GOOD; }
+            case OxygenGeneratorBlockEntity.STATUS_STANDBY -> { key = "standby"; colour = GOOD; }
             case OxygenGeneratorBlockEntity.STATUS_LEAKING -> { key = "leaking"; colour = WARN; }
             case OxygenGeneratorBlockEntity.STATUS_NO_POWER -> { key = "no_power"; colour = BAD; }
             default -> { key = "off"; colour = OFF; }

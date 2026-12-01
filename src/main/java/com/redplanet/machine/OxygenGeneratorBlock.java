@@ -27,19 +27,16 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Makes a sealed room breathable.
+ * Puts air into the rooms it borders, and fills O2 tanks.
  *
- * <p>A generator touching a sealed room's air pressurises it while it runs: anyone inside refills
- * instead of slowly leaking. It runs while it has power and no redstone signal is switching it off.
- * Use it to open its four tank slots: while running, it fills any O2 tanks put there.
- *
- * <p>{@link #ACTIVE} carries "running right now" on the block state, which is what lets the
- * sealed-room flood fill — already reading every wall block it touches — notice a working generator
- * without opening a block entity. It also lights the generator up, so the player can see it too.
+ * <p>Air goes straight into any room touching one of its faces; a bigger room takes longer to fill.
+ * It starts when a room it feeds drops below 90% and stops when every one is full, drawing no power
+ * while it waits. Use it to open its four tank slots.
  *
  * <p>Its face shows four states: dark when switched off, red when switched on but without power
- * ({@link #ENABLED} and not {@link #ACTIVE} — no extra property needed), blue when running, and
- * yellow when running with no sealed room to feed ({@link #LEAKING}).
+ * ({@link #ENABLED} and not {@link #ACTIVE}), blue when ready or running, and yellow when it touches
+ * no closed room to feed ({@link #LEAKING}). Whether it is making air right now is {@link #WORKING},
+ * which the face does not show.
  */
 public class OxygenGeneratorBlock extends BaseEntityBlock {
     public static final MapCodec<OxygenGeneratorBlock> CODEC = simpleCodec(OxygenGeneratorBlock::new);
@@ -52,15 +49,16 @@ public class OxygenGeneratorBlock extends BaseEntityBlock {
      */
     public static final BooleanProperty ENABLED = BooleanProperty.create("enabled");
     /**
-     * Running, but none of the spaces it touches is a sealed room: the air it makes is venting
-     * straight out. Glows yellow instead of blue, so a player can see a leak from the generator
+     * Switched on, but none of the air it touches is a closed room: it has nowhere to put air. Glows yellow instead of blue, so a player can see a leak from the generator
      * itself rather than only from their oxygen bar.
      */
     public static final BooleanProperty LEAKING = BooleanProperty.create("leaking");
+    /** Making air this tick, rather than standing by with its rooms full. */
+    public static final BooleanProperty WORKING = BooleanProperty.create("working");
 
     public OxygenGeneratorBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ACTIVE, false).setValue(ENABLED, true).setValue(LEAKING, false));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ACTIVE, false).setValue(ENABLED, true).setValue(LEAKING, false).setValue(WORKING, false));
     }
 
     @Override
@@ -70,7 +68,7 @@ public class OxygenGeneratorBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, ACTIVE, ENABLED, LEAKING);
+        builder.add(FACING, ACTIVE, ENABLED, LEAKING, WORKING);
     }
 
     @Override
@@ -133,7 +131,8 @@ public class OxygenGeneratorBlock extends BaseEntityBlock {
     static BlockState switched(BlockState state, boolean enabled) {
         return state.setValue(ENABLED, enabled)
                 .setValue(ACTIVE, enabled && state.getValue(ACTIVE))
-                .setValue(LEAKING, enabled && state.getValue(LEAKING));
+                .setValue(LEAKING, enabled && state.getValue(LEAKING))
+                .setValue(WORKING, enabled && state.getValue(WORKING));
     }
 
     /** Breaking it spills its tanks. */
@@ -145,10 +144,5 @@ public class OxygenGeneratorBlock extends BaseEntityBlock {
             }
         }
         super.onRemove(state, level, pos, newState, isMoving);
-    }
-
-    /** Whether this state is a generator that is currently running. */
-    public static boolean isRunning(BlockState state) {
-        return state.getBlock() instanceof OxygenGeneratorBlock && state.getValue(ACTIVE);
     }
 }

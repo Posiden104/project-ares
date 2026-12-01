@@ -12,7 +12,8 @@ import java.util.List;
 
 /**
  * An O2 tank. Does nothing on its own: fitted into a space suit chest piece, it keeps the wearer's
- * air topped up. It refills only in a running oxygen generator's tank slots. Its bar shows the fill.
+ * air topped up. It refills only in a running oxygen generator's tank slots. A small screen on it
+ * shows how full it is.
  */
 public class OxygenTankItem extends Item {
     public OxygenTankItem(Item.Properties properties) {
@@ -32,19 +33,10 @@ public class OxygenTankItem extends Item {
         return withOxygen(new ItemStack(RedPlanetItems.OXYGEN_TANK.get()), Tuning.SUIT_TANK_CAPACITY);
     }
 
+    /** No durability bar: the inventory icon has a segmented gauge instead (TankGaugeDecorator). */
     @Override
     public boolean isBarVisible(ItemStack stack) {
-        return true;
-    }
-
-    @Override
-    public int getBarWidth(ItemStack stack) {
-        return Math.round(13.0F * oxygen(stack) / Tuning.SUIT_TANK_CAPACITY);
-    }
-
-    @Override
-    public int getBarColor(ItemStack stack) {
-        return 0x4FC3F7;
+        return false;
     }
 
     @Override

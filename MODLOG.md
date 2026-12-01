@@ -1587,3 +1587,104 @@ generator does nothing except fill O2 tanks in its slots from its internal air s
 stays unused and is never drained, and it makes no more air. This is how it already works
 (`OxygenGeneratorBlockEntity.serverTick`: power is only drawn and air only made while `ENABLED`; tank
 filling runs whenever the store has air), so no code changed. The oxygen rework plan records it too.
+
+### 2026-12-01 — Oxygen rework, stage 1: rooms that hold air
+
+Owner: "start building stage 1" of `docs/oxygen-rework.md`. Built to that plan; where I had to choose
+something it did not say, it is listed under **My choices** below.
+
+**Rooms hold air** (`habitat/AirSpaces`, `AirSpace`, `AirData`, `AirReading`). A room is saved with the
+world (`redplanet_air`) as its cells, its air (in blocks of air at full pressure) and its CO₂ (always 0
+until stage 2). Pressure = air ÷ volume. Rooms are kept up to date as blocks change instead of being
+searched for on every question:
+- A mixin on `ServerLevel.onBlockStateChange` (`mixin/ServerLevelMixin`, the mod's first mixin) queues
+  every cell whose air-carrying changes, whatever changed it; the queue is dealt with at the end of the
+  level tick. No NeoForge event covers doors, which change without notifying neighbours.
+- Opening a cell next to a room pools the air of everything it now joins; reaching the sky or more
+  than 32,000 blocks (was 4096) loses it. Closing a cell squeezes its air into the rest (up to 110%)
+  and splits the room by size if it was the only link, so a door can close and reopen without losing
+  air.
+- A space nobody fed is not saved: it is vacuum, answered by a flood fill cached for 2 s. A generator
+  touching one makes it a room.
+- A partly unloaded room is left as it is; a change that reaches unloaded ground is retried every second.
+- Safety net: one room is searched again every 5 s in turn (big rooms wait longer: one near the limit
+  every ~45 s, ~8 ms), venting or correcting it if the world disagrees.
+- `SealedRoomCheck` keeps only the rules (`carriesAir`, sky test) and the player/water readers.
+  `RoomState` is gone.
+
+**Breathing** (`OxygenSystem`): O₂ pressure 70%+ refills lungs and leaves the tank alone; 40–70% costs
+half; below 40% is as outside. Off the planet, and in creative, nothing changed.
+
+**Vents** (`VentBlock`): the once-a-second check is gone. Before any air moves, every room that would
+lose more than 12% of full pressure, or half its remaining air, or meet the sky, has the open vents
+around its leaking part shut (`AirSpaces.closeVents`, a fill that treats open vents as walls), then the
+leak takes only that part. A vent that shut itself gets a new `tripped` state: a small red light in
+the corner of each face, emissive (`vent_light.png`, `vent_tripped` model). Opening it by hand or by
+redstone puts it out. A vent being opened ignores its own drop, but shuts again if it opens onto sky.
+
+**Generator** (`OxygenGeneratorBlockEntity`): puts air into the rooms its faces touch, shared between
+them. Starts when a room drops below 90%, stops at 100% and then draws no power. Order: rooms below
+70%, then tanks in its slots (via its store), then rooms to 100%, then its own store. New block state
+`working`; `active` now means switched on with power to run, so an idle generator stays blue. New
+status "Standby" in its screen and Jade/WTHIT.
+
+**Air monitors**: `air_monitor` (block: a 14-pixel panel 2 deep on a wall, air passes through its cell,
+no power; screen drawn by `AirMonitorRenderer`; use it to set its redstone signal in
+`AirMonitorScreen` → `AirMonitorConfigPayload`) and `handheld_air_monitor` (item; its screen drawn by
+`LcdItemRenderer` while held, from the air reading the server now sends with the oxygen packet). One
+of each fabricates from iron, glass and cable. The wreck's cabin gets a wall monitor on the aft
+bulkhead beside the utility room's door.
+
+**O₂ tank screen**: the tank's art has a 4×2 screen; held, it shows the exact percentage
+(`LcdItemRenderer`). In slots, a five-segment gauge replaces the durability bar (`TankGaugeDecorator`).
+
+**HUD** (`OxygenHud`): two vertical bars on the left, filling from the bottom: the wide one the suit
+tank (shown when the chest piece has a tank; grey if the suit is incomplete; a red crack mark above it
+if a piece is broken), the thin one the lungs (only when not full). Amber at 35%, red at 15%. No text,
+no room readings. The oxygen packet (protocol 8) carries the room's air instead of a room state.
+
+**Elsewhere**: crops and new water need 70% O₂ pressure (`DomeGrowth`, `Evaporation`); storm effects go
+by being indoors, not pressure; `/redplanet sealed` reports size, air and pressure; new
+`/redplanet rooms` and `/redplanet pressure <percent>` (testing). Manual pages 2, 5, 7, 11, 28 and
+the README rewritten.
+
+**My choices** (not in the plan; say if any are wrong):
+- **Generator rate: 4 blocks of air a second** (`OXYGEN_GENERATOR_ROOM_AIR_PER_TICK = 0.2`). At first 2 a
+  second; the repaired wreck holds 272 blocks, which then took ~95 s to reach 70% against a new
+  player's ~150 s of air. Now under a minute.
+- **The yellow light** means the generator touches air but no closed room at all (as before), not
+  "one side is open": a generator in an outside wall always has an open side.
+- **The redstone signal follows O₂ pressure or total pressure** (CO₂ joins in stage 2); threshold
+  0–110% in steps of 1 or 10, on above or below it.
+- **The generator also tops up rooms after filling its own store**, as the plan says it does after
+  filling tanks.
+- Monitors read "NO SEAL" outdoors, "ATMOS" off the planet, and flash "SIZE LIMIT" at 90% of the size
+  limit.
+
+**Verified** (throwaway `world-air-test`, deleted after; `runServer` + `runClientAutoJoin`, RCON and
+DevControl screenshots):
+- A 75-block box with a powered generator filled at the set rate, reached 100% and the generator
+  stopped feeding it.
+- The plan's airlock numbers: opening into an empty airlock gave 91.5% (75 air over 82 blocks), and a
+  second trip 92.6% (it had topped up in between).
+- Two rooms joined by an open vent; the far one's roof broken: the vent tripped (red light seen) and the
+  near room kept its air. Breaking into a 75-block sealed empty box from a full room: vent tripped,
+  near room 100%, far side 50%. A low room (10%) breaking into a 325-block empty space (small drop,
+  over half the air): vent tripped, near side kept 10%. A tripped vent reopened into the empty side:
+  no slam, air pooled. A vent opened onto the sky shut itself. A 4.4% airlock drop tripped nothing.
+- Total air through two trapdoor close/open cycles: 151.00 before and after.
+- Lungs over 5 s without a suit: 100% none, 50% half rate.
+- Rooms and their air survived a save and restart.
+- The wreck: patched, 272 blocks; RTG fixed, generator running, cabin monitor reading 9% in red.
+- A 29,791-block room: created in 23 ms once; re-checked every ~45 s at ~8 ms.
+- Screenshots: wall monitor (green at 100%, amber at 55%), red vent lights in the dark, handheld
+  monitor and tank text in hand, tank gauges in the hotbar, HUD tank bar, grey bar plus lungs bar with
+  the boots off, crack mark with a broken helmet, the monitor's settings screen, the generator's
+  "Standby". No model, texture or log errors.
+- Monitor redstone: on (O₂ below 70%) at 50%, off at 100%.
+
+**Not verified:** changing the monitor's settings by clicking its buttons (DevControl only clicks
+container screens); the tank's percentage up close in hand; the "SIZE LIMIT" warning on screen;
+pistons, explosions and other mods' blocks changing rooms (they go through the same `setBlock` path);
+a room partly in unloaded chunks; a real door opened by a player (only trapdoors and vents were
+switched by command); multiplayer with two players.

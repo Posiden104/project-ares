@@ -1,0 +1,117 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#vent"
+        },
+        "east": {
+          "cullface": "east",
+          "texture": "#vent"
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#vent"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#vent"
+        },
+        "up": {
+          "cullface": "up",
+          "texture": "#vent"
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#vent"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "neoforge_data": {
+            "ambient_occlusion": false,
+            "block_light": 15,
+            "sky_light": 15
+          },
+          "texture": "#light"
+        },
+        "east": {
+          "cullface": "east",
+          "neoforge_data": {
+            "ambient_occlusion": false,
+            "block_light": 15,
+            "sky_light": 15
+          },
+          "texture": "#light"
+        },
+        "north": {
+          "cullface": "north",
+          "neoforge_data": {
+            "ambient_occlusion": false,
+            "block_light": 15,
+            "sky_light": 15
+          },
+          "texture": "#light"
+        },
+        "south": {
+          "cullface": "south",
+          "neoforge_data": {
+            "ambient_occlusion": false,
+            "block_light": 15,
+            "sky_light": 15
+          },
+          "texture": "#light"
+        },
+        "up": {
+          "cullface": "up",
+          "neoforge_data": {
+            "ambient_occlusion": false,
+            "block_light": 15,
+            "sky_light": 15
+          },
+          "texture": "#light"
+        },
+        "west": {
+          "cullface": "west",
+          "neoforge_data": {
+            "ambient_occlusion": false,
+            "block_light": 15,
+            "sky_light": 15
+          },
+          "texture": "#light"
+        }
+      },
+      "from": [
+        -0.01,
+        -0.01,
+        -0.01
+      ],
+      "to": [
+        16.01,
+        16.01,
+        16.01
+      ]
+    }
+  ],
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "light": "redplanet:block/vent_light",
+    "particle": "redplanet:block/vent_closed",
+    "vent": "redplanet:block/vent_closed"
+  }
+}

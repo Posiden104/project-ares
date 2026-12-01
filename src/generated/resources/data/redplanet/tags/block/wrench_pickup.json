@@ -11,6 +11,7 @@
     "redplanet:charge_controller",
     "redplanet:lamp",
     "redplanet:resistor",
-    "redplanet:vent"
+    "redplanet:vent",
+    "redplanet:air_monitor"
   ]
 }

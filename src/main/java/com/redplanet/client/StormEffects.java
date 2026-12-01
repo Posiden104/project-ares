@@ -2,7 +2,6 @@ package com.redplanet.client;
 
 import com.redplanet.RedPlanet;
 import com.redplanet.RedPlanetDimensions;
-import com.redplanet.habitat.RoomState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -91,7 +90,7 @@ public final class StormEffects {
             return 0.0F;
         }
         float intensity = ClientStormState.intensity(partialTick);
-        boolean indoors = ClientOxygenState.hasState() && ClientOxygenState.room() != RoomState.OPEN;
+        boolean indoors = ClientOxygenState.hasState() && ClientOxygenState.sheltered();
         return indoors ? intensity * INDOORS_FACTOR : intensity;
     }
 

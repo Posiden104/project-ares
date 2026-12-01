@@ -37,6 +37,8 @@ public final class RedPlanetCreativeTab {
             RedPlanetBlocks.CRYO_BUNK,
             RedPlanetBlocks.SUPPLY_LOCKER,
             RedPlanetBlocks.VENT,
+            RedPlanetBlocks.AIR_MONITOR,
+            RedPlanetItems.HANDHELD_AIR_MONITOR,
             RedPlanetBlocks.OXYGEN_GENERATOR,
             RedPlanetBlocks.FABRICATOR,
             RedPlanetBlocks.RECYCLER,

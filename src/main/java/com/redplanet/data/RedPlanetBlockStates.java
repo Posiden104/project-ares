@@ -70,7 +70,8 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         solidCube(RedPlanetBlocks.PERMAFROST);
         itemModels().basicItem(RedPlanetItems.RAW_TITANIUM.get());
         itemModels().basicItem(RedPlanetItems.TITANIUM_INGOT.get());
-        itemModels().basicItem(RedPlanetItems.OXYGEN_TANK.get());
+        lcdItem(RedPlanetItems.OXYGEN_TANK.get());
+        lcdItem(RedPlanetItems.HANDHELD_AIR_MONITOR.get());
         itemModels().basicItem(RedPlanetItems.SUIT_REPAIR_KIT.get());
         suitPiece(RedPlanetItems.SPACE_SUIT_HELMET.get());
         suitPiece(RedPlanetItems.SPACE_SUIT_CHESTPLATE.get());
@@ -197,9 +198,39 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         // Vent: open slats you can see darkness through, or shut louvres.
         ModelFile ventOpen = models().cubeAll("vent", modBlock("vent"));
         ModelFile ventClosed = models().cubeAll("vent_closed", modBlock("vent_closed"));
+        // Shut by itself to stop a leak: the shut vent with a small red light in the corner, lit at full
+        // brightness so it shows in the dark.
+        ModelFile ventTripped = models().withExistingParent("vent_tripped", mcLoc("block/block"))
+                .texture("particle", modBlock("vent_closed"))
+                .texture("vent", modBlock("vent_closed"))
+                .texture("light", modBlock("vent_light"))
+                .renderType("cutout")
+                .element().from(0, 0, 0).to(16, 16, 16)
+                .allFaces((direction, face) -> face.texture("#vent").cullface(direction)).end()
+                .element().from(-0.01F, -0.01F, -0.01F).to(16.01F, 16.01F, 16.01F)
+                .allFaces((direction, face) -> face.texture("#light").cullface(direction).emissivity(15, 15)
+                        .ao(false)).end();
         getVariantBuilder(RedPlanetBlocks.VENT.get()).forAllStatesExcept(state -> ConfiguredModel.builder()
-                .modelFile(state.getValue(VentBlock.OPEN) ? ventOpen : ventClosed).build(), VentBlock.POWERED);
+                .modelFile(state.getValue(VentBlock.OPEN) ? ventOpen
+                        : state.getValue(VentBlock.TRIPPED) ? ventTripped : ventClosed).build(), VentBlock.POWERED);
         itemFromBlockModel(RedPlanetBlocks.VENT.get());
+
+        // Wall air monitor: a 14-pixel panel two pixels deep against the wall, screen to the north. Its
+        // readings are drawn over the screen by AirMonitorRenderer.
+        ModelFile monitor = models().withExistingParent("air_monitor", mcLoc("block/block"))
+                .texture("particle", modBlock("air_monitor_side"))
+                .texture("front", modBlock("air_monitor_front"))
+                .texture("side", modBlock("air_monitor_side"))
+                .element().from(1, 1, 14).to(15, 15, 16)
+                .face(Direction.NORTH).texture("#front").end()
+                .face(Direction.SOUTH).texture("#side").cullface(Direction.SOUTH).end()
+                .face(Direction.EAST).texture("#side").end()
+                .face(Direction.WEST).texture("#side").end()
+                .face(Direction.UP).texture("#side").end()
+                .face(Direction.DOWN).texture("#side").end()
+                .end();
+        horizontalBlock(RedPlanetBlocks.AIR_MONITOR.get(), state -> monitor);
+        itemFromBlockModel(RedPlanetBlocks.AIR_MONITOR.get());
 
         simpleBlockWithItem(RedPlanetBlocks.BROKEN_RTG.get(), models().cubeBottomTop("broken_rtg",
                 modBlock("broken_rtg_side"), modBlock("broken_rtg_top"), modBlock("broken_rtg_top")));
@@ -566,6 +597,32 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 .texture("#all")
                 .uvs(0, 0, 16, 16)
                 .end()
+                .end();
+    }
+
+    /**
+     * An item with live text on a screen in its art: a {@code builtin/entity} model, so LcdItemRenderer
+     * draws it, held like any flat item; and the flat model itself as {@code item/<name>_base}.
+     */
+    private void lcdItem(net.minecraft.world.item.Item item) {
+        String name = BuiltInRegistries.ITEM.getKey(item).getPath();
+        itemModels().withExistingParent(name + "_base", mcLoc("item/generated"))
+                .texture("layer0", modLoc("item/" + name));
+        itemModels().getBuilder(name)
+                .parent(new ModelFile.UncheckedModelFile(mcLoc("builtin/entity")))
+                .guiLight(net.minecraft.client.renderer.block.model.BlockModel.GuiLight.FRONT)
+                .texture("particle", modLoc("item/" + name))
+                .transforms()
+                .transform(net.minecraft.world.item.ItemDisplayContext.GROUND)
+                        .translation(0, 2, 0).scale(0.5F).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.HEAD)
+                        .rotation(0, 180, 0).translation(0, 13, 7).scale(1).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
+                        .translation(0, 3, 1).scale(0.55F).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
+                        .rotation(0, -90, 25).translation(1.13F, 3.2F, 1.13F).scale(0.68F).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.FIXED)
+                        .rotation(0, 180, 0).scale(1).end()
                 .end();
     }
 

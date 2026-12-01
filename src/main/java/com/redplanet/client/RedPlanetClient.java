@@ -54,6 +54,36 @@ public final class RedPlanetClient {
     @SubscribeEvent
     public static void registerRenderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(com.redplanet.weather.RedPlanetEntities.METEOR.get(), MeteorRenderer::new);
+        event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.AIR_MONITOR.get(), AirMonitorRenderer::new);
+    }
+
+    /** The handheld air monitor and the O2 tank draw live text on their screens. */
+    @SubscribeEvent
+    public static void registerItemExtensions(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+            private LcdItemRenderer renderer;
+
+            @Override
+            public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                if (renderer == null) {
+                    renderer = new LcdItemRenderer();
+                }
+                return renderer;
+            }
+        }, RedPlanetItems.HANDHELD_AIR_MONITOR.get(), RedPlanetItems.OXYGEN_TANK.get());
+    }
+
+    /** The flat models those two items draw under their text. */
+    @SubscribeEvent
+    public static void registerModels(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional event) {
+        event.register(LcdItemRenderer.MONITOR_BASE);
+        event.register(LcdItemRenderer.TANK_BASE);
+    }
+
+    /** The O2 tank's segmented gauge in inventory slots. */
+    @SubscribeEvent
+    public static void registerDecorations(net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent event) {
+        event.register(RedPlanetItems.OXYGEN_TANK.get(), new TankGaugeDecorator());
     }
 
     @SubscribeEvent
@@ -72,6 +102,11 @@ public final class RedPlanetClient {
     /** Any block carrying stored power says so. The battery already shows its own, with its capacity. */
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event) {
+        if (event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.AIR_MONITOR.asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.redplanet.air_monitor").withStyle(ChatFormatting.GRAY));
+        } else if (event.getItemStack().is(RedPlanetItems.HANDHELD_AIR_MONITOR.get())) {
+            event.getToolTip().add(Component.translatable("tooltip.redplanet.handheld_air_monitor").withStyle(ChatFormatting.GRAY));
+        }
         Integer stored = event.getItemStack().get(RedPlanetDataComponents.STORED_ENERGY.get());
         if (stored != null && !(event.getItemStack().getItem() instanceof BatteryItem)) {
             event.getToolTip().add(Component.translatable("tooltip.redplanet.stored_power", stored)

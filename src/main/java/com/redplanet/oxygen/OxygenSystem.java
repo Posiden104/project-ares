@@ -10,7 +10,8 @@ import com.redplanet.RedPlanetSounds;
 import com.redplanet.Tuning;
 import net.minecraft.sounds.SoundSource;
 import com.redplanet.environment.PlanetGravity;
-import com.redplanet.habitat.RoomState;
+import com.redplanet.habitat.AirReading;
+import com.redplanet.network.OxygenSyncPayload;
 import com.redplanet.habitat.SealedRoomCheck;
 import com.redplanet.network.RedPlanetPayloads;
 import com.redplanet.item.RedPlanetDataComponents;
@@ -57,31 +58,39 @@ public final class OxygenSystem {
         boolean breached = complete && SpaceSuit.isBreached(player);
 
         if (!airless || exempt) {
-            // Somewhere with an atmosphere, or not playing survival: always breathing, and no gauge.
+            // Somewhere with an atmosphere, or not playing survival: always breathing.
             // The suit tank is left alone; only an oxygen generator's tank slots fill it.
             oxygen.refill(Tuning.OXYGEN_REFILL_PER_TICK);
             oxygen.resetSuffocation();
             flushTank(oxygen, chest, true);
+            if (airless) {
+                // Still told the air, for the handheld monitor; the HUD hides itself in creative.
+                sync(player, oxygen, chest, complete, breached, SealedRoomCheck.player(player));
+            }
             return;
         }
 
-        RoomState room = currentRoom(player, oxygen);
+        AirReading air = SealedRoomCheck.player(player);
+        boolean sheltered = air.enclosed();
+        boolean breathable = air.breathable();
 
-        // How much air breathing costs this tick, before the suit has its say.
-        int cost = switch (room) {
-            case PRESSURISED -> 0;
-            // Holding what air there is, and slowly losing it. Sealing buys time; only a generator
-            // gives it back.
-            case SEALED -> oxygen.tickLeak() ? Tuning.OXYGEN_DRAIN_PER_TICK : 0;
-            case OPEN -> Tuning.OXYGEN_DRAIN_PER_TICK + (inStorm(player) ? 1 : 0);
-        };
+        // How much air breathing costs this tick, before the suit has its say. Thin air (40-70% O2
+        // pressure) costs half; anything less is as good as outside.
+        int cost;
+        if (breathable) {
+            cost = 0;
+        } else if (air.thin()) {
+            cost = oxygen.tickThin() ? Tuning.OXYGEN_DRAIN_PER_TICK : 0;
+        } else {
+            cost = Tuning.OXYGEN_DRAIN_PER_TICK + (!sheltered && inStorm(player) ? 1 : 0);
+        }
 
-        if (room == RoomState.OPEN && player.tickCount % Tuning.STORM_SUIT_WEAR_INTERVAL == 0 && exposedToStorm(player)) {
+        if (!sheltered && player.tickCount % Tuning.STORM_SUIT_WEAR_INTERVAL == 0 && exposedToStorm(player)) {
             wearSuit(player);
         }
 
         int tank = tankLevel(oxygen, chest);
-        if (room == RoomState.PRESSURISED) {
+        if (breathable) {
             // Breathing the room's air. The worn tank is left alone: it is not plugged into anything,
             // and only an oxygen generator's tank slots refill it.
             oxygen.refill(Tuning.OXYGEN_REFILL_PER_TICK);
@@ -102,21 +111,31 @@ public final class OxygenSystem {
                 oxygen.drain(breached ? (unpaid + 1) / Tuning.BROKEN_SUIT_DRAIN_MULTIPLIER : unpaid);
             }
         } else {
-            // No working suit: the player's own lungs, at the plain rate.
+            // No working suit: the player's own lungs, at the band's rate.
             oxygen.drain(cost);
         }
 
-        if (room != RoomState.PRESSURISED && oxygen.isEmpty()) {
+        if (!breathable && oxygen.isEmpty()) {
             suffocate(player, oxygen);
         }
 
         flushTank(oxygen, chest, false);
+        sync(player, oxygen, chest, complete, breached, air);
+    }
 
+    /** Tells the client its state, when something worth telling it has changed. */
+    private static void sync(ServerPlayer player, PlayerOxygen oxygen, ItemStack chest, boolean complete,
+            boolean breached, AirReading air) {
         int shownTank = tankLevel(oxygen, chest);
-        int suitFlags = (complete ? 1 : 0) | (breached ? 2 : 0);
-        if (oxygen.shouldSync(room, shownTank, suitFlags)) {
-            RedPlanetPayloads.sendOxygen(player, oxygen.getOxygen(), Tuning.PLAYER_MAX_OXYGEN, room,
-                    shownTank, Tuning.SUIT_TANK_CAPACITY, suitFlags);
+        int suitFlags = (complete ? OxygenSyncPayload.SUIT_COMPLETE : 0) | (breached ? OxygenSyncPayload.SUIT_BREACHED : 0);
+        OxygenSyncPayload payload = OxygenSyncPayload.of(oxygen.getOxygen(), Tuning.PLAYER_MAX_OXYGEN, shownTank,
+                Tuning.SUIT_TANK_CAPACITY, suitFlags, air);
+        // Pressure and CO2 to the nearest tenth of a percent, packed with the flags; the low bit is
+        // whether the player is indoors.
+        long packed = ((long) payload.pressure() << 40) | ((long) payload.o2() << 20) | ((long) payload.co2() << 4)
+                | payload.airFlags();
+        if (oxygen.shouldSync(air.enclosed(), packed, shownTank, suitFlags)) {
+            RedPlanetPayloads.sendOxygen(player, payload);
         }
     }
 
@@ -188,19 +207,6 @@ public final class OxygenSystem {
     }
 
     /**
-     * The room the player is in.
-     *
-     * <p>The sealed-room test is a flood fill, so it runs on an interval and its answer is reused in
-     * between. Somewhere with an atmosphere never pays for it at all.
-     */
-    private static RoomState currentRoom(ServerPlayer player, PlayerOxygen oxygen) {
-        if (oxygen.shouldRecheckSeal()) {
-            oxygen.setRoomCached(SealedRoomCheck.check(player));
-        }
-        return oxygen.getRoomCached();
-    }
-
-    /**
      * An empty tank is a slow decline, not a kill. The effects land first and are the warning; the
      * damage is paced so a player always has time to get back inside.
      */
@@ -223,7 +229,6 @@ public final class OxygenSystem {
         if (event.getEntity() instanceof ServerPlayer player) {
             PlayerOxygen oxygen = player.getData(RedPlanetAttachments.OXYGEN);
             oxygen.invalidateSync();
-            oxygen.invalidateSeal();
         }
     }
 
@@ -232,7 +237,6 @@ public final class OxygenSystem {
         if (event.getEntity() instanceof ServerPlayer player) {
             PlayerOxygen oxygen = player.getData(RedPlanetAttachments.OXYGEN);
             oxygen.invalidateSync();
-            oxygen.invalidateSeal();
         }
     }
 
@@ -243,7 +247,6 @@ public final class OxygenSystem {
             oxygen.setOxygen(Tuning.PLAYER_MAX_OXYGEN);
             oxygen.resetSuffocation();
             oxygen.invalidateSync();
-            oxygen.invalidateSeal();
         }
     }
 }

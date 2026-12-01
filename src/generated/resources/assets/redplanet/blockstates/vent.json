@@ -1,9 +1,15 @@
 {
   "variants": {
-    "open=false": {
+    "open=false,tripped=false": {
       "model": "redplanet:block/vent_closed"
     },
-    "open=true": {
+    "open=false,tripped=true": {
+      "model": "redplanet:block/vent_tripped"
+    },
+    "open=true,tripped=false": {
+      "model": "redplanet:block/vent"
+    },
+    "open=true,tripped=true": {
       "model": "redplanet:block/vent"
     }
   }

@@ -917,6 +917,54 @@ def _vent(open_: bool):
     return draw
 
 
+LCD = (16, 30, 24, 255)
+LCD_EDGE = (28, 44, 36, 255)
+
+
+def air_monitor_front(rng: random.Random) -> Image.Image:
+    """The wall monitor's face: a steel bezel round a dark LCD. The readings are drawn over the
+    screen live; the art only has the glass."""
+    img = new_image(HULL)
+    for i in range(SIZE):
+        img.putpixel((i, 1), HULL_LIGHT)
+        img.putpixel((1, i), HULL_LIGHT)
+        img.putpixel((i, 14), HULL_DARK)
+        img.putpixel((14, i), HULL_DARK)
+    for y in range(3, 13):
+        for x in range(3, 13):
+            edge = x in (3, 12) or y in (3, 12)
+            img.putpixel((x, y), LCD_EDGE if edge else LCD)
+    for cx, cy in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        img.putpixel((cx, cy), RIVET)
+    noise(img, rng, [HULL_SHADOW], 0.02)
+    for y in range(3, 13):
+        for x in range(3, 13):
+            edge = x in (3, 12) or y in (3, 12)
+            img.putpixel((x, y), LCD_EDGE if edge else LCD)
+    return img
+
+
+def air_monitor_side(rng: random.Random) -> Image.Image:
+    img = new_image(HULL_SHADOW)
+    noise(img, rng, [HULL_DARK], 0.05)
+    return img
+
+
+VENT_LIGHT = (255, 48, 40, 255)
+VENT_LIGHT_RIM = (120, 20, 18, 255)
+
+
+def vent_light(rng: random.Random) -> Image.Image:
+    """The tripped vent's warning light: a small red dot in the top-right corner, drawn as an overlay
+    over the shut vent and lit at full brightness so it shows in the dark."""
+    img = new_image()
+    for x, y in ((12, 2), (13, 2), (12, 3), (13, 3)):
+        img.putpixel((x, y), VENT_LIGHT)
+    for x, y in ((11, 2), (11, 3), (14, 2), (14, 3), (12, 1), (13, 1), (12, 4), (13, 4)):
+        img.putpixel((x, y), VENT_LIGHT_RIM)
+    return img
+
+
 RTG_DEAD = (60, 44, 34, 255)
 SPARK = (255, 214, 120, 255)
 
@@ -1242,6 +1290,9 @@ TEXTURES = {
     "lamp_on": (_lamp(True), "lamp"),
     "vent": (_vent(True), "vent"),
     "vent_closed": (_vent(False), "vent"),
+    "vent_light": (vent_light, "vent"),
+    "air_monitor_front": (air_monitor_front, "air_monitor"),
+    "air_monitor_side": (air_monitor_side, "air_monitor"),
     "broken_rtg_side": (broken_rtg_side, "broken_rtg"),
     "broken_rtg_top": (broken_rtg_top, "broken_rtg"),
     "resistor_side": (_resistor_side(False), "resistor"),
@@ -1272,6 +1323,8 @@ KIT_RED = (190, 48, 40, 255)
 SUIT_PALETTE = {
     "w": SUIT, "s": SUIT_SHADE, "d": SUIT_DARK, "o": SUIT_ACCENT, "v": VISOR, "g": VISOR_GLINT,
     "t": TANK, "u": TANK_SHADE, "k": HULL_DARK, "r": KIT_RED, "c": CRACK,
+    "L": (16, 30, 24, 255), "B": (52, 58, 64, 255), "b": (86, 94, 101, 255), "G": (92, 255, 122, 255),
+    "A": (255, 179, 0, 255),
 }
 
 
@@ -1367,8 +1420,8 @@ TANK_MASK = [
     ".....ttttuu.....",
     ".....oooooo.....",
     ".....ttttuu.....",
-    ".....ttttuu.....",
-    ".....ttttuu.....",
+    ".....tLLLLu.....",
+    ".....tLLLLu.....",
     ".....ttttuu.....",
     "......uuuu......",
     "................",
@@ -1456,6 +1509,32 @@ def space_suit_boots(rng: random.Random) -> Image.Image:
 
 def oxygen_tank(rng: random.Random) -> Image.Image:
     return from_mask(TANK_MASK)
+
+
+HANDHELD_MONITOR_MASK = [
+    "...........k....",
+    "...........k....",
+    "...BBBBBBBBBB...",
+    "...BLLLLLLLLb...",
+    "...BLLLLLLLLb...",
+    "...BLLLLLLLLb...",
+    "...BLLLLLLLLb...",
+    "...BLLLLLLLLb...",
+    "...BLLLLLLLLb...",
+    "...BLLLLLLLLb...",
+    "...BbbbbbbbBb...",
+    "...BbGbbAbrbb...",
+    "...Bbbbbbbbbb...",
+    "...BbkkkkkkBb...",
+    "...BbbbbbbbBb...",
+    "....bbbbbbbb....",
+]
+
+
+def handheld_air_monitor(rng: random.Random) -> Image.Image:
+    """A pocket air monitor: a screen over three status lights and a grille. The screen is blank in
+    the art; the readings are drawn over it live."""
+    return from_mask(HANDHELD_MONITOR_MASK)
 
 
 def suit_repair_kit(rng: random.Random) -> Image.Image:
@@ -1550,6 +1629,7 @@ ITEM_TEXTURES = {
     "space_suit_leggings_broken": broken(space_suit_leggings),
     "space_suit_boots_broken": broken(space_suit_boots),
     "oxygen_tank": oxygen_tank,
+    "handheld_air_monitor": handheld_air_monitor,
     "suit_repair_kit": suit_repair_kit,
     "wrench": wrench,
 }

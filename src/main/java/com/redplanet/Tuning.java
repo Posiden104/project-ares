@@ -59,12 +59,6 @@ public final class Tuning {
      */
     public static final int OXYGEN_SYNC_INTERVAL = 10;
 
-    /**
-     * In a sealed room with no running oxygen generator, oxygen is lost once every this many ticks
-     * instead of every tick. Sealing buys time — at 4, a full tank lasts 16 minutes rather than 4 —
-     * but only a generator actually refills you.
-     */
-    public static final int SEALED_LEAK_INTERVAL = 4;
 
     // --- Power (FE, the energy unit Mekanism and most NeoForge tech mods share) ---
 
@@ -93,6 +87,25 @@ public final class Tuning {
     public static final int OXYGEN_GENERATOR_O2_BUFFER = SUIT_TANK_CAPACITY;
     public static final int OXYGEN_GENERATOR_O2_PER_TICK = 4;
     public static final int OXYGEN_GENERATOR_TANK_FILL_PER_TICK = 40;
+
+    /**
+     * Air an oxygen generator puts into the rooms it borders while it runs, in blocks of air at full
+     * pressure per tick: 4 a second, so an empty 100-block room fills in 25 seconds and a 1000-block
+     * base in a little over 4 minutes. Shared between the rooms it is feeding.
+     *
+     * <p>Set by the starting wreck: its cabin and utility room hold 272 blocks of air, and a new arrival
+     * has about two and a half minutes of air (lungs, and a full tank drained twice as fast through the
+     * cracked helmet). At this rate, once the RTG is fixed the cabin is thin (40%) in under half a
+     * minute and breathable (70%) in under a minute.
+     */
+    public static final double OXYGEN_GENERATOR_ROOM_AIR_PER_TICK = 0.2;
+
+    /** A generator starts for a room below this pressure... */
+    public static final double OXYGEN_GENERATOR_START_PRESSURE = 0.90;
+    /** ...and keeps going until every room it feeds reaches this. */
+    public static final double OXYGEN_GENERATOR_TARGET_PRESSURE = 1.00;
+    /** Rooms below this come before anything else, even the tanks in its slots. */
+    public static final double OXYGEN_GENERATOR_URGENT_PRESSURE = 0.70;
 
     /** How much power an oxygen generator holds, so a brief supply gap does not stop it. */
     public static final int OXYGEN_GENERATOR_BUFFER = 2000;
@@ -277,25 +290,51 @@ public final class Tuning {
     /** Each block within that reach: the chance it is damaged. */
     public static final float METEOR_DAMAGE_CHANCE = 0.3F;
 
-    // --- Habitat sealing ---
+    // --- Habitat air (see docs/oxygen-rework.md) ---
 
     /**
-     * How often to re-run the sealed-room test, in ticks. The test is a flood fill, so it is not
-     * something to do every tick; one second of lag behind reality is unnoticeable in play.
+     * Largest space that can hold air, in blocks. A space that outgrows this counts as outside, which
+     * also bounds the cost of finding one. Rooms are saved and only re-searched when something
+     * changes, so this can be far larger than it once was.
      */
-    public static final int SEAL_CHECK_INTERVAL = 20;
-
-    /** How often an open vent checks whether one side has been breached (and shuts if so). */
-    public static final int VENT_CHECK_INTERVAL = 20;
+    public static final int SEAL_MAX_VOLUME = 32000;
 
     /**
-     * Largest room the sealed-room test will accept, in air blocks. A fill that outgrows this is
-     * treated as not sealed, which also bounds the cost of the test.
-     *
-     * <p>4096 is roughly a 16x16x16 interior — generous for a first habitat, and raisable once the
-     * check is cached per room rather than per player.
+     * O2 pressure (room air minus its CO2, as a fraction of full) at or above which a room is fully
+     * breathable: lungs refill and a suit's tank is left alone. Crops and liquid water need it too.
      */
-    public static final int SEAL_MAX_VOLUME = 4096;
+    public static final double BREATHABLE_O2_PRESSURE = 0.70;
+
+    /**
+     * O2 pressure at or above which the air is thin but helps: below {@link #BREATHABLE_O2_PRESSURE}
+     * and down to this, breathing costs half the normal rate. Below it, it is as good as outside.
+     */
+    public static final double THIN_O2_PRESSURE = 0.40;
+
+    /** In thin air one unit of oxygen is spent every this many ticks: half the normal rate. */
+    public static final int THIN_AIR_DRAIN_INTERVAL = 2;
+
+    /**
+     * An open vent slams shut when a new opening will take more than this much pressure (a fraction
+     * of full) from a space on either side, once the pressure has evened out.
+     */
+    public static final double VENT_TRIP_DROP = 0.12;
+
+    /** ...or when it will take at least this share of the air a space has left. */
+    public static final double VENT_TRIP_SHARE = 0.5;
+
+    /**
+     * When a block fills a cell of a room, the room's air is squeezed into what is left, up to this
+     * pressure; any more is pushed out. Lets a door close and reopen without losing air, without
+     * letting a room filled with blocks reach absurd pressures.
+     */
+    public static final double MAX_COMPRESSION = 1.10;
+
+    /** Ticks between re-checks of one saved room against the world, a safety net for missed changes. */
+    public static final int AIR_VALIDATE_INTERVAL = 100;
+
+    /** How long the answer for a space nobody tracks (outdoors, an empty cave) is reused, in ticks. */
+    public static final int AIR_UNTRACKED_CACHE_TICKS = 40;
 
     // --- Gravity ---
 
