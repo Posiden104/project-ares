@@ -1,0 +1,16 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:regolith",
+      "count": 2
+    },
+    {
+      "tag": "c:ingots/iron"
+    }
+  ],
+  "result": {
+    "id": "redplanet:co2_filter"
+  },
+  "time": 100
+}

@@ -164,6 +164,12 @@ def suit_o2_critical() -> None:
     write_ogg("suit_o2_critical", out, 0.9)
 
 
+def suit_co2() -> None:
+    """The suit took over for CO2: one short, level double chirp. Says "switched", not "danger"."""
+    out = np.concatenate([tone(1175, 0.07, 0.3), silence(0.05), tone(1175, 0.07, 0.3), silence(0.1)])
+    write_ogg("suit_co2", out, 0.6)
+
+
 def main() -> None:
     if shutil.which("ffmpeg") is None:
         raise SystemExit("ffmpeg is not on the PATH")
@@ -172,6 +178,7 @@ def main() -> None:
     radiation()
     suit_o2_low()
     suit_o2_critical()
+    suit_co2()
 
 
 if __name__ == "__main__":

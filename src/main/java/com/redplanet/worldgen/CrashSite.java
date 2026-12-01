@@ -472,7 +472,8 @@ public final class CrashSite {
      * <p>The ship's oxygen generator is set into the port wall, with the ship's RTG beneath it — knocked
      * dead in the crash. A wrench brings the RTG back; once the breach is patched, the generator
      * pressurises the room, and through the open vent the cabin too, door shut or not. A lever above the
-     * generator switches it off, to bank the RTG's power for the fabricator's first craft.
+     * generator switches it off, to bank the RTG's power for the fabricator's first craft. A CO2 scrubber
+     * with a filter faces the generator from the starboard wall.
      */
     private static void utilityRoom(ServerLevel level, BlockPos origin) {
         BlockState wall = RedPlanetBlocks.REINFORCED_BULKHEAD.get().defaultBlockState();
@@ -505,6 +506,16 @@ public final class CrashSite {
                 .setValue(LeverBlock.FACE, AttachFace.WALL)
                 .setValue(LeverBlock.FACING, Direction.SOUTH)
                 .setValue(LeverBlock.POWERED, false), FLAGS);
+
+        // The CO2 scrubber opposite, in the starboard wall, with a filter fitted. Spares are in the
+        // lockers.
+        BlockPos scrubberPos = origin.offset(-8, 2, 3);
+        level.setBlock(scrubberPos, RedPlanetBlocks.CO2_SCRUBBER.get().defaultBlockState()
+                .setValue(com.redplanet.habitat.Co2ScrubberBlock.FACING, Direction.NORTH)
+                .setValue(com.redplanet.habitat.Co2ScrubberBlock.FILTER, true), FLAGS);
+        if (level.getBlockEntity(scrubberPos) instanceof com.redplanet.habitat.Co2ScrubberBlockEntity scrubber) {
+            scrubber.fitFilter(new net.minecraft.world.item.ItemStack(com.redplanet.item.RedPlanetItems.CO2_FILTER.get()));
+        }
     }
 
     /** Crew quarters: two cryo bunks aft, heads toward the stern. */

@@ -63,6 +63,9 @@ public final class RedPlanetCommands {
                         .then(Commands.literal("pressure").then(Commands.argument("percent",
                                         com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg(0.0, 110.0))
                                 .executes(RedPlanetCommands::setPressure)))
+                        .then(Commands.literal("co2").then(Commands.argument("percent",
+                                        com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg(0.0, 100.0))
+                                .executes(RedPlanetCommands::setCo2)))
                         .then(Commands.literal("crashsite")
                                 .then(Commands.literal("build").executes(RedPlanetCommands::buildCrashSite))
                                 .then(Commands.literal("locker").executes(RedPlanetCommands::addLocker)))
@@ -291,8 +294,9 @@ public final class RedPlanetCommands {
         near.sort(java.util.Comparator.comparingDouble(room -> BlockPos.of(room.anyCell()).getCenter().distanceTo(at)));
         StringBuilder text = new StringBuilder(near.size() + " room(s) within 64 blocks.");
         for (AirSpace room : near) {
-            text.append(String.format(java.util.Locale.ROOT, "%n %s: %d blocks, %.2f air, %.1f%%",
-                    BlockPos.of(room.anyCell()).toShortString(), room.volume(), room.air(), room.pressure() * 100.0));
+            text.append(String.format(java.util.Locale.ROOT, "%n %s: %d blocks, %.2f air, %.1f%%, CO2 %.4f (%.2f%%)",
+                    BlockPos.of(room.anyCell()).toShortString(), room.volume(), room.air(), room.pressure() * 100.0,
+                    room.co2(), room.co2Fraction() * 100.0));
         }
         ctx.getSource().sendSuccess(() -> Component.literal(text.toString()), false);
         return near.size();
@@ -314,6 +318,25 @@ public final class RedPlanetCommands {
         }
         AirSpaces.setPressure(level, room, percent / 100.0);
         ctx.getSource().sendSuccess(() -> Component.literal("Room pressure set to " + percent + "%."), true);
+        return 1;
+    }
+
+    /** Sets the CO2 share of the room at the source, keeping its total air. For testing. */
+    private static int setCo2(CommandContext<CommandSourceStack> ctx) {
+        double percent = com.mojang.brigadier.arguments.DoubleArgumentType.getDouble(ctx, "percent");
+        ServerLevel level = ctx.getSource().getLevel();
+        Vec3 at = ctx.getSource().getEntity() != null
+                ? ctx.getSource().getEntity().getEyePosition() : ctx.getSource().getPosition();
+        AirSpace room = AirSpaces.roomAt(level, BlockPos.containing(at));
+        if (room == null) {
+            room = AirSpaces.roomAt(level, BlockPos.containing(at).below());
+        }
+        if (room == null) {
+            ctx.getSource().sendFailure(Component.literal("Not in a sealed room."));
+            return 0;
+        }
+        AirSpaces.setCo2(level, room, percent / 100.0);
+        ctx.getSource().sendSuccess(() -> Component.literal("Room CO2 set to " + percent + "%."), true);
         return 1;
     }
 }

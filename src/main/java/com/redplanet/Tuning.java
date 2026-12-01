@@ -330,6 +330,49 @@ public final class Tuning {
      */
     public static final double MAX_COMPRESSION = 1.10;
 
+    // --- CO2 ---
+
+    /**
+     * Air a player turns into CO2 each tick, breathing room air at full rate, in blocks of air. One
+     * player alone in a 100-block room with no scrubber reaches the nausea level in about one
+     * Minecraft day (20 minutes): 4 blocks in 24,000 ticks.
+     */
+    public static final double CO2_PER_TICK = 4.0 / 24000.0;
+
+    /** CO2 share at which the air monitors turn to their warning colour. Nothing else happens. */
+    public static final double CO2_WARNING = 0.02;
+
+    /** CO2 share at which breathing the air causes nausea, and a complete suit takes over. */
+    public static final double CO2_NAUSEA = 0.04;
+
+    /** CO2 share at which breathing the air also slows you and slowly hurts. */
+    public static final double CO2_HARMFUL = 0.08;
+
+    /** A suit that took over for CO2 hands back to room air once the CO2 drops below this. */
+    public static final double CO2_SUIT_RELEASE = 0.03;
+
+    /** Ticks between hurts from harmful CO2. */
+    public static final int CO2_DAMAGE_INTERVAL = 80;
+    public static final float CO2_DAMAGE = 1.0F;
+
+    /**
+     * Share of a room's CO2 one scrubber removes each tick. With one player in a 100-block room the
+     * CO2 settles near 0.3%.
+     */
+    public static final double SCRUBBER_SHARE_PER_TICK = 1.0 / 1800.0;
+
+    /** Most CO2 one scrubber removes in a tick, in blocks of air: enough for eight players. */
+    public static final double SCRUBBER_MAX_PER_TICK = 8.0 * CO2_PER_TICK;
+
+    /**
+     * CO2 one filter can take before it breaks, in blocks of air: about five Minecraft days for one
+     * player.
+     */
+    public static final double FILTER_CAPACITY = 20.0;
+
+    /** Durability points on a filter; each is {@link #FILTER_CAPACITY} / this much CO2. */
+    public static final int FILTER_DURABILITY = 1000;
+
     /** Ticks between re-checks of one saved room against the world, a safety net for missed changes. */
     public static final int AIR_VALIDATE_INTERVAL = 100;
 

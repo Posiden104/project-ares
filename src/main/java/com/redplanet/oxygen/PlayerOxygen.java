@@ -43,6 +43,10 @@ public class PlayerOxygen {
     private int suffocationTimer;
     /** Ticks accumulated toward the next unit spent breathing thin air. */
     private int thinTimer;
+    /** The suit has taken over from room air because of the CO2, until it drops below 3%. */
+    private boolean co2Takeover;
+    /** Ticks accumulated toward the next hurt from harmful CO2. */
+    private int co2Timer;
 
     public PlayerOxygen() {
         this(Tuning.PLAYER_MAX_OXYGEN);
@@ -118,6 +122,27 @@ public class PlayerOxygen {
             return true;
         }
         return false;
+    }
+
+    public boolean co2Takeover() {
+        return this.co2Takeover;
+    }
+
+    public void setCo2Takeover(boolean takeover) {
+        this.co2Takeover = takeover;
+    }
+
+    /** Advances the harmful-CO2 clock. Returns true on the ticks where a hurt is due. */
+    public boolean tickCo2Harm() {
+        if (++this.co2Timer >= Tuning.CO2_DAMAGE_INTERVAL) {
+            this.co2Timer = 0;
+            return true;
+        }
+        return false;
+    }
+
+    public void resetCo2Harm() {
+        this.co2Timer = 0;
     }
 
     // --- Suit tank bookkeeping ---

@@ -51,6 +51,21 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "name": "redplanet:co2_filter",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
           "name": "minecraft:iron_pickaxe"
         }
       ]

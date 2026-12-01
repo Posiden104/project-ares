@@ -147,6 +147,16 @@ public final class RedPlanetBlocks {
                     .noOcclusion()
                     .sound(SoundType.METAL));
 
+    /** Scrubs CO2 from the rooms it touches, wearing down a filter. Needs no power. */
+    public static final DeferredBlock<com.redplanet.habitat.Co2ScrubberBlock> CO2_SCRUBBER = registerBlock(
+            "co2_scrubber",
+            com.redplanet.habitat.Co2ScrubberBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL));
+
     // --- Interior ---
 
     /** Crew quarters: sleep here to set your respawn point. Holds two blocks, like a bed. */

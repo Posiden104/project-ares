@@ -18,6 +18,10 @@ public final class RedPlanetDamageTypes {
     public static final ResourceKey<DamageType> OXYGEN_DEPRIVATION =
             ResourceKey.create(Registries.DAMAGE_TYPE, RedPlanet.id("oxygen_deprivation"));
 
+    /** Breathing air with 8% CO2 or more. */
+    public static final ResourceKey<DamageType> CO2_POISONING =
+            ResourceKey.create(Registries.DAMAGE_TYPE, RedPlanet.id("co2_poisoning"));
+
     /** Caught near a landing meteor. An explosion in every way. */
     public static final ResourceKey<DamageType> METEOR_BLAST =
             ResourceKey.create(Registries.DAMAGE_TYPE, RedPlanet.id("meteor_blast"));

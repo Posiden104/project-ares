@@ -27,7 +27,9 @@ public class AirMonitorBlockEntity extends BlockEntity {
     /** The readings the redstone signal can follow. */
     public static final int SIGNAL_O2 = 0;
     public static final int SIGNAL_TOTAL = 1;
-    public static final int SIGNAL_COUNT = 2;
+    /** The CO2 share; the threshold is then whole percent of CO2. */
+    public static final int SIGNAL_CO2 = 2;
+    public static final int SIGNAL_COUNT = 3;
 
     /** The reading, in the units {@link com.redplanet.network.OxygenSyncPayload} uses. */
     private int pressure;
@@ -85,6 +87,10 @@ public class AirMonitorBlockEntity extends BlockEntity {
     }
 
     private boolean signalOn() {
+        if (signal == SIGNAL_CO2) {
+            // CO2 is kept in hundredths of a percent.
+            return above ? co2 > threshold * 100 : co2 < threshold * 100;
+        }
         int reading = signal == SIGNAL_TOTAL ? pressure : o2;
         int limit = threshold * 10;
         return above ? reading > limit : reading < limit;

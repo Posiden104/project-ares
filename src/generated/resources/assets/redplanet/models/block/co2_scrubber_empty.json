@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "redplanet:block/co2_scrubber_front_empty",
+    "side": "redplanet:block/co2_scrubber_side",
+    "top": "redplanet:block/co2_scrubber_top"
+  }
+}

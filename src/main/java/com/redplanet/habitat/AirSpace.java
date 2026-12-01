@@ -34,6 +34,11 @@ public final class AirSpace {
         return air;
     }
 
+    /** The CO2 in it, in blocks of air. */
+    public double co2() {
+        return co2;
+    }
+
     /** Total pressure as a fraction of full: 1.0 is a full room. */
     public double pressure() {
         return cells.isEmpty() ? 0.0 : air / cells.size();

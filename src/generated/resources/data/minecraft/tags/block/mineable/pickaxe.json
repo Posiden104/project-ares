@@ -2,6 +2,7 @@
   "values": [
     "redplanet:vent",
     "redplanet:air_monitor",
+    "redplanet:co2_scrubber",
     "redplanet:broken_rtg",
     "redplanet:resistor",
     "redplanet:sealed_cable",

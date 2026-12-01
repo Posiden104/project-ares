@@ -41,6 +41,10 @@ public final class RedPlanetItems {
     public static final DeferredItem<Item> HANDHELD_AIR_MONITOR = ITEMS.registerItem(
             "handheld_air_monitor", props -> new Item(props.stacksTo(1)));
 
+    /** Fits in a CO2 scrubber; wears as it takes CO2 out of the air, and breaks when spent. */
+    public static final DeferredItem<Item> CO2_FILTER = ITEMS.registerItem(
+            "co2_filter", props -> new Item(props.durability(com.redplanet.Tuning.FILTER_DURABILITY)));
+
     /** Fully repairs one suit piece. */
     public static final DeferredItem<SuitRepairKitItem> SUIT_REPAIR_KIT = ITEMS.registerItem(
             "suit_repair_kit", props -> new SuitRepairKitItem(props.stacksTo(16)));

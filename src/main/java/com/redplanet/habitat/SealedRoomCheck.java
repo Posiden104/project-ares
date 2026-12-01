@@ -63,6 +63,26 @@ public final class SealedRoomCheck {
     }
 
     /**
+     * The room whose air a player is breathing, found the same way as {@link #player}; null outdoors
+     * or in a closed space nobody has put air into. For adding the CO2 they breathe out.
+     */
+    public static @org.jetbrains.annotations.Nullable AirSpace playerRoom(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        if (player.isSleeping()) {
+            BlockPos bed = player.getSleepingPos().orElse(player.blockPosition());
+            for (Direction direction : DIRECTIONS) {
+                AirSpace room = AirSpaces.trackedAt(level, bed.relative(direction));
+                if (room != null) {
+                    return room;
+                }
+            }
+            return null;
+        }
+        AirSpace eye = AirSpaces.trackedAt(level, BlockPos.containing(player.getEyePosition()));
+        return eye != null ? eye : AirSpaces.trackedAt(level, player.blockPosition());
+    }
+
+    /**
      * The air over a body of water: the worst of the air touching any of the water connected to this
      * block. A pool is part of the room it sits in, however deep.
      */

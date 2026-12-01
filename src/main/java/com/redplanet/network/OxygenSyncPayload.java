@@ -28,6 +28,8 @@ public record OxygenSyncPayload(int oxygen, int max, int tank, int tankMax, int 
     public static final int SUIT_COMPLETE = 1;
     /** {@link #suitFlags} bit: a worn piece is broken, so the tank drains faster. */
     public static final int SUIT_BREACHED = 2;
+    /** {@link #suitFlags} bit: the suit has taken over from room air because of the CO2. */
+    public static final int SUIT_CO2 = 4;
 
     /** {@link #airFlags} bit: in a closed space rather than outdoors. */
     public static final int AIR_ENCLOSED = 1;

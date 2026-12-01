@@ -73,6 +73,7 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         lcdItem(RedPlanetItems.OXYGEN_TANK.get());
         lcdItem(RedPlanetItems.HANDHELD_AIR_MONITOR.get());
         itemModels().basicItem(RedPlanetItems.SUIT_REPAIR_KIT.get());
+        itemModels().basicItem(RedPlanetItems.CO2_FILTER.get());
         suitPiece(RedPlanetItems.SPACE_SUIT_HELMET.get());
         suitPiece(RedPlanetItems.SPACE_SUIT_CHESTPLATE.get());
         suitPiece(RedPlanetItems.SPACE_SUIT_LEGGINGS.get());
@@ -136,6 +137,18 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                         : !state.getValue(OxygenGeneratorBlock.ACTIVE) ? generatorUnpowered
                         : state.getValue(OxygenGeneratorBlock.LEAKING) ? generatorLeaking : generatorOn);
         itemFromBlockModel(RedPlanetBlocks.OXYGEN_GENERATOR.get());
+
+        // Red with an empty bay, dim green with a filter and nothing to scrub, bright green scrubbing.
+        ModelFile scrubberEmpty = models().orientable("co2_scrubber_empty", modBlock("co2_scrubber_side"),
+                modBlock("co2_scrubber_front_empty"), modBlock("co2_scrubber_top"));
+        ModelFile scrubberIdle = models().orientable("co2_scrubber", modBlock("co2_scrubber_side"),
+                modBlock("co2_scrubber_front"), modBlock("co2_scrubber_top"));
+        ModelFile scrubberOn = models().orientable("co2_scrubber_on", modBlock("co2_scrubber_side"),
+                modBlock("co2_scrubber_front_on"), modBlock("co2_scrubber_top"));
+        horizontalBlock(RedPlanetBlocks.CO2_SCRUBBER.get(),
+                state -> !state.getValue(com.redplanet.habitat.Co2ScrubberBlock.FILTER) ? scrubberEmpty
+                        : state.getValue(com.redplanet.habitat.Co2ScrubberBlock.WORKING) ? scrubberOn : scrubberIdle);
+        itemFromBlockModel(RedPlanetBlocks.CO2_SCRUBBER.get());
 
         ModelFile fabricatorOff = models().orientable(
                 "fabricator",

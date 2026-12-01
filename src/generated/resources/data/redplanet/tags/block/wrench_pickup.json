@@ -12,6 +12,7 @@
     "redplanet:lamp",
     "redplanet:resistor",
     "redplanet:vent",
-    "redplanet:air_monitor"
+    "redplanet:air_monitor",
+    "redplanet:co2_scrubber"
   ]
 }

@@ -1229,6 +1229,75 @@ def connected_tiles(name: str, draw):
     }
 
 
+# --- CO2 scrubber ---
+SCRUB_GREEN = (88, 200, 110, 255)
+SCRUB_GREEN_DIM = (44, 92, 56, 255)
+SCRUB_GREEN_HOT = (180, 255, 190, 255)
+FILTER_PLEAT = (214, 206, 178, 255)
+FILTER_PLEAT_SHADE = (160, 152, 128, 255)
+
+
+def co2_scrubber_side(rng: random.Random) -> Image.Image:
+    """Casing with a green stripe, so it reads apart from the blue generator and amber fabricator."""
+    img = supply_locker_top(rng)
+    for x in range(1, SIZE - 1):
+        img.putpixel((x, 11), SCRUB_GREEN_DIM)
+        img.putpixel((x, 12), HULL_DARK)
+    return img
+
+
+def co2_scrubber_top(rng: random.Random) -> Image.Image:
+    """A round fan grille: where the room's air is drawn through."""
+    img = supply_locker_top(rng)
+    for y in range(SIZE):
+        for x in range(SIZE):
+            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if d <= 6.2:
+                img.putpixel((x, y), VENT_OFF if (x + y) % 3 else HULL_DARK)
+            elif d <= 7.0:
+                img.putpixel((x, y), HULL_DARK)
+    for x in range(6, 10):
+        for y in range(6, 10):
+            img.putpixel((x, y), HULL)
+    return img
+
+
+def _scrubber_front(rng: random.Random, filtered: bool, light) -> Image.Image:
+    img = supply_locker_top(rng)
+    # The filter bay: a pleated cartridge when one is fitted, an empty dark slot when not.
+    for y in range(2, 11):
+        for x in range(3, 13):
+            edge = x in (3, 12) or y in (2, 10)
+            if edge:
+                img.putpixel((x, y), HULL_DARK)
+            elif filtered:
+                img.putpixel((x, y), FILTER_PLEAT if x % 2 == 0 else FILTER_PLEAT_SHADE)
+            else:
+                img.putpixel((x, y), VOID)
+    # The status light, under the bay.
+    for x in range(6, 10):
+        img.putpixel((x, 13), light)
+    return img
+
+
+def co2_scrubber_front(rng: random.Random) -> Image.Image:
+    """A filter in, nothing to scrub: a dim green light."""
+    return _scrubber_front(rng, True, SCRUB_GREEN_DIM)
+
+
+def co2_scrubber_front_on(rng: random.Random) -> Image.Image:
+    """Scrubbing: a bright green light."""
+    img = _scrubber_front(rng, True, SCRUB_GREEN)
+    img.putpixel((7, 13), SCRUB_GREEN_HOT)
+    img.putpixel((8, 13), SCRUB_GREEN_HOT)
+    return img
+
+
+def co2_scrubber_front_empty(rng: random.Random) -> Image.Image:
+    """No filter: an empty bay and a red light."""
+    return _scrubber_front(rng, False, (200, 44, 36, 255))
+
+
 # name -> (draw function, seed key). The seed key defaults to the name; a connected-texture family
 # shares one so its tiles line up.
 TEXTURES = {
@@ -1293,6 +1362,11 @@ TEXTURES = {
     "vent_light": (vent_light, "vent"),
     "air_monitor_front": (air_monitor_front, "air_monitor"),
     "air_monitor_side": (air_monitor_side, "air_monitor"),
+    "co2_scrubber_side": (co2_scrubber_side, "co2_scrubber"),
+    "co2_scrubber_top": (co2_scrubber_top, "co2_scrubber"),
+    "co2_scrubber_front": (co2_scrubber_front, "co2_scrubber"),
+    "co2_scrubber_front_on": (co2_scrubber_front_on, "co2_scrubber"),
+    "co2_scrubber_front_empty": (co2_scrubber_front_empty, "co2_scrubber"),
     "broken_rtg_side": (broken_rtg_side, "broken_rtg"),
     "broken_rtg_top": (broken_rtg_top, "broken_rtg"),
     "resistor_side": (_resistor_side(False), "resistor"),
@@ -1537,6 +1611,40 @@ def handheld_air_monitor(rng: random.Random) -> Image.Image:
     return from_mask(HANDHELD_MONITOR_MASK)
 
 
+CO2_FILTER_MASK = [
+    "................",
+    "................",
+    ".....bbbbbb.....",
+    "....BkkkkkkB....",
+    "....BtututuB....",
+    "....BtututuB....",
+    "....BtututuB....",
+    "....BtututuB....",
+    "....BtututuB....",
+    "....BtututuB....",
+    "....BtututuB....",
+    "....BtututuB....",
+    "....BkkkkkkB....",
+    ".....bbbbbb.....",
+    "................",
+    "................",
+]
+
+
+def co2_filter(rng: random.Random) -> Image.Image:
+    """A pleated filter cartridge with dark end caps."""
+    img = from_mask(CO2_FILTER_MASK)
+    pleat, shade = (214, 206, 178, 255), (160, 152, 128, 255)
+    for y in range(SIZE):
+        for x in range(SIZE):
+            px = img.getpixel((x, y))
+            if px == TANK:
+                img.putpixel((x, y), pleat)
+            elif px == TANK_SHADE:
+                img.putpixel((x, y), shade)
+    return img
+
+
 def suit_repair_kit(rng: random.Random) -> Image.Image:
     return from_mask(REPAIR_KIT_MASK)
 
@@ -1630,6 +1738,7 @@ ITEM_TEXTURES = {
     "space_suit_boots_broken": broken(space_suit_boots),
     "oxygen_tank": oxygen_tank,
     "handheld_air_monitor": handheld_air_monitor,
+    "co2_filter": co2_filter,
     "suit_repair_kit": suit_repair_kit,
     "wrench": wrench,
 }

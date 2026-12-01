@@ -39,6 +39,8 @@ public final class RedPlanetCreativeTab {
             RedPlanetBlocks.VENT,
             RedPlanetBlocks.AIR_MONITOR,
             RedPlanetItems.HANDHELD_AIR_MONITOR,
+            RedPlanetBlocks.CO2_SCRUBBER,
+            RedPlanetItems.CO2_FILTER,
             RedPlanetBlocks.OXYGEN_GENERATOR,
             RedPlanetBlocks.FABRICATOR,
             RedPlanetBlocks.RECYCLER,

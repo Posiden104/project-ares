@@ -239,13 +239,13 @@ There are two air monitor items. There is no separate pressure sensor. Neither m
 - Shows **O₂ pressure**, **CO₂ level** and a color-coded status (safe, warning, danger) based on the
   worse of the two.
 - Shows **total pressure** as a smaller third reading, so it is clear why the generator is off.
-- Sends a redstone signal. Right-click to choose the reading (pressure in stage 1, CO₂ from stage 2),
+- Sends a redstone signal. Right-click to choose the reading (O₂ pressure, total pressure or CO₂),
   a threshold, and whether the signal is on above or below it.
 - Warns when a space is getting close to the room size limit.
 
 Put one on each side of an airlock door to see both sides.
 
-**Status colors.** The worse reading wins. CO₂ readings arrive in stage 2.
+**Status colors.** The worse reading wins.
 
 | Status | O₂ pressure | CO₂ |
 |---|---|---|
@@ -293,7 +293,8 @@ The plan needs the ship to have:
   explains it.
 - a **CO₂ scrubber** with a filter, and a few spare filters in the locker (stage 2).
 
-The wall monitor and scrubber blocks do not exist yet, so leave room for them.
+Both blocks exist now. Today's wreck has the scrubber in the utility room's starboard wall, and two
+spare filters in each locker.
 
 **Airlock:** the ship has a small two-door airlock. Today's wreck has a single outside door, which
 after the rework would vent everything connected to it.
@@ -384,7 +385,13 @@ red light and updates to existing features. Venting and vent closing start simpl
 - The HUD shows a vertical tank bar on the left, hides full lungs and shows no room readings.
 - Performance holds with a large base near the size limit.
 
-### Stage 2: CO₂
+### Stage 2: CO₂ — built
+
+Choices made while building: scrubbing takes a share of the room's CO₂ each second (1/90, capped at
+eight players' worth), so a room settles near 0.3% with one player rather than at zero; the scrubber
+has no screen (fit or swap a filter by using it with one, sneak-use to take it out, a comparator reads
+filter left); a filter holds 20 blocks of CO₂, about five days for one player. Recipes: scrubber 3
+iron, 1 titanium, 1 cable; filter 2 regolith, 1 iron. See [MODLOG](../MODLOG.md) for what was tested.
 
 Breathing, scrubbers, filters, CO₂ effects, suit takeover and beep, CO₂ monitor readings and
 redstone output, and the starting ship's scrubber and spares.

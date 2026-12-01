@@ -59,6 +59,11 @@ public final class ClientOxygenState {
         return (suitFlags & OxygenSyncPayload.SUIT_BREACHED) != 0;
     }
 
+    /** The suit has taken over from room air because of the CO2. */
+    public static boolean suitOnCo2() {
+        return (suitFlags & OxygenSyncPayload.SUIT_CO2) != 0;
+    }
+
     /** Whether there is a current reading worth drawing. */
     public static boolean hasState() {
         Minecraft minecraft = Minecraft.getInstance();

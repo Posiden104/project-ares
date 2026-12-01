@@ -39,6 +39,12 @@ public final class RedPlanetCapabilities {
                 RedPlanetBlockEntities.OXYGEN_GENERATOR.get(),
                 (generator, side) -> generator.automation());
 
+        // Its filter slot: a hopper can fit a new filter once the old one has broken.
+        event.registerBlockEntity(
+                Capabilities.ItemHandler.BLOCK,
+                RedPlanetBlockEntities.CO2_SCRUBBER.get(),
+                (scrubber, side) -> scrubber.automation());
+
         event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK,
                 RedPlanetBlockEntities.RESISTOR.get(),

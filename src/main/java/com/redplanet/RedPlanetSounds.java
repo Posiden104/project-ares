@@ -30,6 +30,9 @@ public final class RedPlanetSounds {
     /** The suit's tank is nearly empty. */
     public static final DeferredHolder<SoundEvent, SoundEvent> SUIT_O2_CRITICAL = register("suit.o2_critical");
 
+    /** The suit has switched to its own air because the room's CO2 is too high. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> SUIT_CO2 = register("suit.co2");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(RedPlanet.id(name)));
     }

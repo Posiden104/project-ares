@@ -11,6 +11,8 @@ import com.redplanet.Tuning;
 import net.minecraft.sounds.SoundSource;
 import com.redplanet.environment.PlanetGravity;
 import com.redplanet.habitat.AirReading;
+import com.redplanet.habitat.AirSpace;
+import com.redplanet.habitat.AirSpaces;
 import com.redplanet.network.OxygenSyncPayload;
 import com.redplanet.habitat.SealedRoomCheck;
 import com.redplanet.network.RedPlanetPayloads;
@@ -62,6 +64,7 @@ public final class OxygenSystem {
             // The suit tank is left alone; only an oxygen generator's tank slots fill it.
             oxygen.refill(Tuning.OXYGEN_REFILL_PER_TICK);
             oxygen.resetSuffocation();
+            oxygen.setCo2Takeover(false);
             flushTank(oxygen, chest, true);
             if (airless) {
                 // Still told the air, for the handheld monitor; the HUD hides itself in creative.
@@ -72,12 +75,29 @@ public final class OxygenSystem {
 
         AirReading air = SealedRoomCheck.player(player);
         boolean sheltered = air.enclosed();
-        boolean breathable = air.breathable();
+        // Breathing the room's air at all: anything from 40% O2 pressure up.
+        boolean roomAir = air.breathable() || air.thin();
+        double co2 = air.co2Fraction();
+
+        // At 4% CO2 a complete suit with air in its tank takes over, beeping once, and hands back to
+        // room air below 3%.
+        int tank = tankLevel(oxygen, chest);
+        boolean suitReady = complete && tank > 0;
+        if (suitReady && roomAir && co2 >= Tuning.CO2_NAUSEA) {
+            oxygen.setCo2Takeover(true);
+        } else if (!suitReady || !roomAir || co2 < Tuning.CO2_SUIT_RELEASE) {
+            oxygen.setCo2Takeover(false);
+        }
+        boolean takeover = oxygen.co2Takeover();
+        boolean breathable = air.breathable() && !takeover;
 
         // How much air breathing costs this tick, before the suit has its say. Thin air (40-70% O2
-        // pressure) costs half; anything less is as good as outside.
+        // pressure) costs half; anything less is as good as outside. On suit air for the CO2, the
+        // suit pays it all.
         int cost;
-        if (breathable) {
+        if (takeover) {
+            cost = Tuning.OXYGEN_DRAIN_PER_TICK;
+        } else if (breathable) {
             cost = 0;
         } else if (air.thin()) {
             cost = oxygen.tickThin() ? Tuning.OXYGEN_DRAIN_PER_TICK : 0;
@@ -89,7 +109,6 @@ public final class OxygenSystem {
             wearSuit(player);
         }
 
-        int tank = tankLevel(oxygen, chest);
         if (breathable) {
             // Breathing the room's air. The worn tank is left alone: it is not plugged into anything,
             // and only an oxygen generator's tank slots refill it.
@@ -119,15 +138,49 @@ public final class OxygenSystem {
             suffocate(player, oxygen);
         }
 
+        // Breathing room air turns some of it into CO2: all of it at full rate, half in thin air,
+        // where the rest comes from the suit or the player's own lungs. On suit air, none.
+        if (roomAir && !takeover) {
+            AirSpace room = SealedRoomCheck.playerRoom(player);
+            if (room != null) {
+                AirSpaces.breathe(player.serverLevel(), room, breathable ? Tuning.CO2_PER_TICK : Tuning.CO2_PER_TICK / 2.0);
+            }
+            breatheCo2(player, oxygen, co2);
+        } else {
+            oxygen.resetCo2Harm();
+        }
+
         flushTank(oxygen, chest, false);
         sync(player, oxygen, chest, complete, breached, air);
+    }
+
+    /**
+     * What breathing CO2-laden air does: nausea from 4%, and from 8% slowness and a slow hurt too.
+     * The effects are short and refreshed, so they lift soon after the air is clean.
+     */
+    private static void breatheCo2(ServerPlayer player, PlayerOxygen oxygen, double co2) {
+        if (co2 < Tuning.CO2_NAUSEA) {
+            oxygen.resetCo2Harm();
+            return;
+        }
+        player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100, 0, true, false));
+        if (co2 < Tuning.CO2_HARMFUL) {
+            oxygen.resetCo2Harm();
+            return;
+        }
+        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 0, true, false));
+        if (oxygen.tickCo2Harm()) {
+            player.hurt(RedPlanetDamageTypes.source(player.level(), RedPlanetDamageTypes.CO2_POISONING),
+                    Tuning.CO2_DAMAGE);
+        }
     }
 
     /** Tells the client its state, when something worth telling it has changed. */
     private static void sync(ServerPlayer player, PlayerOxygen oxygen, ItemStack chest, boolean complete,
             boolean breached, AirReading air) {
         int shownTank = tankLevel(oxygen, chest);
-        int suitFlags = (complete ? OxygenSyncPayload.SUIT_COMPLETE : 0) | (breached ? OxygenSyncPayload.SUIT_BREACHED : 0);
+        int suitFlags = (complete ? OxygenSyncPayload.SUIT_COMPLETE : 0) | (breached ? OxygenSyncPayload.SUIT_BREACHED : 0)
+                | (oxygen.co2Takeover() ? OxygenSyncPayload.SUIT_CO2 : 0);
         OxygenSyncPayload payload = OxygenSyncPayload.of(oxygen.getOxygen(), Tuning.PLAYER_MAX_OXYGEN, shownTank,
                 Tuning.SUIT_TANK_CAPACITY, suitFlags, air);
         // Pressure and CO2 to the nearest tenth of a percent, packed with the flags; the low bit is

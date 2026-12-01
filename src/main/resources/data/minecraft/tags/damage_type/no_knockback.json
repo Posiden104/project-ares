@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "redplanet:oxygen_deprivation"
+    "redplanet:oxygen_deprivation",
+    "redplanet:co2_poisoning"
   ]
 }

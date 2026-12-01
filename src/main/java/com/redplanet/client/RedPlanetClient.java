@@ -106,6 +106,10 @@ public final class RedPlanetClient {
             event.getToolTip().add(Component.translatable("tooltip.redplanet.air_monitor").withStyle(ChatFormatting.GRAY));
         } else if (event.getItemStack().is(RedPlanetItems.HANDHELD_AIR_MONITOR.get())) {
             event.getToolTip().add(Component.translatable("tooltip.redplanet.handheld_air_monitor").withStyle(ChatFormatting.GRAY));
+        } else if (event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.CO2_SCRUBBER.asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.redplanet.co2_scrubber").withStyle(ChatFormatting.GRAY));
+        } else if (event.getItemStack().is(RedPlanetItems.CO2_FILTER.get())) {
+            event.getToolTip().add(Component.translatable("tooltip.redplanet.co2_filter").withStyle(ChatFormatting.GRAY));
         }
         Integer stored = event.getItemStack().get(RedPlanetDataComponents.STORED_ENERGY.get());
         if (stored != null && !(event.getItemStack().getItem() instanceof BatteryItem)) {

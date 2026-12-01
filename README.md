@@ -42,7 +42,8 @@ The ship's oxygen generator is built into the wall of the utility room at the st
 knocked dead in the crash: put it right with the wrench, the generator starts filling the room, and
 through the air vent over the utility room's door the whole cabin fills too, in under a minute. An
 air monitor on the bulkhead beside that door shows the cabin's air. A lever beside the generator switches
-it off when you need the RTG's power for something else. In multiplayer the crew shares one wreck,
+it off when you need the RTG's power for something else. Across the utility room is a CO₂ scrubber with
+a filter fitted, and the locker holds two spare filters. In multiplayer the crew shares one wreck,
 and each player finds their own locker waiting.
 
 Your suit's O₂ tank does not refill by itself, even indoors: put it in one of the oxygen generator's
@@ -61,8 +62,7 @@ shares the air between them. Walk into an empty airlock and the air in the airlo
 behind it evens out; open the outer door with the inner one open and you vent the lot. The test for
 open sky reads terrain height rather than sky light, so a glass roof seals, as the bio dome needs.
 
-What you breathe goes by **O₂ pressure** (the room's pressure, less any CO₂ in it, which arrives in a
-later update):
+What you breathe goes by **O₂ pressure** (the room's pressure, less the CO₂ in it):
 
 | O₂ pressure | Breathing | Suit tank |
 |---|---|---|
@@ -76,12 +76,26 @@ you a **salvaged RTG**, which makes enough power for one generator forever — o
 retreat to. Growing beyond that is what solar power is for. A space larger than 32,000 blocks counts
 as outside.
 
+Breathing room air turns some of it into **CO₂**: alone in a 100-block room, about 4% in one
+Minecraft day (half that in thin air, none on suit air). From 4% CO₂ you feel sick, and from 8% you
+are also slowed and slowly hurt. A complete suit with air in its tank takes over at 4% with a single
+beep, and hands back to room air once the CO₂ is below 3%. The air monitors turn to their warning
+colour at 2%.
+
+A **CO₂ scrubber** cleans every room touching one of its faces. It needs no power; it takes a share of
+the CO₂ each second, and with it that much air, so pressure slowly falls and the generator makes it
+up. Its **filter** wears by how much CO₂ it removes and breaks when spent; use the scrubber with a new
+filter to swap it, sneak-use empty-handed to take it out, or let a hopper feed in a replacement once
+the old one breaks. Its light is bright green while scrubbing, dim with nothing to scrub, and red with
+no filter, and a comparator reads how much filter is left. Without one, the other cures are diluting
+the air or venting the room and refilling it.
+
 An **air vent** joins two rooms while it is open. If a breach would take a sudden drop of pressure
 from one side — more than 12% of full, or half of what is left — every open vent around the leaking
 part slams shut first, and shows a small red light, so the rest of the base keeps its air. It never
 opens by itself. The **air monitor** is a thin panel for a wall: its screen shows O₂ pressure, CO₂
 and total pressure, coloured safe, warning or danger, and it gives a redstone signal on a reading you
-choose (use it to set that). The **handheld air monitor** shows the same for the air around you while
+choose (use it to set that): O₂ pressure, total pressure or CO₂. The **handheld air monitor** shows the same for the air around you while
 you hold it. The HUD shows no room readings: on the left are your suit tank (the wide bar) and your
 own air (the thin bar, only when it is not full).
 
@@ -179,6 +193,7 @@ Operator commands (permission level 2). Travel is a development tool — M5 repl
 /redplanet sealed            # report the air where you stand: size, air, pressure
 /redplanet rooms             # list the rooms holding air within 64 blocks
 /redplanet pressure <percent>  # set the pressure of the room here (testing)
+/redplanet co2 <percent>       # set the CO₂ share of the room here (testing)
 /redplanet crashsite build   # build the wreck here (for a world that predates it)
 /redplanet crashsite locker  # hand out another crew locker
 /redplanet storm status|start|full|end|clear

@@ -31,5 +31,11 @@
     "sounds": [
       "redplanet:suit_o2_critical"
     ]
+  },
+  "suit.co2": {
+    "subtitle": "subtitles.redplanet.suit.co2",
+    "sounds": [
+      "redplanet:suit_co2"
+    ]
   }
 }

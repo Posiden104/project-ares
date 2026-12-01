@@ -131,6 +131,15 @@ public final class MachineTooltips {
                 : Component.translatable("tooltip.redplanet.lamp.unlit").withStyle(ChatFormatting.GRAY));
     }
 
+    public static List<Component> co2Scrubber(BlockState state) {
+        if (!state.getValue(com.redplanet.habitat.Co2ScrubberBlock.FILTER)) {
+            return List.of(Component.translatable("tooltip.redplanet.co2_scrubber.no_filter").withStyle(ChatFormatting.RED));
+        }
+        return List.of(state.getValue(com.redplanet.habitat.Co2ScrubberBlock.WORKING)
+                ? Component.translatable("tooltip.redplanet.co2_scrubber.working").withStyle(ChatFormatting.GREEN)
+                : Component.translatable("tooltip.redplanet.co2_scrubber.idle").withStyle(ChatFormatting.GRAY));
+    }
+
     public static List<Component> rtg() {
         return List.of(Component.translatable("tooltip.redplanet.rtg.output", Tuning.RTG_OUTPUT_PER_TICK)
                 .withStyle(ChatFormatting.GOLD));

@@ -73,8 +73,11 @@ public class AirMonitorScreen extends Screen {
 
     private Component signalLabel() {
         return Component.translatable("gui.redplanet.air_monitor.signal",
-                Component.translatable(signal == AirMonitorBlockEntity.SIGNAL_TOTAL
-                        ? "gui.redplanet.air_monitor.reading.total" : "gui.redplanet.air_monitor.reading.o2"));
+                Component.translatable(switch (signal) {
+                    case AirMonitorBlockEntity.SIGNAL_TOTAL -> "gui.redplanet.air_monitor.reading.total";
+                    case AirMonitorBlockEntity.SIGNAL_CO2 -> "gui.redplanet.air_monitor.reading.co2";
+                    default -> "gui.redplanet.air_monitor.reading.o2";
+                }));
     }
 
     private Component aboveLabel() {

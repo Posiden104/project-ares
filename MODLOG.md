@@ -1688,3 +1688,77 @@ container screens); the tank's percentage up close in hand; the "SIZE LIMIT" war
 pistons, explosions and other mods' blocks changing rooms (they go through the same `setBlock` path);
 a room partly in unloaded chunks; a real door opened by a player (only trapdoors and vents were
 switched by command); multiplayer with two players.
+
+### 2026-12-01 — Oxygen rework, stage 2: CO₂, scrubbers and filters
+
+Owner: "commit stage 1 and work on stage 2" of `docs/oxygen-rework.md`. Stage 1 committed first
+(`0d87d92`). Built to the plan; my own choices are listed under **My choices** below.
+
+**Breathing makes CO₂** (`OxygenSystem`). Breathing room air turns `CO2_PER_TICK` (4 blocks of air a
+day, 1/6000 a tick) of the room's air into CO₂, so total pressure does not change. Thin air (40–70%) adds
+half that, and suit air adds none. The room is found by `SealedRoomCheck.playerRoom` (eye cell, then
+feet, then around the bed) and changed by `AirSpaces.breathe`. CO₂ already moved with the air when rooms
+merged, split and vented (stage 1 carried it), so none of that changed.
+
+**Effects** (breathing room air, not on suit air): from 4% nausea; from 8% also slowness and 1 damage
+every 4 s (new damage type `redplanet:co2_poisoning`, bypasses armour, no knockback, death message
+"breathed too much CO₂"). The effects are short and refreshed, so they lift soon after.
+
+**Suit takeover**: at 4% and up, a complete suit with air in its tank takes over (`PlayerOxygen.co2Takeover`):
+the tank pays the full breathing cost and the room gets no CO₂. It hands back below 3%, or when the tank
+runs dry, the suit is incomplete, or the room drops below 40%. A new suit flag in the oxygen packet
+tells the client, and `SuitAlarms` plays `suit.co2` (a short double chirp, drawn by `gen_sounds.py`)
+once when it turns on. It respects the suit alarms setting and is heard only by the wearer.
+
+**CO₂ scrubber** (`habitat/Co2ScrubberBlock`, `Co2ScrubberBlockEntity`): a machine block, no power.
+Once a second it takes 1/90 of the CO₂ of each room touching one of its faces, capped at eight
+players' worth (`SCRUBBER_SHARE_PER_TICK`, `SCRUBBER_MAX_PER_TICK`). The CO₂ leaves with the air it was
+part of (`AirSpaces.scrub`), so pressure falls and the generator makes it up. With one player in a
+100-block room, CO₂ settles near 0.3%. One filter slot: use it holding a filter to fit or swap one;
+sneak-use empty-handed to take it out; use it empty-handed for "Filter N% left · room CO₂ x%" on the
+action bar. A hopper can insert a filter only when the slot is empty and can take nothing out. A
+comparator reads filter left (0–15). Face: red light with an empty bay, dim green with a filter and
+nothing to scrub, bright green while scrubbing. Jade and WTHIT say the same. Breaking it drops the
+filter. It fabricates from 3 iron, 1 titanium and 1 cable.
+
+**CO₂ filter** (`co2_filter`): 1000 durability; one point is 0.02 blocks of CO₂, so a filter holds 20
+(about five days for one player). It wears by how much it removes and breaks with the item-break sound
+when spent. It fabricates from 2 regolith and 1 iron.
+
+**Elsewhere**: the wall monitor's signal can follow CO₂ (threshold in whole percent of CO₂). The wreck's
+utility room has a scrubber with a filter in the starboard wall, facing the generator, and each locker
+gets 2 spare filters. New `/redplanet co2 <percent>` (testing); `/redplanet rooms` shows CO₂. New
+Survival Manual pages "CO₂" (after page 9) and the README.
+
+**My choices** (not in the plan; say if any are wrong):
+- **Scrubbing is proportional, not a fixed rate**: it takes a share of the CO₂, so a room settles at a
+  small visible CO₂ level instead of exactly zero, and a dirty room cleans quickly (5% → under 1% in a
+  few minutes in a small room).
+- **No scrubber screen.** It has one slot, so it is used directly; the action bar, the face light,
+  Jade and a comparator show its state.
+- **Filter life about five days for one player**, and the recipes above. Both are open balance
+  questions in the plan.
+- **Breathing CO₂ with an incomplete or empty suit** gives the effects; the thin-air band with a
+  complete suit still adds half CO₂ (the suit only takes over fully at 4%).
+
+**Verified** (throwaway `co2test` world, deleted after; `runServer` + `runClientAutoJoin`, RCON and
+DevControl screenshots):
+- Breathing: 601 ticks in a 30-block room added 0.1002 blocks of CO₂; total air unchanged.
+- Scrubber: 5.00% → 4.90% in its first seconds, pressure 100.0% → 99.9%; the filter's damage matched the
+  CO₂ removed. A hopper with two filters fitted only one. A filter set nearly spent broke, and the
+  hopper fitted the spare.
+- A room split by a closing trapdoor gave both halves the same CO₂ share (4.20%).
+- Suit takeover by its tank: no drain at 0%; draining at 5%; still on at 3.5%; off at 2.9%.
+- Without a suit: nausea at 5%; nausea and slowness at 9% with damage (health fell with natural
+  healing stopped); both gone at 1%.
+- Wall monitor on CO₂, above 4%: on at 5%, off at 3%.
+- Screenshots: empty scrubber (red light, Jade "No filter"); working scrubber (bright green, Jade
+  "Scrubbing" and its filter); wall monitor red at 4.9% CO₂.
+- The wreck: scrubber in place, facing north, filter fitted.
+- Fixed during testing: breaking a scrubber with a filter put the scrubber straight back (taking the
+  filter out refreshed its face from the cached state). It now reads the world's state.
+
+**Not verified:** the beep heard in game (the flag and alarm code are in place; the dev client has no
+ear); the death message; the action-bar status and fitting a filter by hand (needs a real player's
+click); the comparator output; a full day's buildup in real time (the rate was measured over 30 s and
+scaled); two players at once.

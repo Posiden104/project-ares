@@ -81,10 +81,11 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.LAMP.get(),
                         RedPlanetBlocks.RESISTOR.get(),
                         RedPlanetBlocks.VENT.get(),
-                        RedPlanetBlocks.AIR_MONITOR.get());
+                        RedPlanetBlocks.AIR_MONITOR.get(),
+                        RedPlanetBlocks.CO2_SCRUBBER.get());
 
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
-                .add(RedPlanetBlocks.VENT.get(), RedPlanetBlocks.AIR_MONITOR.get(), RedPlanetBlocks.BROKEN_RTG.get(), RedPlanetBlocks.RESISTOR.get(),
+                .add(RedPlanetBlocks.VENT.get(), RedPlanetBlocks.AIR_MONITOR.get(), RedPlanetBlocks.CO2_SCRUBBER.get(), RedPlanetBlocks.BROKEN_RTG.get(), RedPlanetBlocks.RESISTOR.get(),
                         RedPlanetBlocks.SEALED_CABLE.get());
 
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(pickaxeBlocks());

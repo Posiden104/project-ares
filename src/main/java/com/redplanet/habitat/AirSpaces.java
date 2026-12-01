@@ -521,6 +521,42 @@ public final class AirSpaces {
         return added;
     }
 
+    /**
+     * Someone breathed: turns {@code amount} of the room's usable air into CO2. Total pressure stays
+     * the same.
+     */
+    public static void breathe(ServerLevel level, AirSpace room, double amount) {
+        if (room.dead || amount <= 0.0) {
+            return;
+        }
+        double turned = Math.min(amount, room.air - room.co2);
+        if (turned > 0.0) {
+            room.co2 += turned;
+            AirData.get(level).setDirty();
+        }
+    }
+
+    /**
+     * A scrubber removes up to {@code amount} of the room's CO2, and with it that much air: pressure
+     * drops. Returns how much it removed.
+     */
+    public static double scrub(ServerLevel level, AirSpace room, double amount) {
+        if (room.dead || amount <= 0.0 || room.co2 <= 0.0) {
+            return 0.0;
+        }
+        double removed = Math.min(amount, room.co2);
+        room.co2 -= removed;
+        room.air = Math.max(room.co2, room.air - removed);
+        AirData.get(level).setDirty();
+        return removed;
+    }
+
+    /** Sets a room's CO2 share outright, keeping its total air. For commands and tests. */
+    public static void setCo2(ServerLevel level, AirSpace room, double share) {
+        room.co2 = room.air * Math.max(0.0, Math.min(1.0, share));
+        AirData.get(level).setDirty();
+    }
+
     /** Sets a room's pressure outright, keeping its CO2 share. For commands and tests. */
     public static void setPressure(ServerLevel level, AirSpace room, double pressure) {
         double share = room.co2Fraction();
