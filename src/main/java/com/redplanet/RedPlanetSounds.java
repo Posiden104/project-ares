@@ -33,6 +33,12 @@ public final class RedPlanetSounds {
     /** The suit has switched to its own air because the room's CO2 is too high. */
     public static final DeferredHolder<SoundEvent, SoundEvent> SUIT_CO2 = register("suit.co2");
 
+    /** A breach: the bang and roar of a room's air escaping. Heard by everyone nearby. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> DECOMPRESSION = register("environment.decompression");
+
+    /** Air rushing out of a leaking room, looped for whoever is inside it. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> AIR_RUSH = register("environment.air_rush");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(RedPlanet.id(name)));
     }

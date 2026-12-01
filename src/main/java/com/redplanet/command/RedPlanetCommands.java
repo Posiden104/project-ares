@@ -297,6 +297,9 @@ public final class RedPlanetCommands {
             text.append(String.format(java.util.Locale.ROOT, "%n %s: %d blocks, %.2f air, %.1f%%, CO2 %.4f (%.2f%%)",
                     BlockPos.of(room.anyCell()).toShortString(), room.volume(), room.air(), room.pressure() * 100.0,
                     room.co2(), room.co2Fraction() * 100.0));
+            if (room.leaking()) {
+                text.append(" LEAKING (").append(room.holes().size()).append(" hole cells)");
+            }
         }
         ctx.getSource().sendSuccess(() -> Component.literal(text.toString()), false);
         return near.size();

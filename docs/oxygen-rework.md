@@ -37,8 +37,8 @@ scrubbers remove CO₂, and opening to the outside loses it.
 | A room opens to the sky | Its air escapes |
 | A generator runs | It adds air |
 
-In stage 1, connected rooms even out instantly when a door opens. Revisit this with decompression in
-stage 3.
+Connected rooms even out instantly when a door opens. Only air lost to the outside takes time (stage
+3).
 
 CO₂ goes wherever the air goes. It mixes when spaces connect, splits when they are divided, escapes
 in a breach, and stays in air that is pumped into a storage tank.
@@ -406,7 +406,16 @@ redstone output, and the starting ship's scrubber and spares.
 - Filters wear only while removing CO₂. A broken filter stops scrubbing, and a hopper replaces it.
 - Scrubbing lowers pressure until the generator restarts.
 
-### Stage 3: Decompression
+### Stage 3: Decompression — built
+
+Choices made while building: a room with a hole loses a share of its air each tick, 0.4 × the hole's
+size (faces open to the outside) ÷ √volume, so a 75-block room is nearly empty in about 4 seconds and a
+3600-block one in about 30; patching the hole in time keeps the rest. Rooms joined to each other still
+even out at once; only air lost to the outside takes time. The pull is worked out on each player's
+own client from where the nearest hole is and how hard the air rushes (√pressure); it falls off with
+the square root of distance, so you can walk against it from across a room but not beside the hole.
+A generator does not feed a leaking room. Standing water boils off below 70% O₂ pressure, the same
+line new water already used. See [MODLOG](../MODLOG.md) for what was tested.
 
 Gradual air loss, immediate vent response, the pull, wind, sound, fog and standing water boiling off.
 

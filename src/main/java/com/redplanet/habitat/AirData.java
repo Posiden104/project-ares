@@ -124,6 +124,9 @@ public final class AirData extends SavedData {
             entry.put("cells", new LongArrayTag(space.cells.toLongArray()));
             entry.putDouble("air", space.air);
             entry.putDouble("co2", space.co2);
+            if (space.leaking) {
+                entry.putBoolean("leaking", true);
+            }
             list.add(entry);
         }
         tag.put("spaces", list);
@@ -139,6 +142,7 @@ public final class AirData extends SavedData {
                 continue;
             }
             AirSpace space = new AirSpace(cells, entry.getDouble("air"), entry.getDouble("co2"));
+            space.leaking = entry.getBoolean("leaking");
             data.spaces.add(space);
             for (long cell : cells) {
                 data.index.put(cell, space);

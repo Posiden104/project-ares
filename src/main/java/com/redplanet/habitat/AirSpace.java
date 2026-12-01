@@ -1,5 +1,6 @@
 package com.redplanet.habitat;
 
+import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 
 /**
@@ -19,6 +20,20 @@ public final class AirSpace {
     boolean dead;
     /** Game time of its last safety-net re-check. Not saved: a restart simply re-checks it soon. */
     long checkedAt;
+
+    /**
+     * Open to the outside through a hole, and losing its air a little each tick until it is empty or
+     * the hole is patched. Saved; the holes themselves are found again after a restart.
+     */
+    boolean leaking;
+    /** How many faces of its cells open onto the outside: the size of the hole. */
+    int holeFaces;
+    /** The outside cells just beyond its holes, which the rush of air heads for. A sample, not all. */
+    final LongArrayList holes = new LongArrayList();
+    /** Game time its holes are next looked for again. */
+    long recheckAt;
+    /** Low on air with standing water still to boil off around it. Not saved. */
+    boolean boilDue;
 
     AirSpace(LongOpenHashSet cells, double air, double co2) {
         this.cells = cells;
@@ -63,7 +78,17 @@ public final class AirSpace {
         return dead;
     }
 
+    /** Losing its air through a hole to the outside. */
+    public boolean leaking() {
+        return leaking;
+    }
+
+    /** The outside cells just beyond its holes; empty unless it is leaking. */
+    public LongArrayList holes() {
+        return holes;
+    }
+
     public AirReading reading() {
-        return new AirReading(true, volume(), pressure(), o2Pressure(), co2Fraction());
+        return new AirReading(true, volume(), pressure(), o2Pressure(), co2Fraction(), leaking);
     }
 }

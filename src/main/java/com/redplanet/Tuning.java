@@ -373,6 +373,35 @@ public final class Tuning {
     /** Durability points on a filter; each is {@link #FILTER_CAPACITY} / this much CO2. */
     public static final int FILTER_DURABILITY = 1000;
 
+    // --- Decompression ---
+
+    /**
+     * How fast a room loses air through a hole: each tick it loses this times the hole's size (faces
+     * open to the outside) over the square root of its volume, as a share of its air. A 50-block room
+     * with a one-block hole is nearly empty in about 4 seconds; a 2000-block room takes about 22.
+     */
+    public static final double LEAK_RATE = 0.4;
+
+    /** The most of its air a leaking room can lose in one tick, however big the hole. */
+    public static final double LEAK_MAX_SHARE = 0.25;
+
+    /** A leaking room this empty is gone: its cells are outside now. */
+    public static final double LEAK_EMPTY_PRESSURE = 0.005;
+
+    /** Ticks between looks at whether a leaking room's hole has been patched or has grown. */
+    public static final int LEAK_RECHECK_INTERVAL = 10;
+
+    /**
+     * How hard the rush of air pulls a player toward the hole at full pressure, in blocks per tick
+     * added to their speed each tick, one block from the hole. It falls off with the square root of
+     * distance: five blocks away on the ground it drags a standing player about a block and a half a
+     * second, which they can walk against; beside the hole it carries them through.
+     */
+    public static final double DECOMPRESSION_PULL = 0.14;
+
+    /** Ticks between rounds of standing water boiling off around a room low on air. */
+    public static final int BOIL_INTERVAL = 20;
+
     /** Ticks between re-checks of one saved room against the world, a safety net for missed changes. */
     public static final int AIR_VALIDATE_INTERVAL = 100;
 

@@ -23,8 +23,8 @@ import net.neoforged.neoforge.event.level.BlockEvent;
  * neighbours: a bucket emptying, ice melting, and each step of a flow. Water blocks only; a waterlogged
  * block keeps its water.
  *
- * <p>Only new water is checked. Water already standing in a room that later loses its air stays until
- * something disturbs it.
+ * <p>Only new water is checked here. Water already standing in a room that later loses its air boils
+ * off a layer at a time ({@link Decompression}).
  */
 @EventBusSubscriber(modid = RedPlanet.MOD_ID)
 public final class Evaporation {

@@ -23,7 +23,8 @@ public final class RedPlanetPayloads {
     // 6: clicks on the suit's O2 tank slot.
     // 7: shift-clicking a tank into the suit's tank slot.
     // 8: the oxygen packet carries the room's air instead of a room state; air monitor settings.
-    private static final String PROTOCOL_VERSION = "8";
+    // 9: decompression pull.
+    private static final String PROTOCOL_VERSION = "9";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -37,6 +38,8 @@ public final class RedPlanetPayloads {
                 AirMonitorConfigPayload.TYPE, AirMonitorConfigPayload.STREAM_CODEC, RedPlanetPayloads::receiveAirMonitorConfig);
         registrar.playToClient(
                 OxygenSyncPayload.TYPE, OxygenSyncPayload.STREAM_CODEC, RedPlanetPayloads::receiveOxygenOnClient);
+        registrar.playToClient(
+                DecompressionPayload.TYPE, DecompressionPayload.STREAM_CODEC, RedPlanetPayloads::receiveDecompressionOnClient);
         registrar.playToClient(
                 StormSyncPayload.TYPE, StormSyncPayload.STREAM_CODEC, RedPlanetPayloads::receiveStormOnClient);
     }
@@ -85,6 +88,10 @@ public final class RedPlanetPayloads {
                 }
             }
         });
+    }
+
+    private static void receiveDecompressionOnClient(DecompressionPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.redplanet.client.ClientDecompression.accept(payload));
     }
 
     private static void receiveStormOnClient(StormSyncPayload payload, IPayloadContext context) {

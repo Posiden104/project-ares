@@ -170,6 +170,39 @@ def suit_co2() -> None:
     write_ogg("suit_co2", out, 0.6)
 
 
+def decompression() -> None:
+    """A breach: a dull thump, then a roaring hiss of escaping air that dies away over three seconds."""
+    rng = np.random.default_rng(0xDEC0)
+    seconds = 3.2
+    n = int(RATE * seconds)
+    t = np.arange(n) / RATE
+    roar = circular_filtered_noise(rng, n, lambda f: band(f, 120, 900, 90))
+    hiss = circular_filtered_noise(rng, n, lambda f: band(f, 1200, 5200, 400))
+    thump = circular_filtered_noise(rng, n, lambda f: band(f, 30, 140, 20))
+    roar /= np.std(roar)
+    hiss /= np.std(hiss)
+    thump /= np.std(thump)
+    attack = np.minimum(1.0, t / 0.006)
+    body = np.exp(-t / 1.1)
+    out = attack * (1.6 * thump * np.exp(-t / 0.09) + roar * body + 0.6 * hiss * np.exp(-t / 0.8))
+    out[-int(RATE * 0.05):] *= np.linspace(1, 0, int(RATE * 0.05))
+    write_ogg("decompression", out, 0.9)
+
+
+def air_rush() -> None:
+    """Air rushing out through a hole: a steady roar and hiss with a little flutter. Loops seamlessly."""
+    rng = np.random.default_rng(0xA1E)
+    seconds = 4
+    n = RATE * seconds
+    t = np.arange(n) / RATE
+    roar = circular_filtered_noise(rng, n, lambda f: band(f, 150, 1100, 120))
+    hiss = circular_filtered_noise(rng, n, lambda f: band(f, 1500, 6000, 500))
+    roar /= np.std(roar)
+    hiss /= np.std(hiss)
+    flutter = 0.85 + 0.15 * np.sin(2 * np.pi * 11 * t / seconds) * np.sin(2 * np.pi * 3 * t / seconds)
+    write_ogg("air_rush", (roar + 0.5 * hiss) * flutter, 0.7)
+
+
 def main() -> None:
     if shutil.which("ffmpeg") is None:
         raise SystemExit("ffmpeg is not on the PATH")
@@ -179,6 +212,8 @@ def main() -> None:
     suit_o2_low()
     suit_o2_critical()
     suit_co2()
+    decompression()
+    air_rush()
 
 
 if __name__ == "__main__":

@@ -39,7 +39,10 @@ public class AirMonitorRenderer implements BlockEntityRenderer<AirMonitorBlockEn
             line(pose, buffers, "O₂ " + Lcd.percent(monitor.o2Pressure()), 4.0F, 3.0F, colour);
             line(pose, buffers, "CO₂ " + Lcd.percentOneDecimal(monitor.co2Fraction()), 0.2F, 1.6F, Lcd.DIM);
             line(pose, buffers, "TOTAL " + Lcd.percent(monitor.pressure()), -2.0F, 1.6F, Lcd.DIM);
-            if (monitor.nearSizeLimit() && (monitor.getLevel() == null || monitor.getLevel().getGameTime() / 10 % 2 == 0)) {
+            boolean blink = monitor.getLevel() == null || monitor.getLevel().getGameTime() / 10 % 2 == 0;
+            if (monitor.leaking() && blink) {
+                line(pose, buffers, "BREACH", -4.2F, 1.5F, Lcd.DANGER);
+            } else if (monitor.nearSizeLimit() && blink) {
                 line(pose, buffers, "SIZE LIMIT", -4.2F, 1.5F, Lcd.WARNING);
             }
         }

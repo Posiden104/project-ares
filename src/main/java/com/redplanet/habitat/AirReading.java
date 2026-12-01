@@ -10,17 +10,19 @@ import com.redplanet.Tuning;
  * @param pressure    total pressure as a fraction of full
  * @param o2Pressure  pressure less the CO2's share: what breathing goes by
  * @param co2Fraction how much of the air is CO2
+ * @param leaking     the space has a hole to the outside and is losing its air
  */
-public record AirReading(boolean enclosed, int volume, double pressure, double o2Pressure, double co2Fraction) {
+public record AirReading(boolean enclosed, int volume, double pressure, double o2Pressure, double co2Fraction,
+        boolean leaking) {
     /** Outdoors on an airless world, or too big a space to hold air. */
-    public static final AirReading OPEN = new AirReading(false, 0, 0.0, 0.0, 0.0);
+    public static final AirReading OPEN = new AirReading(false, 0, 0.0, 0.0, 0.0, false);
 
     /** Somewhere with a real atmosphere: anywhere off an airless world. */
-    public static final AirReading ATMOSPHERE = new AirReading(false, 0, 1.0, 1.0, 0.0);
+    public static final AirReading ATMOSPHERE = new AirReading(false, 0, 1.0, 1.0, 0.0, false);
 
     /** A closed space nobody has put any air into. */
     public static AirReading vacuum(int volume) {
-        return new AirReading(true, volume, 0.0, 0.0, 0.0);
+        return new AirReading(true, volume, 0.0, 0.0, 0.0, false);
     }
 
     /** Fully breathable: lungs refill, crops grow and water stays liquid. */

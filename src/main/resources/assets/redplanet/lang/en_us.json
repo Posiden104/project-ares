@@ -203,7 +203,7 @@
   "book.redplanet.survival_manual.page25": "§l11. THE BIO DOME§r\n\nNothing grows outside. Plants grow only in a pressurised room.\n\nA glass roof still seals, so build a room with a glass roof and an oxygen generator (4 iron, 2 titanium, 2 glass).",
   "book.redplanet.survival_manual.page26": "Habitat Soil: 2 regolith and 1 ice. Till it with your hoe.\n\nIce comes from permafrost. Break ice on a solid block in a pressurised room and it melts into water. Outside, water boils away.",
   "book.redplanet.survival_manual.page27": "Plant the saplings and seeds from your locker. Bone meal only works inside, too.\n\nTrees give wood, wood gives a crafting table, and that turns your wheat into bread.",
-  "book.redplanet.survival_manual.page28": "§lMORE TIPS§r\n\nEach airlock trip costs air: shut the outer door before you open the inner.\n\nA Vent joins rooms. It shuts itself, with a red light, if a breach would drain the room behind it.",
+  "book.redplanet.survival_manual.page28": "§lMORE TIPS§r\n\nShut the outer airlock door before you open the inner.\n\nA breach drains a room in seconds and pulls you to the hole: patch it fast. A Vent joins rooms, and shuts itself with a red light to save the room behind it.",
   "book.redplanet.survival_manual.page29": "Running out of air is not instant death. You slow down, feel sick, and take damage until you get back to air.\n\nSleep in a cryo bunk to skip the night and wake there.",
   "book.redplanet.survival_manual.page30": "Gravity is low: you jump higher, and falls hurt less.\n\nGlow Sticks (1 glass, 1 regolith) light the way, even held in a hand.\n\nGood luck. Keep the lights on.\n\n  - Chief Engineer",
   "tooltip.redplanet.oxygen_generator.standby": "Standing by — its rooms are full",
@@ -235,5 +235,7 @@
   "message.redplanet.co2_scrubber.no_filter": "No filter: not scrubbing · %s",
   "message.redplanet.co2_scrubber.room": "room CO₂ %s",
   "message.redplanet.co2_scrubber.no_room": "no closed room",
-  "gui.redplanet.air_monitor.reading.co2": "CO₂"
+  "gui.redplanet.air_monitor.reading.co2": "CO₂",
+  "subtitles.redplanet.environment.decompression": "Hull breached",
+  "subtitles.redplanet.environment.air_rush": "Air rushing out"
 }

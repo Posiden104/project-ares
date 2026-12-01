@@ -57,9 +57,17 @@ a death timer, so being caught outside is a problem you can still solve.
 Rooms hold real air. A room is a space closed off from the sky, and the game remembers how much air
 is in it; its **pressure** is that air divided by the room's size. It changes only when something
 moves air: an **oxygen generator** in one of its walls fills it (four blocks of air a second, so a
-bigger room takes longer), opening it to the sky loses the air, and opening it to another space
+bigger room takes longer), a hole to the sky lets the air out, and opening it to another space
 shares the air between them. Walk into an empty airlock and the air in the airlock and the room
-behind it evens out; open the outer door with the inner one open and you vent the lot. The test for
+behind it evens out; open the outer door with the inner one open and you vent the lot.
+
+**Decompression.** A room opened to the sky does not empty at once: the air rushes out through the
+hole over a few seconds, about 4 for a small room and 20 to 30 for a big one, and faster through a
+bigger hole. A bang and roar marks the breach. Inside, the rushing air pulls you toward the hole, hard
+enough near it to drag you through, while wisps stream past, a roar fills your ears and a fog of
+condensation thins as the air goes. Patch the hole before the room is empty and it keeps what is
+left. The wall monitor flashes BREACH. A generator does not feed a leaking room. Standing water boils
+off once a room drops below 70%. Decompression itself does no damage; losing the air does. The test for
 open sky reads terrain height rather than sky light, so a glass roof seals, as the bio dome needs.
 
 What you breathe goes by **O₂ pressure** (the room's pressure, less the CO₂ in it):
@@ -91,7 +99,7 @@ no filter, and a comparator reads how much filter is left. Without one, the othe
 the air or venting the room and refilling it.
 
 An **air vent** joins two rooms while it is open. If a breach would take a sudden drop of pressure
-from one side — more than 12% of full, or half of what is left — every open vent around the leaking
+from one side (decided the moment the hole opens, before any air has moved) — more than 12% of full, or half of what is left — every open vent around the leaking
 part slams shut first, and shows a small red light, so the rest of the base keeps its air. It never
 opens by itself. The **air monitor** is a thin panel for a wall: its screen shows O₂ pressure, CO₂
 and total pressure, coloured safe, warning or danger, and it gives a redstone signal on a reading you

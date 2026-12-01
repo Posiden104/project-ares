@@ -1762,3 +1762,73 @@ DevControl screenshots):
 ear); the death message; the action-bar status and fitting a filter by hand (needs a real player's
 click); the comparator output; a full day's buildup in real time (the rate was measured over 30 s and
 scaled); two players at once.
+
+### 2026-12-01 — Oxygen rework, stage 3: decompression
+
+Owner: "Commit it and build stage 3". Stage 2 committed first (`30a8fe3`). Built to the plan's
+Decompression section; my own choices are listed under **My choices** below.
+
+**Leaks** (`AirSpaces`). A room that opens to the sky (or grows past the size limit) no longer loses its
+air at once. It becomes a *leaking* room (`AirSpace.leaking`, saved): it keeps its cells, the cell that
+opened joins it, and each tick it loses `LEAK_RATE × hole faces ÷ √volume` of its air and CO₂, at most a
+quarter a tick. Hole faces are its cells' faces onto air outside it, so a 2×2 hole is four times a
+1×1. Below 0.5% it is gone and its cells are outside again. Every 10 ticks, and at once whenever one of
+its own cells closes, a fresh fill from the room decides whether it is still open: if it is now
+bounded, the hole was patched, so it is a sealed room again with the air it has left (any pocket
+between it and the patch joins it empty). Opening into a leaking room counts as opening to the sky:
+vents trip, and the rooms join the leak. A generator does not feed a leaking room (`roomAt` and
+`addAir` refuse it, so its light goes yellow). The safety-net re-check now starts a leak rather than
+emptying a room it finds open, and leaves leaking rooms to their own re-check. Vents still decide
+before any air moves, as in stage 1.
+
+**The pull** (`Decompression`, `DecompressionPayload`, `ClientDecompression`, protocol 9). Every 2 ticks
+each player in a leaking room is sent the nearest hole (from up to 64 sampled outside cells) and a
+strength: √pressure × (0.5 + 0.5√faces), capped at 1.5. The pull itself runs on the player's own
+client, which moves its own player: each tick it adds `DECOMPRESSION_PULL` (0.14) × strength ÷
+√distance (at most 0.15) toward the hole, so it stays smooth and works for any number of players. Not
+while flying or spectating. With no word for 10 ticks it stops.
+
+**Wind, sound and fog** (client): cloud wisps streaming toward the hole (kept 2.5 blocks from the
+camera); a looping roar (`environment.air_rush`, drawn by `gen_sounds.py`) at volume and pitch
+following the strength; a pale grey fog closing in to 7 blocks at full strength, thinning as the air
+goes. At the hole, for everyone nearby: a bang and roar (`environment.decompression`) and a cloud puff
+when a leak starts with more than 5% in the room.
+
+**Water** (`Decompression.boil`): a room below 70% O₂ pressure (the line `Evaporation` already uses for
+new water) boils off the water touching it, up to 48 blocks a second, with steam and a hiss. Each
+layer removed opens its cells to the room, so the next round finds the layer under it.
+
+**Monitor**: the wall monitor flashes BREACH in red while its room is leaking. `/redplanet rooms` marks
+leaking rooms. Survival Manual page 28 and the README explain it.
+
+**My choices** (not in the plan; say if any are wrong):
+- **Rooms joined to each other still even out at once** (opening a door into an empty room). Only air
+  lost to the outside takes time.
+- **The leak formula and its numbers** above: 75-block room 4 s, 3600-block room 30 s.
+- **The pull follows √pressure and falls off with √distance.** Five blocks away on the ground it drags
+  you about a block and a half a second, which you can walk against; beside the hole it carries you
+  in. A 1-block-high hole stops a player at the wall (they don't fit); a 2-high one takes them.
+- **A leaking room gets no air from a generator**, rather than the generator running forever into a
+  hole.
+- **Water boils at the existing 70% line**, not at a separate lower pressure.
+
+**Verified** (throwaway `leaktest` world, deleted after; `runServer` + `runClientAutoJoin`, RCON and
+DevControl screenshots):
+- A 75-block room at 100% with a 1-block hole: 56% after 11 ticks, 1.9% after 84 (4.2 s), gone at ~110.
+- Patching the hole 1 s in: the room stopped leaking and kept 39%.
+- A 2×2 hole: about four times faster (1.5% after ~1.1 s).
+- A 3600-block room with a 1-block hole: 50% after 5 s, 1.8% after 30 s.
+- Two halves joined by an open vent, one breached: the vent shut at once with its red light, and the far
+  half kept its air while the breached half leaked away.
+- The pull: a player 4 blocks from a 2-high hole was dragged into the hole in about 2.5 s; across a
+  3600-block room they were dragged 5 blocks toward a far hole. Screenshot: wisps streaming into the
+  hole, fog.
+- Two water blocks on the floor boiled off during the leak.
+- The wall monitor showed BREACH (blinking) during a leak.
+- No errors in the server log; the slowest fill during these tests was 5.6 ms.
+- Fixed during testing: the wisps spawned at the camera and filled the screen; the first pull was too
+  weak to move a player on the ground.
+
+**Not verified:** two players pulled at once (one client); sounds heard in game; a leaking room saved
+and reloaded; a breach into a cave bigger than the size limit; the generator's yellow light beside a
+leaking room; pistons or explosions making the hole.

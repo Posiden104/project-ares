@@ -38,6 +38,8 @@ public class AirMonitorBlockEntity extends BlockEntity {
     private boolean enclosed;
     private boolean atmosphere;
     private int volume;
+    /** Its room is losing air through a hole. */
+    private boolean leaking;
 
     /** Which reading the signal follows. */
     private int signal = SIGNAL_O2;
@@ -63,7 +65,8 @@ public class AirMonitorBlockEntity extends BlockEntity {
         int co2 = (int) Math.round(air.co2Fraction() * 10000.0);
         boolean atmosphere = air == AirReading.ATMOSPHERE;
         if (pressure != monitor.pressure || o2 != monitor.o2 || co2 != monitor.co2 || air.enclosed() != monitor.enclosed
-                || atmosphere != monitor.atmosphere || air.volume() != monitor.volume) {
+                || atmosphere != monitor.atmosphere || air.volume() != monitor.volume || air.leaking() != monitor.leaking) {
+            monitor.leaking = air.leaking();
             monitor.pressure = pressure;
             monitor.o2 = o2;
             monitor.co2 = co2;
@@ -134,6 +137,10 @@ public class AirMonitorBlockEntity extends BlockEntity {
         return atmosphere;
     }
 
+    public boolean leaking() {
+        return leaking;
+    }
+
     /** Close enough to the size limit that growing the room further could vent it. */
     public boolean nearSizeLimit() {
         return volume >= Tuning.SEAL_MAX_VOLUME * 0.9;
@@ -174,6 +181,7 @@ public class AirMonitorBlockEntity extends BlockEntity {
             enclosed = tag.getBoolean("enclosed");
             atmosphere = tag.getBoolean("atmosphere");
             volume = tag.getInt("volume");
+            leaking = tag.getBoolean("leaking");
         }
     }
 
@@ -188,6 +196,7 @@ public class AirMonitorBlockEntity extends BlockEntity {
         tag.putBoolean("enclosed", enclosed);
         tag.putBoolean("atmosphere", atmosphere);
         tag.putInt("volume", volume);
+        tag.putBoolean("leaking", leaking);
         return tag;
     }
 

@@ -345,7 +345,7 @@ public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements Me
         List<AirSpace> rooms = new ArrayList<>(2);
         for (long cell : fedCells) {
             AirSpace room = AirSpaces.trackedAt(level, BlockPos.of(cell));
-            if (room != null && !rooms.contains(room)) {
+            if (room != null && !room.leaking() && !rooms.contains(room)) {
                 rooms.add(room);
             }
         }

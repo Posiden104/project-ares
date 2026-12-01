@@ -32,7 +32,9 @@ import java.util.Map;
  * <ul>
  *   <li><b>Opening</b> a cell next to a room (breaking a wall, opening a door) joins the room to
  *       whatever is on the other side. Their air is pooled and evens out. If the other side reaches
- *       the sky, or makes the space too big to hold air, the air is lost.
+ *       the sky, or makes the space too big to hold air, the room starts <b>leaking</b>: it loses its
+ *       air through the hole over a few seconds (longer for a big room, shorter for a big hole), and
+ *       keeps what is left if the hole is patched in time.
  *   <li><b>Closing</b> a cell (placing a block, shutting a door) takes it out of its room, and splits
  *       the room in two if it was the only link. Each part keeps its share of the air by size.
  * </ul>
@@ -80,9 +82,11 @@ public final class AirSpaces {
             data.pending.clear();
         }
         processQueue(level, data);
+        tickLeaks(level, data, time);
         if (time % Tuning.AIR_VALIDATE_INTERVAL == 0 && !data.spaces.isEmpty()) {
             validateNext(level, data);
         }
+        Decompression.tick(level, data, time);
     }
 
     /** Deals with every change waiting, now. Also run before any answer that must be current. */
@@ -129,7 +133,12 @@ public final class AirSpaces {
         }
         // A vent opened on purpose ignores the drop its own opening causes, but never opens onto the sky.
         boolean ventOpening = VentBlock.isOpen(state);
-        if (fill.result == Fill.Result.OPEN) {
+        // Joining a room that is already leaking is as good as opening to the sky.
+        boolean intoLeak = false;
+        for (AirSpace space : fill.touched.keySet()) {
+            intoLeak |= space.leaking;
+        }
+        if (fill.result == Fill.Result.OPEN || intoLeak) {
             if (ventOpening) {
                 VentBlock.trip(level, pos, state);
                 return;
@@ -138,9 +147,13 @@ public final class AirSpaces {
                 opening(level, data, pos, level.getBlockState(pos), depth + 1);
                 return;
             }
-            for (AirSpace space : List.copyOf(fill.touched.keySet())) {
-                vent(level, data, space);
+            LongOpenHashSet joined = new LongOpenHashSet();
+            if (fill.result == Fill.Result.BOUNDED) {
+                joined.addAll(fill.fresh);
+            } else {
+                joined.add(pos.asLong());
             }
+            startLeak(level, data, List.copyOf(fill.touched.keySet()), joined, pos);
             return;
         }
 
@@ -181,11 +194,7 @@ public final class AirSpaces {
         }
         for (AirSpace space : List.copyOf(fill.touched.keySet())) {
             if (space != keep) {
-                data.remove(space);
-                keep.cells.addAll(space.cells);
-                for (long cell : space.cells) {
-                    data.index.put(cell, keep);
-                }
+                absorb(data, keep, space);
             }
         }
         for (long cell : fill.fresh) {
@@ -194,12 +203,190 @@ public final class AirSpaces {
         }
         keep.air = air;
         keep.co2 = Math.min(air, co2);
+        keep.boilDue |= keep.o2Pressure() < Tuning.BREATHABLE_O2_PRESSURE;
         data.setDirty();
     }
 
-    /** A room has opened to the sky, or grown too big to hold air: its air is gone. */
-    private static void vent(ServerLevel level, AirData data, AirSpace space) {
-        data.remove(space);
+    /** Moves another room's cells into {@code keep}, which takes on its leak. Air is the caller's job. */
+    private static void absorb(AirData data, AirSpace keep, AirSpace other) {
+        data.remove(other);
+        keep.cells.addAll(other.cells);
+        for (long cell : other.cells) {
+            data.index.put(cell, keep);
+        }
+        if (other.leaking && !keep.leaking) {
+            keep.leaking = true;
+            keep.recheckAt = 0L;
+        }
+    }
+
+    // --- Leaks ---
+
+    /**
+     * Rooms have opened to the outside (or into a room already leaking): they become one leaking room,
+     * with {@code joined} (the cells that opened) part of it. Its air goes over the next seconds.
+     */
+    private static void startLeak(ServerLevel level, AirData data, List<AirSpace> rooms, LongOpenHashSet joined,
+            @Nullable BlockPos at) {
+        AirSpace keep = null;
+        for (AirSpace space : rooms) {
+            if (!space.dead && (keep == null || space.volume() > keep.volume())) {
+                keep = space;
+            }
+        }
+        if (keep == null) {
+            return;
+        }
+        boolean already = false;
+        double air = 0.0;
+        double co2 = 0.0;
+        for (AirSpace space : rooms) {
+            if (space.dead) {
+                continue;
+            }
+            already |= space.leaking;
+            air += space.air;
+            co2 += space.co2;
+            if (space != keep) {
+                absorb(data, keep, space);
+            }
+        }
+        for (long cell : joined) {
+            if (!data.index.containsKey(cell)) {
+                keep.cells.add(cell);
+                data.index.put(cell, keep);
+            }
+        }
+        keep.air = air;
+        keep.co2 = Math.min(air, co2);
+        keep.leaking = true;
+        findHoles(level, keep);
+        if (keep.holeFaces == 0) {
+            keep.holeFaces = 1;
+        }
+        keep.recheckAt = level.getGameTime() + Tuning.LEAK_RECHECK_INTERVAL;
+        data.setDirty();
+        if (!already && at != null && keep.pressure() > 0.05) {
+            Decompression.burst(level, at, keep.pressure());
+        }
+    }
+
+    /** One tick of every leak: each leaking room loses a share of its air, and is gone once empty. */
+    private static void tickLeaks(ServerLevel level, AirData data, long time) {
+        boolean any = false;
+        for (AirSpace space : data.spaces) {
+            any |= space.leaking;
+        }
+        if (!any) {
+            return;
+        }
+        for (AirSpace room : List.copyOf(data.spaces)) {
+            if (room.dead || !room.leaking) {
+                continue;
+            }
+            if (time >= room.recheckAt) {
+                room.recheckAt = time + Tuning.LEAK_RECHECK_INTERVAL;
+                recheckLeak(level, data, room);
+                if (room.dead || !room.leaking) {
+                    continue;
+                }
+            }
+            if (room.holeFaces <= 0) {
+                continue;
+            }
+            double share = leakShare(room);
+            room.co2 -= room.co2 * share;
+            room.air -= room.air * share;
+            if (room.pressure() < Tuning.LEAK_EMPTY_PRESSURE) {
+                data.remove(room);
+                continue;
+            }
+            room.boilDue |= room.o2Pressure() < Tuning.BREATHABLE_O2_PRESSURE;
+            data.setDirty();
+        }
+    }
+
+    /**
+     * The share of its air a leaking room loses in a tick: more through a bigger hole, less from a
+     * bigger room, so a small room empties in a few seconds and a big one takes twenty or more.
+     */
+    static double leakShare(AirSpace room) {
+        return Math.min(Tuning.LEAK_MAX_SHARE,
+                Tuning.LEAK_RATE * room.holeFaces / Math.sqrt(Math.max(1, room.volume())));
+    }
+
+    /**
+     * Looks again at a leaking room: if its hole has been patched it is a sealed room again, keeping
+     * the air it has left; otherwise its holes are counted afresh.
+     */
+    private static void recheckLeak(ServerLevel level, AirData data, AirSpace room) {
+        long start = Long.MIN_VALUE;
+        for (long cell : room.cells) {
+            BlockPos pos = BlockPos.of(cell);
+            if (level.hasChunkAt(pos) && SealedRoomCheck.carriesAir(level.getBlockState(pos))) {
+                start = cell;
+                break;
+            }
+        }
+        if (start == Long.MIN_VALUE) {
+            return;
+        }
+        Fill fill = fill(level, data, room, start);
+        switch (fill.result) {
+            case UNLOADED -> { }
+            case OPEN -> {
+                findHoles(level, room);
+                if (room.holeFaces == 0) {
+                    // Open, but through nothing beside it that can be seen (a column whose heightmap
+                    // moved): still a hole.
+                    room.holeFaces = 1;
+                }
+            }
+            case BOUNDED -> {
+                // Patched. Any pocket between the room and the patch becomes part of it, empty, and
+                // anything else it now reaches pools in.
+                room.leaking = false;
+                room.holes.clear();
+                room.holeFaces = 0;
+                for (long cell : fill.fresh) {
+                    if (!data.index.containsKey(cell)) {
+                        room.cells.add(cell);
+                        data.index.put(cell, room);
+                    }
+                }
+                for (AirSpace other : List.copyOf(fill.touched.keySet())) {
+                    room.air += other.air;
+                    room.co2 += other.co2;
+                    absorb(data, room, other);
+                }
+                room.co2 = Math.min(room.air, room.co2);
+                data.setDirty();
+            }
+        }
+    }
+
+    /** Counts the faces of a room's cells that open onto air outside it, and samples where they lead. */
+    private static void findHoles(ServerLevel level, AirSpace room) {
+        room.holes.clear();
+        int faces = 0;
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (long cell : room.cells) {
+            for (Direction direction : DIRECTIONS) {
+                long next = BlockPos.offset(cell, direction);
+                if (room.cells.contains(next)) {
+                    continue;
+                }
+                cursor.set(next);
+                if (!level.hasChunkAt(cursor) || !SealedRoomCheck.carriesAir(level.getBlockState(cursor))) {
+                    continue;
+                }
+                faces++;
+                if (room.holes.size() < 64) {
+                    room.holes.add(next);
+                }
+            }
+        }
+        room.holeFaces = faces;
     }
 
     /**
@@ -249,6 +436,10 @@ public final class AirSpaces {
         double before = space.pressure();
         space.cells.remove(cell);
         data.index.remove(cell);
+        if (space.leaking) {
+            // Perhaps the hole was just patched.
+            space.recheckAt = 0L;
+        }
         int volume = space.volume();
         if (volume == 0) {
             data.remove(space);
@@ -293,6 +484,7 @@ public final class AirSpaces {
         for (LongOpenHashSet part : parts) {
             space.cells.removeAll(part);
             AirSpace split = new AirSpace(part, airPerCell * part.size(), co2PerCell * part.size());
+            split.leaking = space.leaking;
             data.add(split);
         }
         space.air = airPerCell * space.volume();
@@ -350,7 +542,7 @@ public final class AirSpaces {
             data.validateCursor = Math.floorMod(data.validateCursor + 1, data.spaces.size());
             AirSpace candidate = data.spaces.get(data.validateCursor);
             long wait = Math.max(Tuning.AIR_VALIDATE_INTERVAL, candidate.volume() / 50L);
-            if (now - candidate.checkedAt >= wait) {
+            if (!candidate.leaking && now - candidate.checkedAt >= wait) {
                 space = candidate;
             }
         }
@@ -379,10 +571,9 @@ public final class AirSpaces {
             case OPEN -> {
                 LOGGER.debug("Room of {} at {} found open to the sky on re-check", space.volume(),
                         BlockPos.of(space.cells.iterator().nextLong()));
-                vent(level, data, space);
-                for (AirSpace other : List.copyOf(fill.touched.keySet())) {
-                    vent(level, data, other);
-                }
+                List<AirSpace> rooms = new ArrayList<>(fill.touched.keySet());
+                rooms.add(space);
+                startLeak(level, data, rooms, new LongOpenHashSet(), null);
             }
             case BOUNDED -> {
                 if (fill.touched.isEmpty() && fill.fresh.size() == space.volume() && fill.fresh.containsAll(space.cells)) {
@@ -478,8 +669,11 @@ public final class AirSpaces {
         AirData data = AirData.get(level);
         long cell = pos.asLong();
         AirSpace space = data.index.get(cell);
-        if (space != null || !level.hasChunkAt(pos) || !SealedRoomCheck.carriesAir(level.getBlockState(pos))) {
-            return space;
+        if (space != null) {
+            return space.leaking ? null : space;
+        }
+        if (!level.hasChunkAt(pos) || !SealedRoomCheck.carriesAir(level.getBlockState(pos))) {
+            return null;
         }
         AirData.Untracked known = data.untracked(cell, level.getGameTime());
         if (known != null && !known.bounded()) {
@@ -490,7 +684,8 @@ public final class AirSpaces {
             return null;
         }
         if (!fill.touched.isEmpty()) {
-            return fill.touched.keySet().iterator().next();
+            AirSpace touched = fill.touched.keySet().iterator().next();
+            return touched.leaking ? null : touched;
         }
         AirSpace room = new AirSpace(fill.fresh, 0.0, 0.0);
         data.add(room);
@@ -509,7 +704,7 @@ public final class AirSpaces {
      * Puts air into a room, up to {@code toPressure}. Returns how much went in.
      */
     public static double addAir(ServerLevel level, AirSpace room, double amount, double toPressure) {
-        if (room.dead || amount <= 0.0) {
+        if (room.dead || room.leaking || amount <= 0.0) {
             return 0.0;
         }
         double room_ = Math.max(0.0, toPressure * room.volume() - room.air);
@@ -562,6 +757,7 @@ public final class AirSpaces {
         double share = room.co2Fraction();
         room.air = Math.max(0.0, pressure) * room.volume();
         room.co2 = room.air * share;
+        room.boilDue |= room.o2Pressure() < Tuning.BREATHABLE_O2_PRESSURE;
         AirData.get(level).setDirty();
     }
 

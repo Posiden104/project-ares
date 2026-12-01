@@ -37,5 +37,20 @@
     "sounds": [
       "redplanet:suit_co2"
     ]
+  },
+  "environment.decompression": {
+    "subtitle": "subtitles.redplanet.environment.decompression",
+    "sounds": [
+      "redplanet:decompression"
+    ]
+  },
+  "environment.air_rush": {
+    "subtitle": "subtitles.redplanet.environment.air_rush",
+    "sounds": [
+      {
+        "name": "redplanet:air_rush",
+        "stream": true
+      }
+    ]
   }
 }
