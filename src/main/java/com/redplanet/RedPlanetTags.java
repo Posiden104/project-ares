@@ -21,10 +21,9 @@ public final class RedPlanetTags {
      * why. Inverting it fails safe — an unknown block seals — and we only have to name the things we
      * deliberately made broken.
      *
-     * <p>What it costs: patching a hull breach with regolith works, where an allowlist would have
-     * forced proper plating. That is a fair trade, and arguably the better game: shovelling dirt
-     * over a hole is exactly what someone would really do, and hull plating stays the permanent fix.
-     * Progression gets gated by tools and recipes instead, which the player can actually see.
+     * <p>Besides the damaged ship parts, loose ground is on the list too: regolith, scorched
+     * regolith and cobblestone of any kind. A habitat needs a real floor and real patches. Rust
+     * stone holds air, so a cave in solid rock can be sealed and lived in.
      */
     public static final TagKey<Block> LEAKS_AIR = tag("leaks_air");
 

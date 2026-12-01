@@ -7,6 +7,7 @@ import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.power.EnergyPush;
 import com.redplanet.power.MachineEnergy;
+import com.redplanet.power.PoweredBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -21,7 +22,7 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
  * <p>It pushes rather than waiting to be pulled ({@link EnergyPush}), so a plain oxygen generator
  * placed against it just works.
  */
-public class RtgBlockEntity extends BlockEntity implements PowerSides.Holder {
+public class RtgBlockEntity extends PoweredBlockEntity implements PowerSides.Holder {
     /** Takes nothing in; lets anything pull out, so another mod's cable can draw from it too. */
     private final MachineEnergy energy =
             new MachineEnergy(Tuning.RTG_BUFFER, 0, Tuning.RTG_PUSH_PER_TICK, this::setChanged);
@@ -41,6 +42,11 @@ public class RtgBlockEntity extends BlockEntity implements PowerSides.Holder {
     /** The power store on a face, or nothing on a disconnected one. */
     public @Nullable IEnergyStorage energy(@Nullable Direction side) {
         return sides.connected(side) ? energy : null;
+    }
+
+    @Override
+    public MachineEnergy buffer() {
+        return energy;
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, RtgBlockEntity rtg) {

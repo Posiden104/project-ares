@@ -17,6 +17,7 @@ import com.redplanet.worldgen.CrashSite;
 import com.redplanet.worldgen.CrashSiteData;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -73,7 +74,11 @@ public final class RedPlanetCommands {
                                 .then(Commands.literal("status").executes(RedPlanetCommands::meteorStatus))
                                 .then(Commands.literal("start").executes(ctx -> setMeteors(ctx, true)))
                                 .then(Commands.literal("end").executes(ctx -> setMeteors(ctx, false)))
-                                .then(Commands.literal("strike").executes(RedPlanetCommands::meteorStrike))));
+                                .then(Commands.literal("strike")
+                                        .executes(RedPlanetCommands::meteorStrike)
+                                        .then(Commands.literal("at")
+                                                .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                                        .executes(RedPlanetCommands::meteorStrikeAt))))));
     }
 
     private static ServerLevel planet(CommandContext<CommandSourceStack> ctx) {
@@ -134,8 +139,24 @@ public final class RedPlanetCommands {
             ctx.getSource().sendFailure(Component.literal("Only on the Red Planet."));
             return 0;
         }
-        if (!MeteorShower.impact(level, player, level.getRandom(), true)) {
+        if (!MeteorShower.impactClear(level, player, level.getRandom(), true)) {
             ctx.getSource().sendFailure(Component.literal("No clear ground nearby for a meteor to land on."));
+            return 0;
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal("Meteor incoming."), true);
+        return 1;
+    }
+
+    /** Sends one down on exactly the column given, to try out what a hit does. */
+    private static int meteorStrikeAt(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        if (!(player.level() instanceof ServerLevel level) || level.dimension() != RedPlanetDimensions.RED_PLANET) {
+            ctx.getSource().sendFailure(Component.literal("Only on the Red Planet."));
+            return 0;
+        }
+        BlockPos pos = BlockPosArgument.getBlockPos(ctx, "pos");
+        if (!MeteorShower.aimAt(level, player, pos.getX(), pos.getZ(), true)) {
+            ctx.getSource().sendFailure(Component.literal("That spot is not loaded."));
             return 0;
         }
         ctx.getSource().sendSuccess(() -> Component.literal("Meteor incoming."), true);

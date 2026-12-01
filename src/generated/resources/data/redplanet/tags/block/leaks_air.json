@@ -2,6 +2,25 @@
   "values": [
     "redplanet:torn_hull_plating",
     "redplanet:hull_frame",
-    "redplanet:cracked_viewport"
+    "redplanet:cracked_viewport",
+    "redplanet:regolith",
+    "redplanet:scorched_regolith",
+    "redplanet:rust_cobblestone",
+    "minecraft:cobblestone",
+    "minecraft:cobblestone_stairs",
+    "minecraft:cobblestone_slab",
+    "minecraft:cobblestone_wall",
+    "minecraft:mossy_cobblestone",
+    "minecraft:mossy_cobblestone_stairs",
+    "minecraft:mossy_cobblestone_slab",
+    "minecraft:mossy_cobblestone_wall",
+    "minecraft:cobbled_deepslate",
+    "minecraft:cobbled_deepslate_stairs",
+    "minecraft:cobbled_deepslate_slab",
+    "minecraft:cobbled_deepslate_wall",
+    {
+      "id": "#c:cobblestones",
+      "required": false
+    }
   ]
 }

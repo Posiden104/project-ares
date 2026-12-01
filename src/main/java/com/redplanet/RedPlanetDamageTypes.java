@@ -18,6 +18,14 @@ public final class RedPlanetDamageTypes {
     public static final ResourceKey<DamageType> OXYGEN_DEPRIVATION =
             ResourceKey.create(Registries.DAMAGE_TYPE, RedPlanet.id("oxygen_deprivation"));
 
+    /** Caught near a landing meteor. An explosion in every way. */
+    public static final ResourceKey<DamageType> METEOR_BLAST =
+            ResourceKey.create(Registries.DAMAGE_TYPE, RedPlanet.id("meteor_blast"));
+
+    /** Landed on by a meteor. Armour, enchantments and resistance do nothing. */
+    public static final ResourceKey<DamageType> METEOR_STRIKE =
+            ResourceKey.create(Registries.DAMAGE_TYPE, RedPlanet.id("meteor_strike"));
+
     /**
      * Builds a {@link DamageSource} for one of our damage types.
      *

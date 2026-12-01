@@ -6,6 +6,7 @@ import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.item.OxygenTankItem;
 import com.redplanet.item.RedPlanetItems;
 import com.redplanet.power.MachineEnergy;
+import com.redplanet.power.PoweredBlockEntity;
 import com.redplanet.habitat.RoomState;
 import com.redplanet.habitat.SealedRoomCheck;
 import net.minecraft.core.BlockPos;
@@ -38,7 +39,7 @@ import java.util.List;
  * <p>While it runs it also fills any tanks in its slots — the only way to refill a tank, since a worn
  * tank no longer tops itself up in a pressurised room.
  */
-public class OxygenGeneratorBlockEntity extends BlockEntity implements MenuProvider, PowerSides.Holder {
+public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements MenuProvider, PowerSides.Holder {
     /** Ticks between checks of whether the room it feeds is sealed. */
     private static final int ROOM_CHECK_INTERVAL = 40;
     /** Ticks between refills of the tanks in its slots; each refill is this many ticks' worth. */
@@ -182,6 +183,11 @@ public class OxygenGeneratorBlockEntity extends BlockEntity implements MenuProvi
             return STATUS_NO_POWER;
         }
         return state.getValue(OxygenGeneratorBlock.LEAKING) ? STATUS_LEAKING : STATUS_RUNNING;
+    }
+
+    @Override
+    public MachineEnergy buffer() {
+        return energy;
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, OxygenGeneratorBlockEntity generator) {

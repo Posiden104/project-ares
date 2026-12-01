@@ -4,6 +4,7 @@ import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.power.EnergyPush;
 import com.redplanet.power.MachineEnergy;
+import com.redplanet.power.PoweredBlockEntity;
 import com.redplanet.power.PowerSides;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
  * is overcharged. A controller in between buffers what the battery cannot take and only hands it on
  * when there is room, so the battery is never pushed past full.
  */
-public class ChargeControllerBlockEntity extends BlockEntity implements PowerSides.Holder {
+public class ChargeControllerBlockEntity extends PoweredBlockEntity implements PowerSides.Holder {
     private final MachineEnergy energy = new MachineEnergy(Tuning.CHARGE_CONTROLLER_BUFFER,
             Tuning.CHARGE_CONTROLLER_THROUGHPUT, Tuning.CHARGE_CONTROLLER_THROUGHPUT, this::setChanged);
 
@@ -116,6 +117,11 @@ public class ChargeControllerBlockEntity extends BlockEntity implements PowerSid
             case OUTPUT -> output;
             case DISABLED -> null;
         };
+    }
+
+    @Override
+    public MachineEnergy buffer() {
+        return energy;
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, ChargeControllerBlockEntity controller) {

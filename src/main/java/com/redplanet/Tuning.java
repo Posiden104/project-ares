@@ -263,14 +263,19 @@ public final class Tuning {
     public static final int METEOR_IMPACT_EVERY = 400;
     /** Chance that a landed meteor carries 2–3 ore blocks. Worldgen meteors always do. */
     public static final float METEOR_ORE_CHANCE = 0.35F;
-    /** How far from a player a meteor may land, in blocks. Never closer than the minimum. */
-    public static final int METEOR_MIN_DISTANCE = 24;
     public static final int METEOR_MAX_DISTANCE = 72;
     /** How high above its landing point a meteor appears, and how fast it falls (blocks per tick). */
     public static final double METEOR_START_HEIGHT = 110.0;
     public static final double METEOR_SPEED = 2.2;
     /** The landing blast's power (a creeper is 3). Breaks no blocks. */
     public static final float METEOR_BLAST = 2.5F;
+
+    /** How close, across the ground, a player in the open has to be for a landing meteor to kill them. */
+    public static final double METEOR_DIRECT_HIT_RADIUS = 2.5;
+    /** How far from a hit on anything but clear ground blocks can be damaged. */
+    public static final int METEOR_DAMAGE_RADIUS = 3;
+    /** Each block within that reach: the chance it is damaged. */
+    public static final float METEOR_DAMAGE_CHANCE = 0.3F;
 
     // --- Habitat sealing ---
 

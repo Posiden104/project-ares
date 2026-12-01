@@ -1511,3 +1511,71 @@ pressurised room, and the glow stick line says it works held in a hand.
 **Not verified:** a meteor landing on a player (the blast) and a natural shower over a whole cycle;
 ice melting by hand in a dome (the water hook is the same path); vent auto-close with a real
 player-built airlock; how the held light looks to a second player.
+
+### 2026-11-30 — Decisions on Leonidas_Rex's playtest notes
+
+Owner, after the conflicts were written into issues.md and ideas.md: every internal buffer keeps its
+power on pickup; regolith and cobblestone leak air; meteor showers damage player builds and a direct
+hit kills; add a bit of scorched regolith to the crater blocks, the meteor stays mostly impact slag
+and stays its current size; the rover is skipped until much later.
+
+**Stored power stays with the block** (`power/PoweredBlockEntity`): RTG, oxygen generator,
+fabricator, recycler, solar panel, charge controller and lamp now extend it (the battery already did
+this itself). Mined, wrenched or knocked loose by a meteor, the item carries
+`redplanet:stored_energy`, and placing it puts the charge back. Loot tables copy the component
+(`RedPlanetBlockLoot.keepsPower`). Any such item shows "Stored power: N FE" in its tooltip. An empty
+block drops a plain item. Items holding different charges do not stack, which will show most with
+solar panels (buffer 100) and lamps (400). The oxygen generator's stored *air* is not power and is
+still lost.
+
+**Loose ground leaks** (`leaks_air`): regolith, scorched regolith, rust cobblestone, the vanilla
+cobblestones (plain, mossy, deepslate, with stairs, slabs and walls) and anything in
+`c:cobblestones`. A habitat on open ground now needs a floor, and old regolith patches and cobble
+walls stop sealing. Rust stone, impact slag and habitat soil still hold air. Manual page 5, README
+and the block spec say so.
+
+**Meteors damage and kill** (`weather/MeteorImpact`):
+- *Where they land*: anywhere within 72 blocks of a player, spread evenly over that circle (was: only
+  on clear ground 24–72 away). `METEOR_MIN_DISTANCE` is gone. At about 7.5 landings per player per
+  shower, a base 16 blocks across next to the player takes a hit in roughly 1 shower in 6, and a
+  player left standing in the open dies in roughly 1 in 100.
+- *Direct hit*: a player within 2.5 blocks across, at the surface or just above, with nothing over
+  their head, takes 1000 damage of `redplanet:meteor_strike` (bypasses armour, enchantments and
+  resistance; creative is immune, a totem works). Under any roof they get the blast at most.
+- *Blast*: unchanged strength, now `redplanet:meteor_blast` (`is_explosion`), same death message. It
+  runs before the kill and the block damage, so it cannot destroy their dropped items.
+- *Clear ground*: a crater as before. *Anything else*: no crater and no slag lump; every block within
+  3 of the hit has a 30% chance of damage. Glass and cracked viewports shatter; intact ship blocks
+  (hull plating and its shapes, reinforced bulkhead) become torn hull plating; the RTG becomes the
+  broken RTG; everything else drops as an item, containers spilling. Torn plating and hull frames are
+  unchanged. Natural rock is left alone (rust stone builds too, since they cannot be told from
+  terrain), except that surface regolith scorches.
+- A second landing on the same spot can destroy the items the first one dropped.
+- *Crater*: rim blocks are 80% scorched (was 60%), scorch marks beyond it cover 50% (was 35%). Floor
+  and meteor unchanged, size unchanged.
+- *Bug fixed*: those outer scorch marks reached one block past what `siteIsClear` checks and could
+  replace the top block of a build. They now touch only natural ground, so the last entry's "never
+  lands on a build" was not quite true before this.
+- Commands: `/redplanet meteors strike` still picks clear ground; new `strike at <pos>` hits exactly
+  that spot, whatever is there.
+
+**Verified** (throwaway `world-leo-test`, deleted after; `runServer` + `runClientAutoJoin`):
+- New wreck: patched with hull plating and glass it sealed, and with the RTG restored both the cabin
+  and utility room read pressurised.
+- A hull box read sealed; swapping one wall block for regolith, scorched regolith, rust cobblestone,
+  cobblestone, mossy cobblestone or cobbled deepslate opened it, as did a regolith floor. Rust stone,
+  impact slag and stone kept it sealed.
+- All seven blocks broke into items carrying exactly the energy set on them; an empty fabricator
+  dropped a plain item. A fabricator item with 4321 FE placed by the client held 4321, and a wrench
+  pickup returned it with 4321.
+- Three hits on a hull and glass deck: 12 plates torn, 12 glass gone, no slag. Two on a deck of RTGs
+  and barrels: 7 broken RTGs, bulkhead torn, barrels dropped with contents. One hit on filled barrels:
+  5 destroyed, 5 barrels and 5 diamonds on the ground.
+- Under a hull roof: 19 of 20 health. Unarmoured 4 blocks away: 14.8. Direct hit in full netherite
+  with Resistance V: dead ("Dev was hit by a meteor"), netherite still on the ground.
+- Open ground: two strikes each added about 40 slag plus the scorched crater; a third on uneven ground
+  only scorched regolith. A 75 s shower raised no errors and left nothing in the sky.
+- Manual pages 5, 21 and 24 screenshotted: all fit.
+
+**Not verified:** the new stored-power tooltip on screen; how the crater's extra scorch looks; a
+meteor hitting a real built habitat or a door; modded cobblestones; multiplayer.

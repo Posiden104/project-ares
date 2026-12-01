@@ -4,6 +4,8 @@ import com.redplanet.RedPlanet;
 import com.redplanet.RedPlanetTags;
 import com.redplanet.block.RedPlanetBlocks;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
@@ -30,7 +32,25 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                 .add(
                         RedPlanetBlocks.TORN_HULL_PLATING.get(),
                         RedPlanetBlocks.HULL_FRAME.get(),
-                        RedPlanetBlocks.CRACKED_VIEWPORT.get());
+                        RedPlanetBlocks.CRACKED_VIEWPORT.get(),
+                        // Loose dust and stacked rubble: full of gaps.
+                        RedPlanetBlocks.REGOLITH.get(),
+                        RedPlanetBlocks.SCORCHED_REGOLITH.get(),
+                        RedPlanetBlocks.RUST_COBBLESTONE.get(),
+                        Blocks.COBBLESTONE,
+                        Blocks.COBBLESTONE_STAIRS,
+                        Blocks.COBBLESTONE_SLAB,
+                        Blocks.COBBLESTONE_WALL,
+                        Blocks.MOSSY_COBBLESTONE,
+                        Blocks.MOSSY_COBBLESTONE_STAIRS,
+                        Blocks.MOSSY_COBBLESTONE_SLAB,
+                        Blocks.MOSSY_COBBLESTONE_WALL,
+                        Blocks.COBBLED_DEEPSLATE,
+                        Blocks.COBBLED_DEEPSLATE_STAIRS,
+                        Blocks.COBBLED_DEEPSLATE_SLAB,
+                        Blocks.COBBLED_DEEPSLATE_WALL)
+                // Other mods' cobblestones, by the shared tag.
+                .addOptionalTag(ResourceLocation.fromNamespaceAndPath("c", "cobblestones"));
 
         tag(RedPlanetTags.SHIP_HULL)
                 .add(

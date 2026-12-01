@@ -3,6 +3,7 @@ package com.redplanet.machine;
 import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.power.MachineEnergy;
+import com.redplanet.power.PoweredBlockEntity;
 import com.redplanet.power.PowerNetworks;
 import com.redplanet.weather.DustStorm;
 import net.minecraft.core.BlockPos;
@@ -26,7 +27,7 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
  * panel joined to cables. Its power goes to every machine, battery or cable the network touches, pooled
  * once a tick by the network's first panel.
  */
-public class SolarPanelBlockEntity extends BlockEntity {
+public class SolarPanelBlockEntity extends PoweredBlockEntity {
     /** How often the panel re-reads the sky. The sun moves slowly; once a second is plenty. */
     private static final int SKY_CHECK_INTERVAL = 20;
 
@@ -55,6 +56,7 @@ public class SolarPanelBlockEntity extends BlockEntity {
     }
 
     /** The buffer itself, for the network's pooled push. */
+    @Override
     public MachineEnergy buffer() {
         return energy;
     }

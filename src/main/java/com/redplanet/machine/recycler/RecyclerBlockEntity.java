@@ -6,6 +6,7 @@ import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.machine.RedPlanetRecipes;
 import com.redplanet.power.MachineEnergy;
+import com.redplanet.power.PoweredBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -40,7 +41,7 @@ import java.util.List;
  * <p>This is the way out of a broken pickaxe with no iron found: regolith drops by hand, so a player
  * with a recycler and power can always work their way back to a pickaxe.
  */
-public class RecyclerBlockEntity extends BlockEntity implements MenuProvider, PowerSides.Holder {
+public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvider, PowerSides.Holder {
     public static final int INPUT_SLOT = 0;
     public static final int OUTPUT_SLOT = 1;
 
@@ -182,6 +183,11 @@ public class RecyclerBlockEntity extends BlockEntity implements MenuProvider, Po
     public static int share(RecyclingRecipe recipe) {
         // Rounded up, so an awkward count is a hair generous rather than never quite filling.
         return (PARTS_PER_OUTPUT + recipe.count() - 1) / recipe.count();
+    }
+
+    @Override
+    public MachineEnergy buffer() {
+        return energy;
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, RecyclerBlockEntity recycler) {

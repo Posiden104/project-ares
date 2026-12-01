@@ -7,6 +7,7 @@ import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.machine.RedPlanetRecipes;
 import com.redplanet.machine.fabricator.FabricatorPlanner.QueueEntry;
 import com.redplanet.power.MachineEnergy;
+import com.redplanet.power.PoweredBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -57,7 +58,7 @@ import java.util.List;
  * <p>Work only advances on ticks it can pay for. Out of power, a craft pauses where it is rather than
  * failing or resetting.
  */
-public class FabricatorBlockEntity extends BlockEntity implements MenuProvider, PowerSides.Holder {
+public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuProvider, PowerSides.Holder {
     public static final int INPUT_SLOTS = 6;
     public static final int OUTPUT_SLOTS = 3;
     public static final int FIRST_OUTPUT = INPUT_SLOTS;
@@ -318,6 +319,11 @@ public class FabricatorBlockEntity extends BlockEntity implements MenuProvider, 
     }
 
     // --- Crafting ---
+
+    @Override
+    public MachineEnergy buffer() {
+        return energy;
+    }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, FabricatorBlockEntity fabricator) {
         if (fabricator.legacyUnpaid) {

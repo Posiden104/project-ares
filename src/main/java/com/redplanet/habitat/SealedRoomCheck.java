@@ -29,8 +29,8 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p><b>Rules, chosen to be predictable rather than physical:</b>
  * <ul>
- *   <li>Air carries the leak, and so does anything in {@link RedPlanetTags#LEAKS_AIR} — the damaged
- *       ship parts, which are solid enough to stand on but full of holes. Every other block stops
+ *   <li>Air carries the leak, and so does anything in {@link RedPlanetTags#LEAKS_AIR} — damaged
+ *       ship parts, regolith and cobblestone: solid to stand on, full of gaps. Every other block stops
  *       it, glass and slabs and fences included. Deliberately generous: a player should be able to
  *       tell at a glance whether their shelter is closed, and "is there a hole in it" is a rule
  *       anyone can reason about. See that tag for why it is a blocklist and not an allowlist.

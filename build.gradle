@@ -186,9 +186,7 @@ dependencies {
     // Inventory mods, present in dev runs only.
     if (project.withInventoryMods == 'true') {
         localRuntime "maven.modrinth:mouse-tweaks:${mousetweaks_version}"
-        localRuntime "maven.modrinth:inventory-profiles-next:${ipn_version}"
-        localRuntime "maven.modrinth:libipn:${libipn_version}"
-        localRuntime "maven.modrinth:kotlin-for-forge:${kotlinforforge_version}"
+        localRuntime "maven.modrinth:inventory-tweaks-refoxed:${invtweaks_version}"
     }
 
     // Example mod dependency using a mod jar from ./libs with a flat dir repository

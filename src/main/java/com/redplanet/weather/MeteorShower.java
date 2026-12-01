@@ -21,11 +21,10 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 /**
  * Meteor showers: every few days, a couple of minutes when the sky streaks with falling rock.
  *
- * <p>Most streaks burn up high. Every so often one comes all the way down somewhere near a player,
- * blasts a crater and leaves a slag meteor in it — sometimes with ore inside (see {@link Meteor}).
- * They only land on untouched ground, never on a build or over a dug-out room, so a shower is a
- * spectacle and a free ore delivery rather than a threat to a habitat. Standing next to one when it
- * lands still hurts.
+ * <p>Most streaks burn up high. Every so often one comes all the way down somewhere around a player,
+ * and it can come down on anything. On clear ground it blasts a crater and leaves a slag meteor in
+ * it, sometimes with ore inside; on a build it does damage; a player caught under it in the open dies
+ * (see {@link MeteorImpact}).
  *
  * <p>Two phases, calm and shower, counted down on the server and saved with the planet like
  * {@link DustStorm}.
@@ -107,26 +106,45 @@ public final class MeteorShower extends SavedData {
     }
 
     /**
-     * Sends a meteor down onto open, untouched ground near a player. Tries a few spots; if none is
-     * clear (the player is in a built-up area or the ground is all cliffs), nothing lands this time.
-     * Returns whether one was sent.
+     * Sends a shower meteor down around a player: anywhere within
+     * {@link Tuning#METEOR_MAX_DISTANCE}, spread evenly over that area, the player's own spot and
+     * their habitat included. Returns whether one was sent (not if the spot picked is not loaded).
      */
     public static boolean impact(ServerLevel level, ServerPlayer player, RandomSource rng, boolean ore) {
-        for (int attempt = 0; attempt < 6; attempt++) {
+        double angle = rng.nextDouble() * Math.PI * 2;
+        // The square root spreads hits evenly over the circle instead of bunching them at its middle.
+        double distance = Math.sqrt(rng.nextDouble()) * Tuning.METEOR_MAX_DISTANCE;
+        int x = Mth.floor(player.getX() + Math.cos(angle) * distance);
+        int z = Mth.floor(player.getZ() + Math.sin(angle) * distance);
+        return aimAt(level, player, x, z, ore);
+    }
+
+    /**
+     * Sends one onto clear natural ground well away from the player, where it will leave a crater and
+     * harm nothing. For the command. Tries a few spots.
+     */
+    public static boolean impactClear(ServerLevel level, ServerPlayer player, RandomSource rng, boolean ore) {
+        for (int attempt = 0; attempt < 12; attempt++) {
             double angle = rng.nextDouble() * Math.PI * 2;
-            double distance = Tuning.METEOR_MIN_DISTANCE
-                    + rng.nextDouble() * (Tuning.METEOR_MAX_DISTANCE - Tuning.METEOR_MIN_DISTANCE);
+            double distance = 24 + rng.nextDouble() * (Tuning.METEOR_MAX_DISTANCE - 24);
             int x = Mth.floor(player.getX() + Math.cos(angle) * distance);
             int z = Mth.floor(player.getZ() + Math.sin(angle) * distance);
-            if (!level.hasChunkAt(new net.minecraft.core.BlockPos(x, player.getBlockY(), z))
-                    || !Meteor.siteIsClear(level, Heightmap.Types.MOTION_BLOCKING, x, z, 4)) {
-                continue;
+            if (level.hasChunkAt(new net.minecraft.core.BlockPos(x, player.getBlockY(), z))
+                    && Meteor.siteIsClear(level, Heightmap.Types.MOTION_BLOCKING, x, z, 4)) {
+                return aimAt(level, player, x, z, ore);
             }
-            int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1;
-            level.addFreshEntity(MeteorEntity.aimed(level, x, surface, z, false, ore, player.position()));
-            return true;
         }
         return false;
+    }
+
+    /** Sends one down on exactly this column, whatever is there. */
+    public static boolean aimAt(ServerLevel level, ServerPlayer player, int x, int z, boolean ore) {
+        if (!level.hasChunkAt(new net.minecraft.core.BlockPos(x, player.getBlockY(), z))) {
+            return false;
+        }
+        int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1;
+        level.addFreshEntity(MeteorEntity.aimed(level, x, surface, z, false, ore, player.position()));
+        return true;
     }
 
     private static MeteorShower load(CompoundTag tag, HolderLookup.Provider registries) {

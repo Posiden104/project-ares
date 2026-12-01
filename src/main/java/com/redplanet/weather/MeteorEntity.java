@@ -1,7 +1,6 @@
 package com.redplanet.weather;
 
 import com.redplanet.Tuning;
-import com.redplanet.worldgen.Meteor;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -10,13 +9,12 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * A meteor on its way down: a glowing lump of slag trailing fire and smoke, falling in a straight
- * line at a slant. Some burn up high and never land; the rest strike where they were aimed, with a
- * blast (hurts what is close, breaks no blocks) and a {@link Meteor} crater.
+ * line at a slant. Some burn up high and never land; the rest strike where they were aimed (see
+ * {@link MeteorImpact}).
  *
  * <p>Never saved: one in flight when its chunk unloads or the server stops is simply gone.
  */
@@ -113,14 +111,9 @@ public class MeteorEntity extends Entity {
 
     private void land(ServerLevel level) {
         discard();
-        int radius = 3 + random.nextInt(2);
-        // The ground may have changed while it fell; land only where a crater still belongs.
-        if (level.hasChunkAt(new net.minecraft.core.BlockPos(targetX, endY, targetZ))
-                && Meteor.siteIsClear(level, Heightmap.Types.MOTION_BLOCKING, targetX, targetZ, radius)) {
-            Meteor.strike(level, Heightmap.Types.MOTION_BLOCKING, targetX, targetZ, radius, ore, random);
+        if (level.hasChunkAt(new net.minecraft.core.BlockPos(targetX, endY, targetZ))) {
+            MeteorImpact.land(level, this, targetX, targetZ, ore, random);
         }
-        // Hurts and knocks back what is near, breaks nothing: the crater is the damage.
-        level.explode(this, targetX + 0.5, endY + 1.0, targetZ + 0.5, Tuning.METEOR_BLAST, Level.ExplosionInteraction.NONE);
     }
 
     @Override

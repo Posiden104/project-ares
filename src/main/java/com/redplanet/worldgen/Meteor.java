@@ -18,9 +18,10 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * meteor shower (new ones, as they land). Works on any {@link WorldGenLevel}, which a live
  * {@code ServerLevel} also is.
  *
- * <p>Only ever lands on undisturbed ground: {@link #siteIsClear} refuses anywhere that is not the
- * planet's own rock and dust all the way down past the crater's depth, so a meteor never breaks into
- * a habitat, a dug-out shelter or a cave.
+ * <p>A crater is only ever dug in undisturbed ground: {@link #siteIsClear} refuses anywhere that is
+ * not the planet's own rock and dust all the way down past the crater's depth, so digging one never
+ * breaks into a habitat, a dug-out shelter or a cave. A shower meteor that comes down anywhere else
+ * does a different kind of damage (see {@code MeteorImpact}).
  */
 public final class Meteor {
     private Meteor() {}
@@ -118,11 +119,12 @@ public final class Meteor {
                 } else if (d <= radius + 1.4) {
                     // The rim: dust thrown out of the bowl, a block high, scorched near the edge.
                     if (rng.nextFloat() < 0.7F) {
-                        BlockState rim = rng.nextFloat() < 0.6F ? scorched : RedPlanetBlocks.REGOLITH.get().defaultBlockState();
+                        BlockState rim = rng.nextFloat() < 0.8F ? scorched : RedPlanetBlocks.REGOLITH.get().defaultBlockState();
                         level.setBlock(cursor.set(x, t + 1, z), rim, FLAGS);
                     }
-                } else if (rng.nextFloat() < 0.35F) {
-                    // Scorch marks beyond the rim.
+                } else if (rng.nextFloat() < 0.5F && isNatural(level.getBlockState(cursor.set(x, t, z)))) {
+                    // Scorch marks beyond the rim. The site check does not reach this far out, so
+                    // only natural ground takes them.
                     level.setBlock(cursor.set(x, t, z), scorched, FLAGS);
                 }
             }

@@ -47,14 +47,14 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         add(RedPlanetBlocks.PERMAFROST.get(), block -> createSingleItemTableWithSilkTouch(block, Items.ICE));
         // Contents are spilled by the block itself when broken; the table only drops the locker.
         dropSelf(RedPlanetBlocks.SUPPLY_LOCKER.get());
-        dropSelf(RedPlanetBlocks.RTG.get());
-        dropSelf(RedPlanetBlocks.OXYGEN_GENERATOR.get());
-        dropSelf(RedPlanetBlocks.FABRICATOR.get());
-        dropSelf(RedPlanetBlocks.RECYCLER.get());
-        dropSelf(RedPlanetBlocks.SOLAR_PANEL.get());
+        keepsPower(RedPlanetBlocks.RTG.get());
+        keepsPower(RedPlanetBlocks.OXYGEN_GENERATOR.get());
+        keepsPower(RedPlanetBlocks.FABRICATOR.get());
+        keepsPower(RedPlanetBlocks.RECYCLER.get());
+        keepsPower(RedPlanetBlocks.SOLAR_PANEL.get());
         dropSelf(RedPlanetBlocks.CABLE.get());
-        dropSelf(RedPlanetBlocks.CHARGE_CONTROLLER.get());
-        dropSelf(RedPlanetBlocks.LAMP.get());
+        keepsPower(RedPlanetBlocks.CHARGE_CONTROLLER.get());
+        keepsPower(RedPlanetBlocks.LAMP.get());
         dropSelf(RedPlanetBlocks.VENT.get());
         dropSelf(RedPlanetBlocks.BROKEN_RTG.get());
         dropSelf(RedPlanetBlocks.RESISTOR.get());
@@ -84,6 +84,16 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
 
         // Already cracked; breaking it finishes the job. Silk Touch recovers the pane intact.
         dropWhenSilkTouch(RedPlanetBlocks.CRACKED_VIEWPORT.get());
+    }
+
+    /** Drops itself with its stored power on the item (see {@code PoweredBlockEntity}). */
+    private void keepsPower(Block block) {
+        add(block, dropped -> LootTable.lootTable().withPool(applyExplosionCondition(dropped,
+                LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(dropped)
+                                .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                        .include(RedPlanetDataComponents.STORED_ENERGY.get()))))));
     }
 
     /**

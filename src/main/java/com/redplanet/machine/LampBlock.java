@@ -6,6 +6,7 @@ import com.mojang.serialization.MapCodec;
 import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.power.MachineEnergy;
+import com.redplanet.power.PoweredBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -62,7 +63,7 @@ public class LampBlock extends BaseEntityBlock {
     }
 
     /** The lamp's small buffer and its on/off decision. */
-    public static class Entity extends BlockEntity implements PowerSides.Holder {
+    public static class Entity extends PoweredBlockEntity implements PowerSides.Holder {
         private final MachineEnergy energy =
                 new MachineEnergy(Tuning.LAMP_BUFFER, Tuning.LAMP_MAX_INPUT, 0, this::setChanged);
 
@@ -81,6 +82,11 @@ public class LampBlock extends BaseEntityBlock {
         /** The power store on a face, or nothing on a disconnected one. */
         public @Nullable IEnergyStorage energy(@Nullable Direction side) {
             return sides.connected(side) ? energy : null;
+        }
+
+        @Override
+        public MachineEnergy buffer() {
+            return energy;
         }
 
         static void serverTick(Level level, BlockPos pos, BlockState state, Entity lamp) {

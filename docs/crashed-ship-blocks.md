@@ -26,9 +26,9 @@ The spec below says the flood fill treats blocks tagged `redplanet:airtight` as 
 
 **Why.** An allowlist means every block anyone else ever adds leaks until somebody remembers to tag it. For a mod meant to anchor a modpack that is a trap — a player builds a habitat out of another mod's bricks, suffocates, and nothing on screen explains why. Inverting it fails safe: unknown and modded blocks seal, and we only name the things we deliberately made broken.
 
-**What it costs.** Patching a breach with regolith works, where an allowlist would have forced proper plating. That is a fair trade and arguably the better game — shovelling dirt over a hole is what someone would really do, and hull plating stays the permanent fix. Material gating moves to where a player can see it: tools, recipes, and the airlock's scrap-metal repair.
+**Loose ground leaks (changed 2026-11-30).** Patching a breach with regolith used to work. After playtest feedback, regolith, scorched regolith and cobblestone of every kind are on the leak list too, so patches and floors need a solid material. It is still a blocklist: unknown and modded blocks seal, apart from anything in the shared `c:cobblestones` tag. Rust stone holds air.
 
-Currently tagged `redplanet:leaks_air`: `torn_hull_plating`, `hull_frame`, `cracked_viewport`. `oxygen_leak_vent` joins them when it exists.
+Currently tagged `redplanet:leaks_air`: `torn_hull_plating`, `hull_frame`, `cracked_viewport`, `regolith`, `scorched_regolith`, `rust_cobblestone`, and the vanilla cobblestones with their stairs, slabs and walls. `oxygen_leak_vent` joins them when it exists.
 
 ## Conventions
 

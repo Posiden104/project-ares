@@ -10,6 +10,11 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import com.redplanet.item.RedPlanetDataComponents;
+import com.redplanet.machine.battery.BatteryItem;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
@@ -62,5 +67,15 @@ public final class RedPlanetClient {
     @SubscribeEvent
     public static void registerGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.AIR_LEVEL, RedPlanet.id("oxygen_gauge"), OxygenHud::render);
+    }
+
+    /** Any block carrying stored power says so. The battery already shows its own, with its capacity. */
+    @SubscribeEvent
+    public static void onTooltip(ItemTooltipEvent event) {
+        Integer stored = event.getItemStack().get(RedPlanetDataComponents.STORED_ENERGY.get());
+        if (stored != null && !(event.getItemStack().getItem() instanceof BatteryItem)) {
+            event.getToolTip().add(Component.translatable("tooltip.redplanet.stored_power", stored)
+                    .withStyle(ChatFormatting.GRAY));
+        }
     }
 }
