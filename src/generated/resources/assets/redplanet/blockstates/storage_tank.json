@@ -1,0 +1,229 @@
+{
+  "variants": {
+    "action=idle,facing=east,fill=0": {
+      "model": "redplanet:block/storage_tank_0",
+      "y": 90
+    },
+    "action=idle,facing=east,fill=1": {
+      "model": "redplanet:block/storage_tank_1",
+      "y": 90
+    },
+    "action=idle,facing=east,fill=2": {
+      "model": "redplanet:block/storage_tank_2",
+      "y": 90
+    },
+    "action=idle,facing=east,fill=3": {
+      "model": "redplanet:block/storage_tank_3",
+      "y": 90
+    },
+    "action=idle,facing=east,fill=4": {
+      "model": "redplanet:block/storage_tank_4",
+      "y": 90
+    },
+    "action=idle,facing=north,fill=0": {
+      "model": "redplanet:block/storage_tank_0"
+    },
+    "action=idle,facing=north,fill=1": {
+      "model": "redplanet:block/storage_tank_1"
+    },
+    "action=idle,facing=north,fill=2": {
+      "model": "redplanet:block/storage_tank_2"
+    },
+    "action=idle,facing=north,fill=3": {
+      "model": "redplanet:block/storage_tank_3"
+    },
+    "action=idle,facing=north,fill=4": {
+      "model": "redplanet:block/storage_tank_4"
+    },
+    "action=idle,facing=south,fill=0": {
+      "model": "redplanet:block/storage_tank_0",
+      "y": 180
+    },
+    "action=idle,facing=south,fill=1": {
+      "model": "redplanet:block/storage_tank_1",
+      "y": 180
+    },
+    "action=idle,facing=south,fill=2": {
+      "model": "redplanet:block/storage_tank_2",
+      "y": 180
+    },
+    "action=idle,facing=south,fill=3": {
+      "model": "redplanet:block/storage_tank_3",
+      "y": 180
+    },
+    "action=idle,facing=south,fill=4": {
+      "model": "redplanet:block/storage_tank_4",
+      "y": 180
+    },
+    "action=idle,facing=west,fill=0": {
+      "model": "redplanet:block/storage_tank_0",
+      "y": 270
+    },
+    "action=idle,facing=west,fill=1": {
+      "model": "redplanet:block/storage_tank_1",
+      "y": 270
+    },
+    "action=idle,facing=west,fill=2": {
+      "model": "redplanet:block/storage_tank_2",
+      "y": 270
+    },
+    "action=idle,facing=west,fill=3": {
+      "model": "redplanet:block/storage_tank_3",
+      "y": 270
+    },
+    "action=idle,facing=west,fill=4": {
+      "model": "redplanet:block/storage_tank_4",
+      "y": 270
+    },
+    "action=pumping,facing=east,fill=0": {
+      "model": "redplanet:block/storage_tank_0_pumping",
+      "y": 90
+    },
+    "action=pumping,facing=east,fill=1": {
+      "model": "redplanet:block/storage_tank_1_pumping",
+      "y": 90
+    },
+    "action=pumping,facing=east,fill=2": {
+      "model": "redplanet:block/storage_tank_2_pumping",
+      "y": 90
+    },
+    "action=pumping,facing=east,fill=3": {
+      "model": "redplanet:block/storage_tank_3_pumping",
+      "y": 90
+    },
+    "action=pumping,facing=east,fill=4": {
+      "model": "redplanet:block/storage_tank_4_pumping",
+      "y": 90
+    },
+    "action=pumping,facing=north,fill=0": {
+      "model": "redplanet:block/storage_tank_0_pumping"
+    },
+    "action=pumping,facing=north,fill=1": {
+      "model": "redplanet:block/storage_tank_1_pumping"
+    },
+    "action=pumping,facing=north,fill=2": {
+      "model": "redplanet:block/storage_tank_2_pumping"
+    },
+    "action=pumping,facing=north,fill=3": {
+      "model": "redplanet:block/storage_tank_3_pumping"
+    },
+    "action=pumping,facing=north,fill=4": {
+      "model": "redplanet:block/storage_tank_4_pumping"
+    },
+    "action=pumping,facing=south,fill=0": {
+      "model": "redplanet:block/storage_tank_0_pumping",
+      "y": 180
+    },
+    "action=pumping,facing=south,fill=1": {
+      "model": "redplanet:block/storage_tank_1_pumping",
+      "y": 180
+    },
+    "action=pumping,facing=south,fill=2": {
+      "model": "redplanet:block/storage_tank_2_pumping",
+      "y": 180
+    },
+    "action=pumping,facing=south,fill=3": {
+      "model": "redplanet:block/storage_tank_3_pumping",
+      "y": 180
+    },
+    "action=pumping,facing=south,fill=4": {
+      "model": "redplanet:block/storage_tank_4_pumping",
+      "y": 180
+    },
+    "action=pumping,facing=west,fill=0": {
+      "model": "redplanet:block/storage_tank_0_pumping",
+      "y": 270
+    },
+    "action=pumping,facing=west,fill=1": {
+      "model": "redplanet:block/storage_tank_1_pumping",
+      "y": 270
+    },
+    "action=pumping,facing=west,fill=2": {
+      "model": "redplanet:block/storage_tank_2_pumping",
+      "y": 270
+    },
+    "action=pumping,facing=west,fill=3": {
+      "model": "redplanet:block/storage_tank_3_pumping",
+      "y": 270
+    },
+    "action=pumping,facing=west,fill=4": {
+      "model": "redplanet:block/storage_tank_4_pumping",
+      "y": 270
+    },
+    "action=releasing,facing=east,fill=0": {
+      "model": "redplanet:block/storage_tank_0_releasing",
+      "y": 90
+    },
+    "action=releasing,facing=east,fill=1": {
+      "model": "redplanet:block/storage_tank_1_releasing",
+      "y": 90
+    },
+    "action=releasing,facing=east,fill=2": {
+      "model": "redplanet:block/storage_tank_2_releasing",
+      "y": 90
+    },
+    "action=releasing,facing=east,fill=3": {
+      "model": "redplanet:block/storage_tank_3_releasing",
+      "y": 90
+    },
+    "action=releasing,facing=east,fill=4": {
+      "model": "redplanet:block/storage_tank_4_releasing",
+      "y": 90
+    },
+    "action=releasing,facing=north,fill=0": {
+      "model": "redplanet:block/storage_tank_0_releasing"
+    },
+    "action=releasing,facing=north,fill=1": {
+      "model": "redplanet:block/storage_tank_1_releasing"
+    },
+    "action=releasing,facing=north,fill=2": {
+      "model": "redplanet:block/storage_tank_2_releasing"
+    },
+    "action=releasing,facing=north,fill=3": {
+      "model": "redplanet:block/storage_tank_3_releasing"
+    },
+    "action=releasing,facing=north,fill=4": {
+      "model": "redplanet:block/storage_tank_4_releasing"
+    },
+    "action=releasing,facing=south,fill=0": {
+      "model": "redplanet:block/storage_tank_0_releasing",
+      "y": 180
+    },
+    "action=releasing,facing=south,fill=1": {
+      "model": "redplanet:block/storage_tank_1_releasing",
+      "y": 180
+    },
+    "action=releasing,facing=south,fill=2": {
+      "model": "redplanet:block/storage_tank_2_releasing",
+      "y": 180
+    },
+    "action=releasing,facing=south,fill=3": {
+      "model": "redplanet:block/storage_tank_3_releasing",
+      "y": 180
+    },
+    "action=releasing,facing=south,fill=4": {
+      "model": "redplanet:block/storage_tank_4_releasing",
+      "y": 180
+    },
+    "action=releasing,facing=west,fill=0": {
+      "model": "redplanet:block/storage_tank_0_releasing",
+      "y": 270
+    },
+    "action=releasing,facing=west,fill=1": {
+      "model": "redplanet:block/storage_tank_1_releasing",
+      "y": 270
+    },
+    "action=releasing,facing=west,fill=2": {
+      "model": "redplanet:block/storage_tank_2_releasing",
+      "y": 270
+    },
+    "action=releasing,facing=west,fill=3": {
+      "model": "redplanet:block/storage_tank_3_releasing",
+      "y": 270
+    },
+    "action=releasing,facing=west,fill=4": {
+      "model": "redplanet:block/storage_tank_4_releasing",
+      "y": 270
+    }
+  }
+}

@@ -1367,6 +1367,107 @@ def supply_vent_front_flowing(rng: random.Random) -> Image.Image:
 def supply_vent_front_blocked(rng: random.Random) -> Image.Image:
     return _supply_vent_front(rng, (200, 44, 36, 255))
 
+
+# --- Storage tank ---
+TANK_SHELL = (196, 200, 204, 255)
+TANK_SHELL_SHADE = (150, 156, 162, 255)
+GAUGE_AIR = (110, 200, 240, 255)
+GAUGE_AIR_HI = (190, 235, 255, 255)
+
+
+def storage_tank_side(rng: random.Random) -> Image.Image:
+    """A pale pressure vessel: a rounded shell between dark end rings, with a blue duct band."""
+    img = new_image(TANK_SHELL)
+    for y in range(SIZE):
+        for x in range(SIZE):
+            # Shade the left and right edges so the shell reads as curved.
+            if x in (0, SIZE - 1):
+                img.putpixel((x, y), HULL_DARK)
+            elif x in (1, 2, SIZE - 3, SIZE - 2):
+                img.putpixel((x, y), TANK_SHELL_SHADE)
+    for x in range(SIZE):
+        for y in (0, 1, SIZE - 2, SIZE - 1):
+            img.putpixel((x, y), HULL_DARK if y in (0, SIZE - 1) else TANK_SHELL_SHADE)
+        img.putpixel((x, 7), DUCT_BAND)
+        img.putpixel((x, 8), DUCT_SHADE)
+    for x in (3, 12):
+        for y in (3, 12):
+            img.putpixel((x, y), HULL_LIGHT)
+    noise(img, rng, [TANK_SHELL_SHADE, HULL_LIGHT], 0.03)
+    return img
+
+
+def _storage_tank_front(rng: random.Random, quarters: int) -> Image.Image:
+    img = storage_tank_side(rng)
+    # The gauge: a framed glass window filled from the bottom, a quarter per mark.
+    for y in range(2, 14):
+        for x in range(5, 11):
+            img.putpixel((x, y), HULL_DARK)
+    level = {0: 13, 1: 10, 2: 8, 3: 5, 4: 3}[quarters]
+    for y in range(3, 13):
+        for x in range(6, 10):
+            if y >= level:
+                img.putpixel((x, y), GAUGE_AIR_HI if y == level else GAUGE_AIR)
+            else:
+                img.putpixel((x, y), VOID)
+    # Marks at each quarter.
+    for y in (5, 8, 10):
+        img.putpixel((10, y), HULL_LIGHT)
+    return img
+
+
+def storage_tank_front_0(rng: random.Random) -> Image.Image:
+    return _storage_tank_front(rng, 0)
+
+
+def storage_tank_front_1(rng: random.Random) -> Image.Image:
+    return _storage_tank_front(rng, 1)
+
+
+def storage_tank_front_2(rng: random.Random) -> Image.Image:
+    return _storage_tank_front(rng, 2)
+
+
+def storage_tank_front_3(rng: random.Random) -> Image.Image:
+    return _storage_tank_front(rng, 3)
+
+
+def storage_tank_front_4(rng: random.Random) -> Image.Image:
+    return _storage_tank_front(rng, 4)
+
+
+def _storage_tank_top(rng: random.Random, light) -> Image.Image:
+    img = storage_tank_side(rng)
+    # A round valve cap with a ring light around it.
+    for y in range(SIZE):
+        for x in range(SIZE):
+            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if d <= 2.6:
+                img.putpixel((x, y), HULL_LIGHT if (x + y) % 2 else TANK_SHELL_SHADE)
+            elif d <= 3.6:
+                img.putpixel((x, y), HULL_DARK)
+            elif d <= 4.8:
+                img.putpixel((x, y), light)
+            elif d <= 5.6:
+                img.putpixel((x, y), HULL_DARK)
+    return img
+
+
+def storage_tank_top(rng: random.Random) -> Image.Image:
+    """Holding: the ring is dark."""
+    return _storage_tank_top(rng, VENT_OFF)
+
+
+def storage_tank_top_releasing(rng: random.Random) -> Image.Image:
+    """Letting air out: a cyan ring."""
+    return _storage_tank_top(rng, VENT_ON)
+
+
+def storage_tank_top_pumping(rng: random.Random) -> Image.Image:
+    """Pumping air in: an amber ring."""
+    return _storage_tank_top(rng, LIGHT_AMBER)
+
+
 # name -> (draw function, seed key). The seed key defaults to the name; a connected-texture family
 # shares one so its tiles line up.
 TEXTURES = {
@@ -1438,6 +1539,15 @@ TEXTURES = {
     "supply_vent_front": (supply_vent_front, "supply_vent"),
     "supply_vent_front_flowing": (supply_vent_front_flowing, "supply_vent"),
     "supply_vent_front_blocked": (supply_vent_front_blocked, "supply_vent"),
+    "storage_tank_side": (storage_tank_side, "storage_tank"),
+    "storage_tank_front_0": (storage_tank_front_0, "storage_tank"),
+    "storage_tank_front_1": (storage_tank_front_1, "storage_tank"),
+    "storage_tank_front_2": (storage_tank_front_2, "storage_tank"),
+    "storage_tank_front_3": (storage_tank_front_3, "storage_tank"),
+    "storage_tank_front_4": (storage_tank_front_4, "storage_tank"),
+    "storage_tank_top": (storage_tank_top, "storage_tank"),
+    "storage_tank_top_releasing": (storage_tank_top_releasing, "storage_tank"),
+    "storage_tank_top_pumping": (storage_tank_top_pumping, "storage_tank"),
     "co2_scrubber_top": (co2_scrubber_top, "co2_scrubber"),
     "co2_scrubber_front": (co2_scrubber_front, "co2_scrubber"),
     "co2_scrubber_front_on": (co2_scrubber_front_on, "co2_scrubber"),

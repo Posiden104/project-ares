@@ -443,7 +443,15 @@ Ducts, supply vents, flow limits and passing ducts through walls.
 - Breaching one room stops its supply vent while the others keep filling. It resumes after repair.
 - Duct passages through walls do not leak.
 
-### Stage 5: Storage tanks
+### Stage 5: Storage tanks — built
+
+Choices made while building: a tank holds 400 blocks of air; it releases up to 1 block of air a tick
+(5 generators' worth), through a supply vent no faster than the vent allows; it pumps only the room in
+front of its gauge (or, with a duct on its gauge side, the rooms that duct run's supply vents face,
+within the vents' limit), at 0.5 a tick for 20 FE a tick, down to empty; the redstone setting makes it
+release or pump while powered; emergency release starts below 70% O₂ and runs until the rooms are
+full; a tank keeps its air when broken. Settings are on a screen opened by using the tank. See
+[MODLOG](../MODLOG.md) for what was tested.
 
 Storing, releasing and pumping, controls, redstone, the emergency setting and storage tank screens.
 

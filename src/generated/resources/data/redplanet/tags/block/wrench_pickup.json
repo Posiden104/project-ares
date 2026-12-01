@@ -16,6 +16,7 @@
     "redplanet:co2_scrubber",
     "redplanet:duct",
     "redplanet:sealed_duct",
-    "redplanet:supply_vent"
+    "redplanet:supply_vent",
+    "redplanet:storage_tank"
   ]
 }

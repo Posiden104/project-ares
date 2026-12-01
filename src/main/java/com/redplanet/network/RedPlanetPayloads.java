@@ -24,7 +24,8 @@ public final class RedPlanetPayloads {
     // 7: shift-clicking a tank into the suit's tank slot.
     // 8: the oxygen packet carries the room's air instead of a room state; air monitor settings.
     // 9: decompression pull.
-    private static final String PROTOCOL_VERSION = "9";
+    // 10: storage tank settings.
+    private static final String PROTOCOL_VERSION = "10";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -36,6 +37,8 @@ public final class RedPlanetPayloads {
                 SuitTankSlotPayload.TYPE, SuitTankSlotPayload.STREAM_CODEC, RedPlanetPayloads::receiveSuitTankSlot);
         registrar.playToServer(
                 AirMonitorConfigPayload.TYPE, AirMonitorConfigPayload.STREAM_CODEC, RedPlanetPayloads::receiveAirMonitorConfig);
+        registrar.playToServer(
+                StorageTankConfigPayload.TYPE, StorageTankConfigPayload.STREAM_CODEC, RedPlanetPayloads::receiveStorageTankConfig);
         registrar.playToClient(
                 OxygenSyncPayload.TYPE, OxygenSyncPayload.STREAM_CODEC, RedPlanetPayloads::receiveOxygenOnClient);
         registrar.playToClient(
@@ -52,6 +55,18 @@ public final class RedPlanetPayloads {
                     && player.canInteractWithBlock(payload.pos(), 4.0)
                     && player.level().getBlockEntity(payload.pos()) instanceof com.redplanet.habitat.AirMonitorBlockEntity monitor) {
                 monitor.configure(payload.signal(), payload.threshold(), payload.above());
+            }
+        });
+    }
+
+    /** Only acts on a loaded storage tank within reach of the sender. */
+    private static void receiveStorageTankConfig(StorageTankConfigPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            var player = context.player();
+            if (player.level().isLoaded(payload.pos())
+                    && player.canInteractWithBlock(payload.pos(), 4.0)
+                    && player.level().getBlockEntity(payload.pos()) instanceof com.redplanet.habitat.StorageTankBlockEntity tank) {
+                tank.configure(payload.mode(), payload.redstone(), payload.emergency());
             }
         });
     }

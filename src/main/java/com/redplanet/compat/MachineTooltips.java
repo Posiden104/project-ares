@@ -148,6 +148,16 @@ public final class MachineTooltips {
         });
     }
 
+    public static List<Component> storageTank(BlockState state) {
+        int fill = state.getValue(com.redplanet.habitat.StorageTankBlock.FILL);
+        Component gauge = Component.translatable("tooltip.redplanet.storage_tank.gauge." + fill).withStyle(ChatFormatting.GRAY);
+        return List.of(gauge, switch (state.getValue(com.redplanet.habitat.StorageTankBlock.ACTION)) {
+            case RELEASING -> Component.translatable("tooltip.redplanet.storage_tank.releasing").withStyle(ChatFormatting.AQUA);
+            case PUMPING -> Component.translatable("tooltip.redplanet.storage_tank.pumping").withStyle(ChatFormatting.GOLD);
+            case IDLE -> Component.translatable("tooltip.redplanet.storage_tank.idle").withStyle(ChatFormatting.GRAY);
+        });
+    }
+
     public static List<Component> rtg() {
         return List.of(Component.translatable("tooltip.redplanet.rtg.output", Tuning.RTG_OUTPUT_PER_TICK)
                 .withStyle(ChatFormatting.GOLD));

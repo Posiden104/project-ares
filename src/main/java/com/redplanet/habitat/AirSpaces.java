@@ -704,6 +704,14 @@ public final class AirSpaces {
      * Puts air into a room, up to {@code toPressure}. Returns how much went in.
      */
     public static double addAir(ServerLevel level, AirSpace room, double amount, double toPressure) {
+        return addAir(level, room, amount, toPressure, 0.0);
+    }
+
+    /**
+     * Puts air into a room, up to {@code toPressure}, {@code co2Share} of it CO2 (air let out of a
+     * storage tank keeps the CO2 it went in with). Returns how much went in.
+     */
+    public static double addAir(ServerLevel level, AirSpace room, double amount, double toPressure, double co2Share) {
         if (room.dead || room.leaking || amount <= 0.0) {
             return 0.0;
         }
@@ -711,9 +719,32 @@ public final class AirSpaces {
         double added = Math.min(amount, room_);
         if (added > 0.0) {
             room.air += added;
+            room.co2 = Math.min(room.air, room.co2 + added * Math.max(0.0, Math.min(1.0, co2Share)));
             AirData.get(level).setDirty();
         }
         return added;
+    }
+
+    /**
+     * Takes up to {@code amount} of air out of a room, its CO2 going with it in proportion: a storage
+     * tank pumping the room out. Returns how much came out. Taking air never trips a vent; only a
+     * breach does.
+     */
+    public static double takeAir(ServerLevel level, AirSpace room, double amount) {
+        if (room.dead || amount <= 0.0 || room.air <= 0.0) {
+            return 0.0;
+        }
+        double share = room.co2Fraction();
+        double taken = Math.min(amount, room.air);
+        room.air -= taken;
+        room.co2 = Math.max(0.0, Math.min(room.air, room.co2 - taken * share));
+        if (room.air < 1.0E-9) {
+            room.air = 0.0;
+            room.co2 = 0.0;
+        }
+        room.boilDue |= room.o2Pressure() < Tuning.BREATHABLE_O2_PRESSURE;
+        AirData.get(level).setDirty();
+        return taken;
     }
 
     /**

@@ -189,6 +189,18 @@ public final class RedPlanetBlocks {
                     .lightLevel(state -> state.getValue(com.redplanet.habitat.SupplyVentBlock.STATUS)
                             == com.redplanet.habitat.SupplyVentBlock.Status.IDLE ? 0 : 3));
 
+    /** Stores spare air, lets it out into a room quickly, or pumps a room out into itself. */
+    public static final DeferredBlock<com.redplanet.habitat.StorageTankBlock> STORAGE_TANK = registerBlock(
+            "storage_tank",
+            com.redplanet.habitat.StorageTankBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(com.redplanet.habitat.StorageTankBlock.ACTION)
+                            == com.redplanet.habitat.StorageTankBlock.Action.IDLE ? 0 : 3));
+
     // --- Interior ---
 
     /** Crew quarters: sleep here to set your respawn point. Holds two blocks, like a bed. */

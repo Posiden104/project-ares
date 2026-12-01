@@ -43,6 +43,7 @@ public final class RedPlanetCreativeTab {
             RedPlanetBlocks.DUCT,
             RedPlanetBlocks.SEALED_DUCT,
             RedPlanetBlocks.SUPPLY_VENT,
+            RedPlanetBlocks.STORAGE_TANK,
             RedPlanetItems.CO2_FILTER,
             RedPlanetBlocks.OXYGEN_GENERATOR,
             RedPlanetBlocks.FABRICATOR,

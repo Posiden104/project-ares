@@ -1892,3 +1892,104 @@ DevControl screenshots):
 **Not verified:** a duct network crossing into unloaded chunks; two generators on separate networks
 feeding one room; the ducts' look outdoors (the test boxes were buried); breaking a duct mid-run
 (network cache invalidation is the same as the power cables').
+
+### 2026-12-01 — Oxygen rework, stage 5: storage tanks
+
+Owner: "Commit and work on stage 5". Stage 4 committed first (`45f7239`). Built to the plan's Storage
+tanks section; my own choices are listed under **My choices** below.
+
+**Storage tank** (`habitat/StorageTankBlock`, `StorageTankBlockEntity`, `storage_tank`): a full block
+that holds up to `STORAGE_TANK_CAPACITY` (400 blocks of air) and the CO₂ that went in with it. Using it
+opens a screen (`client/StorageTankScreen`, sent with `StorageTankConfigPayload`, protocol 10) showing
+how full it is, its CO₂, its power and three settings:
+- **Mode**: Hold, Release or Pump.
+  - Release lets air out, free, at up to 1 block of air a tick into every sealed room it touches and
+    every room its ducts' supply vents face (sharing the vents' limit with generators), never above
+    100%.
+  - Pump takes the room in front of its gauge into the tank at 0.5 a tick for 20 FE a tick, down to
+    empty. It takes power like other machines (buffer 2000 FE, wrench-configurable faces).
+- **Redstone**: ignored, releases while powered, or pumps while powered. Unpowered, the mode applies.
+- **Emergency release**: while holding, if a room it can release into drops below 70% O₂ it releases
+  until those rooms are full.
+
+Its gauge face shows the fill in quarters; the ring on top is dark holding, cyan releasing, amber
+pumping (light level 3 while active). A comparator reads the fill. Broken or wrenched, the item keeps
+its air and CO₂ (`StoredAir` component) and its power, and the tooltip shows them. Jade and WTHIT show
+the gauge and what it is doing. Fabricates from 4 iron, 2 titanium and 1 duct.
+
+**Air**: `AirSpaces.addAir` can now add air carrying CO₂, and `AirSpaces.takeAir` takes air out with
+its CO₂ in proportion. Taking air never trips a vent (only a breach does), so pumping can be as fast as
+it likes. A room pumped below 70% O₂ boils off its water like any other.
+
+**Generator**: rooms are fed through a shared `AirRoute` (moved out of the generator so tanks use the
+same vent limits). It fills storage tanks it touches, or that touch its ducts, last: only when no room
+wants air, the tanks in its slots are full and its own store is full. Ducts now join storage tanks.
+
+**Elsewhere**: two Survival Manual pages "Storage tanks" before "More tips"; README, with the pumped
+airlock; the rework plan.
+
+**My choices** (not in the plan; say if any are wrong):
+- **Capacity 400** blocks of air; **release 1.0 a tick**; **pump 0.5 a tick for 20 FE a tick**.
+- **Pumping only from the room in front of the gauge**, so a tank in an airlock wall pumps the airlock
+  and not the base behind it. Release goes into every room it reaches.
+- **Pumping only from rooms it touches**, not through ducts (there are no return ducts yet). — **Replaced**: tanks now
+  pump through a duct on the gauge side ([MODLOG.md:1969](MODLOG.md#L1969)).
+- **Redstone overrides the mode while powered**, and only to release or pump.
+- **Emergency release only while holding**, triggered below 70% O₂, running until the rooms are full.
+- **Generators fill tanks in any mode.**
+- **The tank keeps its air when picked up.**
+
+**Verified** (throwaway `tanktest` world, deleted after; `runServer` + `runClientAutoJoin`, RCON and
+DevControl):
+- A 75-block room and an 8-block airlock sharing a wall, tank in the wall, gauge facing the airlock.
+  Airlock at 100% with 5% CO₂ (8.00 air, 0.40 CO₂).
+- **Pump without power**: nothing moved. **With power**: the airlock went to 0; the tank held 8.00 air
+  and 0.40 CO₂; the room behind the tank kept its 75.00. 320 FE used (16 ticks at 20).
+- **Release**: the airlock came back to exactly 8.00 air and 0.40 CO₂, the tank to 0; no power used.
+  The full room behind the tank took nothing.
+- **Speed**: releasing into the empty 75-block room gave 40 air in 2 s and a full room in under 4 s,
+  stopping at exactly 100% (tank 325 + room 75 = 400). A generator takes about 19 s.
+- **Redstone** set to pump: a redstone block beside the tank pumped the airlock to 0.
+- **Emergency release**: nothing at 80%; at 60% it released until the room was full (30 air), then
+  switched itself off. The released air carried the tank's CO₂ share (0.036 into the room).
+- **Generator fills tanks last**: a generator in the room's roof with a tank on top and the room at
+  80%. The room reached 100% while the tank stayed at 0, then the tank filled at 0.2 a tick.
+- **Through a duct**: a tank on a duct to a supply vent into a 27-block room released at 0.4 a tick,
+  the vent's limit.
+- **Screenshots**: five tanks from empty to full show the gauge filling from the bottom; the screen
+  reads "50% full (200 of 400 blocks of air), CO₂ 0.0%"; Jade shows "Gauge: half full / Holding".
+  Pressing the screen's buttons with the keyboard changed the tank's mode and emergency setting on
+  the server.
+- **Found while testing**: the crash site is built at spawn when the first player joins, and it
+  overwrote my test boxes near 0,0 (all the numbers above were taken before the client joined). That
+  is very likely the stage 4 "missing floor block": the test boxes were near spawn too. Not a bug.
+
+**Not verified:** the top ring's colours in game (only the dark one was seen); a tank keeping its air
+when broken and placed again; the comparator output; the tank's light level.
+
+### 2026-12-01 — Storage tanks pump through ducts
+
+Owner: "ducts should just move air no matter what, they're just pipes for air. So if a storage tank has
+a duct connected to its input, it can pull air from the other end of that duct." This replaces my
+stage 5 choice of pumping only from rooms the tank touches.
+
+A tank's input is its gauge side, the side it already pumped from. With a duct there, pumping draws
+every room that duct run's supply vents face, sharing out its 0.5 a tick; each vent lets through no
+more than its usual limit (0.4 a tick, shared with anything else using it that tick) and lights up as
+flowing. The air keeps its CO₂. Ducts on the tank's other faces still only release, so a tank can
+pump one place and release into another. Pumping through a vent never trips it.
+
+A tank turned in place now looks again for its rooms and vents at once, instead of at its next check
+up to 2 s later (found while testing: turned away from the duct it kept pumping for 4 ticks).
+
+**Verified** (throwaway `tanktest` world, deleted after; `runServer` and RCON):
+- Two 27-block rooms, one at 5% CO₂, each with a supply vent in its roof on one duct run; a tank on
+  the duct with its gauge facing it. Pumping took 0.25 a tick from each room (0.5 shared), and both
+  fell evenly to 2.00 air in 5 s. The tank held 50.00 air and 1.25 CO₂, and the totals matched (54
+  air, 1.35 CO₂). It used 20 FE a tick and stopped when its 2000 FE ran out.
+- Turned so the duct was on its back: pumping took nothing and used no power. Releasing still went
+  through that duct and filled both rooms to 100%.
+- Turned back to face the duct: it pumped again straight away.
+
+**Not verified:** a supply vent's light while pumped through; pumping through a vent that a generator
+is feeding in the same tick.

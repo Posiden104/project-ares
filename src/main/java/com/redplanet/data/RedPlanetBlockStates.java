@@ -167,6 +167,24 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 state -> supply.get(state.getValue(com.redplanet.habitat.SupplyVentBlock.STATUS)));
         itemFromBlockModel(RedPlanetBlocks.SUPPLY_VENT.get());
 
+        // A gauge on the front showing how full it is, in quarters, and a light on top: dark holding,
+        // cyan letting air out, amber pumping.
+        java.util.Map<String, ModelFile> tank = new java.util.HashMap<>();
+        for (com.redplanet.habitat.StorageTankBlock.Action action : com.redplanet.habitat.StorageTankBlock.Action.values()) {
+            String light = action == com.redplanet.habitat.StorageTankBlock.Action.IDLE ? "" : "_" + action.getSerializedName();
+            for (int fill = 0; fill <= 4; fill++) {
+                String name = "storage_tank_" + fill + light;
+                tank.put(fill + light, models().orientable(name, modBlock("storage_tank_side"),
+                        modBlock("storage_tank_front_" + fill), modBlock("storage_tank_top" + light)));
+            }
+        }
+        horizontalBlock(RedPlanetBlocks.STORAGE_TANK.get(), state -> {
+            com.redplanet.habitat.StorageTankBlock.Action action = state.getValue(com.redplanet.habitat.StorageTankBlock.ACTION);
+            String light = action == com.redplanet.habitat.StorageTankBlock.Action.IDLE ? "" : "_" + action.getSerializedName();
+            return tank.get(state.getValue(com.redplanet.habitat.StorageTankBlock.FILL) + light);
+        });
+        simpleBlockItem(RedPlanetBlocks.STORAGE_TANK.get(), tank.get("0"));
+
         ModelFile fabricatorOff = models().orientable(
                 "fabricator",
                 modBlock("fabricator_side"),

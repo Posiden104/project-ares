@@ -61,6 +61,14 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropSelf(RedPlanetBlocks.DUCT.get());
         dropSelf(RedPlanetBlocks.SEALED_DUCT.get());
         dropSelf(RedPlanetBlocks.SUPPLY_VENT.get());
+        // A storage tank keeps its air as well as its power.
+        add(RedPlanetBlocks.STORAGE_TANK.get(), dropped -> LootTable.lootTable().withPool(applyExplosionCondition(dropped,
+                LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(dropped)
+                                .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                        .include(RedPlanetDataComponents.STORED_ENERGY.get())
+                                        .include(RedPlanetDataComponents.STORED_AIR.get()))))));
         dropSelf(RedPlanetBlocks.BROKEN_RTG.get());
         dropSelf(RedPlanetBlocks.RESISTOR.get());
         dropSelf(RedPlanetBlocks.SEALED_CABLE.get());

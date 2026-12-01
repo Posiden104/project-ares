@@ -47,6 +47,11 @@ public final class RedPlanetCapabilities {
 
         event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK,
+                RedPlanetBlockEntities.STORAGE_TANK.get(),
+                (tank, side) -> tank.energy(side));
+
+        event.registerBlockEntity(
+                Capabilities.EnergyStorage.BLOCK,
                 RedPlanetBlockEntities.RESISTOR.get(),
                 (resistor, side) -> resistor.energy(side));
 

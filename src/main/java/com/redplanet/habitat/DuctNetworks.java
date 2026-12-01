@@ -22,7 +22,9 @@ import java.util.WeakHashMap;
 
 /**
  * Duct networks: touching {@link DuctBlock ducts} carry air as one, from any oxygen generator touching
- * them to every {@link SupplyVentBlock supply vent} they reach.
+ * them to every {@link SupplyVentBlock supply vent} they reach, and between them and any
+ * {@link StorageTankBlock storage tanks} touching them. Air goes both ways: a tank pumping through a duct
+ * draws the rooms its vents face.
  *
  * <p>Found by a flood fill and cached per level, like {@link com.redplanet.power.PowerNetworks}: any change
  * next to a duct, and any chunk loading or unloading, drops the cached network. Server side only.
@@ -31,13 +33,18 @@ import java.util.WeakHashMap;
 public final class DuctNetworks {
     private DuctNetworks() {}
 
-    /** A network: its ducts and the supply vents it feeds. */
+    /** A network: its ducts, the supply vents it feeds and the storage tanks it touches. */
     public static final class Network {
         final List<BlockPos> ducts = new ArrayList<>();
         final List<BlockPos> vents = new ArrayList<>();
+        final List<BlockPos> tanks = new ArrayList<>();
 
         public List<BlockPos> vents() {
             return vents;
+        }
+
+        public List<BlockPos> tanks() {
+            return tanks;
         }
 
         public int size() {
@@ -110,6 +117,8 @@ public final class DuctNetworks {
                     queue.enqueue(next.asLong());
                 } else if (neighbour.getBlock() instanceof SupplyVentBlock && DuctBlock.joins(neighbour, side)) {
                     network.vents.add(next.immutable());
+                } else if (neighbour.getBlock() instanceof StorageTankBlock) {
+                    network.tanks.add(next.immutable());
                 } else {
                     // Seen, but not part of the network; another duct may reach it from a side that joins.
                     visited.remove(next.asLong());

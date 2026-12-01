@@ -109,6 +109,25 @@ Its light is cyan while air flows. A duct, like any block, holds air back, but a
 wall looks like a hole, so a **sealed duct** (a duct and a hull plate) is a full block of wall with a
 duct through it. A generator does not pass air between two duct runs that meet only at it.
 
+A **storage tank** holds 400 blocks of spare air, about five small rooms' worth. Use it to set what it
+does. **Hold** keeps the air. **Release** lets it out, free, into every sealed room it touches or
+reaches through ducts and supply vents, at up to 20 blocks of air a second (a supply vent's own limit
+still applies), never past 100%. **Pump** draws the room in front of its gauge into the tank at 10
+blocks of air a second for 20 FE a tick, all the way to empty. Ducts carry air both ways: with a duct
+on its gauge side instead, it pumps every room that duct run's supply vents face, as fast as the vents
+allow. Pumping never trips a vent. Air keeps
+its CO₂ in the tank: pump out a stale room and you get stale air back. A redstone signal can make it
+release or pump while the signal lasts, and **emergency release** lets a holding tank release on its
+own when a room it reaches drops below 70% O₂, until the rooms are full. Generators fill storage
+tanks only once their rooms, the tanks in their slots and their own store are full. The gauge on its
+front shows how full it is; the ring on top is cyan while releasing and amber while pumping, and a
+comparator reads how full it is. Broken or wrenched, it keeps its air.
+
+**Pumped airlock:** build the tank into the airlock wall with its gauge facing the airlock. Pump the
+airlock out before opening the outer door, and release back into it after closing the door. Little
+air is lost. With doors, a wall monitor's redstone output and the tank's redstone setting you can
+automate it.
+
 An **air vent** joins two rooms while it is open. If a breach would take a sudden drop of pressure
 from one side (decided the moment the hole opens, before any air has moved) — more than 12% of full, or half of what is left — every open vent around the leaking
 part slams shut first, and shows a small red light, so the rest of the base keeps its air. It never

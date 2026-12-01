@@ -40,6 +40,11 @@ public final class RedPlanetDataComponents {
             "battery_health",
             builder -> builder.persistent(Codec.intRange(0, Integer.MAX_VALUE)).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** The air in a storage tank item, so picking a tank up does not empty it. */
+    public static final Supplier<DataComponentType<StoredAir>> STORED_AIR = COMPONENTS.registerComponentType(
+            "stored_air",
+            builder -> builder.persistent(StoredAir.CODEC).networkSynchronized(StoredAir.STREAM_CODEC));
+
     public static void register(IEventBus modBus) {
         COMPONENTS.register(modBus);
     }

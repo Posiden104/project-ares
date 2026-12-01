@@ -405,6 +405,33 @@ public final class Tuning {
      */
     public static final double SUPPLY_VENT_MAX_PER_TICK = 0.4;
 
+    /**
+     * Air one storage tank holds, in blocks of air: about five small rooms' worth. One generator with
+     * nothing else to do fills an empty tank in 100 s.
+     */
+    public static final double STORAGE_TANK_CAPACITY = 400.0;
+
+    /**
+     * The most air a storage tank lets out in a tick, in blocks of air: five generators' worth, so a
+     * 75-block room fills from empty in under 4 s. Free. Through a supply vent the vent's limit applies.
+     */
+    public static final double STORAGE_TANK_RELEASE_PER_TICK = 1.0;
+
+    /** The most air a storage tank pumps out of the rooms it touches in a tick, in blocks of air. */
+    public static final double STORAGE_TANK_PUMP_PER_TICK = 0.5;
+
+    /** Power a storage tank uses each tick it pumps, in FE. */
+    public static final int STORAGE_TANK_PUMP_COST_PER_TICK = 20;
+
+    /** A storage tank's power buffer, in FE. */
+    public static final int STORAGE_TANK_BUFFER = 2000;
+
+    /** The most power a storage tank takes in a tick, in FE. */
+    public static final int STORAGE_TANK_MAX_INPUT = 100;
+
+    /** O2 pressure below which a storage tank set to emergency release lets its air out by itself. */
+    public static final double STORAGE_TANK_EMERGENCY_PRESSURE = 0.70;
+
     /** Ticks between rounds of standing water boiling off around a room low on air. */
     public static final int BOIL_INTERVAL = 20;
 

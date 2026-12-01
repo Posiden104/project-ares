@@ -78,6 +78,10 @@ public final class RedPlanetBlockEntities {
             BLOCK_ENTITY_TYPES.register("supply_vent", () -> BlockEntityType.Builder.of(
                     com.redplanet.habitat.SupplyVentBlockEntity::new, RedPlanetBlocks.SUPPLY_VENT.get()).build(null));
 
+    public static final Supplier<BlockEntityType<com.redplanet.habitat.StorageTankBlockEntity>> STORAGE_TANK =
+            BLOCK_ENTITY_TYPES.register("storage_tank", () -> BlockEntityType.Builder.of(
+                    com.redplanet.habitat.StorageTankBlockEntity::new, RedPlanetBlocks.STORAGE_TANK.get()).build(null));
+
     public static void register(IEventBus modBus) {
         BLOCK_ENTITY_TYPES.register(modBus);
     }
