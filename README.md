@@ -98,6 +98,17 @@ the old one breaks. Its light is bright green while scrubbing, dim with nothing 
 no filter, and a comparator reads how much filter is left. Without one, the other cures are diluting
 the air or venting the room and refilling it.
 
+**Ducts** take a generator's air to rooms it does not touch. An **air duct** is a pipe; touching
+ducts form one network, and a generator touching any of them sends its air down it to every **supply
+vent** the network reaches. A supply vent goes in a wall, floor or ceiling with a duct behind it and its
+grille facing the room, and lets through up to 8 blocks of air a second. Ducts hold no air and lose
+none; air arrives at once. Each room is filled as if the generator touched it, sharing the generator's
+output with the rest, and several generators on one network add up. A supply vent facing a room that
+is open to the sky stops (red light) and starts again once that room is sealed; the others carry on.
+Its light is cyan while air flows. A duct, like any block, holds air back, but a thin pipe through a
+wall looks like a hole, so a **sealed duct** (a duct and a hull plate) is a full block of wall with a
+duct through it. A generator does not pass air between two duct runs that meet only at it.
+
 An **air vent** joins two rooms while it is open. If a breach would take a sudden drop of pressure
 from one side (decided the moment the hole opens, before any air has moved) — more than 12% of full, or half of what is left — every open vent around the leaking
 part slams shut first, and shows a small red light, so the rest of the base keeps its air. It never

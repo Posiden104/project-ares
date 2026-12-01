@@ -1,0 +1,16 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/iron"
+    },
+    {
+      "item": "minecraft:glass"
+    }
+  ],
+  "result": {
+    "id": "redplanet:duct",
+    "count": 6
+  },
+  "time": 60
+}

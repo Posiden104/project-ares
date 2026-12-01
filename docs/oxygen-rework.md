@@ -426,7 +426,14 @@ Gradual air loss, immediate vent response, the pull, wind, sound, fog and standi
 - A vented area does not drain the rooms behind closed vents.
 - The pull works for two players at once.
 
-### Stage 4: Ducts
+### Stage 4: Ducts — built
+
+Choices made while building: an air duct is a thin pipe and holds air back like any block, and a
+**sealed duct** (a full block of wall with a duct through it) is the way through a wall that also looks
+sealed; a supply vent lets through at most 0.4 blocks of air a tick (two generators' worth); a
+generator splits its air between all the rooms it reaches, directly or through vents, with the same
+priority as before; a generator does not relay air between two duct runs that meet only at it. See
+[MODLOG](../MODLOG.md) for what was tested.
 
 Ducts, supply vents, flow limits and passing ducts through walls.
 

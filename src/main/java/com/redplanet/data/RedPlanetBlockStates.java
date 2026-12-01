@@ -150,6 +150,23 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                         : state.getValue(com.redplanet.habitat.Co2ScrubberBlock.WORKING) ? scrubberOn : scrubberIdle);
         itemFromBlockModel(RedPlanetBlocks.CO2_SCRUBBER.get());
 
+        duct();
+        simpleBlockWithItem(RedPlanetBlocks.SEALED_DUCT.get(), models().cubeAll("sealed_duct", modBlock("sealed_duct")));
+
+        // A grille facing out, its light dark when idle, cyan while air flows, red when it faces no
+        // closed room.
+        java.util.Map<com.redplanet.habitat.SupplyVentBlock.Status, ModelFile> supply = new java.util.EnumMap<>(
+                com.redplanet.habitat.SupplyVentBlock.Status.class);
+        for (com.redplanet.habitat.SupplyVentBlock.Status status : com.redplanet.habitat.SupplyVentBlock.Status.values()) {
+            String suffix = status == com.redplanet.habitat.SupplyVentBlock.Status.IDLE ? "" : "_" + status.getSerializedName();
+            // Grille on top: directionalBlock turns a model's top to face the block's way.
+            supply.put(status, models().cubeBottomTop("supply_vent" + suffix, modBlock("supply_vent_side"),
+                    modBlock("supply_vent_side"), modBlock("supply_vent_front" + suffix)));
+        }
+        directionalBlock(RedPlanetBlocks.SUPPLY_VENT.get(),
+                state -> supply.get(state.getValue(com.redplanet.habitat.SupplyVentBlock.STATUS)));
+        itemFromBlockModel(RedPlanetBlocks.SUPPLY_VENT.get());
+
         ModelFile fabricatorOff = models().orientable(
                 "fabricator",
                 modBlock("fabricator_side"),
@@ -317,6 +334,26 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 .texture("metal", texture)
                 .texture("particle", texture)
                 .element().from(6, 6, 0).to(10, 10, 16).allFaces((face, f) -> f.texture("#metal")).end();
+    }
+
+    /** Duct: an 8-pixel core, plus an arm toward each connected side, turned like the cable's. */
+    private void duct() {
+        ResourceLocation texture = modBlock("duct");
+        ModelFile core = beams("duct_core", texture, new float[] {4, 4, 4, 12, 12, 12});
+        ModelFile arm = beams("duct_arm", texture, new float[] {4, 4, 0, 12, 12, 4});
+        var builder = getMultipartBuilder(RedPlanetBlocks.DUCT.get());
+        builder.part().modelFile(core).addModel().end();
+        builder.part().modelFile(arm).addModel().condition(net.minecraft.world.level.block.state.properties.BlockStateProperties.NORTH, true).end();
+        builder.part().modelFile(arm).rotationY(90).addModel().condition(net.minecraft.world.level.block.state.properties.BlockStateProperties.EAST, true).end();
+        builder.part().modelFile(arm).rotationY(180).addModel().condition(net.minecraft.world.level.block.state.properties.BlockStateProperties.SOUTH, true).end();
+        builder.part().modelFile(arm).rotationY(270).addModel().condition(net.minecraft.world.level.block.state.properties.BlockStateProperties.WEST, true).end();
+        builder.part().modelFile(arm).rotationX(270).addModel().condition(net.minecraft.world.level.block.state.properties.BlockStateProperties.UP, true).end();
+        builder.part().modelFile(arm).rotationX(90).addModel().condition(net.minecraft.world.level.block.state.properties.BlockStateProperties.DOWN, true).end();
+        itemModels().getBuilder("duct")
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("metal", texture)
+                .texture("particle", texture)
+                .element().from(4, 4, 0).to(12, 12, 16).allFaces((face, f) -> f.texture("#metal")).end();
     }
 
     /**

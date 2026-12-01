@@ -13,6 +13,9 @@
     "redplanet:resistor",
     "redplanet:vent",
     "redplanet:air_monitor",
-    "redplanet:co2_scrubber"
+    "redplanet:co2_scrubber",
+    "redplanet:duct",
+    "redplanet:sealed_duct",
+    "redplanet:supply_vent"
   ]
 }

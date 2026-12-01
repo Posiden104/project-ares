@@ -1,0 +1,82 @@
+{
+  "variants": {
+    "facing=down,status=blocked": {
+      "model": "redplanet:block/supply_vent_blocked",
+      "x": 180
+    },
+    "facing=down,status=flowing": {
+      "model": "redplanet:block/supply_vent_flowing",
+      "x": 180
+    },
+    "facing=down,status=idle": {
+      "model": "redplanet:block/supply_vent",
+      "x": 180
+    },
+    "facing=east,status=blocked": {
+      "model": "redplanet:block/supply_vent_blocked",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,status=flowing": {
+      "model": "redplanet:block/supply_vent_flowing",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,status=idle": {
+      "model": "redplanet:block/supply_vent",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north,status=blocked": {
+      "model": "redplanet:block/supply_vent_blocked",
+      "x": 90
+    },
+    "facing=north,status=flowing": {
+      "model": "redplanet:block/supply_vent_flowing",
+      "x": 90
+    },
+    "facing=north,status=idle": {
+      "model": "redplanet:block/supply_vent",
+      "x": 90
+    },
+    "facing=south,status=blocked": {
+      "model": "redplanet:block/supply_vent_blocked",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,status=flowing": {
+      "model": "redplanet:block/supply_vent_flowing",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,status=idle": {
+      "model": "redplanet:block/supply_vent",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up,status=blocked": {
+      "model": "redplanet:block/supply_vent_blocked"
+    },
+    "facing=up,status=flowing": {
+      "model": "redplanet:block/supply_vent_flowing"
+    },
+    "facing=up,status=idle": {
+      "model": "redplanet:block/supply_vent"
+    },
+    "facing=west,status=blocked": {
+      "model": "redplanet:block/supply_vent_blocked",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,status=flowing": {
+      "model": "redplanet:block/supply_vent_flowing",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,status=idle": {
+      "model": "redplanet:block/supply_vent",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

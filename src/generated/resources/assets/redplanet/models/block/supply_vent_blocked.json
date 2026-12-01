@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "redplanet:block/supply_vent_side",
+    "side": "redplanet:block/supply_vent_side",
+    "top": "redplanet:block/supply_vent_front_blocked"
+  }
+}

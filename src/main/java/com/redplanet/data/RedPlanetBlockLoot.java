@@ -58,6 +58,9 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropSelf(RedPlanetBlocks.VENT.get());
         dropSelf(RedPlanetBlocks.AIR_MONITOR.get());
         dropSelf(RedPlanetBlocks.CO2_SCRUBBER.get());
+        dropSelf(RedPlanetBlocks.DUCT.get());
+        dropSelf(RedPlanetBlocks.SEALED_DUCT.get());
+        dropSelf(RedPlanetBlocks.SUPPLY_VENT.get());
         dropSelf(RedPlanetBlocks.BROKEN_RTG.get());
         dropSelf(RedPlanetBlocks.RESISTOR.get());
         dropSelf(RedPlanetBlocks.SEALED_CABLE.get());

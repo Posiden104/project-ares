@@ -157,6 +157,38 @@ public final class RedPlanetBlocks {
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.METAL));
 
+    /** Carries air from oxygen generators to supply vents. Holds air back like a wall, so it can pass through one. */
+    public static final DeferredBlock<com.redplanet.habitat.DuctBlock> DUCT = registerBlock(
+            "duct",
+            com.redplanet.habitat.DuctBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(1.5F, 6.0F)
+                    .noOcclusion()
+                    .sound(SoundType.METAL));
+
+    /** A full block of wall with a duct through it, for bringing a duct run through a habitat wall. */
+    public static final DeferredBlock<com.redplanet.habitat.SealedDuctBlock> SEALED_DUCT = registerBlock(
+            "sealed_duct",
+            com.redplanet.habitat.SealedDuctBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL));
+
+    /** Lets air from a duct out into the room its grille faces. */
+    public static final DeferredBlock<com.redplanet.habitat.SupplyVentBlock> SUPPLY_VENT = registerBlock(
+            "supply_vent",
+            com.redplanet.habitat.SupplyVentBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(com.redplanet.habitat.SupplyVentBlock.STATUS)
+                            == com.redplanet.habitat.SupplyVentBlock.Status.IDLE ? 0 : 3));
+
     // --- Interior ---
 
     /** Crew quarters: sleep here to set your respawn point. Holds two blocks, like a bed. */

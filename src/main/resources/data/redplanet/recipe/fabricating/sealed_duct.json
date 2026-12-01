@@ -1,0 +1,15 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:duct"
+    },
+    {
+      "item": "redplanet:hull_plating"
+    }
+  ],
+  "result": {
+    "id": "redplanet:sealed_duct"
+  },
+  "time": 60
+}

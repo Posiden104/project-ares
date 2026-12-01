@@ -140,6 +140,14 @@ public final class MachineTooltips {
                 : Component.translatable("tooltip.redplanet.co2_scrubber.idle").withStyle(ChatFormatting.GRAY));
     }
 
+    public static List<Component> supplyVent(BlockState state) {
+        return List.of(switch (state.getValue(com.redplanet.habitat.SupplyVentBlock.STATUS)) {
+            case FLOWING -> Component.translatable("tooltip.redplanet.supply_vent.flowing").withStyle(ChatFormatting.AQUA);
+            case BLOCKED -> Component.translatable("tooltip.redplanet.supply_vent.blocked").withStyle(ChatFormatting.RED);
+            case IDLE -> Component.translatable("tooltip.redplanet.supply_vent.idle").withStyle(ChatFormatting.GRAY);
+        });
+    }
+
     public static List<Component> rtg() {
         return List.of(Component.translatable("tooltip.redplanet.rtg.output", Tuning.RTG_OUTPUT_PER_TICK)
                 .withStyle(ChatFormatting.GOLD));

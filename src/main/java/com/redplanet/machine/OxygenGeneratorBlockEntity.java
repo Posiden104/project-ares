@@ -10,6 +10,9 @@ import com.redplanet.power.PoweredBlockEntity;
 import com.redplanet.RedPlanetDimensions;
 import com.redplanet.habitat.AirSpace;
 import com.redplanet.habitat.AirSpaces;
+import com.redplanet.habitat.DuctBlock;
+import com.redplanet.habitat.DuctNetworks;
+import com.redplanet.habitat.SupplyVentBlockEntity;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import com.redplanet.habitat.SealedRoomCheck;
 import net.minecraft.core.BlockPos;
@@ -38,6 +41,9 @@ import java.util.List;
 
 /**
  * The generator's power buffer, its run/stop decision, and its four O2 tank slots.
+ *
+ * <p>It feeds the rooms beside it, and through any {@link DuctBlock ducts} touching it, the rooms its
+ * supply vents face. Several generators on one duct network add their output together.
  *
  * <p>While it runs it also fills any tanks in its slots — the only way to refill a tank, since a worn
  * tank no longer tops itself up in a pressurised room.
@@ -77,6 +83,8 @@ public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements Me
 
     /** The air cells beside it that belong to rooms, found every couple of seconds. Not saved. */
     private @Nullable LongArrayList fedCells;
+    /** The supply vents its ducts reach, found with {@link #fedCells}. Not saved. */
+    private final List<BlockPos> vents = new ArrayList<>();
     /** It touches air, but none of it is a closed room: the yellow light. */
     private boolean noRoom;
     /** Started by a room below 90%, and filling until every room it feeds is full. */
@@ -224,12 +232,12 @@ public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements Me
         if (generator.fedCells == null || Math.floorMod(now + pos.asLong(), ROOM_CHECK_INTERVAL) == 0) {
             generator.findRooms(server, pos);
         }
-        List<AirSpace> rooms = generator.rooms(server);
+        List<Target> rooms = generator.rooms(server);
         boolean urgent = false;
         boolean low = false;
         boolean notFull = false;
-        for (AirSpace room : rooms) {
-            double pressure = room.pressure();
+        for (Target target : rooms) {
+            double pressure = target.room.pressure();
             urgent |= pressure < Tuning.OXYGEN_GENERATOR_URGENT_PRESSURE;
             low |= pressure < Tuning.OXYGEN_GENERATOR_START_PRESSURE;
             notFull |= pressure < Tuning.OXYGEN_GENERATOR_TARGET_PRESSURE - 1.0E-6;
@@ -303,18 +311,58 @@ public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements Me
         return wanted > oxygen;
     }
 
+    /**
+     * A room it can feed: directly, through one of its faces, or through supply vents at the end of its
+     * ducts (each of which lets only so much through a tick).
+     */
+    private static final class Target {
+        final AirSpace room;
+        boolean direct;
+        final List<SupplyVentBlockEntity> vents = new ArrayList<>(1);
+
+        Target(AirSpace room) {
+            this.room = room;
+        }
+
+        /** How much more it can take this tick, as far as the way in goes. */
+        double way(long now) {
+            if (direct) {
+                return Double.MAX_VALUE;
+            }
+            double total = 0.0;
+            for (SupplyVentBlockEntity vent : vents) {
+                total += vent.available(now);
+            }
+            return total;
+        }
+
+        /** Records what went in through the vents, first vent first. */
+        void through(long now, double amount) {
+            if (direct) {
+                return;
+            }
+            for (int i = 0; i < vents.size() && amount > 0.0; i++) {
+                amount -= vents.get(i).use(now, amount);
+            }
+        }
+    }
+
     /** One tick's air shared between the rooms below {@code below}, filling them no further than full. */
-    private static void feed(ServerLevel level, List<AirSpace> rooms, double below) {
-        List<AirSpace> wanting = new ArrayList<>(rooms.size());
-        for (AirSpace room : rooms) {
-            if (room.pressure() < below - 1.0E-6) {
-                wanting.add(room);
+    private static void feed(ServerLevel level, List<Target> rooms, double below) {
+        long now = level.getGameTime();
+        List<Target> wanting = new ArrayList<>(rooms.size());
+        for (Target target : rooms) {
+            if (target.room.pressure() < below - 1.0E-6 && target.way(now) > 0.0) {
+                wanting.add(target);
             }
         }
         double left = Tuning.OXYGEN_GENERATOR_ROOM_AIR_PER_TICK;
         for (int i = 0; i < wanting.size() && left > 0.0; i++) {
-            left -= AirSpaces.addAir(level, wanting.get(i), left / (wanting.size() - i),
-                    Tuning.OXYGEN_GENERATOR_TARGET_PRESSURE);
+            Target target = wanting.get(i);
+            double offer = Math.min(left / (wanting.size() - i), target.way(now));
+            double added = AirSpaces.addAir(level, target.room, offer, Tuning.OXYGEN_GENERATOR_TARGET_PRESSURE);
+            target.through(now, added);
+            left -= added;
         }
     }
 
@@ -325,10 +373,23 @@ public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements Me
      */
     private void findRooms(ServerLevel level, BlockPos pos) {
         LongArrayList cells = new LongArrayList(6);
+        vents.clear();
         boolean anyAir = false;
         for (Direction side : Direction.values()) {
             BlockPos cell = pos.relative(side);
-            if (!level.hasChunkAt(cell) || !SealedRoomCheck.carriesAir(level.getBlockState(cell))) {
+            if (!level.hasChunkAt(cell)) {
+                continue;
+            }
+            BlockState neighbour = level.getBlockState(cell);
+            if (DuctNetworks.isDuct(neighbour)) {
+                for (BlockPos vent : DuctNetworks.get(level, cell).vents()) {
+                    if (!vents.contains(vent)) {
+                        vents.add(vent);
+                    }
+                }
+                continue;
+            }
+            if (!SealedRoomCheck.carriesAir(neighbour)) {
                 continue;
             }
             anyAir = true;
@@ -336,20 +397,48 @@ public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements Me
                 cells.add(cell.asLong());
             }
         }
+        // Each vent's room, made if it is a closed space nobody has fed yet.
+        int ventRooms = 0;
+        for (BlockPos vent : vents) {
+            if (level.isLoaded(vent) && level.getBlockEntity(vent) instanceof SupplyVentBlockEntity supply
+                    && supply.room(level) != null) {
+                ventRooms++;
+            }
+        }
         fedCells = cells;
-        noRoom = RedPlanetDimensions.isAirless(level.dimension()) && cells.isEmpty() && anyAir;
+        noRoom = RedPlanetDimensions.isAirless(level.dimension()) && cells.isEmpty() && ventRooms == 0
+                && (anyAir || !vents.isEmpty());
     }
 
-    /** The rooms holding the cells it feeds, each once. */
-    private List<AirSpace> rooms(ServerLevel level) {
-        List<AirSpace> rooms = new ArrayList<>(2);
+    /** The rooms it feeds, each once, with how the air gets there. */
+    private List<Target> rooms(ServerLevel level) {
+        List<Target> rooms = new ArrayList<>(2);
         for (long cell : fedCells) {
             AirSpace room = AirSpaces.trackedAt(level, BlockPos.of(cell));
-            if (room != null && !room.leaking() && !rooms.contains(room)) {
-                rooms.add(room);
+            if (room != null && !room.leaking()) {
+                target(rooms, room).direct = true;
+            }
+        }
+        for (BlockPos pos : vents) {
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof SupplyVentBlockEntity vent) {
+                AirSpace room = vent.trackedRoom(level);
+                if (room != null) {
+                    target(rooms, room).vents.add(vent);
+                }
             }
         }
         return rooms;
+    }
+
+    private static Target target(List<Target> rooms, AirSpace room) {
+        for (Target target : rooms) {
+            if (target.room == room) {
+                return target;
+            }
+        }
+        Target target = new Target(room);
+        rooms.add(target);
+        return target;
     }
 
     /** Moves stored air into the tanks in the slots, up to {@code amount} each, first slot first. */

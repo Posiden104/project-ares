@@ -1832,3 +1832,63 @@ DevControl screenshots):
 **Not verified:** two players pulled at once (one client); sounds heard in game; a leaking room saved
 and reloaded; a breach into a cave bigger than the size limit; the generator's yellow light beside a
 leaking room; pistons or explosions making the hole.
+
+### 2026-12-01 — Oxygen rework, stage 4: ducts and supply vents
+
+Owner: "Commit and keep working on stage 4". Stage 3 committed first (`6f7a1a0`). Built to the plan's
+Ducts and Supply vent sections; my own choices are listed under **My choices** below.
+
+**Air duct** (`habitat/DuctBlock`, `duct`): a pipe with an 8-pixel core and an arm toward each thing it
+joins: other ducts, sealed ducts, oxygen generators, and supply vents on any face but their grille.
+Like every block that is not open it holds air back. It holds no air of its own. Touching ducts form a
+network (`DuctNetworks`, cached per level and dropped on any change next to a duct or chunk load, like
+`PowerNetworks`, up to 4096 ducts). Fabricates 6 from 1 iron and 1 glass.
+
+**Sealed duct** (`SealedDuctBlock`, `sealed_duct`): a full block of hull with a duct through it, joining
+on every face, for taking a duct run through a wall. A bare pipe in a wall holds air too, but leaves
+visible gaps, so the wall looks open. Fabricates from 1 duct and 1 hull plating.
+
+**Supply vent** (`SupplyVentBlock`, `SupplyVentBlockEntity`, `supply_vent`): faces any of six ways, grille
+toward the player who places it; solid, so it seals like a wall. It lets air from its duct into the
+room its grille faces, up to `SUPPLY_VENT_MAX_PER_TICK` (0.4 blocks of air a tick, two generators'
+worth; several vents into one room add up). Its light: dark idle, cyan while air flows, red when its
+grille faces no sealed room (outdoors, a wall, or a leaking room). A closed space nobody has fed yet is
+not "blocked": a generator makes a room of it. Jade and WTHIT show the status. Fabricates from 2 iron
+and 1 duct.
+
+**Generator** (`OxygenGeneratorBlockEntity`): every couple of seconds it now also follows each duct
+touching it to the supply vents on that network, and makes a room of what each vent faces. It feeds
+all of them and the rooms beside it as one list, with the same priority and start/stop rules as
+before, splitting its 4 blocks of air a second between the rooms that want air. Air through a vent
+counts against that vent's limit for the tick, shared by every generator on the network, so several
+generators add up to the vents' limits. A leaking room gets nothing, so its vent goes red while the
+others carry on, and it resumes once the room is sealed. The yellow light now means it reaches no
+sealed room at all, beside it or through ducts.
+
+**Elsewhere**: two Survival Manual pages "Ducts" before "More tips", and the README.
+
+**My choices** (not in the plan; say if any are wrong):
+- **A sealed duct block** for wall crossings, as the sealed cable is for power.
+- **Supply vent limit 0.4 a tick** (8 blocks of air a second).
+- **A generator does not pass air between duct runs** that only meet at it; each run is its own
+  network.
+- **No power or wrench settings for ducts**: they always connect.
+
+**Verified** (throwaway `ducttest` world, deleted after; `runServer` + `runClientAutoJoin`, RCON and
+DevControl screenshots):
+- One generator and RTG, ducts to a supply vent in the roof of each of two separate 75-block rooms:
+  both filled at 0.1 a tick each (half the generator's output each), vents cyan.
+- Breaching room B: its vent turned red, and room A then filled at 0.2 a tick, the whole output.
+- Patching room B: it became a room again and filled; its vent went back to flowing.
+- Three generators on one duct run into one vent: 0.39 a tick, the vent's limit (they could make 0.6).
+- A room fed only through a sealed duct in its wall and a supply vent on the wall: filled at 0.2 a
+  tick and never leaked. A plain duct in a wall: the room kept its air too.
+- Screenshots: supply vents on a wall (grilles facing in) and in a ceiling. The first vent model put
+  the grille on the wrong face for any direction but north; fixed (the grille is the model's top).
+- Seen once, not reproduced: a floor block of a test room went missing under where the test player
+  was teleported in creative mode. Nothing in the mod removes any block but water; putting the
+  player back in the same spot did not repeat it.
+
+**Not verified:** a duct network crossing into unloaded chunks; two generators on separate networks
+feeding one room; the ducts' look outdoors (the test boxes were buried); breaking a duct mid-run
+(network cache invalidation is the same as the power cables').

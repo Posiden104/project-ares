@@ -108,6 +108,12 @@ public final class RedPlanetClient {
             event.getToolTip().add(Component.translatable("tooltip.redplanet.handheld_air_monitor").withStyle(ChatFormatting.GRAY));
         } else if (event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.CO2_SCRUBBER.asItem())) {
             event.getToolTip().add(Component.translatable("tooltip.redplanet.co2_scrubber").withStyle(ChatFormatting.GRAY));
+        } else if (event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.DUCT.asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.redplanet.duct").withStyle(ChatFormatting.GRAY));
+        } else if (event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.SEALED_DUCT.asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.redplanet.sealed_duct").withStyle(ChatFormatting.GRAY));
+        } else if (event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.SUPPLY_VENT.asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.redplanet.supply_vent").withStyle(ChatFormatting.GRAY));
         } else if (event.getItemStack().is(RedPlanetItems.CO2_FILTER.get())) {
             event.getToolTip().add(Component.translatable("tooltip.redplanet.co2_filter").withStyle(ChatFormatting.GRAY));
         }

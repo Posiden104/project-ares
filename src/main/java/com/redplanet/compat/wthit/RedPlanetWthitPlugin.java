@@ -43,6 +43,7 @@ public class RedPlanetWthitPlugin implements IWailaClientPlugin {
         registrar.body(new Lines(MachineTooltips::chargeController), ChargeControllerBlock.class);
         registrar.body(new Lines(MachineTooltips::lamp), LampBlock.class);
         registrar.body(new Lines(MachineTooltips::co2Scrubber), com.redplanet.habitat.Co2ScrubberBlock.class);
+        registrar.body(new Lines(MachineTooltips::supplyVent), com.redplanet.habitat.SupplyVentBlock.class);
     }
 
     /** Lines read from the block state alone. */

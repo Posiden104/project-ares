@@ -74,6 +74,10 @@ public final class RedPlanetBlockEntities {
             BLOCK_ENTITY_TYPES.register("co2_scrubber", () -> BlockEntityType.Builder.of(
                     com.redplanet.habitat.Co2ScrubberBlockEntity::new, RedPlanetBlocks.CO2_SCRUBBER.get()).build(null));
 
+    public static final Supplier<BlockEntityType<com.redplanet.habitat.SupplyVentBlockEntity>> SUPPLY_VENT =
+            BLOCK_ENTITY_TYPES.register("supply_vent", () -> BlockEntityType.Builder.of(
+                    com.redplanet.habitat.SupplyVentBlockEntity::new, RedPlanetBlocks.SUPPLY_VENT.get()).build(null));
+
     public static void register(IEventBus modBus) {
         BLOCK_ENTITY_TYPES.register(modBus);
     }

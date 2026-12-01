@@ -1298,6 +1298,75 @@ def co2_scrubber_front_empty(rng: random.Random) -> Image.Image:
     return _scrubber_front(rng, False, (200, 44, 36, 255))
 
 
+
+# --- Ducts and supply vents ---
+DUCT = (176, 186, 194, 255)
+DUCT_SHADE = (128, 138, 146, 255)
+DUCT_BAND = (90, 150, 190, 255)
+
+
+def duct(rng: random.Random) -> Image.Image:
+    """Pale steel ducting with a blue band every half block, so it reads apart from cable."""
+    img = new_image(DUCT)
+    for i in range(SIZE):
+        img.putpixel((i, 0), HULL_LIGHT)
+        img.putpixel((i, SIZE - 1), DUCT_SHADE)
+    for y in range(SIZE):
+        for x in (3, 4, 11, 12):
+            img.putpixel((x, y), DUCT_BAND if x in (4, 12) else DUCT_SHADE)
+    noise(img, rng, [DUCT_SHADE, HULL_LIGHT], 0.04)
+    return img
+
+
+def sealed_duct(rng: random.Random) -> Image.Image:
+    """A hull panel with a duct's round mouth through the middle."""
+    img = hull_plating(rng)
+    for y in range(SIZE):
+        for x in range(SIZE):
+            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if d <= 3.2:
+                img.putpixel((x, y), VENT_OFF)
+            elif d <= 4.6:
+                img.putpixel((x, y), DUCT)
+            elif d <= 5.4:
+                img.putpixel((x, y), DUCT_BAND)
+    return img
+
+
+def supply_vent_side(rng: random.Random) -> Image.Image:
+    """Casing with a duct collar."""
+    img = supply_locker_top(rng)
+    for y in range(5, 11):
+        for x in range(5, 11):
+            edge = x in (5, 10) or y in (5, 10)
+            img.putpixel((x, y), DUCT_BAND if edge else DUCT)
+    return img
+
+
+def _supply_vent_front(rng: random.Random, light) -> Image.Image:
+    img = supply_locker_top(rng)
+    # A round-cornered grille of slats.
+    for y in range(2, 13):
+        for x in range(2, 14):
+            if (x in (2, 13)) and (y in (2, 12)):
+                continue
+            img.putpixel((x, y), HULL_DARK if y % 2 == 0 else VENT_OFF)
+    for x in range(6, 10):
+        img.putpixel((x, 14), light)
+    return img
+
+
+def supply_vent_front(rng: random.Random) -> Image.Image:
+    return _supply_vent_front(rng, VENT_OFF)
+
+
+def supply_vent_front_flowing(rng: random.Random) -> Image.Image:
+    return _supply_vent_front(rng, VENT_ON)
+
+
+def supply_vent_front_blocked(rng: random.Random) -> Image.Image:
+    return _supply_vent_front(rng, (200, 44, 36, 255))
+
 # name -> (draw function, seed key). The seed key defaults to the name; a connected-texture family
 # shares one so its tiles line up.
 TEXTURES = {
@@ -1363,6 +1432,12 @@ TEXTURES = {
     "air_monitor_front": (air_monitor_front, "air_monitor"),
     "air_monitor_side": (air_monitor_side, "air_monitor"),
     "co2_scrubber_side": (co2_scrubber_side, "co2_scrubber"),
+    "duct": (duct, "duct"),
+    "sealed_duct": (sealed_duct, "sealed_duct"),
+    "supply_vent_side": (supply_vent_side, "supply_vent"),
+    "supply_vent_front": (supply_vent_front, "supply_vent"),
+    "supply_vent_front_flowing": (supply_vent_front_flowing, "supply_vent"),
+    "supply_vent_front_blocked": (supply_vent_front_blocked, "supply_vent"),
     "co2_scrubber_top": (co2_scrubber_top, "co2_scrubber"),
     "co2_scrubber_front": (co2_scrubber_front, "co2_scrubber"),
     "co2_scrubber_front_on": (co2_scrubber_front_on, "co2_scrubber"),

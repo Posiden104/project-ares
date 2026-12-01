@@ -49,6 +49,8 @@ public class RedPlanetJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(new Lines(RedPlanet.id("lamp"), MachineTooltips::lamp), LampBlock.class);
         registration.registerBlockComponent(new Lines(RedPlanet.id("co2_scrubber"), MachineTooltips::co2Scrubber),
                 com.redplanet.habitat.Co2ScrubberBlock.class);
+        registration.registerBlockComponent(new Lines(RedPlanet.id("supply_vent"), MachineTooltips::supplyVent),
+                com.redplanet.habitat.SupplyVentBlock.class);
     }
 
     /** Lines read from the block state alone. */

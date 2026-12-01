@@ -399,6 +399,12 @@ public final class Tuning {
      */
     public static final double DECOMPRESSION_PULL = 0.14;
 
+    /**
+     * The most air one supply vent lets into its room in a tick, in blocks of air: two generators'
+     * worth. Several vents into one room add up.
+     */
+    public static final double SUPPLY_VENT_MAX_PER_TICK = 0.4;
+
     /** Ticks between rounds of standing water boiling off around a room low on air. */
     public static final int BOIL_INTERVAL = 20;
 

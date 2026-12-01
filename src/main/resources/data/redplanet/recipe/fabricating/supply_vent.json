@@ -1,0 +1,16 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 2
+    },
+    {
+      "item": "redplanet:duct"
+    }
+  ],
+  "result": {
+    "id": "redplanet:supply_vent"
+  },
+  "time": 120
+}
