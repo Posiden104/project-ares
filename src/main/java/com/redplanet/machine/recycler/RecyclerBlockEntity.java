@@ -1,5 +1,7 @@
 package com.redplanet.machine.recycler;
 
+import net.minecraft.core.Direction;
+import com.redplanet.power.PowerSides;
 import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.machine.RedPlanetRecipes;
@@ -38,7 +40,7 @@ import java.util.List;
  * <p>This is the way out of a broken pickaxe with no iron found: regolith drops by hand, so a player
  * with a recycler and power can always work their way back to a pickaxe.
  */
-public class RecyclerBlockEntity extends BlockEntity implements MenuProvider {
+public class RecyclerBlockEntity extends BlockEntity implements MenuProvider, PowerSides.Holder {
     public static final int INPUT_SLOT = 0;
     public static final int OUTPUT_SLOT = 1;
 
@@ -55,7 +57,9 @@ public class RecyclerBlockEntity extends BlockEntity implements MenuProvider {
     public static final int DATA_CAPACITY = 3;
     /** The meter in thousandths, since the raw parts do not fit in 16 bits. */
     public static final int DATA_METER = 4;
-    public static final int DATA_COUNT = 5;
+    /** Ticks a full meter has spent compacting so far. */
+    public static final int DATA_COMPACT = 5;
+    public static final int DATA_COUNT = 6;
 
     private final ItemStackHandler items = new ItemStackHandler(2) {
         @Override
@@ -109,6 +113,8 @@ public class RecyclerBlockEntity extends BlockEntity implements MenuProvider {
     private int meter;
     /** What the meter is filling toward; empty when the meter is empty. */
     private ItemStack pending = ItemStack.EMPTY;
+    /** Ticks a full meter has spent being pressed into its result. */
+    private int compacting;
 
     private boolean recipeDirty = true;
     private @Nullable RecipeHolder<RecyclingRecipe> current;
@@ -122,6 +128,7 @@ public class RecyclerBlockEntity extends BlockEntity implements MenuProvider {
                 case DATA_ENERGY -> energy.getEnergyStored();
                 case DATA_CAPACITY -> energy.getMaxEnergyStored();
                 case DATA_METER -> (int) ((long) meter * 1000 / PARTS_PER_OUTPUT);
+                case DATA_COMPACT -> compacting;
                 default -> 0;
             };
         }
@@ -141,6 +148,14 @@ public class RecyclerBlockEntity extends BlockEntity implements MenuProvider {
         super(RedPlanetBlockEntities.RECYCLER.get(), pos, state);
     }
 
+    /** Which faces take power in; a wrench can disconnect any of them. */
+    private final PowerSides sides = new PowerSides(this, PowerSides.CONSUMER);
+
+    @Override
+    public PowerSides sides() {
+        return sides;
+    }
+
     public ItemStackHandler items() {
         return items;
     }
@@ -149,8 +164,9 @@ public class RecyclerBlockEntity extends BlockEntity implements MenuProvider {
         return automation;
     }
 
-    public IEnergyStorage energy() {
-        return energy;
+    /** The power store on a face, or nothing on a disconnected one. */
+    public @Nullable IEnergyStorage energy(@Nullable Direction side) {
+        return sides.connected(side) ? energy : null;
     }
 
     public ContainerData data() {
@@ -176,9 +192,19 @@ public class RecyclerBlockEntity extends BlockEntity implements MenuProvider {
     }
 
     private boolean tickWork(Level level) {
-        // A full meter waits for room in the output before grinding anything more.
-        if (meter >= PARTS_PER_OUTPUT && !emit()) {
-            return false;
+        // A full meter is pressed into its result for half a second, then waits for room in the
+        // output. Nothing more is ground meanwhile.
+        if (meter >= PARTS_PER_OUTPUT) {
+            if (compacting < Tuning.RECYCLER_COMPACT_TICKS) {
+                compacting++;
+                setChanged();
+                return true;
+            }
+            if (!emit()) {
+                return false;
+            }
+            compacting = 0;
+            return true;
         }
 
         if (recipeDirty) {
@@ -211,9 +237,6 @@ public class RecyclerBlockEntity extends BlockEntity implements MenuProvider {
             items.extractItem(INPUT_SLOT, 1, false);
             pending = recipe.result().copy();
             meter += share(recipe);
-            if (meter >= PARTS_PER_OUTPUT) {
-                emit();
-            }
         }
         return true;
     }
@@ -258,10 +281,12 @@ public class RecyclerBlockEntity extends BlockEntity implements MenuProvider {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        sides.save(tag);
         tag.put("items", items.serializeNBT(registries));
         tag.putInt("energy", energy.getEnergyStored());
         tag.putInt("progress", progress);
         tag.putInt("meter", meter);
+        tag.putInt("compacting", compacting);
         if (!pending.isEmpty()) {
             tag.put("pending", pending.save(registries));
         }
@@ -270,10 +295,12 @@ public class RecyclerBlockEntity extends BlockEntity implements MenuProvider {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        sides.load(tag);
         items.deserializeNBT(registries, tag.getCompound("items"));
         energy.setStored(tag.getInt("energy"));
         progress = tag.getInt("progress");
         meter = tag.getInt("meter");
+        compacting = tag.getInt("compacting");
         pending = ItemStack.parseOptional(registries, tag.getCompound("pending"));
         recipeDirty = true;
     }

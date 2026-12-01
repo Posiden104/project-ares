@@ -92,6 +92,11 @@ public class RecyclerMenu extends AbstractContainerMenu {
         return data.get(RecyclerBlockEntity.DATA_METER);
     }
 
+    /** Ticks a full meter has spent compacting; 0 when it is not full. */
+    public int compacting() {
+        return data.get(RecyclerBlockEntity.DATA_COMPACT);
+    }
+
     /** Shift-click: machine slots go to the player; the player's items go into the inputs. */
     @Override
     public ItemStack quickMoveStack(Player player, int index) {

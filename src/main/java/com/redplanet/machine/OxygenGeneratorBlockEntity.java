@@ -1,5 +1,6 @@
 package com.redplanet.machine;
 
+import com.redplanet.power.PowerSides;
 import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.item.OxygenTankItem;
@@ -37,7 +38,7 @@ import java.util.List;
  * <p>While it runs it also fills any tanks in its slots — the only way to refill a tank, since a worn
  * tank no longer tops itself up in a pressurised room.
  */
-public class OxygenGeneratorBlockEntity extends BlockEntity implements MenuProvider {
+public class OxygenGeneratorBlockEntity extends BlockEntity implements MenuProvider, PowerSides.Holder {
     /** Ticks between checks of whether the room it feeds is sealed. */
     private static final int ROOM_CHECK_INTERVAL = 40;
     /** Ticks between refills of the tanks in its slots; each refill is this many ticks' worth. */
@@ -49,7 +50,8 @@ public class OxygenGeneratorBlockEntity extends BlockEntity implements MenuProvi
     public static final int DATA_ENERGY = 0;
     public static final int DATA_CAPACITY = 1;
     public static final int DATA_STATUS = 2;
-    public static final int DATA_COUNT = 3;
+    public static final int DATA_OXYGEN = 3;
+    public static final int DATA_COUNT = 4;
 
     /** Values of {@link #DATA_STATUS}, the same four looks its face shows. */
     public static final int STATUS_OFF = 0;
@@ -60,6 +62,12 @@ public class OxygenGeneratorBlockEntity extends BlockEntity implements MenuProvi
     /** Accepts power from anything; gives none back. */
     private final MachineEnergy energy = new MachineEnergy(
             Tuning.OXYGEN_GENERATOR_BUFFER, Tuning.OXYGEN_GENERATOR_MAX_INPUT, 0, this::setChanged);
+
+    /**
+     * Air made and not yet put in a tank, up to one full tank's worth. It fills while the generator
+     * runs and empties into the tank slots fast, so a spent tank swapped in comes out full in seconds.
+     */
+    private int oxygen;
 
     /** Four O2 tanks, one to a slot. Nothing else fits. */
     private final ItemStackHandler tanks = new ItemStackHandler(TANK_SLOTS) {
@@ -121,6 +129,7 @@ public class OxygenGeneratorBlockEntity extends BlockEntity implements MenuProvi
                 case DATA_ENERGY -> energy.getEnergyStored();
                 case DATA_CAPACITY -> energy.getMaxEnergyStored();
                 case DATA_STATUS -> status(getBlockState());
+                case DATA_OXYGEN -> oxygen;
                 default -> 0;
             };
         }
@@ -140,8 +149,17 @@ public class OxygenGeneratorBlockEntity extends BlockEntity implements MenuProvi
         super(RedPlanetBlockEntities.OXYGEN_GENERATOR.get(), pos, state);
     }
 
-    public IEnergyStorage energy() {
-        return energy;
+    /** Which faces take power in; a wrench can disconnect any of them. */
+    private final PowerSides sides = new PowerSides(this, PowerSides.CONSUMER);
+
+    @Override
+    public PowerSides sides() {
+        return sides;
+    }
+
+    /** The power store on a face, or nothing on a disconnected one. */
+    public @Nullable IEnergyStorage energy(@Nullable Direction side) {
+        return sides.connected(side) ? energy : null;
     }
 
     public ItemStackHandler tanks() {
@@ -192,8 +210,14 @@ public class OxygenGeneratorBlockEntity extends BlockEntity implements MenuProvi
             leaking = !feedsSealedRoom(server, pos);
         }
 
-        if (running && Math.floorMod(level.getGameTime() + pos.asLong(), FILL_INTERVAL) == 0) {
-            generator.fillTanks(Tuning.SUIT_TANK_REFILL_PER_TICK * FILL_INTERVAL);
+        if (running && generator.oxygen < Tuning.OXYGEN_GENERATOR_O2_BUFFER) {
+            generator.oxygen = Math.min(Tuning.OXYGEN_GENERATOR_O2_BUFFER,
+                    generator.oxygen + Tuning.OXYGEN_GENERATOR_O2_PER_TICK);
+            generator.setChanged();
+        }
+        // Stored air fills tanks even with the power off.
+        if (generator.oxygen > 0 && Math.floorMod(level.getGameTime() + pos.asLong(), FILL_INTERVAL) == 0) {
+            generator.fillTanks(Tuning.OXYGEN_GENERATOR_TANK_FILL_PER_TICK * FILL_INTERVAL);
         }
 
         // Only touch the block state when it actually changes. Writing it every tick would resend the
@@ -204,15 +228,18 @@ public class OxygenGeneratorBlockEntity extends BlockEntity implements MenuProvi
         }
     }
 
-    /** Tops up every tank in the slots by {@code amount}. */
+    /** Moves stored air into the tanks in the slots, up to {@code amount} each, first slot first. */
     private void fillTanks(int amount) {
-        for (int slot = 0; slot < TANK_SLOTS; slot++) {
+        for (int slot = 0; slot < TANK_SLOTS && oxygen > 0; slot++) {
             ItemStack tank = tanks.getStackInSlot(slot);
-            int oxygen = OxygenTankItem.oxygen(tank);
-            if (!tank.isEmpty() && oxygen < Tuning.SUIT_TANK_CAPACITY) {
+            int held = OxygenTankItem.oxygen(tank);
+            int moved = Math.min(oxygen, Math.min(amount, Tuning.SUIT_TANK_CAPACITY - held));
+            if (!tank.isEmpty() && moved > 0) {
                 ItemStack filled = tank.copy();
-                OxygenTankItem.withOxygen(filled, oxygen + amount);
+                OxygenTankItem.withOxygen(filled, held + moved);
                 tanks.setStackInSlot(slot, filled);
+                oxygen -= moved;
+                setChanged();
             }
         }
     }
@@ -260,14 +287,18 @@ public class OxygenGeneratorBlockEntity extends BlockEntity implements MenuProvi
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        sides.save(tag);
         tag.putInt("energy", energy.getEnergyStored());
         tag.put("tanks", tanks.serializeNBT(registries));
+        tag.putInt("oxygen", oxygen);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        sides.load(tag);
         energy.setStored(tag.getInt("energy"));
+        oxygen = Math.min(tag.getInt("oxygen"), Tuning.OXYGEN_GENERATOR_O2_BUFFER);
         if (tag.contains("tanks")) {
             tanks.deserializeNBT(registries, tag.getCompound("tanks"));
         }

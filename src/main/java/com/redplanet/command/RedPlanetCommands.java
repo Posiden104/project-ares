@@ -12,6 +12,7 @@ import com.redplanet.habitat.SealedRoomCheck;
 import com.redplanet.oxygen.PlayerOxygen;
 import com.redplanet.oxygen.RedPlanetAttachments;
 import com.redplanet.weather.DustStorm;
+import com.redplanet.weather.MeteorShower;
 import com.redplanet.worldgen.CrashSite;
 import com.redplanet.worldgen.CrashSiteData;
 import net.minecraft.commands.CommandSourceStack;
@@ -67,7 +68,12 @@ public final class RedPlanetCommands {
                                 .then(Commands.literal("end")
                                         .executes(ctx -> setStorm(ctx, DustStorm.Phase.FADING)))
                                 .then(Commands.literal("clear")
-                                        .executes(ctx -> setStorm(ctx, DustStorm.Phase.CALM)))));
+                                        .executes(ctx -> setStorm(ctx, DustStorm.Phase.CALM))))
+                        .then(Commands.literal("meteors")
+                                .then(Commands.literal("status").executes(RedPlanetCommands::meteorStatus))
+                                .then(Commands.literal("start").executes(ctx -> setMeteors(ctx, true)))
+                                .then(Commands.literal("end").executes(ctx -> setMeteors(ctx, false)))
+                                .then(Commands.literal("strike").executes(RedPlanetCommands::meteorStrike))));
     }
 
     private static ServerLevel planet(CommandContext<CommandSourceStack> ctx) {
@@ -95,6 +101,44 @@ public final class RedPlanetCommands {
         }
         DustStorm.get(level).enter(level, phase, level.getRandom());
         ctx.getSource().sendSuccess(() -> Component.literal("Dust storm set to " + phase + "."), true);
+        return 1;
+    }
+
+    private static int meteorStatus(CommandContext<CommandSourceStack> ctx) {
+        ServerLevel level = planet(ctx);
+        if (level == null) {
+            ctx.getSource().sendFailure(Component.literal("This world has no Red Planet."));
+            return 0;
+        }
+        MeteorShower shower = MeteorShower.get(level);
+        ctx.getSource().sendSuccess(() -> Component.literal(String.format("Meteor shower: %s, %d ticks left.",
+                shower.active() ? "falling" : "calm", shower.remaining())), false);
+        return shower.active() ? 1 : 0;
+    }
+
+    private static int setMeteors(CommandContext<CommandSourceStack> ctx, boolean shower) {
+        ServerLevel level = planet(ctx);
+        if (level == null) {
+            ctx.getSource().sendFailure(Component.literal("This world has no Red Planet."));
+            return 0;
+        }
+        MeteorShower.get(level).set(level, shower);
+        ctx.getSource().sendSuccess(() -> Component.literal(shower ? "Meteor shower started." : "Meteor shower ended."), true);
+        return 1;
+    }
+
+    /** Sends one ore-carrying meteor down on clear ground near the player running it. */
+    private static int meteorStrike(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        if (!(player.level() instanceof ServerLevel level) || level.dimension() != RedPlanetDimensions.RED_PLANET) {
+            ctx.getSource().sendFailure(Component.literal("Only on the Red Planet."));
+            return 0;
+        }
+        if (!MeteorShower.impact(level, player, level.getRandom(), true)) {
+            ctx.getSource().sendFailure(Component.literal("No clear ground nearby for a meteor to land on."));
+            return 0;
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal("Meteor incoming."), true);
         return 1;
     }
 

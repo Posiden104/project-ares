@@ -36,12 +36,6 @@ public final class Tuning {
     public static final int BROKEN_SUIT_DRAIN_MULTIPLIER = 2;
 
     /**
-     * Oxygen each tank in a running oxygen generator's slots takes on per tick: a full refill in a
-     * minute. A worn tank never refills on its own, not even in a pressurised room.
-     */
-    public static final int SUIT_TANK_REFILL_PER_TICK = 4;
-
-    /**
      * Space suit durability multiplier, as vanilla's armor materials use it. 15 is iron's: the same
      * durability as iron armor, piece for piece.
      */
@@ -91,6 +85,15 @@ public final class Tuning {
     /** What an oxygen generator draws while running, per tick. */
     public static final int OXYGEN_GENERATOR_COST_PER_TICK = 10;
 
+    /**
+     * Air an oxygen generator stores for refilling tanks: exactly one full tank. It makes
+     * {@link #OXYGEN_GENERATOR_O2_PER_TICK} while running (a minute to fill the store from empty) and
+     * pours it into tanks at {@link #OXYGEN_GENERATOR_TANK_FILL_PER_TICK} (6 s for an empty tank).
+     */
+    public static final int OXYGEN_GENERATOR_O2_BUFFER = SUIT_TANK_CAPACITY;
+    public static final int OXYGEN_GENERATOR_O2_PER_TICK = 4;
+    public static final int OXYGEN_GENERATOR_TANK_FILL_PER_TICK = 40;
+
     /** How much power an oxygen generator holds, so a brief supply gap does not stop it. */
     public static final int OXYGEN_GENERATOR_BUFFER = 2000;
 
@@ -122,6 +125,9 @@ public final class Tuning {
      * seconds; from rust cobblestone (32), about 13.
      */
     public static final int RECYCLER_TICKS_PER_ITEM = 8;
+
+    /** Ticks a full powder meter spends being pressed into its result (half a second). No power. */
+    public static final int RECYCLER_COMPACT_TICKS = 10;
 
     /** How much power a recycler holds. */
     public static final int RECYCLER_BUFFER = 4000;
@@ -186,10 +192,10 @@ public final class Tuning {
      */
     public static final int BATTERY_OVERCHARGE_TICKS_PER_DAMAGE = 100;
 
-    /** Health one use of a wrench gives back to a battery. */
-    public static final int WRENCH_REPAIR = 25;
+    /** Health one battery cell gives back to a battery. */
+    public static final int BATTERY_CELL_REPAIR = 25;
 
-    /** A wrench's durability, in repairs. */
+    /** A wrench's durability. It is not spent on setting faces or picking machines up. */
     public static final int WRENCH_DURABILITY = 128;
 
     /** A charge controller's buffer and its throughput per tick. */
@@ -241,6 +247,31 @@ public final class Tuning {
      */
     public static final int STORM_SUIT_WEAR_INTERVAL = 120;
 
+    // --- Meteor showers ---
+
+    /** A new world's first shower comes after a week. */
+    public static final int METEOR_FIRST_CALM = 168000;
+    /** Then every five to eight days. */
+    public static final int METEOR_CALM_MIN = 120000;
+    public static final int METEOR_CALM_MAX = 192000;
+    /** A shower lasts two to three minutes. */
+    public static final int METEOR_SHOWER_MIN = 2400;
+    public static final int METEOR_SHOWER_MAX = 3600;
+    /** On average, one streak that burns up per this many ticks, per player on the planet. */
+    public static final int METEOR_STREAK_EVERY = 25;
+    /** On average, one meteor that lands per this many ticks, per player: 6 to 9 a shower. */
+    public static final int METEOR_IMPACT_EVERY = 400;
+    /** Chance that a landed meteor carries 2–3 ore blocks. Worldgen meteors always do. */
+    public static final float METEOR_ORE_CHANCE = 0.35F;
+    /** How far from a player a meteor may land, in blocks. Never closer than the minimum. */
+    public static final int METEOR_MIN_DISTANCE = 24;
+    public static final int METEOR_MAX_DISTANCE = 72;
+    /** How high above its landing point a meteor appears, and how fast it falls (blocks per tick). */
+    public static final double METEOR_START_HEIGHT = 110.0;
+    public static final double METEOR_SPEED = 2.2;
+    /** The landing blast's power (a creeper is 3). Breaks no blocks. */
+    public static final float METEOR_BLAST = 2.5F;
+
     // --- Habitat sealing ---
 
     /**
@@ -248,6 +279,9 @@ public final class Tuning {
      * something to do every tick; one second of lag behind reality is unnoticeable in play.
      */
     public static final int SEAL_CHECK_INTERVAL = 20;
+
+    /** How often an open vent checks whether one side has been breached (and shuts if so). */
+    public static final int VENT_CHECK_INTERVAL = 20;
 
     /**
      * Largest room the sealed-room test will accept, in air blocks. A fill that outgrows this is

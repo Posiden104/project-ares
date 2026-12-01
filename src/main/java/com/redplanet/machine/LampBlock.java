@@ -1,5 +1,7 @@
 package com.redplanet.machine;
 
+import net.minecraft.core.Direction;
+import com.redplanet.power.PowerSides;
 import com.mojang.serialization.MapCodec;
 import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlockEntities;
@@ -60,7 +62,7 @@ public class LampBlock extends BaseEntityBlock {
     }
 
     /** The lamp's small buffer and its on/off decision. */
-    public static class Entity extends BlockEntity {
+    public static class Entity extends BlockEntity implements PowerSides.Holder {
         private final MachineEnergy energy =
                 new MachineEnergy(Tuning.LAMP_BUFFER, Tuning.LAMP_MAX_INPUT, 0, this::setChanged);
 
@@ -68,8 +70,17 @@ public class LampBlock extends BaseEntityBlock {
             super(RedPlanetBlockEntities.LAMP.get(), pos, state);
         }
 
-        public IEnergyStorage energy() {
-            return energy;
+        /** Which faces take power in; a wrench can disconnect any of them. */
+        private final PowerSides sides = new PowerSides(this, PowerSides.CONSUMER);
+
+        @Override
+        public PowerSides sides() {
+            return sides;
+        }
+
+        /** The power store on a face, or nothing on a disconnected one. */
+        public @Nullable IEnergyStorage energy(@Nullable Direction side) {
+            return sides.connected(side) ? energy : null;
         }
 
         static void serverTick(Level level, BlockPos pos, BlockState state, Entity lamp) {
@@ -82,12 +93,14 @@ public class LampBlock extends BaseEntityBlock {
         @Override
         protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.saveAdditional(tag, registries);
+            sides.save(tag);
             tag.putInt("energy", energy.getEnergyStored());
         }
 
         @Override
         protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.loadAdditional(tag, registries);
+            sides.load(tag);
             energy.setStored(tag.getInt("energy"));
         }
     }

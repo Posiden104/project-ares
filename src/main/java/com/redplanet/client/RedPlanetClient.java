@@ -47,6 +47,11 @@ public final class RedPlanetClient {
     }
 
     @SubscribeEvent
+    public static void registerRenderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(com.redplanet.weather.RedPlanetEntities.METEOR.get(), MeteorRenderer::new);
+    }
+
+    @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(RedPlanetMenus.FABRICATOR.get(), FabricatorScreen::new);
         event.register(RedPlanetMenus.RECYCLER.get(), RecyclerScreen::new);

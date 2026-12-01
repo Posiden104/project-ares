@@ -26,12 +26,12 @@ public final class RedPlanetCapabilities {
         event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK,
                 RedPlanetBlockEntities.RTG.get(),
-                (rtg, side) -> rtg.energy());
+                (rtg, side) -> rtg.energy(side));
 
         event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK,
                 RedPlanetBlockEntities.OXYGEN_GENERATOR.get(),
-                (generator, side) -> generator.energy());
+                (generator, side) -> generator.energy(side));
 
         // Its tank slots: hoppers feed it tanks and take back only full ones.
         event.registerBlockEntity(
@@ -42,17 +42,17 @@ public final class RedPlanetCapabilities {
         event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK,
                 RedPlanetBlockEntities.RESISTOR.get(),
-                (resistor, side) -> resistor.energy());
+                (resistor, side) -> resistor.energy(side));
 
         event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK,
                 RedPlanetBlockEntities.SOLAR_PANEL.get(),
-                (panel, side) -> panel.energy());
+                (panel, side) -> side == net.minecraft.core.Direction.UP ? null : panel.energy());
 
         event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK,
                 RedPlanetBlockEntities.FABRICATOR.get(),
-                (fabricator, side) -> fabricator.energy());
+                (fabricator, side) -> fabricator.energy(side));
 
         // Items too: hoppers, pipes and other mods' logistics feed the inputs and drain the output.
         event.registerBlockEntity(
@@ -63,7 +63,7 @@ public final class RedPlanetCapabilities {
         event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK,
                 RedPlanetBlockEntities.RECYCLER.get(),
-                (recycler, side) -> recycler.energy());
+                (recycler, side) -> recycler.energy(side));
 
         // Batteries and charge controllers answer differently on their front (power out) and on
         // their other faces (power in).
@@ -78,13 +78,17 @@ public final class RedPlanetCapabilities {
         event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK,
                 RedPlanetBlockEntities.LAMP.get(),
-                (lamp, side) -> lamp.energy());
+                (lamp, side) -> lamp.energy(side));
 
         // Cables have no block entity: each face is a view onto the network the cable belongs to.
         event.registerBlock(
                 Capabilities.EnergyStorage.BLOCK,
                 (level, pos, state, blockEntity, side) -> CableBlock.energy(level, pos, side),
                 com.redplanet.block.RedPlanetBlocks.CABLE.get());
+        event.registerBlock(
+                Capabilities.EnergyStorage.BLOCK,
+                (level, pos, state, blockEntity, side) -> SealedCableBlock.energy(level, pos, state, side),
+                com.redplanet.block.RedPlanetBlocks.SEALED_CABLE.get());
         event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,
                 RedPlanetBlockEntities.RECYCLER.get(),

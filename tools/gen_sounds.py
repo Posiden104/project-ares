@@ -90,8 +90,11 @@ def storm_wind() -> None:
     write_ogg("storm_wind", wind, 0.7)
 
 
-def suit_grit() -> None:
-    """Grit pattering on a visor: a quick scatter of tiny, bright ticks over a breath of hiss."""
+def radiation() -> None:
+    """A Geiger-like crackle: a scatter of tiny, bright ticks over a breath of hiss.
+
+    First drawn as grit on the visor, which it did not sound like; kept for radiation, if that comes.
+    """
     rng = np.random.default_rng(0x6217)
     n = int(RATE * 0.9)
     out = np.zeros(n)
@@ -111,7 +114,25 @@ def suit_grit() -> None:
     hiss = np.fft.irfft(np.fft.rfft(rng.standard_normal(n)) * band(freqs, 1500, 6000, 500), n)
     envelope = np.minimum(1.0, np.arange(n) / (RATE * 0.05)) * np.exp(-np.arange(n) / (RATE * 0.35))
     out = out / np.max(np.abs(out)) + 0.06 * hiss / np.max(np.abs(hiss)) * envelope
-    write_ogg("suit_grit", out, 0.8)
+    write_ogg("radiation", out, 0.8)
+
+
+def suit_grit() -> None:
+    """One small stone striking the visor: a single bright "plink".
+
+    A short ring of a few inharmonic partials, as a hard little shell sounds when tapped, over a
+    millisecond-long click for the strike itself. Deliberately one event, not a scatter.
+    """
+    rng = np.random.default_rng(0x9117)
+    n = int(RATE * 0.35)
+    t = np.arange(n) / RATE
+    ring = np.zeros(n)
+    for freq, amp, decay in ((2650, 1.0, 0.055), (4170, 0.45, 0.035), (6930, 0.2, 0.02), (1580, 0.25, 0.08)):
+        ring += amp * np.sin(2 * np.pi * freq * t + rng.uniform(0, 2 * np.pi)) * np.exp(-t / decay)
+    click = rng.standard_normal(n) * np.exp(-t / 0.0008)
+    attack = np.minimum(1.0, t / 0.0015)
+    out = (ring + 0.35 * click) * attack
+    write_ogg("suit_grit", out, 0.75)
 
 
 def tone(freq: float, seconds: float, harmonics: float) -> np.ndarray:
@@ -148,6 +169,7 @@ def main() -> None:
         raise SystemExit("ffmpeg is not on the PATH")
     storm_wind()
     suit_grit()
+    radiation()
     suit_o2_low()
     suit_o2_critical()
 

@@ -32,6 +32,8 @@ import java.util.List;
  *
  * <ul>
  *   <li>{@code use} — use the block under the crosshair with the main hand.</li>
+ *   <li>{@code useitem} — use the item in the main hand (open a book, say).</li>
+ *   <li>{@code key <code>} — press a key in the open screen, by GLFW key code.</li>
  *   <li>{@code inventory} — open the player's own inventory screen.</li>
  *   <li>{@code respawn} — leave the death screen.</li>
  *   <li>{@code click <x> <y> [button]} — click a container screen at panel-relative coordinates.</li>
@@ -95,6 +97,21 @@ public final class DevControl {
                     RedPlanet.LOGGER.info("[devcontrol] use {}", block.getBlockPos());
                 } else {
                     RedPlanet.LOGGER.info("[devcontrol] use: no block under the crosshair");
+                }
+            }
+            case "useitem" -> {
+                if (mc.player != null && mc.gameMode != null) {
+                    mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+                }
+                RedPlanet.LOGGER.info("[devcontrol] useitem");
+            }
+            case "key" -> {
+                // A key press sent to the open screen, by GLFW key code (267 = page down).
+                if (mc.screen != null) {
+                    boolean handled = mc.screen.keyPressed(Integer.parseInt(args[1]), 0, 0);
+                    RedPlanet.LOGGER.info("[devcontrol] key {} -> {}", args[1], handled);
+                } else {
+                    RedPlanet.LOGGER.info("[devcontrol] key: no screen open");
                 }
             }
             case "respawn" -> {

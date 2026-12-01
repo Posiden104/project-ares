@@ -5,6 +5,7 @@ import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.item.RedPlanetDataComponents;
 import com.redplanet.power.EnergyPush;
 import com.redplanet.power.MachineEnergy;
+import com.redplanet.power.PowerSides;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -29,7 +30,7 @@ import org.jetbrains.annotations.Nullable;
  * it that it has no room for ({@link Input#receiveUnregulated}). A charge controller in between
  * stops that, and a wrench repairs the damage. Health and charge stay with the item when it is broken.
  */
-public class BatteryBlockEntity extends BlockEntity {
+public class BatteryBlockEntity extends BlockEntity implements PowerSides.Holder {
     /** How long the "overcharging" look stays on after the last overcharge. */
     private static final int OVERCHARGE_SHOW_TICKS = 40;
 
@@ -39,18 +40,32 @@ public class BatteryBlockEntity extends BlockEntity {
 
     private int health = Tuning.BATTERY_MAX_HEALTH;
     private int overchargeTicks;
-    private long lastOvercharge = Long.MIN_VALUE;
+    /** Game time of the last overcharge, or -1 for never (not saved: a reload starts clean). */
+    private long lastOvercharge = -1;
+
+    /** Which faces take power in, give it out, or are disconnected. Placed: out of the front, in elsewhere. */
+    private final PowerSides sides = new PowerSides(this, PowerSides.STORAGE);
 
     public BatteryBlockEntity(BlockPos pos, BlockState state) {
         super(RedPlanetBlockEntities.BATTERY.get(), pos, state);
+        sides.set(state.getValue(BatteryBlock.FACING), PowerSides.Mode.OUTPUT);
     }
 
-    /** The face power comes out of is the front; every other face takes power in. */
+    @Override
+    public PowerSides sides() {
+        return sides;
+    }
+
+    /** Each face answers as its mode says: input, output, or nothing at all when disconnected. */
     public @Nullable IEnergyStorage energy(@Nullable Direction side) {
         if (side == null) {
             return energy;
         }
-        return side == getBlockState().getValue(BatteryBlock.FACING) ? output : input;
+        return switch (sides.get(side)) {
+            case INPUT -> input;
+            case OUTPUT -> output;
+            case DISABLED -> null;
+        };
     }
 
     public int health() {
@@ -87,11 +102,20 @@ public class BatteryBlockEntity extends BlockEntity {
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, BatteryBlockEntity battery) {
-        Direction front = state.getValue(BatteryBlock.FACING);
-        EnergyPush.toSide(level, pos, battery.energy, front, Tuning.BATTERY_MAX_OUTPUT);
+        // Out of every output face, sharing the battery's one output limit between them.
+        int budget = Tuning.BATTERY_MAX_OUTPUT;
+        for (Direction side : Direction.values()) {
+            if (budget <= 0) {
+                break;
+            }
+            if (battery.sides.get(side) == PowerSides.Mode.OUTPUT) {
+                int before = battery.energy.getEnergyStored();
+                EnergyPush.toSide(level, pos, battery.energy, side, budget);
+                budget -= before - battery.energy.getEnergyStored();
+            }
+        }
 
-        if (state.getValue(BatteryBlock.OVERCHARGING)
-                && level.getGameTime() - battery.lastOvercharge > OVERCHARGE_SHOW_TICKS) {
+        if (state.getValue(BatteryBlock.OVERCHARGING) && !battery.recentlyOvercharged()) {
             battery.updateLook();
         }
     }
@@ -119,13 +143,18 @@ public class BatteryBlockEntity extends BlockEntity {
         updateLook();
     }
 
+    /** Overcharged within the last couple of seconds. */
+    private boolean recentlyOvercharged() {
+        return level != null && lastOvercharge >= 0 && level.getGameTime() - lastOvercharge <= OVERCHARGE_SHOW_TICKS;
+    }
+
     /** Puts the condition and the overcharge warning on the block state, where the model and tooltips read them. */
     private void updateLook() {
         if (level == null || level.isClientSide) {
             return;
         }
         BlockState state = getBlockState();
-        boolean overcharging = level.getGameTime() - lastOvercharge <= OVERCHARGE_SHOW_TICKS;
+        boolean overcharging = recentlyOvercharged();
         BlockState next = state.setValue(BatteryBlock.CONDITION, BatteryBlock.conditionFor(health))
                 .setValue(BatteryBlock.OVERCHARGING, overcharging);
         if (next != state) {
@@ -141,6 +170,7 @@ public class BatteryBlockEntity extends BlockEntity {
         tag.putInt("energy", energy.getEnergyStored());
         tag.putInt("health", health);
         tag.putInt("overcharge", overchargeTicks);
+        sides.save(tag);
     }
 
     @Override
@@ -150,6 +180,7 @@ public class BatteryBlockEntity extends BlockEntity {
         energy.setCapacity(capacityFor(health));
         energy.setStored(tag.getInt("energy"));
         overchargeTicks = tag.getInt("overcharge");
+        sides.load(tag);
     }
 
     @Override

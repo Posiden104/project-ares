@@ -2,12 +2,14 @@ package com.redplanet.habitat;
 
 import com.redplanet.RedPlanetTags;
 import com.redplanet.Tuning;
+import com.redplanet.block.HeldLightBlock;
 import com.redplanet.machine.OxygenGeneratorBlock;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
@@ -16,6 +18,7 @@ import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Answers "is this player inside a sealed habitat?".
@@ -88,16 +91,45 @@ public final class SealedRoomCheck {
 
     /** What kind of space this one cell of air belongs to. OPEN if there is no air there. */
     public static RoomState checkFrom(ServerLevel level, BlockPos start) {
-        return fill(level, start);
+        return fillWithWall(level, null, start);
+    }
+
+    /**
+     * Like {@link #checkFrom}, with one position counted as a wall whatever is there: what one side of
+     * an open vent would be if the vent were shut.
+     */
+    public static RoomState checkFromWithout(ServerLevel level, BlockPos start, BlockPos wall) {
+        return fillWithWall(level, wall, start);
+    }
+
+    /**
+     * What kind of space a block of water is in, counting water itself as room the air can fill: a
+     * pool is part of the room it sits in, however deep.
+     */
+    public static RoomState checkWater(ServerLevel level, BlockPos pos) {
+        return fillWithWall(level, null, true, pos);
     }
 
     private static RoomState fill(ServerLevel level, BlockPos... starts) {
+        return fillWithWall(level, null, starts);
+    }
+
+    private static RoomState fillWithWall(ServerLevel level, @Nullable BlockPos wall, BlockPos... starts) {
+        return fillWithWall(level, wall, false, starts);
+    }
+
+    private static RoomState fillWithWall(ServerLevel level, @Nullable BlockPos wall, boolean throughWater,
+            BlockPos... starts) {
         LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
         LongOpenHashSet visited = new LongOpenHashSet();
+        if (wall != null) {
+            // Marked as seen, so the fill never steps into it.
+            visited.add(wall.asLong());
+        }
 
         boolean any = false;
         for (BlockPos start : starts) {
-            any |= seed(level, start, queue, visited);
+            any |= seed(level, start, queue, visited, throughWater);
         }
         if (!any) {
             return RoomState.OPEN;
@@ -131,7 +163,7 @@ public final class SealedRoomCheck {
                     return RoomState.OPEN;
                 }
                 BlockState state = level.getBlockState(cursor);
-                if (!carriesAir(state)) {
+                if (!carriesAir(state) && !(throughWater && isWater(state))) {
                     // A solid block. If it is a working generator, this room has an air supply.
                     supplied |= OxygenGeneratorBlock.isRunning(state);
                     continue;
@@ -148,8 +180,9 @@ public final class SealedRoomCheck {
      * Whether air moves through this position: either nothing is there, or what is there is too
      * damaged to hold it.
      */
-    private static boolean carriesAir(BlockState state) {
-        return state.isAir() || state.is(RedPlanetTags.LEAKS_AIR) || isOpenPassage(state) || VentBlock.isOpen(state);
+    static boolean carriesAir(BlockState state) {
+        return state.isAir() || state.is(RedPlanetTags.LEAKS_AIR) || isOpenPassage(state) || VentBlock.isOpen(state)
+                || state.getBlock() instanceof HeldLightBlock;
     }
 
     /**
@@ -171,8 +204,14 @@ public final class SealedRoomCheck {
     }
 
     /** Adds a starting cell to the fill if air can be there. Returns whether it was usable. */
-    private static boolean seed(ServerLevel level, BlockPos pos, LongArrayFIFOQueue queue, LongOpenHashSet visited) {
-        if (!level.hasChunkAt(pos) || !carriesAir(level.getBlockState(pos))) {
+    private static boolean isWater(BlockState state) {
+        return state.getFluidState().is(FluidTags.WATER);
+    }
+
+    private static boolean seed(ServerLevel level, BlockPos pos, LongArrayFIFOQueue queue, LongOpenHashSet visited,
+            boolean throughWater) {
+        BlockState state = level.hasChunkAt(pos) ? level.getBlockState(pos) : null;
+        if (state == null || !carriesAir(state) && !(throughWater && isWater(state))) {
             return false;
         }
         long packed = pos.asLong();

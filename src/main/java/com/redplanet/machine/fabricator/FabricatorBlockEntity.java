@@ -1,7 +1,10 @@
 package com.redplanet.machine.fabricator;
 
+import net.minecraft.core.Direction;
+import com.redplanet.power.PowerSides;
 import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlockEntities;
+import com.redplanet.machine.RedPlanetRecipes;
 import com.redplanet.machine.fabricator.FabricatorPlanner.QueueEntry;
 import com.redplanet.power.MachineEnergy;
 import net.minecraft.core.BlockPos;
@@ -54,7 +57,7 @@ import java.util.List;
  * <p>Work only advances on ticks it can pay for. Out of power, a craft pauses where it is rather than
  * failing or resetting.
  */
-public class FabricatorBlockEntity extends BlockEntity implements MenuProvider {
+public class FabricatorBlockEntity extends BlockEntity implements MenuProvider, PowerSides.Holder {
     public static final int INPUT_SLOTS = 6;
     public static final int OUTPUT_SLOTS = 3;
     public static final int FIRST_OUTPUT = INPUT_SLOTS;
@@ -84,8 +87,14 @@ public class FabricatorBlockEntity extends BlockEntity implements MenuProvider {
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
+            if (slot < INPUT_SLOTS) {
+                inputsChanged = true;
+            }
         }
     };
+
+    /** The inputs changed since automatic recipes were last looked for. */
+    private boolean inputsChanged = true;
 
     private final MachineEnergy energy = new MachineEnergy(
             Tuning.FABRICATOR_BUFFER, Tuning.FABRICATOR_MAX_INPUT, 0, this::setChanged);
@@ -135,6 +144,14 @@ public class FabricatorBlockEntity extends BlockEntity implements MenuProvider {
         super(RedPlanetBlockEntities.FABRICATOR.get(), pos, state);
     }
 
+    /** Which faces take power in; a wrench can disconnect any of them. */
+    private final PowerSides sides = new PowerSides(this, PowerSides.CONSUMER);
+
+    @Override
+    public PowerSides sides() {
+        return sides;
+    }
+
     public ItemStackHandler items() {
         return items;
     }
@@ -143,8 +160,9 @@ public class FabricatorBlockEntity extends BlockEntity implements MenuProvider {
         return automation;
     }
 
-    public IEnergyStorage energy() {
-        return energy;
+    /** The power store on a face, or nothing on a disconnected one. */
+    public @Nullable IEnergyStorage energy(@Nullable Direction side) {
+        return sides.connected(side) ? energy : null;
     }
 
     public ContainerData data() {
@@ -170,6 +188,20 @@ public class FabricatorBlockEntity extends BlockEntity implements MenuProvider {
     }
 
     // --- Queue (server side, from the menu's packets) ---
+
+    /**
+     * Queues every {@code automatic} recipe (ore smelting) the inputs can pay for, as many as they
+     * cover. Runs when the inputs change, so raw ore put in by hand or by a hopper is smelted without
+     * anyone choosing it; materials for everything else stay where they are until a player queues.
+     */
+    private void queueAutomatic(Level level) {
+        for (var holder : level.getRecipeManager().getAllRecipesFor(RedPlanetRecipes.FABRICATING.get())) {
+            if (holder.value().automatic()
+                    && FabricatorPlanner.maxCrafts(inputs(), holder.value(), MAX_PER_ENTRY) > 0) {
+                enqueue(holder.id(), 0);
+            }
+        }
+    }
 
     /**
      * Queues up to {@code amount} crafts of a recipe, or as many as the materials allow if
@@ -243,6 +275,9 @@ public class FabricatorBlockEntity extends BlockEntity implements MenuProvider {
                 progress = 0;
             }
         }
+        // What was just refunded must not be queued straight back by the automatic recipes: a
+        // cancelled smelt stays cancelled until the inputs change again.
+        inputsChanged = false;
         queueChanged();
     }
 
@@ -287,6 +322,10 @@ public class FabricatorBlockEntity extends BlockEntity implements MenuProvider {
     public static void serverTick(Level level, BlockPos pos, BlockState state, FabricatorBlockEntity fabricator) {
         if (fabricator.legacyUnpaid) {
             fabricator.payLegacyQueue();
+        }
+        if (fabricator.inputsChanged && level.getGameTime() % 10 == 0) {
+            fabricator.inputsChanged = false;
+            fabricator.queueAutomatic(level);
         }
         boolean working = fabricator.tickCraft();
         if (state.getValue(FabricatorBlock.ACTIVE) != working) {
@@ -474,6 +513,7 @@ public class FabricatorBlockEntity extends BlockEntity implements MenuProvider {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        sides.save(tag);
         tag.put("items", items.serializeNBT(registries));
         tag.putInt("energy", energy.getEnergyStored());
         tag.putInt("progress", progress);
@@ -488,8 +528,11 @@ public class FabricatorBlockEntity extends BlockEntity implements MenuProvider {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        sides.load(tag);
         if (tag.contains("items")) {
             loadItems(tag.getCompound("items"), registries);
+            // Raw ore already sitting in the inputs (an older save) is queued on the first check.
+            inputsChanged = true;
         }
         if (tag.contains("energy")) {
             energy.setStored(tag.getInt("energy"));

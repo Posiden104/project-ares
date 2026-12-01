@@ -1,5 +1,8 @@
 package com.redplanet.machine;
 
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.core.Direction;
+import com.redplanet.power.PowerSides;
 import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.power.EnergyPush;
@@ -18,7 +21,7 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
  * <p>It pushes rather than waiting to be pulled ({@link EnergyPush}), so a plain oxygen generator
  * placed against it just works.
  */
-public class RtgBlockEntity extends BlockEntity {
+public class RtgBlockEntity extends BlockEntity implements PowerSides.Holder {
     /** Takes nothing in; lets anything pull out, so another mod's cable can draw from it too. */
     private final MachineEnergy energy =
             new MachineEnergy(Tuning.RTG_BUFFER, 0, Tuning.RTG_PUSH_PER_TICK, this::setChanged);
@@ -27,25 +30,40 @@ public class RtgBlockEntity extends BlockEntity {
         super(RedPlanetBlockEntities.RTG.get(), pos, state);
     }
 
-    public IEnergyStorage energy() {
-        return energy;
+    /** Which faces give power out; a wrench can disconnect any of them. */
+    private final PowerSides sides = new PowerSides(this, PowerSides.GENERATOR);
+
+    @Override
+    public PowerSides sides() {
+        return sides;
+    }
+
+    /** The power store on a face, or nothing on a disconnected one. */
+    public @Nullable IEnergyStorage energy(@Nullable Direction side) {
+        return sides.connected(side) ? energy : null;
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, RtgBlockEntity rtg) {
         rtg.energy.generate(Tuning.RTG_OUTPUT_PER_TICK);
 
-        EnergyPush.toNeighbours(level, pos, rtg.energy, Tuning.RTG_PUSH_PER_TICK);
+        for (Direction side : Direction.values()) {
+            if (rtg.sides.get(side) == PowerSides.Mode.OUTPUT) {
+                EnergyPush.toSide(level, pos, rtg.energy, side, Tuning.RTG_PUSH_PER_TICK);
+            }
+        }
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        sides.save(tag);
         tag.putInt("energy", energy.getEnergyStored());
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        sides.load(tag);
         energy.setStored(tag.getInt("energy"));
     }
 }

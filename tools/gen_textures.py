@@ -947,6 +947,41 @@ def broken_rtg_top(rng: random.Random) -> Image.Image:
     return img
 
 
+CABLE_COPPER = (196, 116, 64, 255)
+CABLE_COPPER_DARK = (132, 72, 40, 255)
+CABLE_CAP = (70, 76, 82, 255)
+
+
+def sealed_cable(rng: random.Random) -> Image.Image:
+    """A sealed conduit block: heavy casing with a hazard edge and a capped port in the middle of
+    each face. The cap is what shows on a disconnected face."""
+    img = supply_locker_top(random.Random("redplanet:supply_locker_top"))
+    for i in range(SIZE):
+        if (i // 2) % 2 == 0:
+            for edge in (1, SIZE - 2):
+                img.putpixel((i, edge), HAZARD)
+                img.putpixel((edge, i), HAZARD)
+    for y in range(5, 11):
+        for x in range(5, 11):
+            ring = x in (5, 10) or y in (5, 10)
+            img.putpixel((x, y), HULL_DARK if ring else CABLE_CAP)
+    img.putpixel((7, 7), HULL_SHADOW)
+    img.putpixel((8, 8), HULL_SHADOW)
+    return img
+
+
+def sealed_cable_port(rng: random.Random) -> Image.Image:
+    """Drawn over a connected face: the cap gone, copper contacts showing. Transparent elsewhere."""
+    img = new_image()
+    for y in range(5, 11):
+        for x in range(5, 11):
+            ring = x in (5, 10) or y in (5, 10)
+            img.putpixel((x, y), CABLE_COPPER_DARK if ring else CABLE_COPPER)
+    for x, y in ((7, 7), (8, 7), (7, 8), (8, 8)):
+        img.putpixel((x, y), (240, 170, 100, 255))
+    return img
+
+
 COIL_COLD = (96, 62, 40, 255)
 COIL_COLD_SHADE = (66, 42, 28, 255)
 COIL_HOT = (255, 120, 40, 255)
@@ -1212,6 +1247,8 @@ TEXTURES = {
     "resistor_side": (_resistor_side(False), "resistor"),
     "resistor_side_on": (_resistor_side(True), "resistor"),
     "resistor_top": (resistor_top, "resistor"),
+    "sealed_cable": (sealed_cable, "sealed_cable"),
+    "sealed_cable_port": (sealed_cable_port, "sealed_cable"),
     "glow_stick": (glow_stick, "glow_stick"),
 }
 TEXTURES.update(connected_tiles("reinforced_bulkhead", reinforced_bulkhead))
@@ -1482,7 +1519,26 @@ def space_suit_layer_2(rng: random.Random) -> Image.Image:
 ITEM_OUT_DIR = OUT_DIR.parent / "item"
 
 # Item textures (not blocks), written to textures/item.
+def battery_cell(rng: random.Random) -> Image.Image:
+    """Two stubby cells side by side, steel cased with a gold contact and a green charge band."""
+    img = new_image()
+    body, shade, light = (150, 158, 164, 255), (96, 104, 110, 255), (196, 204, 210, 255)
+    band, contact = (88, 190, 96, 255), (226, 186, 64, 255)
+    for left in (3, 9):
+        for y in range(4, 14):
+            for x in range(left, left + 5):
+                img.putpixel((x, y), light if x == left else shade if x == left + 4 else body)
+        for x in range(left + 1, left + 4):
+            img.putpixel((x, 3), contact)
+            img.putpixel((x, 8), band)
+            img.putpixel((x, 9), band)
+        for x in range(left, left + 5):
+            img.putpixel((x, 13), shade)
+    return img
+
+
 ITEM_TEXTURES = {
+    "battery_cell": battery_cell,
     "raw_titanium": raw_titanium,
     "titanium_ingot": titanium_ingot,
     "space_suit_helmet": space_suit_helmet,

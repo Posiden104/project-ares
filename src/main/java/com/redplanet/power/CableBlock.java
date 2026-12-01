@@ -36,7 +36,7 @@ import java.util.Map;
  *
  * <p>A solar panel is only four pixels tall, so an arm at the cable's own height would float above it.
  * Toward a panel beside it the cable drops to the ground and runs in at the panel's height
- * ({@link Link#PANEL}); onto a panel below, the arm reaches all the way down to the panel's top.
+ * ({@link Link#PANEL}). A panel's top is its cells and never takes a cable.
  */
 public class CableBlock extends Block {
     public static final MapCodec<CableBlock> CODEC = simpleCodec(CableBlock::new);
@@ -151,12 +151,15 @@ public class CableBlock extends Block {
 
     /** What a cable joins on its {@code side}: a conduit, or anything with power on that face. */
     private static Link link(LevelAccessor level, BlockPos neighbourPos, BlockState neighbour, Direction side) {
-        if (neighbour.getBlock() instanceof SolarPanelBlock) {
-            // A panel above sits flush on the cable's top; any other way, the arm has to reach down to it.
-            return side == Direction.UP ? Link.CABLE : Link.PANEL;
-        }
         if (PowerNetworks.isConduit(neighbour)) {
-            return Link.CABLE;
+            // Only through a face the neighbour opens: never onto a panel's cells, nor a sealed cable's
+            // closed side.
+            if (!PowerNetworks.opens(neighbour, side.getOpposite())) {
+                return Link.NONE;
+            }
+            // A panel beside the cable is lower than the arm, so the arm drops to meet its edge.
+            return neighbour.getBlock() instanceof SolarPanelBlock && side.getAxis().isHorizontal()
+                    ? Link.PANEL : Link.CABLE;
         }
         boolean powered = !neighbour.isAir() && level instanceof Level world
                 && world.getCapability(Capabilities.EnergyStorage.BLOCK, neighbourPos, side.getOpposite()) != null;

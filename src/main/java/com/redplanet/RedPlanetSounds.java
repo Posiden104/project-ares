@@ -18,7 +18,10 @@ public final class RedPlanetSounds {
     /** A dust storm's wind, looped on the client while a storm blows. */
     public static final DeferredHolder<SoundEvent, SoundEvent> STORM_WIND = register("weather.storm_wind");
 
-    /** Grit rattling on the visor: a storm just wore the suit. */
+    /** A Geiger-like crackle. Not used yet: kept for radiation, if it comes. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> RADIATION = register("environment.radiation");
+
+    /** A stone striking the visor: a storm just wore the suit. */
     public static final DeferredHolder<SoundEvent, SoundEvent> SUIT_GRIT = register("suit.grit");
 
     /** The suit's tank is down to a quarter. */

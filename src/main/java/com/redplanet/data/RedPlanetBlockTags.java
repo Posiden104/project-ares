@@ -55,6 +55,7 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.RECYCLER.get(),
                         RedPlanetBlocks.SOLAR_PANEL.get(),
                         RedPlanetBlocks.CABLE.get(),
+                        RedPlanetBlocks.SEALED_CABLE.get(),
                         RedPlanetBlocks.BATTERY.get(),
                         RedPlanetBlocks.CHARGE_CONTROLLER.get(),
                         RedPlanetBlocks.LAMP.get(),
@@ -62,7 +63,8 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.VENT.get());
 
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
-                .add(RedPlanetBlocks.VENT.get(), RedPlanetBlocks.BROKEN_RTG.get(), RedPlanetBlocks.RESISTOR.get());
+                .add(RedPlanetBlocks.VENT.get(), RedPlanetBlocks.BROKEN_RTG.get(), RedPlanetBlocks.RESISTOR.get(),
+                        RedPlanetBlocks.SEALED_CABLE.get());
 
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(pickaxeBlocks());
         tag(BlockTags.NEEDS_STONE_TOOL).add(stoneTierBlocks());
@@ -84,6 +86,15 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
         tag(Tags.Blocks.ORES).add(RedPlanetBlocks.HEMATITE_ORE.get(), RedPlanetBlocks.ILMENITE_ORE.get());
         tag(Tags.Blocks.ORES_IRON).add(RedPlanetBlocks.HEMATITE_ORE.get());
         tag(RedPlanetTags.ORES_TITANIUM_BLOCK).add(RedPlanetBlocks.ILMENITE_ORE.get());
+
+        tag(RedPlanetTags.CARVER_REPLACEABLES)
+                .add(
+                        RedPlanetBlocks.RUST_STONE.get(),
+                        RedPlanetBlocks.REGOLITH.get(),
+                        RedPlanetBlocks.SCORCHED_REGOLITH.get(),
+                        RedPlanetBlocks.HEMATITE_ORE.get(),
+                        RedPlanetBlocks.ILMENITE_ORE.get(),
+                        RedPlanetBlocks.PERMAFROST.get());
 
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(RedPlanetBlocks.RUST_STONE.get(), RedPlanetBlocks.RUST_COBBLESTONE.get())

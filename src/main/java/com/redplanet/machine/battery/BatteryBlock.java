@@ -35,11 +35,12 @@ import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A battery bank. Takes power in on every face but the front, gives it out of the front.
+ * A battery bank. Placed, it takes power in on every face but the front and gives it out of the front;
+ * a wrench changes any face.
  *
- * <p>Wears when overcharged by solar panels (see {@link BatteryBlockEntity}); any wrench — ours, or
- * any item in {@code c:tools/wrench} — repairs it from the front, or moves the output to whichever side
- * it is used on. Use it empty-handed to read its charge and health.
+ * <p>Wears when overcharged by solar panels (see {@link BatteryBlockEntity}); a battery cell repairs it.
+ * A wrench sets what each face does (in, out, or disconnected). Use it empty-handed to read its charge
+ * and health.
  */
 public class BatteryBlock extends BaseEntityBlock {
     public static final MapCodec<BatteryBlock> CODEC = simpleCodec(BatteryBlock::new);
@@ -101,32 +102,19 @@ public class BatteryBlock extends BaseEntityBlock {
                 : createTickerHelper(type, RedPlanetBlockEntities.BATTERY.get(), BatteryBlockEntity::serverTick);
     }
 
-    /**
-     * A wrench on one of its sides moves the output there; on its front (the output), or on its top
-     * or bottom, it repairs it.
-     */
+    /** A battery cell restores some of its health, and is used up. */
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!stack.is(Tags.Items.TOOLS_WRENCH)) {
+        if (!stack.is(com.redplanet.item.RedPlanetItems.BATTERY_CELL.get())) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (level.isClientSide) {
             return ItemInteractionResult.SUCCESS;
         }
-        Direction face = hit.getDirection();
-        if (face.getAxis().isHorizontal() && face != state.getValue(FACING)) {
-            level.setBlock(pos, state.setValue(FACING, face), Block.UPDATE_ALL);
-            level.invalidateCapabilities(pos); // which face gives power out has changed
-            level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.5F, 1.4F);
-            player.displayClientMessage(Component.translatable("message.redplanet.battery.output_moved"), true);
-            return ItemInteractionResult.CONSUME;
-        }
         if (level.getBlockEntity(pos) instanceof BatteryBlockEntity battery) {
-            if (battery.repair(Tuning.WRENCH_REPAIR)) {
-                if (stack.isDamageableItem()) {
-                    stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
-                }
+            if (battery.repair(Tuning.BATTERY_CELL_REPAIR)) {
+                stack.consume(1, player);
                 level.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.6F, 1.3F);
                 player.displayClientMessage(status(battery), true);
             } else {

@@ -212,8 +212,10 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 .modelFile(state.getValue(ResistorBlock.ACTIVE) ? resistorOn : resistorOff).build());
         itemFromBlockModel(RedPlanetBlocks.RESISTOR.get());
 
+        sealedCable();
         glowStick();
         itemModels().basicItem(RedPlanetItems.WRENCH.get());
+        itemModels().basicItem(RedPlanetItems.BATTERY_CELL.get());
         // A pane's in-world model is posts and arms, so its item is a flat icon cut from the block
         // texture — the same trick vanilla uses for glass panes and iron bars.
         itemModels()
@@ -251,8 +253,6 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         // own height, so the cable plugs into its edge instead of hanging over it.
         ModelFile lowArm = beams("cable_arm_panel", texture,
                 new float[] {6, 0, 6, 10, 6, 10}, new float[] {6, 0, 0, 10, 4, 6});
-        // Onto a panel below: on down through the empty top of the panel's block to its surface.
-        ModelFile dropArm = beams("cable_arm_panel_down", texture, new float[] {6, -12, 6, 10, 6, 10});
         var builder = getMultipartBuilder(RedPlanetBlocks.CABLE.get());
         builder.part().modelFile(core).addModel().end();
         int[] turns = {0, 90, 180, 270};
@@ -266,7 +266,6 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         builder.part().modelFile(arm).rotationX(270).addModel()
                 .condition(CableBlock.UP, CableBlock.Link.CABLE, CableBlock.Link.PANEL).end();
         builder.part().modelFile(arm).rotationX(90).addModel().condition(CableBlock.DOWN, CableBlock.Link.CABLE).end();
-        builder.part().modelFile(dropArm).addModel().condition(CableBlock.DOWN, CableBlock.Link.PANEL).end();
 
         // In the hand: a short straight run.
         itemModels().getBuilder("cable")
@@ -274,6 +273,30 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 .texture("metal", texture)
                 .texture("particle", texture)
                 .element().from(6, 6, 0).to(10, 10, 16).allFaces((face, f) -> f.texture("#metal")).end();
+    }
+
+    /**
+     * Sealed cable: a casing whose faces are capped, plus a connector drawn over each face that is
+     * connected. The connector is one thin plate on the north face, turned to the others.
+     */
+    private void sealedCable() {
+        ModelFile base = models().cubeAll("sealed_cable", modBlock("sealed_cable"));
+        ModelFile port = models().getBuilder("sealed_cable_port")
+                .renderType("cutout")
+                .texture("port", modBlock("sealed_cable_port"))
+                .texture("particle", modBlock("sealed_cable"))
+                .element().from(0, 0, -0.02F).to(16, 16, 0)
+                .face(Direction.NORTH).texture("#port").cullface(Direction.NORTH).end()
+                .end();
+        var builder = getMultipartBuilder(RedPlanetBlocks.SEALED_CABLE.get());
+        builder.part().modelFile(base).addModel().end();
+        builder.part().modelFile(port).addModel().condition(net.minecraft.world.level.block.state.properties.BlockStateProperties.NORTH, true).end();
+        builder.part().modelFile(port).rotationY(90).addModel().condition(net.minecraft.world.level.block.state.properties.BlockStateProperties.EAST, true).end();
+        builder.part().modelFile(port).rotationY(180).addModel().condition(net.minecraft.world.level.block.state.properties.BlockStateProperties.SOUTH, true).end();
+        builder.part().modelFile(port).rotationY(270).addModel().condition(net.minecraft.world.level.block.state.properties.BlockStateProperties.WEST, true).end();
+        builder.part().modelFile(port).rotationX(270).addModel().condition(net.minecraft.world.level.block.state.properties.BlockStateProperties.UP, true).end();
+        builder.part().modelFile(port).rotationX(90).addModel().condition(net.minecraft.world.level.block.state.properties.BlockStateProperties.DOWN, true).end();
+        itemModels().withExistingParent("sealed_cable", modLoc("block/sealed_cable"));
     }
 
     /** Battery: one front per condition (lights from green to dark), and a flashing red one when overcharged. */
@@ -304,6 +327,8 @@ public class RedPlanetBlockStates extends BlockStateProvider {
             return ConfiguredModel.builder().modelFile(wall).rotationY(rotation).build();
         });
         itemModels().withExistingParent("glow_stick", mcLoc("item/generated")).texture("layer0", texture);
+        // The held light is invisible; the model only exists so the block has one (and a particle).
+        simpleBlock(RedPlanetBlocks.HELD_LIGHT.get(), models().getBuilder("held_light").texture("particle", texture));
     }
 
     /** A base block plus its stairs, slab and wall, all cut from one texture. */

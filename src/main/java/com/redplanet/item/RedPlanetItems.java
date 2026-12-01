@@ -41,7 +41,11 @@ public final class RedPlanetItems {
     public static final DeferredItem<SuitRepairKitItem> SUIT_REPAIR_KIT = ITEMS.registerItem(
             "suit_repair_kit", props -> new SuitRepairKitItem(props.stacksTo(16)));
 
-    /** Repairs batteries. Tagged {@code c:tools/wrench}, like every tech mod's wrench. */
+    /** Fresh cells for a worn battery. */
+    public static final DeferredItem<BatteryCellItem> BATTERY_CELL = ITEMS.registerItem(
+            "battery_cell", props -> new BatteryCellItem(props.stacksTo(16)));
+
+    /** Sets machine faces and picks machines up. Tagged {@code c:tools/wrench}, like every tech mod's wrench. */
     public static final DeferredItem<WrenchItem> WRENCH = ITEMS.registerItem(
             "wrench", props -> new WrenchItem(props.durability(com.redplanet.Tuning.WRENCH_DURABILITY)));
 

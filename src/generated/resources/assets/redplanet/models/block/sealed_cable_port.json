@@ -1,0 +1,27 @@
+{
+  "elements": [
+    {
+      "faces": {
+        "north": {
+          "cullface": "north",
+          "texture": "#port"
+        }
+      },
+      "from": [
+        0,
+        0,
+        -0.02
+      ],
+      "to": [
+        16,
+        16,
+        0
+      ]
+    }
+  ],
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "redplanet:block/sealed_cable",
+    "port": "redplanet:block/sealed_cable_port"
+  }
+}

@@ -14,6 +14,12 @@
       "redplanet:suit_grit"
     ]
   },
+  "environment.radiation": {
+    "subtitle": "subtitles.redplanet.environment.radiation",
+    "sounds": [
+      "redplanet:radiation"
+    ]
+  },
   "suit.o2_low": {
     "subtitle": "subtitles.redplanet.suit.o2_low",
     "sounds": [

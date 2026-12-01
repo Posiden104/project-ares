@@ -74,7 +74,22 @@ public final class PowerNetworks {
 
     /** Whether this block passes power along to its neighbours of the same kind. */
     public static boolean isConduit(BlockState state) {
-        return state.getBlock() instanceof CableBlock || state.getBlock() instanceof SolarPanelBlock;
+        return state.getBlock() instanceof CableBlock || state.getBlock() instanceof SolarPanelBlock
+                || state.getBlock() instanceof SealedCableBlock;
+    }
+
+    /**
+     * Whether a conduit lets power through this face. A solar panel's top is its cells, never a
+     * connection; a sealed cable's faces are whatever the wrench last set them to.
+     */
+    public static boolean opens(BlockState state, Direction face) {
+        if (state.getBlock() instanceof SolarPanelBlock) {
+            return face != Direction.UP;
+        }
+        if (state.getBlock() instanceof SealedCableBlock) {
+            return SealedCableBlock.isOpen(state, face);
+        }
+        return true;
     }
 
     /** The network the conduit at {@code pos} belongs to, building it if needed. */
@@ -133,6 +148,9 @@ public final class PowerNetworks {
                 network.panels.add(pos);
             }
             for (Direction side : Direction.values()) {
+                if (!opens(state, side)) {
+                    continue;
+                }
                 next.setWithOffset(pos, side);
                 // Never load a chunk to follow a cable. A network that crosses into unloaded ground stops
                 // there, and is rebuilt when that chunk loads.
@@ -141,7 +159,7 @@ public final class PowerNetworks {
                 }
                 BlockState neighbour = level.getBlockState(next);
                 if (isConduit(neighbour)) {
-                    if (visited.add(next.asLong())) {
+                    if (opens(neighbour, side.getOpposite()) && visited.add(next.asLong())) {
                         queue.enqueue(next.asLong());
                     }
                 } else if (!neighbour.isAir()
@@ -182,17 +200,34 @@ public final class PowerNetworks {
                 }
             }
 
+            // Shared out in rounds: each endpoint still taking power is offered an even share of what
+            // is left, and what one cannot use goes round again to the rest. One pass alone left a
+            // big load starved beside a small one — a resistor beside a lamp got half the power.
             int remaining = amount;
-            for (int i = 0; i < targets.size() && remaining > 0; i++) {
-                IEnergyStorage target = targets.get(i);
-                int left = targets.size() - i;
-                int share = (remaining + left - 1) / left;
-                if (unregulated && !simulate && target instanceof BatteryBlockEntity.Input input) {
-                    // A battery offered solar power it has no room for is being overcharged.
-                    remaining -= input.receiveUnregulated(share);
-                } else {
-                    remaining -= target.receiveEnergy(share, simulate);
+            List<IEnergyStorage> open = targets;
+            while (remaining > 0 && !open.isEmpty()) {
+                List<IEnergyStorage> stillTaking = new ArrayList<>(open.size());
+                int before = remaining;
+                for (int i = 0; i < open.size() && remaining > 0; i++) {
+                    IEnergyStorage target = open.get(i);
+                    int left = open.size() - i;
+                    int share = (remaining + left - 1) / left;
+                    int taken;
+                    if (unregulated && !simulate && target instanceof BatteryBlockEntity.Input input) {
+                        // A battery offered solar power it has no room for is being overcharged.
+                        taken = input.receiveUnregulated(share);
+                    } else {
+                        taken = target.receiveEnergy(share, simulate);
+                    }
+                    remaining -= taken;
+                    if (taken == share) {
+                        stillTaking.add(target);
+                    }
                 }
+                if (remaining == before || simulate) {
+                    break; // nobody took anything more (a simulation cannot see what a real round would leave)
+                }
+                open = stillTaking;
             }
             return amount - remaining;
         } finally {

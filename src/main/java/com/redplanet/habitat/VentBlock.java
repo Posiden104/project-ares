@@ -1,7 +1,11 @@
 package com.redplanet.habitat;
 
 import com.mojang.serialization.MapCodec;
+import com.redplanet.Tuning;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -25,6 +29,10 @@ import net.minecraft.world.phys.BlockHitResult;
  * it opens again — like a trapdoor, the last of the two to act wins.
  *
  * <p>{@link SealedRoomCheck} treats an open vent as a passage, the way it treats an open door.
+ *
+ * <p>An open vent is also a safety valve. Once a second it asks what each side would be with the vent
+ * shut; if one side now reaches open sky and another still holds air, it slams shut, so a breach on
+ * one side does not drain the room on the other. It never opens by itself.
  */
 public class VentBlock extends Block {
     public static final MapCodec<VentBlock> CODEC = simpleCodec(VentBlock::new);
@@ -85,6 +93,48 @@ public class VentBlock extends Block {
             }
             level.setBlock(pos, next, Block.UPDATE_CLIENTS);
         }
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!level.isClientSide && state.getValue(OPEN) && !level.getBlockTicks().hasScheduledTick(pos, this)) {
+            level.scheduleTick(pos, this, Tuning.VENT_CHECK_INTERVAL);
+        }
+    }
+
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (!state.getValue(OPEN)) {
+            return;
+        }
+        if (oneSideBreached(level, pos)) {
+            level.setBlock(pos, state.setValue(OPEN, false), Block.UPDATE_ALL);
+            sound(level, pos, false);
+            return;
+        }
+        level.scheduleTick(pos, this, Tuning.VENT_CHECK_INTERVAL);
+    }
+
+    /** Whether, with this vent shut, one side would be open to the sky and another would hold air. */
+    private static boolean oneSideBreached(ServerLevel level, BlockPos pos) {
+        boolean open = false;
+        boolean held = false;
+        for (Direction side : Direction.values()) {
+            BlockPos cell = pos.relative(side);
+            if (!level.hasChunkAt(cell) || !SealedRoomCheck.carriesAir(level.getBlockState(cell))) {
+                continue;
+            }
+            if (SealedRoomCheck.checkFromWithout(level, cell, pos) == RoomState.OPEN) {
+                open = true;
+            } else {
+                held = true;
+            }
+            if (open && held) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void sound(Level level, BlockPos pos, boolean open) {

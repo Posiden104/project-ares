@@ -9,5 +9,6 @@
     "id": "redplanet:titanium_ingot"
   },
   "time": 160,
-  "experience": 0.7
+  "experience": 0.7,
+  "automatic": true
 }

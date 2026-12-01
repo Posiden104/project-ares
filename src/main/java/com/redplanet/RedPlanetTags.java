@@ -37,6 +37,9 @@ public final class RedPlanetTags {
      */
     public static final TagKey<Block> WRENCH_PICKUP = tag("wrench_pickup");
 
+    /** The planet's natural rock and dust: what cave and canyon carvers may cut through. */
+    public static final TagKey<Block> CARVER_REPLACEABLES = tag("carver_replaceables");
+
     // --- Shared "c" tags for titanium ---
     //
     // NeoForge's Tags class covers vanilla materials but not titanium. These use the same "c"

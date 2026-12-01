@@ -1,0 +1,118 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_book_cover",
+              "title": "Survival Manual",
+              "author": "Chief Engineer",
+              "generation": 0
+            },
+            {
+              "function": "minecraft:set_written_book_pages",
+              "mode": "replace_all",
+              "pages": [
+                {
+                  "translate": "book.redplanet.survival_manual.page1"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page2"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page3"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page4"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page5"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page6"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page7"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page8"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page9"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page10"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page11"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page12"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page13"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page14"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page15"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page16"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page17"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page18"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page19"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page20"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page21"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page22"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page23"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page24"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page25"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page26"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page27"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page28"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page29"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.page30"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -38,17 +38,17 @@ import java.util.List;
  *
  * <p>What the opening is meant to teach, in order:
  * <ol>
- *   <li>You wake in the cabin. It is breached — a torn-out patch aft and one cracked viewport pane —
+ *   <li>You wake in the cabin. It is breached — the stern is torn open and a viewport pane cracked —
  *       so it is open to the outside and your air is draining.
  *   <li>Your supply locker has hull plating and a pickaxe. Replace the torn plates and the cracked
  *       pane, and the cabin seals: the drain slows to a leak.
  *   <li>The ship's oxygen generator is in the wall of the utility room, but the RTG that powers it
- *       was knocked dead. The locker has a wrench: fix the RTG, the generator starts, and through the
- *       vent over the utility room's door the whole cabin pressurises. You breathe again.
+ *       was knocked dead. The locker has a wrench: fix the RTG, patch the stern, and the generator
+ *       starts; through the vent over the utility room's door the whole cabin pressurises.
  * </ol>
  *
  * <p>Layout, relative to the origin (floor level, centre of the hull), long axis along X:
- * shell {@code x -6..6, y 0..5, z -3..3}; cabin {@code x -5..5, y 1..4, z -2..2}, about 220 blocks of
+ * shell {@code x -10..6, y 0..5, z -3..3}. The cabin is {@code x -5..5, y 1..4, z -2..2}, about 220 blocks of
  * air. Fore is +X, aft is -X. The door is in the +Z wall.
  */
 public final class CrashSite {
@@ -67,6 +67,12 @@ public final class CrashSite {
 
     /** Where a player wakes up and respawns: the cabin floor, clear of the bunks and lockers. */
     private static final BlockPos LANDING = new BlockPos(-1, 1, 0);
+
+    /** The hull's fore and aft ends (shell walls). The utility room fills the stern, aft of {@link #AFT_BULKHEAD}. */
+    private static final int BOW = 6;
+    private static final int STERN = -10;
+    /** The wall between the cabin and the utility room. */
+    private static final int AFT_BULKHEAD = -6;
 
     /** Placement flag: tell clients, but do not ripple block updates through the half-built hull. */
     private static final int FLAGS = Block.UPDATE_CLIENTS;
@@ -92,10 +98,10 @@ public final class CrashSite {
 
         // Make sure each breach actually opens onto the sky. On a slope the hull could otherwise be
         // half buried, and a breach facing into a hillside would leak into rock and seal itself.
-        clearToSky(level, origin, -7, -1);
-        clearToSky(level, origin, -7, 0);
-        clearToSky(level, origin, -8, -1);
-        clearToSky(level, origin, -8, 0);
+        clearToSky(level, origin, STERN - 1, -1);
+        clearToSky(level, origin, STERN - 1, 0);
+        clearToSky(level, origin, STERN - 2, -1);
+        clearToSky(level, origin, STERN - 2, 0);
         clearToSky(level, origin, 7, 0);
         clearToSky(level, origin, 8, 0);
 
@@ -143,13 +149,17 @@ public final class CrashSite {
         BlockState scorched = RedPlanetBlocks.SCORCHED_REGOLITH.get().defaultBlockState();
         BlockState slag = RedPlanetBlocks.IMPACT_SLAG.get().defaultBlockState();
 
-        for (int dx = -12; dx <= 12; dx++) {
+        // A crater around the hull, centred on its middle (the hull runs further aft than fore).
+        for (int dx = -16; dx <= 12; dx++) {
             for (int dz = -9; dz <= 9; dz++) {
-                double r = (dx * dx) / 144.0 + (dz * dz) / 81.0;
+                double r = ((dx + 2) * (dx + 2)) / 196.0 + (dz * dz) / 81.0;
                 if (r > 1.0 || rng.nextFloat() > 0.8F - r * 0.4F) {
                     continue;
                 }
-                replaceTop(level, origin.getX() + dx, origin.getZ() + dz, rng.nextFloat() < 0.10F ? slag : scorched);
+                // The heat of the impact fused some of the dust into glass.
+                float roll = rng.nextFloat();
+                replaceTop(level, origin.getX() + dx, origin.getZ() + dz,
+                        roll < 0.10F ? slag : roll < 0.15F ? Blocks.GLASS.defaultBlockState() : scorched);
             }
         }
 
@@ -157,9 +167,9 @@ public final class CrashSite {
     }
 
     /** Where the skid trench starts, aft of the hull: the first touchdown. */
-    private static final int SKID_START = -32;
+    private static final int SKID_START = STERN - 26;
     /** Where it ends: just aft of the hull, behind the engines. */
-    private static final int SKID_END = -7;
+    private static final int SKID_END = STERN - 1;
 
     /**
      * The trench the ship ploughed as it came in: gouged out of the regolith and the rock under it,
@@ -194,9 +204,11 @@ public final class CrashSite {
                     for (int y = floor + 1; y <= surface; y++) {
                         level.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), FLAGS);
                     }
-                    level.setBlock(new BlockPos(x, floor, z), rng.nextFloat() < 0.16F ? slag : scorched, FLAGS);
+                    float roll = rng.nextFloat();
+                    level.setBlock(new BlockPos(x, floor, z),
+                            roll < 0.16F ? slag : roll < 0.20F ? Blocks.GLASS.defaultBlockState() : scorched, FLAGS);
                     // Wreckage strewn along the floor, well clear of the hull and the aft breach.
-                    if (dx <= -12 && rng.nextFloat() < 0.05F) {
+                    if (dx <= SKID_END - 5 && rng.nextFloat() < 0.05F) {
                         BlockState debris = rng.nextBoolean()
                                 ? RedPlanetBlocks.TORN_HULL_PLATING.get().defaultBlockState()
                                 : RedPlanetBlocks.HULL_FRAME.get().defaultBlockState();
@@ -220,7 +232,7 @@ public final class CrashSite {
     /** Fill under the hull's footprint, so on uneven ground it rests on something rather than floating. */
     private static void foundation(ServerLevel level, BlockPos origin) {
         BlockState fill = RedPlanetBlocks.SCORCHED_REGOLITH.get().defaultBlockState();
-        for (int dx = -6; dx <= 6; dx++) {
+        for (int dx = STERN; dx <= BOW; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
                 for (int dy = -1; dy >= -8; dy--) {
                     BlockPos pos = origin.offset(dx, dy, dz);
@@ -240,10 +252,10 @@ public final class CrashSite {
         BlockState bulkhead = RedPlanetBlocks.REINFORCED_BULKHEAD.get().defaultBlockState();
         BlockState air = Blocks.AIR.defaultBlockState();
 
-        for (int dx = -6; dx <= 6; dx++) {
+        for (int dx = STERN; dx <= BOW; dx++) {
             for (int dy = 0; dy <= 5; dy++) {
                 for (int dz = -3; dz <= 3; dz++) {
-                    boolean shell = Math.abs(dx) == 6 || dy == 0 || dy == 5 || Math.abs(dz) == 3;
+                    boolean shell = dx == STERN || dx == BOW || dy == 0 || dy == 5 || Math.abs(dz) == 3;
                     BlockState state;
                     if (!shell) {
                         state = air;
@@ -277,11 +289,11 @@ public final class CrashSite {
 
         // Chamfer the four long edges and the four short ones with stairs, so the cross-section is an
         // octagon rather than a box. The eight corners go entirely.
-        for (int dx = -6; dx <= 6; dx++) {
+        for (int dx = STERN; dx <= BOW; dx++) {
             boolean aft = dx < -2;
             for (int side : new int[] {-3, 3}) {
                 Direction inward = side < 0 ? Direction.SOUTH : Direction.NORTH;
-                if (Math.abs(dx) == 6) {
+                if (dx == STERN || dx == BOW) {
                     set(level, origin.offset(dx, 5, side), Blocks.AIR.defaultBlockState(), placed);
                     set(level, origin.offset(dx, 0, side), Blocks.AIR.defaultBlockState(), placed);
                     continue;
@@ -292,7 +304,7 @@ public final class CrashSite {
         }
         for (int dz = -2; dz <= 2; dz++) {
             set(level, origin.offset(6, 5, dz), stair(rng, false, Direction.WEST, Half.BOTTOM), placed);
-            set(level, origin.offset(-6, 5, dz), stair(rng, true, Direction.EAST, Half.BOTTOM), placed);
+            set(level, origin.offset(STERN, 5, dz), stair(rng, true, Direction.EAST, Half.BOTTOM), placed);
         }
 
         // Nose: a chin sloping forward under the windscreen, cheeks either side of it. Nothing above
@@ -319,16 +331,16 @@ public final class CrashSite {
         for (int[] span : new int[][] {{-3, -2}, {2, 3}}) {
             for (int dz = span[0]; dz <= span[1]; dz++) {
                 for (int dy = 1; dy <= 3; dy++) {
-                    set(level, origin.offset(-7, dy, dz), scorched, placed);
-                    set(level, origin.offset(-8, dy, dz), dy == 2 ? bulkhead : scorched, placed);
-                    set(level, origin.offset(-9, dy, dz), dy == 2 ? slag : bulkhead, placed);
+                    set(level, origin.offset(STERN - 1, dy, dz), scorched, placed);
+                    set(level, origin.offset(STERN - 2, dy, dz), dy == 2 ? bulkhead : scorched, placed);
+                    set(level, origin.offset(STERN - 3, dy, dz), dy == 2 ? slag : bulkhead, placed);
                 }
-                fill(level, origin.offset(-7, 0, dz), 6);
-                fill(level, origin.offset(-8, 0, dz), 6);
-                fill(level, origin.offset(-9, 0, dz), 6);
-                set(level, origin.offset(-7, 0, dz), scorched, placed);
-                set(level, origin.offset(-8, 0, dz), scorched, placed);
-                set(level, origin.offset(-9, 0, dz), bulkhead, placed);
+                fill(level, origin.offset(STERN - 1, 0, dz), 6);
+                fill(level, origin.offset(STERN - 2, 0, dz), 6);
+                fill(level, origin.offset(STERN - 3, 0, dz), 6);
+                set(level, origin.offset(STERN - 1, 0, dz), scorched, placed);
+                set(level, origin.offset(STERN - 2, 0, dz), scorched, placed);
+                set(level, origin.offset(STERN - 3, 0, dz), bulkhead, placed);
             }
         }
 
@@ -349,7 +361,7 @@ public final class CrashSite {
 
         // Tail fin: a raked wall on the roof aft.
         BlockState fin = RedPlanetBlocks.SCORCHED_HULL_PLATING_WALL.get().defaultBlockState();
-        int[][] finRows = {{6, -6, -2}, {7, -6, -4}, {8, -6, -5}};
+        int[][] finRows = {{6, STERN, STERN + 4}, {7, STERN, STERN + 2}, {8, STERN, STERN + 1}};
         for (int[] row : finRows) {
             for (int dx = row[1]; dx <= row[2]; dx++) {
                 set(level, origin.offset(dx, row[0], 0), fin, placed);
@@ -361,6 +373,8 @@ public final class CrashSite {
             set(level, origin.offset(dx, 3, -3), Blocks.GLASS.defaultBlockState(), placed);
             set(level, origin.offset(dx, 3, 3), Blocks.GLASS.defaultBlockState(), placed);
         }
+        // One for the utility room, starboard: its port wall has the generator in it.
+        set(level, origin.offset(-8, 3, 3), Blocks.GLASS.defaultBlockState(), placed);
 
         // A bent antenna mast amidships.
         BlockState frame = RedPlanetBlocks.HULL_FRAME.get().defaultBlockState();
@@ -413,7 +427,7 @@ public final class CrashSite {
         BlockState torn = RedPlanetBlocks.TORN_HULL_PLATING.get().defaultBlockState();
         for (int dy = 1; dy <= 2; dy++) {
             for (int dz = -1; dz <= 0; dz++) {
-                level.setBlock(origin.offset(-6, dy, dz), torn, FLAGS);
+                level.setBlock(origin.offset(STERN, dy, dz), torn, FLAGS);
             }
         }
 
@@ -451,48 +465,43 @@ public final class CrashSite {
     }
 
     /**
-     * The utility room, fore on the port side: a 2x2 closet walled off with bulkheads, behind its own
-     * iron door with a button either side and an air vent above it.
+     * The utility room: the stern section of the hull, {@code x -9..-7}, behind a bulkhead from the
+     * cabin. It has its own iron door with a button either side, an air vent above the door, and the
+     * stern breach — the stern took the impact, and tore open here.
      *
-     * <p>The ship's oxygen generator is set into the hull wall here, with the ship's RTG beneath it —
-     * knocked dead in the crash. A wrench brings the RTG back; the generator then pressurises the
-     * closet, and through the open vent, the whole cabin, door shut or not. A lever above the
+     * <p>The ship's oxygen generator is set into the port wall, with the ship's RTG beneath it — knocked
+     * dead in the crash. A wrench brings the RTG back; once the breach is patched, the generator
+     * pressurises the room, and through the open vent the cabin too, door shut or not. A lever above the
      * generator switches it off, to bank the RTG's power for the fabricator's first craft.
-     *
-     * <p>Room {@code x 3..4, z -2..-1}. Its walls stop one block short of the fore wall at {@code z 0},
-     * so the cracked viewport still opens into the main cabin.
      */
     private static void utilityRoom(ServerLevel level, BlockPos origin) {
         BlockState wall = RedPlanetBlocks.REINFORCED_BULKHEAD.get().defaultBlockState();
         for (int dy = 1; dy <= 4; dy++) {
-            for (int dz = -2; dz <= -1; dz++) {
-                level.setBlock(origin.offset(2, dy, dz), wall, FLAGS);
-                level.setBlock(origin.offset(5, dy, dz), wall, FLAGS);
-            }
-            for (int dx = 2; dx <= 4; dx++) {
-                level.setBlock(origin.offset(dx, dy, 0), wall, FLAGS);
+            for (int dz = -2; dz <= 2; dz++) {
+                level.setBlock(origin.offset(AFT_BULKHEAD, dy, dz), wall, FLAGS);
             }
         }
 
-        // Door, west wall, opening from the cabin. Upper half first, as for the main door.
-        BlockState door = Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.EAST);
-        level.setBlock(origin.offset(2, 2, -1), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), FLAGS);
-        level.setBlock(origin.offset(2, 1, -1), door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), FLAGS);
+        // The door, in the middle of the bulkhead. Upper half first, as for the main door.
+        BlockState door = Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.WEST);
+        level.setBlock(origin.offset(AFT_BULKHEAD, 2, 0), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), FLAGS);
+        level.setBlock(origin.offset(AFT_BULKHEAD, 1, 0), door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), FLAGS);
+        // Both buttons on the bulkhead block beside the door, which powers the door when pressed.
         BlockState button = Blocks.POLISHED_BLACKSTONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.WALL);
-        level.setBlock(origin.offset(1, 2, -2), button.setValue(ButtonBlock.FACING, Direction.WEST), FLAGS);
-        level.setBlock(origin.offset(3, 2, -2), button.setValue(ButtonBlock.FACING, Direction.EAST), FLAGS);
+        level.setBlock(origin.offset(AFT_BULKHEAD + 1, 2, -1), button.setValue(ButtonBlock.FACING, Direction.EAST), FLAGS);
+        level.setBlock(origin.offset(AFT_BULKHEAD - 1, 2, -1), button.setValue(ButtonBlock.FACING, Direction.WEST), FLAGS);
 
         // The vent over the door: air reaches the cabin with the door shut.
-        level.setBlock(origin.offset(2, 3, -1), RedPlanetBlocks.VENT.get().defaultBlockState(), FLAGS);
+        level.setBlock(origin.offset(AFT_BULKHEAD, 3, 0), RedPlanetBlocks.VENT.get().defaultBlockState(), FLAGS);
 
-        // The generator in the hull wall, facing into the room, the dead RTG under it.
-        level.setBlock(origin.offset(4, 2, -3), RedPlanetBlocks.OXYGEN_GENERATOR.get().defaultBlockState()
+        // The generator in the port wall, facing into the room, the dead RTG under it.
+        level.setBlock(origin.offset(-8, 2, -3), RedPlanetBlocks.OXYGEN_GENERATOR.get().defaultBlockState()
                 .setValue(OxygenGeneratorBlock.FACING, Direction.SOUTH), FLAGS);
-        level.setBlock(origin.offset(4, 1, -3), RedPlanetBlocks.BROKEN_RTG.get().defaultBlockState(), FLAGS);
+        level.setBlock(origin.offset(-8, 1, -3), RedPlanetBlocks.BROKEN_RTG.get().defaultBlockState(), FLAGS);
 
         // The generator's switch: a lever on the wall above it. Thrown, it powers that wall block, and
         // the generator beside it switches off.
-        level.setBlock(origin.offset(4, 3, -2), Blocks.LEVER.defaultBlockState()
+        level.setBlock(origin.offset(-8, 3, -2), Blocks.LEVER.defaultBlockState()
                 .setValue(LeverBlock.FACE, AttachFace.WALL)
                 .setValue(LeverBlock.FACING, Direction.SOUTH)
                 .setValue(LeverBlock.POWERED, false), FLAGS);

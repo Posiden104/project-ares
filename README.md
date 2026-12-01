@@ -28,14 +28,16 @@ the rest of a tech pack plug into it.
 | M6 | Return trips, full progression loop | not started |
 
 The terrain is rolling red plains broken by flat-topped mesas whose cliffs show bare rust stone,
-with a few blocks of regolith dust over everything and no water anywhere.
+with a few blocks of regolith dust over everything, caves and canyons under it, old meteor craters
+scattered across it, and no water anywhere: water boils away unless it is inside a pressurised room.
+Every week or so a meteor shower streaks the sky, and some of what lands carries ore.
 
 ### The opening minutes
 
 You wake in the cabin of your crashed ship. It is breached — a torn-out patch in the stern and one
-cracked viewport pane — so your air is draining. Your supply locker has a pickaxe, hull plating and a
-wrench. Replace the torn plates and the cracked pane and the cabin seals, slowing the drain to a leak.
-The ship's oxygen generator is built into the wall of a small utility room, but the RTG under it was
+cracked viewport pane — so your air is draining. Your supply locker has a pickaxe, hull plating, a
+wrench, and the **Survival Manual**, a book that walks you through the first few hours. Replace the torn plates and the cracked pane and the cabin seals, slowing the drain to a leak.
+The ship's oxygen generator is built into the wall of the utility room at the stern, but the RTG under it was
 knocked dead in the crash: put it right with the wrench, the generator starts, and through the air
 vent over the utility room's door the whole cabin pressurises. A lever beside the generator switches
 it off when you need the RTG's power for something else. In multiplayer the crew shares one wreck,
@@ -145,7 +147,14 @@ Operator commands (permission level 2). Travel is a development tool — M5 repl
 /redplanet sealed            # run the sealed-room test here and report it
 /redplanet crashsite build   # build the wreck here (for a world that predates it)
 /redplanet crashsite locker  # hand out another crew locker
+/redplanet storm status|start|full|end|clear
+/redplanet meteors status|start|end   # the meteor shower cycle
+/redplanet meteors strike    # one ore-carrying meteor onto clear ground near you
+/loot give @s loot redplanet:books/survival_manual  # another copy of the Survival Manual
 ```
+
+The manual's text is in `assets/redplanet/lang/en_us.json` under `book.redplanet.survival_manual.*`,
+one key per page; a page holds 14 lines of about 19 characters.
 
 ## Credits
 

@@ -1,5 +1,7 @@
 package com.redplanet.machine;
 
+import net.minecraft.core.Direction;
+import com.redplanet.power.PowerSides;
 import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -26,7 +28,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>It takes whatever is pushed into it, from any side, up to the setting per tick; what it took last
  * tick is what it shows as its draw.
  */
-public class ResistorBlockEntity extends BlockEntity implements MenuProvider {
+public class ResistorBlockEntity extends BlockEntity implements MenuProvider, PowerSides.Holder {
     public static final int DATA_RESISTANCE = 0;
     public static final int DATA_DRAW = 1;
     public static final int DATA_COUNT = 2;
@@ -96,8 +98,17 @@ public class ResistorBlockEntity extends BlockEntity implements MenuProvider {
         super(RedPlanetBlockEntities.RESISTOR.get(), pos, state);
     }
 
-    public IEnergyStorage energy() {
-        return energy;
+    /** Which faces take power in; a wrench can disconnect any of them. */
+    private final PowerSides sides = new PowerSides(this, PowerSides.CONSUMER);
+
+    @Override
+    public PowerSides sides() {
+        return sides;
+    }
+
+    /** The power store on a face, or nothing on a disconnected one. */
+    public @Nullable IEnergyStorage energy(@Nullable Direction side) {
+        return sides.connected(side) ? energy : null;
     }
 
     public ContainerData data() {
@@ -142,12 +153,14 @@ public class ResistorBlockEntity extends BlockEntity implements MenuProvider {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        sides.save(tag);
         tag.putInt("resistance", resistance);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        sides.load(tag);
         if (tag.contains("resistance")) {
             resistance = Mth.clamp(tag.getInt("resistance"), 0, Tuning.RESISTOR_MAX);
         }

@@ -1,0 +1,10 @@
+{
+  "values": [
+    "redplanet:rust_stone",
+    "redplanet:regolith",
+    "redplanet:scorched_regolith",
+    "redplanet:hematite_ore",
+    "redplanet:ilmenite_ore",
+    "redplanet:permafrost"
+  ]
+}

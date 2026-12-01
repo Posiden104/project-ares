@@ -13,8 +13,9 @@ import java.util.List;
 
 /**
  * The recycler's screen, in the fabricator's flat style: input, a grinding arrow, the output, and
- * under the arrow a meter showing how close the next result is. The meter is the part a player needs
- * to understand — one item in does not mean one item out.
+ * under them the iron powder the machine has ground so far, as a bar that drops a raw iron into the
+ * output when it fills. That bar is the part a player needs to understand — one item in does not mean
+ * one item out.
  */
 public class RecyclerScreen extends AbstractContainerScreen<RecyclerMenu> {
     private static final int PANEL = 0xFF3A3D42;
@@ -24,11 +25,14 @@ public class RecyclerScreen extends AbstractContainerScreen<RecyclerMenu> {
     private static final int TRACK = 0xFF1A1B1E;
     private static final int PROGRESS = 0xFFE8A33A;
     private static final int METER = 0xFFB0583C;
+    /** The powder while it is being pressed: darker, denser. */
+    private static final int COMPACT = 0xFF7A3626;
     private static final int ENERGY = 0xFFD8453A;
     private static final int LABEL = 0xFFC8CCD2;
 
     public static final int ARROW_X = 74, ARROW_Y = 35, ARROW_W = 30, ARROW_H = 8;
-    private static final int METER_X = 74, METER_Y = 52, METER_W = 30, METER_H = 4;
+    /** The iron powder bar: what has been ground so far toward the next raw iron. */
+    private static final int METER_X = 47, METER_Y = 62, METER_W = 85, METER_H = 5;
     private static final int GAUGE_X = 154, GAUGE_Y = 18, GAUGE_W = 12, GAUGE_H = 54;
 
     public RecyclerScreen(RecyclerMenu menu, Inventory inventory, Component title) {
@@ -48,9 +52,10 @@ public class RecyclerScreen extends AbstractContainerScreen<RecyclerMenu> {
                     Component.translatable("gui.redplanet.fabricator.draw", Tuning.RECYCLER_COST_PER_TICK)),
                     mouseX, mouseY);
         }
-        if (isHovering(METER_X, METER_Y - 2, METER_W, METER_H + 4, mouseX, mouseY)) {
-            graphics.renderTooltip(font,
-                    Component.translatable("gui.redplanet.recycler.meter", menu.meter() / 10), mouseX, mouseY);
+        if (isHovering(METER_X, METER_Y - 11, METER_W, METER_H + 13, mouseX, mouseY)) {
+            graphics.renderComponentTooltip(font, List.of(
+                    Component.translatable("gui.redplanet.recycler.powder"),
+                    Component.translatable("gui.redplanet.recycler.powder_hint")), mouseX, mouseY);
         }
     }
 
@@ -79,7 +84,12 @@ public class RecyclerScreen extends AbstractContainerScreen<RecyclerMenu> {
         // Toward the next result.
         graphics.fill(x + METER_X, y + METER_Y, x + METER_X + METER_W, y + METER_Y + METER_H, TRACK);
         int meter = menu.meter();
-        if (meter > 0) {
+        int compacting = menu.compacting();
+        if (compacting > 0) {
+            // Being pressed into a raw iron: the powder squeezes toward the output end.
+            int left = METER_W * Math.min(compacting, Tuning.RECYCLER_COMPACT_TICKS) / (Tuning.RECYCLER_COMPACT_TICKS + 2);
+            graphics.fill(x + METER_X + left, y + METER_Y, x + METER_X + METER_W, y + METER_Y + METER_H, COMPACT);
+        } else if (meter > 0) {
             int filled = Math.max(1, Math.min(METER_W, meter * METER_W / 1000));
             graphics.fill(x + METER_X, y + METER_Y, x + METER_X + filled, y + METER_Y + METER_H, METER);
         }
@@ -104,5 +114,8 @@ public class RecyclerScreen extends AbstractContainerScreen<RecyclerMenu> {
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, title, titleLabelX, titleLabelY, LABEL, false);
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, LABEL, false);
+        Component label = Component.translatable(menu.compacting() > 0
+                ? "gui.redplanet.recycler.compacting" : "gui.redplanet.recycler.powder");
+        graphics.drawString(font, label, METER_X, METER_Y - 10, LABEL, false);
     }
 }

@@ -19,18 +19,27 @@
     "misc": []
   },
   "spawn_costs": {},
-  "carvers": {},
+  "carvers": {
+    "air": [
+      "redplanet:cave",
+      "redplanet:cave_extra_underground",
+      "redplanet:canyon"
+    ]
+  },
   "features": [
     [],
     [],
-    [],
+    [
+      "redplanet:meteor"
+    ],
     [],
     [],
     [],
     [
       "redplanet:hematite_ore",
       "redplanet:ilmenite_ore",
-      "redplanet:permafrost"
+      "redplanet:permafrost",
+      "redplanet:permafrost_surface"
     ]
   ]
 }

@@ -1283,3 +1283,231 @@ missed in the CRLF files (`FabricatingRecipe`, `RedPlanetPayloads`, ...) and tur
 into CRLF. Use `newline=''` and assert each replacement matched, or use the Edit tool.
 
 DevControl gained `sneak on|off` (holds the sneak key, for sneak-use).
+
+### 2026-11-30 — Second playtest round (issues.md), and the sealed cable (ideas.md)
+
+Owner asked first (ideas.md rule): build the **sealed cable** now — yes; where battery repair goes
+once the wrench right-click cycles faces — a **separate repair item**. New rule from the owner, now in
+`CLAUDE.md`: never delete items from issues/ideas; mark them Fixed/Implemented with a MODLOG link.
+
+**Start.**
+- *Utility room at the back, ship extended* (`CrashSite`): the hull now runs `x -10..6` (`STERN`,
+  `BOW` constants; was `-6..6`). The cabin is unchanged at `x -5..5`; a bulkhead at `x -6`
+  (`AFT_BULKHEAD`) closes off the utility room `x -9..-7, z -2..2`. Iron door in the bulkhead at
+  `(-6,1..2,0)`, buttons on `(-6,2,-1)` both sides, vent above the door `(-6,3,0)`. Generator in the
+  port wall `(-8,2,-3)` facing in, broken RTG under it, lever above at `(-8,3,-2)`. The stern breach
+  is now the utility room's outer wall `(-10,1..2,-1..0)`; engines, tail fin, stern chamfer, the
+  clear-to-sky columns and the skid trench (`STERN-26 .. STERN-1`) all moved 4 aft; crater re-centred;
+  a porthole in the room's starboard wall. New worlds only.
+
+**Items.**
+- *Wrench cycles faces* (`power/PowerSides`): every powered block entity holds a mode per face —
+  input, output or disconnected — and a wrench use steps the clicked face through what that block
+  allows: batteries and charge controllers `input → output → disconnected` (placed: output on the
+  front, input elsewhere, as before; several outputs share the one output limit), RTG
+  `output ↔ disconnected`, generator/fabricator/recycler/lamp/resistor `input ↔ disconnected`. A
+  disconnected face answers no energy capability, so cables do not connect to it and networks do
+  not reach it. After a change the wrench invalidates capabilities and the network cache and
+  re-shapes the cable on that face (`WrenchItem.refreshFace`). No more turning blocks. Saved as a
+  6-byte array `sides`; old saves keep the defaults. Sneak-use pickup unchanged.
+- *Battery repair item*: **Battery Cell** (`item/BatteryCellItem`), +25 health per cell
+  (`Tuning.BATTERY_CELL_REPAIR`), consumed; 4 from 1 titanium + 1 iron ingot. The wrench no longer
+  repairs.
+- *Storm wear sound*: `suit.grit` is now one "plink" — four short inharmonic partials over a 1 ms
+  click (`gen_sounds.suit_grit`). The old crackle is kept as `radiation.ogg`, sound event
+  `redplanet:environment.radiation` (registered, not used yet).
+
+**Tooltips.** *Battery stuck on "overcharging"*: `lastOvercharge` started at `Long.MIN_VALUE`, and
+`gameTime - Long.MIN_VALUE` overflows negative, so once anything refreshed the look (a repair, a
+placed worn battery) the battery read as just-overcharged forever. Now -1 means never, checked by
+`recentlyOvercharged()`.
+
+**Blocks.** *Cables on a panel's face*: `PowerNetworks.opens(state, face)` — a solar panel's top never
+connects (cable link, network flood fill, and the panel's own capability on `UP` all refuse it). The
+cable-down-onto-panel arm model is gone.
+
+**Machines.**
+- *Generator air store*: `oxygen`, up to one full tank (`OXYGEN_GENERATOR_O2_BUFFER` = 4800), +4/t
+  while running; it pours into the tank slots at 40/t (6 s for an empty tank), power or not.
+  Gauge in the screen; saved.
+- *Armor and suit tank in the generator screen*: 4 armor slots (vanilla behaviour: equip check,
+  binding curse, empty-slot icons) and the suit tank as a real slot via `item/SuitTankContainer`,
+  which reads and writes the chest piece's `installed_tank` component (flushing pending tank use
+  first). Shift-click: generator tank → suit (else inventory), suit tank → generator, inventory tank
+  → generator. Panel is 176x184 now.
+- *Resistor only burning 50 FE/t*: `PowerNetworks.deliver` offered each endpoint one even share in a
+  single pass, so anything a small load did not take was never offered to the big one (a resistor
+  beside a lamp got half). Now shared out in rounds until nobody takes more. The other ceiling is
+  real: a battery gives out at most 100 FE/t (`BATTERY_MAX_OUTPUT`), an RTG 10.
+- *Recycler*: the meter is shown as a labelled "Iron powder" bar (tooltip: a raw iron drops out
+  when it is full); no percentage.
+
+**Sealed cable (idea)** (`power/SealedCableBlock`): full block, airtight like any wall, a conduit in
+`PowerNetworks` like cable. Six boolean properties, all connected when placed; the wrench toggles the
+clicked face (a closed face has no capability and does not join conduits or endpoints). Model: a
+capped casing plus a copper port plate (cutout) over each connected face. 2 from 1 iron + 1 hull
+plating + 2 cable.
+
+**Verified** (throwaway `world-issues-test2`, deleted after):
+- New wreck: every stern block where planned; screenshots show the longer hull with engines and fin
+  at the new stern, the door and vent from the cabin, and the room with the torn stern wall, red
+  generator and lever. Stern + viewport patched, RTG wrenched → generator running, not leaking,
+  cabin (door shut) **Pressurised** through the vent.
+- Full battery → cable → resistor at 2000 with a lamp on the run: battery 35970 → 25970 in 5 s,
+  i.e. its full 100 FE/t delivered.
+- Cable on top of a panel: `down=none`; cable beside it: `west=panel`.
+- Wrench on a battery's south face (cable there): sides `[0,0,0,0,0,1]` → south 1 (output, cable
+  arm kept) → 2 (disconnected, cable `north=none`) → input (cable `north=cable` again).
+- Sealed cable between a full battery and a resistor: drained 6100 in 3 s; wrench on its top →
+  `up=false, east=true`; with `east=false` the drain stopped (25900 → 25900).
+- Battery Cell on a health-50 battery → 75, one cell used, `overcharging=false` 3 s later.
+- Generator screen: suit tank (2700) clicked into a generator slot → chest has no tank → filled to
+  4800 from the store (4800 → 2932) → clicked back → chest `installed_tank: 4800`. Screenshot shows
+  armor, suit tank slot, tank grid, "Running", air and power gauges.
+- Recycler screenshot: "Iron powder" label over the bar.
+
+**Not verified:** the plink by ear; shift-click paths in the generator screen (real shift key);
+the sealed cable's port overlay by eye; RTG and consumer faces cycled in game (same code as the
+battery's, untested on those blocks).
+
+### 2026-11-30 — The Survival Manual: an in-game guide to the first hours
+
+Owner: "write a book in game that describes what to do in the first few hours of gameplay".
+
+**Survival Manual** (`loot_table/books/survival_manual.json`): a vanilla written book ("Survival
+Manual" by "Chief Engineer"), 29 pages, built by `set_book_cover` + `set_written_book_pages`. Each
+page is a `translate` component, so the text lives in `en_us.json` as
+`book.redplanet.survival_manual.page1..29` and can be edited or translated there without touching
+the loot table. A page fits 14 lines of about 19 characters; headings use `§l`, the generator's vent
+colours their own colour. The crash locker pulls the book in as its first pool (15 stacks now), so
+every crew member gets one. Anyone with operator rights can hand out more:
+`/loot give @s loot redplanet:books/survival_manual`. Gotcha 29: in 1.21.1 the page list's `mode`
+is a plain string (`"mode": "replace_all"`), not an object; the object form fails to parse and takes
+the locker table down with it.
+
+Chapters, in the order a new player needs them: air (HUD, the cracked helmet, the repair kit),
+sealing the two breaches, the utility room and fixing the RTG with the wrench, generator vent
+colours, refilling the suit tank at the generator, power (RTG = exactly one generator; the lever;
+fabricator in front of the RTG), the fabricator, iron (hematite; recycler: 4 slag / 32 cobble / 128
+regolith), titanium, solar and dust, batteries and the charge controller, the wrench's faces, dust
+storms, the bio dome (soil, ice from permafrost, saplings → wood → crafting table → bread), and
+tips (airlocks, vents, running out of air, bunks, low gravity, glow sticks).
+
+**DevControl** gained `useitem` (use the main-hand item, e.g. open a book) and `key <glfw code>` (a
+key press sent to the open screen; 267 = page down).
+
+**Verified** (throwaway `world-book-test`, deleted after; `runServer` + `runClientAutoJoin`):
+- The locker table rolled into a chest holds the book (title, author, translated pages).
+- All 29 pages screenshotted in the book screen: every page fits (the longest, the vent colours,
+  fills all 14 lines), bold headings and colours render.
+- The advice on page 11 holds in the real wreck: the floor in front of the RTG is free; fabricator
+  placed there, RTG fixed, lever thrown → generator `enabled=false`, fabricator +1000 FE in 5 s
+  (10 FE/t). It gets nothing for the first few seconds while the switched-off generator fills its
+  own 2000 FE buffer.
+
+**Not verified:** a locker opened by hand in a new world (the roll was checked through `/loot`).
+Existing worlds' lockers that were already opened do not get the book; use the `/loot` command.
+
+### 2026-11-30 — Third playtest round: every open issue, and every idea (owner: "just do them all")
+
+Owner: implement the unfixed issues and ideas, without asking about ideas this time.
+
+**Items.**
+- *Glow stick lights the space around you while held* (`block/HeldLight`, `block/HeldLightBlock`), in
+  either hand. An invisible `redplanet:held_light` block (light 12, no shape, replaceable) sits in the
+  air at the holder's head (feet if the head is in a block) and moves with them every other tick.
+  Placed and removed with `UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE`, so walking past cables, vents and
+  doors does not make them update. The room fill lets air through it. Every light schedules a
+  re-check a second after it is placed and turns back into air if no holder is listed (logout,
+  restart, a `/setblock`). Deliberately **not** `Properties.air()`: a section holding only
+  air-flagged blocks reads back as plain air, so the light would give no light and never tick away.
+  Gotcha 30: a player who died in an earlier session sits dead on rejoin, and a dead player's
+  `tickCount` stops counting, so a `tickCount % 2` check never passed. It cost two restarts to see
+  that the test player was dead. The light now uses the level's game time and skips dead players.
+
+**Blocks.**
+- *Titanium in veins of 10–20*: ilmenite ore size 6 → 13, veins per chunk 4 → 2. Measured over 144
+  fresh chunks: 25 ilmenite per chunk (was ~14.5), about 12–13 per vein. Size 20 overshot, to about
+  31 per vein.
+- *More permafrost, and rare surface patches*: underground veins per chunk 3 → 5 (122 per chunk, up
+  from 82). New `permafrost_surface` (ore size 14, replacing regolith or rust stone at the surface,
+  1 chunk in 12). Seen with `/place feature`.
+
+**Machines.**
+- *Recycler compacts for half a second* (`Tuning.RECYCLER_COMPACT_TICKS` = 10): a full powder bar
+  stops grinding for 10 ticks before the raw iron drops out. The screen squeezes the bar toward the
+  output end in a darker colour and labels it "Compacting...". Saved; no power used.
+- *Fabricator smelts ore by itself*: new optional `"automatic": true` on fabricating recipes, set on
+  raw iron and raw titanium → ingot. When the inputs change (by hand, hopper or load), the fabricator
+  queues every automatic recipe the inputs can pay for. Other materials still wait for a click.
+  Cancelling an automatic craft refunds it without immediately requeueing it; it is queued again the
+  next time the inputs change.
+
+**Ideas.**
+- *Glass in the crash crater*: 5% of the scorched crater cells and 4% of the skid trench floor are
+  glass ("the heat fused the dust"). Meteor craters get it too. New worlds only.
+- *Torn hull plating recyclable*: recycler, 4 torn plating → 1 raw iron (the iron in 4 hull plating).
+- *Vents close themselves* (`VentBlock`): an open vent checks each side once a second
+  (`Tuning.VENT_CHECK_INTERVAL`) as if it were shut (`SealedRoomCheck.checkFromWithout`). If one side
+  now reaches open sky and another still holds air, it shuts with a clang. It never opens by itself.
+  A vent with open air on every side stays open. Vents in existing worlds start checking once they
+  are next opened, shut or placed.
+- *Caves* (`worldgen/configured_carver/`): vanilla-shaped cave, deep cave and canyon carvers on the
+  biome, cutting the planet's own rock (`redplanet:carver_replaceables`: rust stone, regolith,
+  scorched regolith, the ores, permafrost). No lava. Measured about 740 carved blocks per chunk below
+  y 40. Gotcha 31: in a carver config, float ranges use `max_exclusive`; height ranges keep
+  `max_inclusive`. Get it wrong and the whole registry fails to load and the server stops.
+- *Meteors on the surface with ore inside* (`worldgen/Meteor`, `MeteorFeature`, feature `redplanet:meteor`):
+  a scorched bowl (radius 3–4) with slag and glass fused into the floor, a rim of thrown-out dust, and
+  in the middle a rough ball of glowing impact slag half buried, with 2–3 hematite or ilmenite blocks
+  at its heart. 1 chunk in 16, only where the ground is level and solid planet rock several blocks
+  down.
+- *Meteor showers* (`weather/MeteorShower`, `MeteorEntity`, `client/MeteorRenderer`): a saved
+  calm/shower cycle like the dust storms. The first comes after 7 days, then every 5–8 days, and
+  lasts 2–3 minutes. Chat says when it starts and ends. During one, each player sees a streak burn up
+  about every 1.25 s and a meteor land within 24–72 blocks about every 20 s. A landing meteor makes a
+  crater as above and carries ore 35% of the time. Its blast (power 2.5) hurts what is close and
+  breaks nothing. Meteors land only where `Meteor.siteIsClear` holds: level ground, nothing standing
+  on it, and nothing but natural planet rock and dust under every column down to radius+3. A meteor
+  therefore never lands on a build, a dug-in shelter or over a cave. A meteor falls in a straight
+  slant at 2.2 blocks a tick from 110 up. It is drawn as a tumbling slag block with a tail of
+  shrinking glowing copies, plus flame, lava and smoke particles. It starts on the player's side of
+  its target, so the whole flight stays inside the simulation distance. The first version started
+  anywhere and left meteors frozen in the sky out of range. Meteors are never saved, and a summoned
+  one fizzles out after 5 s. Commands: `/redplanet meteors status|start|end|strike`.
+- *Water evaporates unless pressurised* (`habitat/Evaporation`): on the planet, any new water block
+  (bucket, melted ice, each step of a flow) that is not in a pressurised room boils away at once with
+  a hiss and steam. The room check counts water as room for the air
+  (`SealedRoomCheck.checkWater`), so a deep pool still belongs to its dome. Waterlogged blocks are
+  left alone. Water already standing when a room later loses its air stays until disturbed.
+
+**Survival Manual**: now 30 pages. New meteor shower page. The soil page says ice melts only in a
+pressurised room, and the glow stick line says it works held in a hand.
+
+**Verified** (throwaway `world-r4-test`, deleted after; `runServer` + `runClientAutoJoin`):
+- Worldgen census over 144 fresh chunks each time, counted with `fill ... replace` to sponge and back.
+  Numbers are above. Caves: 106,501 blocks of air between y −50 and 40. Meteors: frequency tuned from
+  the slag count.
+- Recycler: a full meter read `compacting 4` after 0.2 s with the output empty, and a raw iron at
+  1.2 s. 4 torn hull plating → 1 raw iron.
+- Fabricator: a hopper dropped in 2 raw iron, 1 raw titanium and 2 glass. Within 3 s the queue was
+  `iron_ingot ×2, titanium_ingot ×1`, all paid. 2 ingots were out at 17 s. The glass stayed in the
+  inputs.
+- Vent: two hull rooms sharing a wall, generator and RTG in room A, vent between. Generator running
+  and not leaking, vent open. A hole in room B's roof shut the vent within 3 s and room A stayed
+  pressurised. A lone vent in the open stayed open.
+- Water: water placed in the pressurised room stayed; water placed outside, and in room B once it was
+  open to the sky, boiled away.
+- Held light: the glow stick in the off hand put `held_light` at head height. Moving moved it and
+  cleared the old one. Taking the stick away cleared it. In a closed rust-stone box at midnight the
+  screenshot with the stick is clearly lit and the one without is dark.
+- `/redplanet meteors strike`: a meteor came down and the screenshot from above shows the scorched
+  crater with the glowing slag meteor in it. One summoned at eye level shows the slag core with its
+  ember tail and flames. During a shower, screenshots show distant streaks as fiery dotted lines.
+  None were left in the sky 35 s after the shower ended.
+- Crash crater: 7 glass in the crater floor and 3 in the trench of a newly built wreck.
+- Manual pages 24, 25, 26 and 30 screenshotted: all fit.
+
+**Not verified:** a meteor landing on a player (the blast) and a natural shower over a whole cycle;
+ice melting by hand in a dome (the water hook is the same path); vent auto-close with a real
+player-built airlock; how the held light looks to a second player.

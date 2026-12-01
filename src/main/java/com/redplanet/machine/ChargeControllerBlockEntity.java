@@ -4,6 +4,7 @@ import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.power.EnergyPush;
 import com.redplanet.power.MachineEnergy;
+import com.redplanet.power.PowerSides;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -23,7 +24,7 @@ import org.jetbrains.annotations.Nullable;
  * is overcharged. A controller in between buffers what the battery cannot take and only hands it on
  * when there is room, so the battery is never pushed past full.
  */
-public class ChargeControllerBlockEntity extends BlockEntity {
+public class ChargeControllerBlockEntity extends BlockEntity implements PowerSides.Holder {
     private final MachineEnergy energy = new MachineEnergy(Tuning.CHARGE_CONTROLLER_BUFFER,
             Tuning.CHARGE_CONTROLLER_THROUGHPUT, Tuning.CHARGE_CONTROLLER_THROUGHPUT, this::setChanged);
 
@@ -93,21 +94,41 @@ public class ChargeControllerBlockEntity extends BlockEntity {
         }
     };
 
+    /** Which faces take power in, give it out, or are disconnected. Placed: out of the front, in elsewhere. */
+    private final PowerSides sides = new PowerSides(this, PowerSides.STORAGE);
+
     public ChargeControllerBlockEntity(BlockPos pos, BlockState state) {
         super(RedPlanetBlockEntities.CHARGE_CONTROLLER.get(), pos, state);
+        sides.set(state.getValue(ChargeControllerBlock.FACING), PowerSides.Mode.OUTPUT);
+    }
+
+    @Override
+    public PowerSides sides() {
+        return sides;
     }
 
     public @Nullable IEnergyStorage energy(@Nullable Direction side) {
         if (side == null) {
             return energy;
         }
-        return side == getBlockState().getValue(ChargeControllerBlock.FACING) ? output : input;
+        return switch (sides.get(side)) {
+            case INPUT -> input;
+            case OUTPUT -> output;
+            case DISABLED -> null;
+        };
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, ChargeControllerBlockEntity controller) {
         int before = controller.energy.getEnergyStored();
-        EnergyPush.toSide(level, pos, controller.energy, state.getValue(ChargeControllerBlock.FACING),
-                Tuning.CHARGE_CONTROLLER_THROUGHPUT);
+        // Regulated, out of every output face, within the controller's one throughput limit.
+        int budget = Tuning.CHARGE_CONTROLLER_THROUGHPUT;
+        for (Direction side : Direction.values()) {
+            if (budget > 0 && controller.sides.get(side) == PowerSides.Mode.OUTPUT) {
+                int was = controller.energy.getEnergyStored();
+                EnergyPush.toSide(level, pos, controller.energy, side, budget);
+                budget -= was - controller.energy.getEnergyStored();
+            }
+        }
         boolean active = controller.energy.getEnergyStored() < before;
         if (state.getValue(ChargeControllerBlock.ACTIVE) != active) {
             level.setBlock(pos, state.setValue(ChargeControllerBlock.ACTIVE, active), Block.UPDATE_CLIENTS);
@@ -118,11 +139,13 @@ public class ChargeControllerBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt("energy", energy.getEnergyStored());
+        sides.save(tag);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         energy.setStored(tag.getInt("energy"));
+        sides.load(tag);
     }
 }

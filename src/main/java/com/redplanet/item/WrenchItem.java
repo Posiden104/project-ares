@@ -1,6 +1,9 @@
 package com.redplanet.item;
 
 import com.redplanet.RedPlanetTags;
+import com.redplanet.power.PowerNetworks;
+import com.redplanet.power.PowerSides;
+import com.redplanet.power.SealedCableBlock;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,7 +22,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.gameevent.GameEvent;
 
 import java.util.List;
@@ -29,9 +31,9 @@ import java.util.List;
  * machines and ours on theirs wherever they check the tag.
  *
  * <ul>
- *   <li><b>Use</b> on a machine's side: turns it to face that way. For a battery or charge controller
- *       that moves the power output to the face you used. A battery's own front is where a wrench
- *       repairs it (see {@link com.redplanet.machine.battery.BatteryBlock}).
+ *   <li><b>Use</b> on a machine's face: steps that face through what it can do — in, out, or
+ *       disconnected ({@link PowerSides}). On a sealed cable it connects or disconnects the face.
+ *       A disconnected face takes no cable and joins no network.
  *   <li><b>Sneak-use</b> on any Red Planet machine ({@link RedPlanetTags#WRENCH_PICKUP}): picks it up
  *       at once, into your inventory, with whatever it carries as an item (a battery's charge).
  * </ul>
@@ -42,9 +44,7 @@ public class WrenchItem extends Item {
     }
 
     /**
-     * Runs before the block's own use, so a wrench turns a fabricator instead of opening its screen.
-     * Batteries are the exception: they handle a wrench themselves, so any mod's wrench can repair or
-     * turn one.
+     * Runs before the block's own use, so a wrench sets a fabricator's face instead of opening it.
      */
     @Override
     public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
@@ -61,31 +61,47 @@ public class WrenchItem extends Item {
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
-        if (!(state.getBlock() instanceof com.redplanet.machine.battery.BatteryBlock)
-                && turn(level, pos, state, context.getClickedFace(), player)) {
+        Direction face = context.getClickedFace();
+        if (state.getBlock() instanceof SealedCableBlock) {
+            if (!level.isClientSide) {
+                boolean open = SealedCableBlock.toggle(level, pos, state, face);
+                feedback(level, pos, player, face, open
+                        ? PowerSides.Mode.INPUT.label() : PowerSides.Mode.DISABLED.label(), open);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (level.getBlockEntity(pos) instanceof PowerSides.Holder holder) {
+            if (!level.isClientSide) {
+                PowerSides.Mode mode = holder.sides().cycle(face);
+                refreshFace(level, pos, face);
+                feedback(level, pos, player, face, mode.label(), mode != PowerSides.Mode.DISABLED);
+            }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
         return InteractionResult.PASS;
     }
 
     /**
-     * Turns a machine with a horizontal facing toward {@code face}, or a quarter turn if the face is
-     * its top or bottom. Returns false if the block has no facing to turn.
+     * After a face changes: other mods' capability caches, our network cache, and the cable on that
+     * face (whose arm depends on whether this face answers) all need to look again.
      */
-    public static boolean turn(Level level, BlockPos pos, BlockState state, Direction face, Player player) {
-        if (!state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
-            return false;
+    private static void refreshFace(Level level, BlockPos pos, Direction face) {
+        level.invalidateCapabilities(pos);
+        PowerNetworks.invalidate(level, pos);
+        BlockPos neighbour = pos.relative(face);
+        BlockState there = level.getBlockState(neighbour);
+        BlockState updated = Block.updateFromNeighbourShapes(there, level, neighbour);
+        if (updated != there) {
+            level.setBlock(neighbour, updated, Block.UPDATE_ALL);
         }
-        if (level.isClientSide) {
-            return true;
-        }
-        Direction current = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
-        Direction next = face.getAxis().isHorizontal() && face != current ? face : current.getClockWise();
-        level.setBlock(pos, state.setValue(BlockStateProperties.HORIZONTAL_FACING, next), Block.UPDATE_ALL);
-        level.invalidateCapabilities(pos); // a charge controller's output face moved with it
-        level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.5F, 1.4F);
-        player.displayClientMessage(Component.translatable("message.redplanet.wrench.turned"), true);
-        return true;
+        level.updateNeighborsAt(pos, level.getBlockState(pos).getBlock());
+    }
+
+    private static void feedback(Level level, BlockPos pos, Player player, Direction face, Component mode, boolean on) {
+        level.playSound(null, pos, on ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE,
+                SoundSource.BLOCKS, 0.5F, 1.4F);
+        player.displayClientMessage(Component.translatable("message.redplanet.wrench.face",
+                Component.translatable("power.redplanet.face." + face.getSerializedName()), mode), true);
     }
 
     /**

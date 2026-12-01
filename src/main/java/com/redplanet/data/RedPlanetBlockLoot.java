@@ -58,6 +58,7 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropSelf(RedPlanetBlocks.VENT.get());
         dropSelf(RedPlanetBlocks.BROKEN_RTG.get());
         dropSelf(RedPlanetBlocks.RESISTOR.get());
+        dropSelf(RedPlanetBlocks.SEALED_CABLE.get());
         // The wall glow stick drops like the standing one (dropsLike), so it shares this table.
         dropSelf(RedPlanetBlocks.GLOW_STICK.get());
         // A battery keeps its charge and its wear: breaking one must not be a free repair.

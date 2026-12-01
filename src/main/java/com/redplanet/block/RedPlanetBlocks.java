@@ -243,6 +243,16 @@ public final class RedPlanetBlocks {
                     .sound(SoundType.METAL)
                     .noOcclusion());
 
+    /** A full block of cable: airtight, carries power through its sides, each side switchable with a wrench. */
+    public static final DeferredBlock<com.redplanet.power.SealedCableBlock> SEALED_CABLE = registerBlock(
+            "sealed_cable",
+            com.redplanet.power.SealedCableBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL));
+
     /** A load bank for testing: burns as many FE per tick as it is set to. */
     public static final DeferredBlock<ResistorBlock> RESISTOR = registerBlock(
             "resistor",
@@ -300,6 +310,17 @@ public final class RedPlanetBlocks {
     /** The glow stick against a wall. Drops a glow stick; has no item of its own. */
     public static final DeferredBlock<GlowStickBlock.Wall> WALL_GLOW_STICK = BLOCKS.registerBlock(
             "wall_glow_stick", props -> new GlowStickBlock.Wall(props.dropsLike(GLOW_STICK.get())), glowStick());
+
+    /** The light of a glow stick held in a hand: invisible, follows the holder. No item. */
+    public static final DeferredBlock<HeldLightBlock> HELD_LIGHT = BLOCKS.registerBlock(
+            "held_light", HeldLightBlock::new, BlockBehaviour.Properties.of()
+                    .noCollission()
+                    .noOcclusion()
+                    .noLootTable()
+                    .replaceable()
+                    .instabreak()
+                    .lightLevel(state -> com.redplanet.Tuning.GLOW_STICK_LIGHT)
+                    .pushReaction(PushReaction.DESTROY));
 
     static {
         ITEMS.register("glow_stick", () -> new StandingAndWallBlockItem(

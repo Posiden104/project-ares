@@ -39,6 +39,8 @@ public class RedPlanet {
         RedPlanetMenus.register(modBus);
         RedPlanetCreativeTab.register(modBus);
         RedPlanetSounds.register(modBus);
+        com.redplanet.worldgen.RedPlanetFeatures.register(modBus);
+        com.redplanet.weather.RedPlanetEntities.register(modBus);
         modBus.addListener(RedPlanetPayloads::register);
     }
 

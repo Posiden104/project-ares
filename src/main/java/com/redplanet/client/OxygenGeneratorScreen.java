@@ -12,29 +12,31 @@ import net.minecraft.world.inventory.Slot;
 import java.util.List;
 
 /**
- * The oxygen generator's screen, in the machines' flat style: four tank slots, what the generator is
- * doing, and its power. Each tank's own bar shows its fill.
+ * The oxygen generator's screen, in the machines' flat style: the player's armor and suit tank on the
+ * left, the generator's four tank slots in the middle, and its stored air and power on the right.
  */
 public class OxygenGeneratorScreen extends AbstractContainerScreen<OxygenGeneratorMenu> {
     private static final int PANEL = 0xFF3A3D42;
     private static final int PANEL_EDGE_LIGHT = 0xFF5C6068;
     private static final int PANEL_EDGE_DARK = 0xFF1E2024;
     private static final int SLOT = 0xFF26282C;
+    private static final int SUIT_SLOT = 0xFF203038;
     private static final int TRACK = 0xFF1A1B1E;
     private static final int ENERGY = 0xFFD8453A;
+    private static final int AIR = 0xFF4FC3F7;
     private static final int LABEL = 0xFFC8CCD2;
     private static final int OFF = 0xFF8A8F96;
     private static final int BAD = 0xFFE5534B;
     private static final int GOOD = 0xFF4FC3F7;
     private static final int WARN = 0xFFF2C230;
 
-    private static final int GAUGE_X = 154, GAUGE_Y = 18, GAUGE_W = 12, GAUGE_H = 54;
-    private static final int STATUS_Y = 64;
+    private static final int AIR_X = 136, ENERGY_X = 154, GAUGE_Y = 18, GAUGE_W = 12, GAUGE_H = 70;
+    private static final int STATUS_Y = 78;
 
     public OxygenGeneratorScreen(OxygenGeneratorMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageWidth = 176;
-        imageHeight = 166;
+        imageHeight = 184;
         inventoryLabelY = OxygenGeneratorMenu.INVENTORY_Y - 11;
     }
 
@@ -42,10 +44,17 @@ public class OxygenGeneratorScreen extends AbstractContainerScreen<OxygenGenerat
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
-        if (isHovering(GAUGE_X, GAUGE_Y, GAUGE_W, GAUGE_H, mouseX, mouseY)) {
+        if (isHovering(ENERGY_X, GAUGE_Y, GAUGE_W, GAUGE_H, mouseX, mouseY)) {
             graphics.renderComponentTooltip(font, List.of(
                     Component.translatable("gui.redplanet.energy", menu.energy(), menu.capacity()),
                     Component.translatable("gui.redplanet.fabricator.draw", Tuning.OXYGEN_GENERATOR_COST_PER_TICK)),
+                    mouseX, mouseY);
+        }
+        if (isHovering(AIR_X, GAUGE_Y, GAUGE_W, GAUGE_H, mouseX, mouseY)) {
+            graphics.renderComponentTooltip(font, List.of(
+                    Component.translatable("gui.redplanet.oxygen_generator.air",
+                            menu.oxygen() * 100 / Tuning.OXYGEN_GENERATOR_O2_BUFFER),
+                    Component.translatable("gui.redplanet.oxygen_generator.air_hint")),
                     mouseX, mouseY);
         }
     }
@@ -61,22 +70,27 @@ public class OxygenGeneratorScreen extends AbstractContainerScreen<OxygenGenerat
         graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, PANEL_EDGE_DARK);
 
         for (Slot slot : menu.slots) {
-            slotWell(graphics, x + slot.x, y + slot.y);
+            if (slot.isActive()) {
+                slotWell(graphics, x + slot.x, y + slot.y, slot.index == OxygenGeneratorMenu.SUIT_TANK ? SUIT_SLOT : SLOT);
+            }
         }
 
-        graphics.fill(x + GAUGE_X, y + GAUGE_Y, x + GAUGE_X + GAUGE_W, y + GAUGE_Y + GAUGE_H, TRACK);
-        int capacity = menu.capacity();
-        if (capacity > 0 && menu.energy() > 0) {
-            int filled = Math.max(1, menu.energy() * GAUGE_H / capacity);
-            graphics.fill(x + GAUGE_X + 1, y + GAUGE_Y + GAUGE_H - filled,
-                    x + GAUGE_X + GAUGE_W - 1, y + GAUGE_Y + GAUGE_H, ENERGY);
+        gauge(graphics, x + AIR_X, y + GAUGE_Y, menu.oxygen(), Tuning.OXYGEN_GENERATOR_O2_BUFFER, AIR);
+        gauge(graphics, x + ENERGY_X, y + GAUGE_Y, menu.energy(), menu.capacity(), ENERGY);
+    }
+
+    private static void gauge(GuiGraphics graphics, int gx, int gy, int value, int max, int colour) {
+        graphics.fill(gx, gy, gx + GAUGE_W, gy + GAUGE_H, TRACK);
+        if (max > 0 && value > 0) {
+            int filled = Math.max(1, value * GAUGE_H / max);
+            graphics.fill(gx + 1, gy + GAUGE_H - filled, gx + GAUGE_W - 1, gy + GAUGE_H, colour);
         }
     }
 
-    private static void slotWell(GuiGraphics graphics, int sx, int sy) {
+    private static void slotWell(GuiGraphics graphics, int sx, int sy, int colour) {
         graphics.fill(sx - 1, sy - 1, sx + 17, sy + 17, PANEL_EDGE_DARK);
         graphics.fill(sx, sy, sx + 17, sy + 17, PANEL_EDGE_LIGHT);
-        graphics.fill(sx, sy, sx + 16, sy + 16, SLOT);
+        graphics.fill(sx, sy, sx + 16, sy + 16, colour);
     }
 
     @Override
@@ -93,6 +107,8 @@ public class OxygenGeneratorScreen extends AbstractContainerScreen<OxygenGenerat
             default -> { key = "off"; colour = OFF; }
         }
         Component status = Component.translatable("gui.redplanet.oxygen_generator.status." + key);
-        graphics.drawString(font, status, (GAUGE_X - font.width(status)) / 2, STATUS_Y, colour, false);
+        // Centred in the space between the suit's slots and the gauges.
+        int centre = (OxygenGeneratorMenu.SUIT_TANK_X + 18 + AIR_X) / 2;
+        graphics.drawString(font, status, centre - font.width(status) / 2, STATUS_Y, colour, false);
     }
 }
