@@ -1579,3 +1579,11 @@ and the block spec say so.
 
 **Not verified:** the new stored-power tooltip on screen; how the crater's extra scorch looks; a
 meteor hitting a real built habitat or a door; modded cobblestones; multiplayer.
+
+### 2026-12-01 — Oxygen generator switched off: decided, no change
+
+Owner's decision on Leonidas_Rex's note about the generator's stored power: switched off, the
+generator does nothing except fill O2 tanks in its slots from its internal air store. Its stored power
+stays unused and is never drained, and it makes no more air. This is how it already works
+(`OxygenGeneratorBlockEntity.serverTick`: power is only drawn and air only made while `ENABLED`; tank
+filling runs whenever the store has air), so no code changed. The oxygen rework plan records it too.

@@ -39,12 +39,13 @@ This is just a list of issues that I've noted as I'm playtesting. If you happen 
   - Done: both work from that stored power, and it goes down when they use more than is coming in.
   - Was not done: breaking the block, or picking it up with the wrench, loses the stored power. Only the battery keeps its charge.
   - **Your decision (2026-11-30):** every internal buffer keeps its power on pickup. Done for the recycler, fabricator, oxygen generator, RTG, solar panel, charge controller and lamp (the battery already did).
-- **[Leonidas_Rex]** Meanwhile, the oxygen generator will "collect" up to 2k power, then after switching it off, it does not appear to actually drain the power or do anything with it. It will not empty over time, will not use the stored power to generate oxygen, nothing. It should either lose the power over time, or use it to depletion, or both.
+- **[Leonidas_Rex]** Meanwhile, the oxygen generator will "collect" up to 2k power, then after switching it off, it does not appear to actually drain the power or do anything with it. It will not empty over time, will not use the stored power to generate oxygen, nothing. It should either lose the power over time, or use it to depletion, or both. — **Fixed** ([MODLOG.md:1583](MODLOG.md#L1583))
   - How it works now (he's right): switched off, the generator uses no power and keeps its 2,000 FE indefinitely. It draws nothing new, so other machines can get the power. Air it already made (up to one tank) still fills tanks while it's off. Switched on with its supply cut, it does run on the stored power, for about 10 seconds.
   - **Conflict:** he wants the recycler and fabricator to keep stored power even after being broken (the note above), but the generator to lose or use up its stored power. His note also leaves three choices open.
   - Questions asked: (a) drain over time, use it up making air, or both? (b) If it keeps making air from stored power, switching it off takes about 10 seconds to take effect. Is that OK? (c) Should only the generator work this way, while the other machines hold their charge?
   - **Decided so far (2026-11-30):** (c) every machine, the generator included, keeps its stored power on pickup. Done ([MODLOG.md:1522](MODLOG.md#L1522)).
   - **Still needs your decision:** (a) and (b). Switched off, the generator still holds its power and does nothing with it.
+  - **Your decision (2026-12-01):** switched off, it does nothing except fill O2 tanks from its stored air. Its power stays unused and undrained, and it makes no more air. That is how it already works, so no code changed.
 
 # Visuals
 

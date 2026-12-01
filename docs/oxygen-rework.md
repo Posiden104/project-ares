@@ -195,6 +195,8 @@ Releases air from a duct into a room.
 - Draws **no power** when rooms and tanks are full.
 - Several generators add their output together.
 - Keeps its built-in O₂ store, which can still fill tanks with the power off.
+- **Switched off**, it does nothing except fill tanks in its slots from that store. Its stored power
+  stays unused and undrained, and it makes no air.
 - Its **leak light** means it is next to a space open to the sky and is not sending air there.
 
 **What gets air first:**
