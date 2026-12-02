@@ -5,7 +5,7 @@ import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.item.RedPlanetDataComponents;
 import com.redplanet.power.EnergyPush;
 import com.redplanet.power.MachineEnergy;
-import com.redplanet.power.PowerSides;
+import com.redplanet.power.MachineSides;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -30,13 +30,14 @@ import org.jetbrains.annotations.Nullable;
  * it that it has no room for ({@link Input#receiveUnregulated}). A charge controller in between
  * stops that, and a wrench repairs the damage. Health and charge stay with the item when it is broken.
  */
-public class BatteryBlockEntity extends BlockEntity implements PowerSides.Holder {
+public class BatteryBlockEntity extends BlockEntity implements MachineSides.Holder {
     /** How long the "overcharging" look stays on after the last overcharge. */
     private static final int OVERCHARGE_SHOW_TICKS = 40;
 
     private final Storage energy = new Storage();
     private final Input input = new Input();
     private final Output output = new Output();
+    private final Both both = new Both();
 
     private int health = Tuning.BATTERY_MAX_HEALTH;
     private int overchargeTicks;
@@ -44,15 +45,15 @@ public class BatteryBlockEntity extends BlockEntity implements PowerSides.Holder
     private long lastOvercharge = -1;
 
     /** Which faces take power in, give it out, or are disconnected. Placed: out of the front, in elsewhere. */
-    private final PowerSides sides = new PowerSides(this, PowerSides.STORAGE);
+    private final MachineSides sides = new MachineSides(this, MachineSides.STORAGE);
 
     public BatteryBlockEntity(BlockPos pos, BlockState state) {
         super(RedPlanetBlockEntities.BATTERY.get(), pos, state);
-        sides.set(state.getValue(BatteryBlock.FACING), PowerSides.Mode.OUTPUT);
+        sides.setDefault(state.getValue(BatteryBlock.FACING), MachineSides.Mode.OUTPUT);
     }
 
     @Override
-    public PowerSides sides() {
+    public MachineSides sides() {
         return sides;
     }
 
@@ -64,6 +65,7 @@ public class BatteryBlockEntity extends BlockEntity implements PowerSides.Holder
         return switch (sides.get(side)) {
             case INPUT -> input;
             case OUTPUT -> output;
+            case INPUT_OUTPUT -> both;
             case DISABLED -> null;
         };
     }
@@ -108,9 +110,16 @@ public class BatteryBlockEntity extends BlockEntity implements PowerSides.Holder
             if (budget <= 0) {
                 break;
             }
-            if (battery.sides.get(side) == PowerSides.Mode.OUTPUT) {
+            MachineSides.Mode mode = battery.sides.get(side);
+            if (mode.givesOut()) {
                 int before = battery.energy.getEnergyStored();
-                EnergyPush.toSide(level, pos, battery.energy, side, budget);
+                if (mode == MachineSides.Mode.INPUT_OUTPUT) {
+                    // Both ways: it only evens out with other storage, so two such faces never trade
+                    // the same power back and forth.
+                    EnergyPush.toSideBalanced(level, pos, battery.energy, side, budget);
+                } else {
+                    EnergyPush.toSide(level, pos, battery.energy, side, budget);
+                }
                 budget -= before - battery.energy.getEnergyStored();
             }
         }
@@ -189,6 +198,7 @@ public class BatteryBlockEntity extends BlockEntity implements PowerSides.Holder
         health = components.getOrDefault(RedPlanetDataComponents.BATTERY_HEALTH.get(), Tuning.BATTERY_MAX_HEALTH);
         energy.setCapacity(capacityFor(health));
         energy.setStored(components.getOrDefault(RedPlanetDataComponents.STORED_ENERGY.get(), 0));
+        sides.apply(components.get(com.redplanet.item.RedPlanetDataComponents.MACHINE_SIDES.get()));
     }
 
     /**
@@ -204,6 +214,7 @@ public class BatteryBlockEntity extends BlockEntity implements PowerSides.Holder
         if (energy.getEnergyStored() > 0) {
             components.set(RedPlanetDataComponents.STORED_ENERGY.get(), energy.getEnergyStored());
         }
+        sides.collect(components);
     }
 
     @Override
@@ -211,6 +222,7 @@ public class BatteryBlockEntity extends BlockEntity implements PowerSides.Holder
     public void removeComponentsFromTag(CompoundTag tag) {
         tag.remove("energy");
         tag.remove("health");
+        MachineSides.removeFrom(tag);
     }
 
     // --- The three views of the store ---
@@ -229,7 +241,7 @@ public class BatteryBlockEntity extends BlockEntity implements PowerSides.Holder
     }
 
     /** The five input faces: take power in, give none out. */
-    public final class Input implements IEnergyStorage {
+    public class Input implements IEnergyStorage {
         /**
          * Unregulated (solar) power pushed in. Whatever the battery takes, it takes; if that leaves it
          * full with power still being offered, the surplus is an overcharge.
@@ -275,6 +287,27 @@ public class BatteryBlockEntity extends BlockEntity implements PowerSides.Holder
         @Override
         public boolean canReceive() {
             return true;
+        }
+    }
+
+    /**
+     * A face set both ways: takes power in like an input (solar can still overcharge it) and gives it
+     * out. Pushes from it only even out with other storage ({@link EnergyPush#toSideBalanced}).
+     */
+    public final class Both extends Input implements EnergyPush.StorageFace {
+        @Override
+        public int extractEnergy(int amount, boolean simulate) {
+            return energy.extractEnergy(amount, simulate);
+        }
+
+        @Override
+        public boolean canExtract() {
+            return true;
+        }
+
+        @Override
+        public double fill() {
+            return energy.getMaxEnergyStored() <= 0 ? 1.0 : (double) energy.getEnergyStored() / energy.getMaxEnergyStored();
         }
     }
 

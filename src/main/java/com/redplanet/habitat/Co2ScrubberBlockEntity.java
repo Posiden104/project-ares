@@ -30,11 +30,21 @@ import java.util.List;
  * generator eventually makes it up. The filter wears by how much CO2 it took; when it is spent it
  * breaks and scrubbing stops until another is fitted.
  */
-public class Co2ScrubberBlockEntity extends BlockEntity {
+public class Co2ScrubberBlockEntity extends BlockEntity implements com.redplanet.power.MachineSides.Holder {
     /** Ticks between scrubs; each scrub is this many ticks' worth. */
     private static final int SCRUB_INTERVAL = 20;
     /** CO2 one durability point stands for, in blocks of air. */
     private static final double CO2_PER_POINT = Tuning.FILTER_CAPACITY / Tuning.FILTER_DURABILITY;
+
+    /** Its faces: no power, and a filter slot hoppers can fill (or not, if a wrench disconnects it). */
+    private final com.redplanet.power.MachineSides sides =
+            new com.redplanet.power.MachineSides(this, com.redplanet.power.MachineSides.NONE)
+                    .items(com.redplanet.power.MachineSides.INPUT_ONLY);
+
+    @Override
+    public com.redplanet.power.MachineSides sides() {
+        return sides;
+    }
 
     /** One filter. A hopper can only put one in when the slot is empty, and can take nothing out. */
     private final ItemStackHandler filter = new ItemStackHandler(1) {
@@ -139,6 +149,9 @@ public class Co2ScrubberBlockEntity extends BlockEntity {
         for (Direction side : Direction.values()) {
             BlockPos cell = pos.relative(side);
             if (level.isLoaded(cell) && DuctNetworks.isDuct(level.getBlockState(cell))) {
+                if (!DuctNetworks.joined(level, pos, side)) {
+                    continue; // a duct face cut with a wrench
+                }
                 for (BlockPos ventPos : DuctNetworks.get(level, cell).vents()) {
                     if (level.isLoaded(ventPos) && level.getBlockEntity(ventPos) instanceof SupplyVentBlockEntity vent) {
                         add(rooms, AirSpaces.trackedAt(level, vent.front()));
@@ -274,6 +287,7 @@ public class Co2ScrubberBlockEntity extends BlockEntity {
         super.saveAdditional(tag, registries);
         tag.put("filter", filter.serializeNBT(registries));
         tag.putDouble("wear", wear);
+        sides.save(tag);
     }
 
     @Override
@@ -283,5 +297,27 @@ public class Co2ScrubberBlockEntity extends BlockEntity {
             filter.deserializeNBT(registries, tag.getCompound("filter"));
         }
         wear = tag.getDouble("wear");
+        sides.load(tag);
+    }
+
+    // --- Face settings ride on the item ---
+
+    @Override
+    protected void applyImplicitComponents(BlockEntity.DataComponentInput components) {
+        super.applyImplicitComponents(components);
+        sides.apply(components.get(com.redplanet.item.RedPlanetDataComponents.MACHINE_SIDES.get()));
+    }
+
+    @Override
+    protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        sides.collect(components);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void removeComponentsFromTag(CompoundTag tag) {
+        super.removeComponentsFromTag(tag);
+        com.redplanet.power.MachineSides.removeFrom(tag);
     }
 }

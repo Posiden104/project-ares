@@ -6,11 +6,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 /**
  * A sealed duct: a full block of wall with a duct through it. Build it into a habitat wall to bring a
  * duct run through without leaving a gap. It joins ducts, generators and supply vents on every face,
- * and is part of their {@link DuctNetworks network}.
+ * and is part of their {@link DuctNetworks network}. A wrench in gas mode cuts a face, as on a duct.
  *
  * <p>A plain duct also holds air back, but it is a thin pipe, and a wall with a pipe in it looks open.
  */
@@ -19,6 +21,17 @@ public class SealedDuctBlock extends Block {
 
     public SealedDuctBlock(BlockBehaviour.Properties properties) {
         super(properties);
+        BlockState state = stateDefinition.any();
+        for (BooleanProperty property : DuctBlock.CUT_BY_DIRECTION.values()) {
+            state = state.setValue(property, false);
+        }
+        registerDefaultState(state);
+    }
+
+    /** Which faces a wrench has cut; see {@link DuctBlock#CUT_BY_DIRECTION}. */
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(DuctBlock.CUT_BY_DIRECTION.values().toArray(new BooleanProperty[0]));
     }
 
     @Override

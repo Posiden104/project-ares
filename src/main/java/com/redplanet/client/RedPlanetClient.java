@@ -39,7 +39,7 @@ public final class RedPlanetClient {
         event.register(RedPlanet.id("the_red_planet"), new RedPlanetSkyEffects());
     }
 
-    /** Lets a broken suit piece's item model switch to its cracked texture. */
+    /** Lets a broken suit piece's item model switch to its cracked texture, and the wrench show its mode. */
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
@@ -49,6 +49,13 @@ public final class RedPlanetClient {
                 ItemProperties.register(piece.get(), RedPlanet.id("broken"),
                         (stack, level, entity, seed) -> SpaceSuitItem.isBroken(stack) ? 1.0F : 0.0F);
             }
+            // The wrench's band follows its mode: 0 items, 1 power, 2 gas.
+            ItemProperties.register(RedPlanetItems.WRENCH.get(), RedPlanet.id("mode"),
+                    (stack, level, entity, seed) -> switch (com.redplanet.item.WrenchItem.mode(stack)) {
+                        case ITEMS -> 0.0F;
+                        case POWER -> 1.0F;
+                        case GAS, FLUIDS -> 2.0F;
+                    });
         });
     }
 
@@ -133,7 +140,7 @@ public final class RedPlanetClient {
             event.getToolTip().add(Component.translatable("tooltip.redplanet.supply_vent").withStyle(ChatFormatting.GRAY));
         } else if (event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.STORAGE_TANK.asItem())) {
             event.getToolTip().add(Component.translatable("tooltip.redplanet.storage_tank").withStyle(ChatFormatting.GRAY));
-            com.redplanet.item.StoredAir air = event.getItemStack().get(RedPlanetDataComponents.STORED_AIR.get());
+            com.redplanet.gas.GasStack air = event.getItemStack().get(RedPlanetDataComponents.STORED_AIR.get());
             if (air != null) {
                 event.getToolTip().add(Component.translatable("tooltip.redplanet.storage_tank.stored",
                         Math.round(air.air() * 100.0 / com.redplanet.Tuning.STORAGE_TANK_CAPACITY),

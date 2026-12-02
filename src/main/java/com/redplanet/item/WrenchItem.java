@@ -1,8 +1,10 @@
 package com.redplanet.item;
 
 import com.redplanet.RedPlanetTags;
+import com.redplanet.habitat.DuctBlock;
+import com.redplanet.habitat.DuctNetworks;
 import com.redplanet.power.PowerNetworks;
-import com.redplanet.power.PowerSides;
+import com.redplanet.power.MachineSides;
 import com.redplanet.power.SealedCableBlock;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -12,7 +14,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -30,10 +34,14 @@ import java.util.List;
  * A wrench. Tagged {@code c:tools/wrench}, like the wrenches of other tech mods, so theirs work on our
  * machines and ours on theirs wherever they check the tag.
  *
+ * <p>It has a mode, kept on the stack: <b>items</b>, <b>power</b> (the default) or <b>gas</b>. It sets
+ * only that kind of connection, so one face can take power, give items and pass gas.
+ *
  * <ul>
- *   <li><b>Use</b> on a machine's face: steps that face through what it can do — in, out, or
- *       disconnected ({@link PowerSides}). On a sealed cable it connects or disconnects the face.
- *       A disconnected face takes no cable and joins no network.
+ *   <li><b>Use</b> on a machine's face: steps that face's setting for the current mode through what the
+ *       machine allows: in, out, both, or disconnected ({@link MachineSides}). On a sealed cable (power)
+ *       or a duct (gas) it connects or disconnects the face. A disconnected face joins nothing.
+ *   <li><b>Sneak-use in the air</b>: the next mode, items, power, gas, and round again.
  *   <li><b>Sneak-use</b> on any Red Planet machine ({@link RedPlanetTags#WRENCH_PICKUP}): picks it up
  *       at once, into your inventory, with whatever it carries as an item (a battery's charge).
  * </ul>
@@ -65,33 +73,97 @@ public class WrenchItem extends Item {
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
-        if (player == null || !state.is(RedPlanetTags.WRENCH_PICKUP)) {
+        boolean duct = DuctNetworks.isDuct(state);
+        if (player == null || !(duct || state.is(RedPlanetTags.WRENCH_PICKUP))) {
             return InteractionResult.PASS;
         }
         if (player.isSecondaryUseActive()) {
+            if (duct) {
+                return InteractionResult.PASS; // not a machine: sneaking changes the wrench's mode instead
+            }
             if (!level.isClientSide && level instanceof ServerLevel server) {
                 pickUp(server, pos, state, (ServerPlayer) player, stack);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
         Direction face = context.getClickedFace();
-        if (state.getBlock() instanceof SealedCableBlock) {
-            if (!level.isClientSide) {
-                boolean open = SealedCableBlock.toggle(level, pos, state, face);
-                feedback(level, pos, player, face, open
-                        ? PowerSides.Mode.INPUT.label() : PowerSides.Mode.DISABLED.label(), open);
-            }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+        MachineSides.Resource resource = mode(stack);
+        if (level.isClientSide) {
+            return InteractionResult.SUCCESS;
         }
-        if (level.getBlockEntity(pos) instanceof PowerSides.Holder holder) {
-            if (!level.isClientSide) {
-                PowerSides.Mode mode = holder.sides().cycle(face);
-                refreshFace(level, pos, face);
-                feedback(level, pos, player, face, mode.label(), mode != PowerSides.Mode.DISABLED);
+        if (state.getBlock() instanceof SealedCableBlock) {
+            if (resource != MachineSides.Resource.POWER) {
+                hasNone(player, state, resource);
+            } else {
+                boolean open = SealedCableBlock.toggle(level, pos, state, face);
+                feedback(level, pos, player, face, resource, open
+                        ? MachineSides.Mode.INPUT.label() : MachineSides.Mode.DISABLED.label(), open);
             }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.SUCCESS;
+        }
+        if (duct) {
+            if (resource != MachineSides.Resource.GAS) {
+                hasNone(player, state, resource);
+            } else {
+                // On a pipe duct, a click on an arm means that arm, whichever of its sides was hit.
+                if (state.getBlock() instanceof DuctBlock) {
+                    face = DuctBlock.armAt(context.getClickLocation().subtract(pos.getX(), pos.getY(), pos.getZ()), face);
+                }
+                boolean open = DuctBlock.toggle(level, pos, state, face);
+                feedback(level, pos, player, face, resource, open
+                        ? Component.translatable("wrench.redplanet.joined") : MachineSides.Mode.DISABLED.label(), open);
+            }
+            return InteractionResult.SUCCESS;
+        }
+        if (level.getBlockEntity(pos) instanceof MachineSides.Holder holder) {
+            if (!holder.sides().has(resource)) {
+                hasNone(player, state, resource);
+            } else {
+                MachineSides.Mode mode = holder.sides().cycle(resource, face);
+                refreshFace(level, pos, face);
+                feedback(level, pos, player, face, resource, mode.label(), mode != MachineSides.Mode.DISABLED);
+            }
+            return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
+    }
+
+    /** Sneak-use in the air (or at something it does nothing to): the next mode, items, power, gas. */
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (!player.isSecondaryUseActive()) {
+            return InteractionResultHolder.pass(stack);
+        }
+        if (!level.isClientSide) {
+            MachineSides.Resource next = mode(stack).next();
+            stack.set(RedPlanetDataComponents.WRENCH_MODE.get(), next);
+            level.playSound(null, player.blockPosition(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.4F, 1.6F);
+            player.displayClientMessage(Component.translatable("message.redplanet.wrench.mode",
+                    next.label().copy().withStyle(colour(next))), true);
+        }
+        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+    }
+
+    /** What this wrench sets: power unless it has been changed. */
+    public static MachineSides.Resource mode(ItemStack stack) {
+        return stack.getOrDefault(RedPlanetDataComponents.WRENCH_MODE.get(), MachineSides.Resource.POWER);
+    }
+
+    /** The mode's colour, as on the wrench's band: blue items, yellow power, green gas. */
+    public static ChatFormatting colour(MachineSides.Resource resource) {
+        return switch (resource) {
+            case ITEMS -> ChatFormatting.BLUE;
+            case POWER -> ChatFormatting.YELLOW;
+            case GAS -> ChatFormatting.GREEN;
+            case FLUIDS -> ChatFormatting.AQUA;
+        };
+    }
+
+    /** "Recycler has no gas connection", and nothing changes. */
+    private static void hasNone(Player player, BlockState state, MachineSides.Resource resource) {
+        player.displayClientMessage(Component.translatable("message.redplanet.wrench.none",
+                state.getBlock().getName(), Component.translatable("wrench.redplanet.kind." + resource.getSerializedName())), true);
     }
 
     /**
@@ -101,6 +173,7 @@ public class WrenchItem extends Item {
     private static void refreshFace(Level level, BlockPos pos, Direction face) {
         level.invalidateCapabilities(pos);
         PowerNetworks.invalidate(level, pos);
+        DuctNetworks.invalidate(level, pos);
         BlockPos neighbour = pos.relative(face);
         BlockState there = level.getBlockState(neighbour);
         BlockState updated = Block.updateFromNeighbourShapes(there, level, neighbour);
@@ -110,11 +183,14 @@ public class WrenchItem extends Item {
         level.updateNeighborsAt(pos, level.getBlockState(pos).getBlock());
     }
 
-    private static void feedback(Level level, BlockPos pos, Player player, Direction face, Component mode, boolean on) {
+    /** "North face - Items: Input/Output", and a click. */
+    private static void feedback(Level level, BlockPos pos, Player player, Direction face,
+            MachineSides.Resource resource, Component mode, boolean on) {
         level.playSound(null, pos, on ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE,
                 SoundSource.BLOCKS, 0.5F, 1.4F);
         player.displayClientMessage(Component.translatable("message.redplanet.wrench.face",
-                Component.translatable("power.redplanet.face." + face.getSerializedName()), mode), true);
+                Component.translatable("power.redplanet.face." + face.getSerializedName()),
+                resource.label().copy().withStyle(colour(resource)), mode), true);
     }
 
     /**
@@ -143,7 +219,11 @@ public class WrenchItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        MachineSides.Resource mode = mode(stack);
+        tooltip.add(Component.translatable("tooltip.redplanet.wrench.mode", mode.label().copy().withStyle(colour(mode)))
+                .withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.redplanet.wrench").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.redplanet.wrench.change").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.redplanet.wrench.pickup").withStyle(ChatFormatting.GRAY));
     }
 }

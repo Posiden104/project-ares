@@ -2455,3 +2455,82 @@ whose cube is made elsewhere; it must run after that cube, since a slab's double
 **Not verified:** crafting each recipe in the fabricator (they load, in the same format as working
 ones); the stone-pickaxe requirement on the metal blocks (`/loot mine` ignores tool tier); JEI pages.
 The Survival Manual does not mention sintered bricks yet.
+
+### 2026-12-02 — Wrench modes and machine sides; gas stacks
+
+Owner: "commit and start on the gas system and wrench & sides". Built from
+[docs/wrench-and-sides.md](docs/wrench-and-sides.md) (all of it but the client face highlight and Jade)
+and the first part of [docs/gas-system.md](docs/gas-system.md) (decision 1: stored air becomes a stack).
+
+**Face settings.** `PowerSides` is now `power/MachineSides`: one setting per face for each resource a
+machine has (items, power, gas; fluids reserved). Settings: input, output, disconnected and the new
+**input/output**, added last so saved numbers keep their meaning. Power still saves under `sides`;
+items and gas under `item_sides` and `gas_sides`. A missing tag means the defaults, so old machines
+behave as before.
+
+| Machine | Power | Items | Gas |
+|---|---|---|---|
+| Battery, charge controller | in, out, both, off | — | — |
+| Fabricator, recycler | in, off | both (default), in, out, off | — |
+| Oxygen generator | in, off | both (default), in, out, off | out (default), off |
+| CO2 scrubber | — | in, off | — (still uses any duct it touches) |
+| Storage tank | in, off | — | both (default), in, out, off |
+| Duct, sealed duct | — | — | joined / cut, per face |
+
+- **Items:** each face sees all of the handler, only its insert side, only its extract side, or nothing
+  (`MachineSides.items`, used by every item capability in `RedPlanetCapabilities`).
+- **Power both ways** (batteries and charge controllers only, decision 5): a face that takes and gives.
+  Between two such faces power only evens out, from the fuller to the emptier, never back and forth:
+  `EnergyPush.toSideBalanced` directly, and `PowerNetworks.deliver` caps what it hands both-ways storage
+  when the push came from one (`EnergyPush.limitFor`). Solar can still overcharge a both-ways battery
+  face.
+- **Gas:** `DuctNetworks.gasFace` / `joined` decide every duct join, and both ends must agree. A
+  generator sends nothing down a disconnected face; a tank is filled only through a face that takes in,
+  lets air out down a duct only through a face that gives out, and pumps through its gauge-side duct
+  only if that face takes in. Duct faces cut with the wrench are block state (`cut_north` …), so the
+  arm and the network follow. Supply vents have no setting of their own: cut the duct behind one.
+- **Kept on the item** (decision 3): a `redplanet:machine_sides` component, set only when a setting
+  differs from a new machine's, so plain items still stack. Copied by every machine's loot table
+  (scrubber and resistor now copy it too).
+
+**Wrench.** Mode on the stack (`redplanet:wrench_mode`, absent = power, decision 1). Sneak-use in the
+air (or at a block it does nothing to) steps items → power → gas; fluids is skipped (decision 2).
+Action bar "Wrench mode: Gas", tooltip line, and a coloured band under the jaw (blue, yellow, green;
+item property `redplanet:mode`, three models, three textures from `tools/gen_textures.py`). Use on a
+face: "North face · Gas: Disconnected"; on something without that kind of connection: "Recycler has no
+gas connection", and nothing changes. On a pipe duct, a click on an arm means that arm, whichever of
+its sides was hit (`DuctBlock.armAt`); otherwise cutting the link to a tank needed a click on the far
+end of the arm. Sneak-use still picks machines up in any mode. Manual page 21 rewritten.
+
+**Gas stacks.** `gas/Gas` (o2, co2, h2, ch4) and `gas/GasStack` (an amount of each) replace `StoredAir`
+on the storage tank item. The component is still `redplanet:stored_air`; it now writes
+`{gases:{o2, co2}}` and still reads the old `{air, co2}`. Nothing makes hydrogen or methane yet.
+
+**Verified** (throwaway world, deleted after; `runServer` + `runClientAutoJoin`):
+- Generator + RTG + duct to three tanks: the default tank filled (70.8 in a minute); one with every gas
+  face disconnected and one with only its duct face on output stayed at 0.
+- Wrench through the client: mode cycles items → power → gas → items (survival and creative, aiming at
+  air or a machine). On the generator's north face: power → disconnected, items → input, gas →
+  disconnected, each saved in its own tag. Screenshots: blue band and "North face · Items: Input"; green
+  band and "South face · Gas: Disconnected"; "Recycler has no gas connection".
+- Picked up with the wrench and placed again, the generator kept all three settings (and its power).
+- Hoppers over two fabricators: the default top face took 5 iron; a top face set to output refused it.
+- Two batteries touching through both-ways faces, 40000 and 0 FE: evened out to 20100 / 19900 and
+  stopped there.
+- A click on a duct's south arm cut that face (`cut_south=true`, arm gone); the tank behind it, emptied,
+  stayed empty with the generator running.
+- A storage tank item in the old `{air:100, co2:10}` form placed as 100 air, 10 CO2, and was written
+  back as `{gases:{o2:90, co2:10}}`.
+
+**Not verified:** a charge controller face on both ways (same code as the battery's); both-ways storage
+evening out across a cable network (only tested face to face); the tank pumping through a duct with its
+gauge face set to output only; an unexplained oddity in the first client run, where the mode ended on
+items after two cycles, which did not happen again in three repeat runs.
+
+**Not built from the designs yet:**
+- Wrench: the outline of the aimed face in the mode's colour, and Jade/WTHIT face readouts.
+- Gas system: networks typed by gas, one gas per tank, the hydrogen and methane tanks (1 block tall)
+  and the 2-block-tall air tank, the 1-bucket fluid buffer, a gas capability for other mods. With no
+  hydrogen or methane source in the game these would do nothing yet; they come with the electrolyzer.
+  **Conflict to settle:** decision 5 makes air tanks 2 blocks tall, decision 6 says existing worlds see
+  no change; the storage tank is 1 block today.

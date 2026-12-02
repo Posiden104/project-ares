@@ -1,7 +1,6 @@
 package com.redplanet.habitat;
 
 import com.mojang.serialization.MapCodec;
-import com.redplanet.machine.OxygenGeneratorBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -31,7 +30,8 @@ import java.util.Map;
  * a habitat wall without leaving a hole. Air never leaks out of one along the way.
  *
  * <p>The six connection properties are only for the model and the hitbox. What the network reaches is
- * worked out from the blocks around it.
+ * worked out from the blocks around it. A face cut with a wrench ({@link #CUT_BY_DIRECTION}) joins
+ * nothing.
  */
 public class DuctBlock extends Block {
     public static final MapCodec<DuctBlock> CODEC = simpleCodec(DuctBlock::new);
@@ -40,6 +40,15 @@ public class DuctBlock extends Block {
             Direction.NORTH, BlockStateProperties.NORTH, Direction.EAST, BlockStateProperties.EAST,
             Direction.SOUTH, BlockStateProperties.SOUTH, Direction.WEST, BlockStateProperties.WEST,
             Direction.UP, BlockStateProperties.UP, Direction.DOWN, BlockStateProperties.DOWN));
+
+    /**
+     * Whether a wrench (in gas mode) has cut each face. A cut face joins nothing, and nothing joins it,
+     * so a run can pass beside a tank or another run without joining it.
+     */
+    public static final Map<Direction, BooleanProperty> CUT_BY_DIRECTION = new EnumMap<>(Map.of(
+            Direction.NORTH, BooleanProperty.create("cut_north"), Direction.EAST, BooleanProperty.create("cut_east"),
+            Direction.SOUTH, BooleanProperty.create("cut_south"), Direction.WEST, BooleanProperty.create("cut_west"),
+            Direction.UP, BooleanProperty.create("cut_up"), Direction.DOWN, BooleanProperty.create("cut_down")));
 
     // Hitboxes, in pixels: an 8-pixel core and an arm toward each connected side.
     private static final VoxelShape CORE = Block.box(4, 4, 4, 12, 12, 12);
@@ -57,6 +66,9 @@ public class DuctBlock extends Block {
         super(properties);
         BlockState state = stateDefinition.any();
         for (BooleanProperty property : PROPERTY_BY_DIRECTION.values()) {
+            state = state.setValue(property, false);
+        }
+        for (BooleanProperty property : CUT_BY_DIRECTION.values()) {
             state = state.setValue(property, false);
         }
         registerDefaultState(state);
@@ -80,6 +92,7 @@ public class DuctBlock extends Block {
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(BlockStateProperties.NORTH, BlockStateProperties.EAST, BlockStateProperties.SOUTH,
                 BlockStateProperties.WEST, BlockStateProperties.UP, BlockStateProperties.DOWN);
+        builder.add(CUT_BY_DIRECTION.values().toArray(new BooleanProperty[0]));
     }
 
     @Override
@@ -91,8 +104,9 @@ public class DuctBlock extends Block {
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState state = defaultBlockState();
         for (Direction side : Direction.values()) {
-            BlockState neighbour = context.getLevel().getBlockState(context.getClickedPos().relative(side));
-            state = state.setValue(PROPERTY_BY_DIRECTION.get(side), joins(neighbour, side));
+            BlockPos next = context.getClickedPos().relative(side);
+            state = state.setValue(PROPERTY_BY_DIRECTION.get(side),
+                    DuctNetworks.gasFace(context.getLevel(), next, context.getLevel().getBlockState(next), side.getOpposite()));
         }
         return state;
     }
@@ -100,20 +114,47 @@ public class DuctBlock extends Block {
     @Override
     protected BlockState updateShape(BlockState state, Direction side, BlockState neighbourState,
             LevelAccessor level, BlockPos pos, BlockPos neighbourPos) {
-        return state.setValue(PROPERTY_BY_DIRECTION.get(side), joins(neighbourState, side));
+        return state.setValue(PROPERTY_BY_DIRECTION.get(side), !isCut(state, side)
+                && DuctNetworks.gasFace(level, neighbourPos, neighbourState, side.getOpposite()));
     }
 
     /**
-     * Whether a duct joins what is on its {@code side}: another duct, an oxygen generator, a storage
-     * tank, a CO2 scrubber, or a supply vent on any face but its grille.
+     * Which face a click at {@code local} (inside the block, 0 to 1) means: the arm it landed on, or
+     * the face clicked if it landed on the core.
      */
-    public static boolean joins(BlockState neighbour, Direction side) {
-        if (DuctNetworks.isDuct(neighbour) || neighbour.getBlock() instanceof OxygenGeneratorBlock
-                || neighbour.getBlock() instanceof StorageTankBlock || neighbour.getBlock() instanceof Co2ScrubberBlock) {
-            return true;
+    public static Direction armAt(net.minecraft.world.phys.Vec3 local, Direction clicked) {
+        double low = 0.25 - 1.0E-4;
+        double high = 0.75 + 1.0E-4;
+        if (local.x < low) return Direction.WEST;
+        if (local.x > high) return Direction.EAST;
+        if (local.y < low) return Direction.DOWN;
+        if (local.y > high) return Direction.UP;
+        if (local.z < low) return Direction.NORTH;
+        if (local.z > high) return Direction.SOUTH;
+        return clicked;
+    }
+
+    /** Whether a wrench has cut this face of a duct or sealed duct. */
+    public static boolean isCut(BlockState state, Direction face) {
+        BooleanProperty cut = CUT_BY_DIRECTION.get(face);
+        return state.hasProperty(cut) && state.getValue(cut);
+    }
+
+    /**
+     * The wrench in gas mode: cuts one face of a duct or sealed duct, or joins it again. Returns whether
+     * it is now joined. The neighbours look again at once, so their arms follow.
+     */
+    public static boolean toggle(Level level, BlockPos pos, BlockState state, Direction face) {
+        boolean cut = !isCut(state, face);
+        BlockState next = state.setValue(CUT_BY_DIRECTION.get(face), cut);
+        if (next.hasProperty(PROPERTY_BY_DIRECTION.get(face))) {
+            BlockPos there = pos.relative(face);
+            next = next.setValue(PROPERTY_BY_DIRECTION.get(face),
+                    !cut && DuctNetworks.gasFace(level, there, level.getBlockState(there), face.getOpposite()));
         }
-        return neighbour.getBlock() instanceof SupplyVentBlock
-                && neighbour.getValue(SupplyVentBlock.FACING) != side.getOpposite();
+        level.setBlock(pos, next, Block.UPDATE_ALL);
+        DuctNetworks.invalidate(level, pos);
+        return !cut;
     }
 
     // --- Keep the network cache honest ---

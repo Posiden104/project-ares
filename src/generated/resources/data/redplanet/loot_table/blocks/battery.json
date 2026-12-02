@@ -16,7 +16,8 @@
               "function": "minecraft:copy_components",
               "include": [
                 "redplanet:stored_energy",
-                "redplanet:battery_health"
+                "redplanet:battery_health",
+                "redplanet:machine_sides"
               ],
               "source": "block_entity"
             }

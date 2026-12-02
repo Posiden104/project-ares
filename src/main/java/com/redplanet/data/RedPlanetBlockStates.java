@@ -358,7 +358,16 @@ public class RedPlanetBlockStates extends BlockStateProvider {
 
         sealedCable();
         glowStick();
-        itemModels().basicItem(RedPlanetItems.WRENCH.get());
+        // The wrench shows its mode by the colour of the band under its jaw: the plain model (power, as
+        // every wrench starts) switches to one per mode. Later overrides win, so the higher one shows.
+        var wrench = itemModels().withExistingParent("wrench", mcLoc("item/generated")).texture("layer0", modLoc("item/wrench"));
+        float value = 0.0F;
+        for (String mode : new String[] {"items", "power", "gas"}) {
+            ModelFile model = itemModels().withExistingParent("wrench_" + mode, mcLoc("item/generated"))
+                    .texture("layer0", modLoc("item/wrench_" + mode));
+            wrench.override().predicate(RedPlanet.id("mode"), value).model(model).end();
+            value += 1.0F;
+        }
         itemModels().basicItem(RedPlanetItems.BATTERY_CELL.get());
         // A pane's in-world model is posts and arms, so its item is a flat icon cut from the block
         // texture — the same trick vanilla uses for glass panes and iron bars.

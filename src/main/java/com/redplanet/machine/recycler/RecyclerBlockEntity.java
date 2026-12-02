@@ -1,7 +1,7 @@
 package com.redplanet.machine.recycler;
 
 import net.minecraft.core.Direction;
-import com.redplanet.power.PowerSides;
+import com.redplanet.power.MachineSides;
 import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.machine.RedPlanetRecipes;
@@ -42,7 +42,7 @@ import java.util.List;
  * <p>This is the way out of a broken pickaxe with no iron found: regolith drops by hand, so a player
  * with a recycler and power can always work their way back to a pickaxe.
  */
-public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvider, PowerSides.Holder {
+public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvider, MachineSides.Holder {
     public static final int INPUT_SLOT = 0;
     public static final int OUTPUT_SLOT = 1;
 
@@ -155,10 +155,10 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
     }
 
     /** Which faces take power in; a wrench can disconnect any of them. */
-    private final PowerSides sides = new PowerSides(this, PowerSides.CONSUMER);
+    private final MachineSides sides = new MachineSides(this, MachineSides.CONSUMER).items(MachineSides.ALL);
 
     @Override
-    public PowerSides sides() {
+    public MachineSides sides() {
         return sides;
     }
 

@@ -1,6 +1,6 @@
 package com.redplanet.machine;
 
-import com.redplanet.power.PowerSides;
+import com.redplanet.power.MachineSides;
 import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.item.OxygenTankItem;
@@ -52,7 +52,7 @@ import java.util.List;
  * <p>While it runs it also fills any tanks in its slots — the only way to refill a tank, since a worn
  * tank no longer tops itself up in a pressurised room.
  */
-public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements MenuProvider, PowerSides.Holder {
+public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements MenuProvider, MachineSides.Holder {
     /** Ticks between checks of whether the room it feeds is sealed. */
     private static final int ROOM_CHECK_INTERVAL = 40;
     /** Ticks between refills of the tanks in its slots; each refill is this many ticks' worth. */
@@ -176,11 +176,15 @@ public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements Me
         super(RedPlanetBlockEntities.OXYGEN_GENERATOR.get(), pos, state);
     }
 
-    /** Which faces take power in; a wrench can disconnect any of them. */
-    private final PowerSides sides = new PowerSides(this, PowerSides.CONSUMER);
+    /**
+     * Its faces: power in, its tank slots to hoppers both ways, and air out to any duct touching it. A
+     * wrench can disconnect any of them.
+     */
+    private final MachineSides sides = new MachineSides(this, MachineSides.CONSUMER)
+            .items(MachineSides.ALL).gas(MachineSides.GENERATOR);
 
     @Override
-    public PowerSides sides() {
+    public MachineSides sides() {
         return sides;
     }
 
@@ -368,6 +372,10 @@ public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements Me
             }
             BlockState neighbour = level.getBlockState(cell);
             if (DuctNetworks.isDuct(neighbour)) {
+                // A disconnected gas face, or a duct face cut with a wrench, sends nothing down it.
+                if (!DuctNetworks.joined(level, pos, side)) {
+                    continue;
+                }
                 DuctNetworks.Network network = DuctNetworks.get(level, cell);
                 for (BlockPos vent : network.vents()) {
                     if (!vents.contains(vent)) {
@@ -382,7 +390,8 @@ public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements Me
                 continue;
             }
             if (neighbour.getBlock() instanceof StorageTankBlock) {
-                if (!storage.contains(cell)) {
+                if (DuctNetworks.joined(level, pos, side)
+                        && DuctNetworks.gasMode(level, cell, side.getOpposite()).takesIn() && !storage.contains(cell)) {
                     storage.add(cell);
                 }
                 continue;

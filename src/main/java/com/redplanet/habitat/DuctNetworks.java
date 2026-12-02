@@ -2,11 +2,14 @@ package com.redplanet.habitat;
 
 import com.redplanet.RedPlanet;
 import com.redplanet.Tuning;
+import com.redplanet.machine.OxygenGeneratorBlock;
+import com.redplanet.power.MachineSides;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,6 +29,9 @@ import java.util.WeakHashMap;
  * {@link StorageTankBlock storage tanks} touching them. Air goes both ways: a tank pumping through a duct
  * draws the rooms its vents face, and a {@link Co2ScrubberBlock scrubber} on a duct cleans them.
  *
+ * <p>Joins follow the wrench's gas settings: a duct face cut with a wrench, or a machine's gas face set
+ * to disconnected, joins nothing ({@link #gasFace}). Both ends have to let gas through.
+ *
  * <p>Found by a flood fill and cached per level, like {@link com.redplanet.power.PowerNetworks}: any change
  * next to a duct, and any chunk loading or unloading, drops the cached network. Server side only.
  */
@@ -33,7 +39,7 @@ import java.util.WeakHashMap;
 public final class DuctNetworks {
     private DuctNetworks() {}
 
-    /** A network: its ducts, the supply vents it feeds and the storage tanks it touches. */
+    /** A network: its ducts, the supply vents it feeds and the storage tanks it can fill. */
     public static final class Network {
         final List<BlockPos> ducts = new ArrayList<>();
         final List<BlockPos> vents = new ArrayList<>();
@@ -57,6 +63,43 @@ public final class DuctNetworks {
     /** Whether this block carries air along a duct run: a duct, or a sealed duct in a wall. */
     public static boolean isDuct(BlockState state) {
         return state.getBlock() instanceof DuctBlock || state.getBlock() instanceof SealedDuctBlock;
+    }
+
+    /**
+     * Whether the block at {@code pos} lets gas through its {@code face}: a duct's face that is not cut,
+     * a supply vent's back and sides (never its grille), a machine's gas face that is not disconnected
+     * ({@link MachineSides.Resource#GAS}), and any face of a CO2 scrubber.
+     */
+    public static boolean gasFace(BlockGetter level, BlockPos pos, BlockState state, Direction face) {
+        if (isDuct(state)) {
+            return !DuctBlock.isCut(state, face);
+        }
+        if (state.getBlock() instanceof SupplyVentBlock) {
+            return state.getValue(SupplyVentBlock.FACING) != face;
+        }
+        if (state.getBlock() instanceof Co2ScrubberBlock) {
+            return true;
+        }
+        if (state.getBlock() instanceof OxygenGeneratorBlock || state.getBlock() instanceof StorageTankBlock) {
+            // Not there yet while it is being placed: a new machine's faces are all connected.
+            return !(level.getBlockEntity(pos) instanceof MachineSides.Holder holder)
+                    || holder.sides().connected(MachineSides.Resource.GAS, face);
+        }
+        return false;
+    }
+
+    /** Whether the block at {@code pos} and its neighbour on {@code side} both let gas through where they touch. */
+    public static boolean joined(BlockGetter level, BlockPos pos, Direction side) {
+        BlockPos next = pos.relative(side);
+        return gasFace(level, pos, level.getBlockState(pos), side)
+                && gasFace(level, next, level.getBlockState(next), side.getOpposite());
+    }
+
+    /** A machine's gas setting on a face, or input/output for anything without settings. */
+    public static MachineSides.Mode gasMode(BlockGetter level, BlockPos pos, Direction face) {
+        return level.getBlockEntity(pos) instanceof MachineSides.Holder holder
+                && holder.sides().has(MachineSides.Resource.GAS)
+                ? holder.sides().get(MachineSides.Resource.GAS, face) : MachineSides.Mode.INPUT_OUTPUT;
     }
 
     /** The network the duct at {@code pos} belongs to, building it if needed. */
@@ -105,19 +148,26 @@ public final class DuctNetworks {
             if (!isDuct(level.getBlockState(pos))) {
                 continue;
             }
+            BlockState here = level.getBlockState(pos);
             network.ducts.add(pos);
             for (Direction side : Direction.values()) {
+                if (DuctBlock.isCut(here, side)) {
+                    continue;
+                }
                 next.setWithOffset(pos, side);
                 // Never load a chunk to follow a duct.
                 if (!level.isLoaded(next) || !visited.add(next.asLong())) {
                     continue;
                 }
                 BlockState neighbour = level.getBlockState(next);
-                if (isDuct(neighbour)) {
+                boolean open = gasFace(level, next, neighbour, side.getOpposite());
+                if (isDuct(neighbour) && open) {
                     queue.enqueue(next.asLong());
-                } else if (neighbour.getBlock() instanceof SupplyVentBlock && DuctBlock.joins(neighbour, side)) {
+                } else if (neighbour.getBlock() instanceof SupplyVentBlock && open) {
                     network.vents.add(next.immutable());
-                } else if (neighbour.getBlock() instanceof StorageTankBlock) {
+                } else if (neighbour.getBlock() instanceof StorageTankBlock && open
+                        && gasMode(level, next, side.getOpposite()).takesIn()) {
+                    // Only tanks that take gas in on this face: generators fill these.
                     network.tanks.add(next.immutable());
                 } else {
                     // Seen, but not part of the network; another duct may reach it from a side that joins.

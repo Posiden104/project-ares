@@ -1,6 +1,6 @@
 # Gas system and fluids (design notes)
 
-**Design only. Nothing here is built or approved to build.** Written 2026-12-02.
+**Partly built 2026-12-02** ([MODLOG.md:2459](../MODLOG.md#L2459)): gas faces on ducts and machines, and gas stacks (decision 1). Typed networks, one gas per tank, the hydrogen and methane tanks, tank heights and fluids are not built. Written 2026-12-02.
 
 ## Decisions (2026-12-02)
 

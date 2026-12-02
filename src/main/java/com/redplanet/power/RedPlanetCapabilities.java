@@ -14,6 +14,9 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
  * for {@code Capabilities.EnergyStorage.BLOCK}; we answer it, so they connect to and trade power with
  * Red Planet machines without either side knowing the other exists.
  *
+ * <p>Item handlers answer each face as its item setting says ({@link MachineSides#items}): all of
+ * it, in only, out only, or nothing.
+ *
  * <p>Most machines answer the same way on every side. Batteries and charge controllers have a front
  * that gives power out and other faces that take it in.
  */
@@ -37,13 +40,13 @@ public final class RedPlanetCapabilities {
         event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,
                 RedPlanetBlockEntities.OXYGEN_GENERATOR.get(),
-                (generator, side) -> generator.automation());
+                (generator, side) -> generator.sides().items(generator.automation(), side));
 
         // Its filter slot: a hopper can fit a new filter once the old one has broken.
         event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,
                 RedPlanetBlockEntities.CO2_SCRUBBER.get(),
-                (scrubber, side) -> scrubber.automation());
+                (scrubber, side) -> scrubber.sides().items(scrubber.automation(), side));
 
         event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK,
@@ -69,7 +72,7 @@ public final class RedPlanetCapabilities {
         event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,
                 RedPlanetBlockEntities.FABRICATOR.get(),
-                (fabricator, side) -> fabricator.automation());
+                (fabricator, side) -> fabricator.sides().items(fabricator.automation(), side));
 
         event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK,
@@ -103,6 +106,6 @@ public final class RedPlanetCapabilities {
         event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,
                 RedPlanetBlockEntities.RECYCLER.get(),
-                (recycler, side) -> recycler.automation());
+                (recycler, side) -> recycler.sides().items(recycler.automation(), side));
     }
 }

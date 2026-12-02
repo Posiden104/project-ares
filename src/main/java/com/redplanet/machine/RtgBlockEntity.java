@@ -2,7 +2,7 @@ package com.redplanet.machine;
 
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.Direction;
-import com.redplanet.power.PowerSides;
+import com.redplanet.power.MachineSides;
 import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.power.EnergyPush;
@@ -22,7 +22,7 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
  * <p>It pushes rather than waiting to be pulled ({@link EnergyPush}), so a plain oxygen generator
  * placed against it just works.
  */
-public class RtgBlockEntity extends PoweredBlockEntity implements PowerSides.Holder {
+public class RtgBlockEntity extends PoweredBlockEntity implements MachineSides.Holder {
     /** Takes nothing in; lets anything pull out, so another mod's cable can draw from it too. */
     private final MachineEnergy energy =
             new MachineEnergy(Tuning.RTG_BUFFER, 0, Tuning.RTG_PUSH_PER_TICK, this::setChanged);
@@ -32,10 +32,10 @@ public class RtgBlockEntity extends PoweredBlockEntity implements PowerSides.Hol
     }
 
     /** Which faces give power out; a wrench can disconnect any of them. */
-    private final PowerSides sides = new PowerSides(this, PowerSides.GENERATOR);
+    private final MachineSides sides = new MachineSides(this, MachineSides.GENERATOR);
 
     @Override
-    public PowerSides sides() {
+    public MachineSides sides() {
         return sides;
     }
 
@@ -53,7 +53,7 @@ public class RtgBlockEntity extends PoweredBlockEntity implements PowerSides.Hol
         rtg.energy.generate(Tuning.RTG_OUTPUT_PER_TICK);
 
         for (Direction side : Direction.values()) {
-            if (rtg.sides.get(side) == PowerSides.Mode.OUTPUT) {
+            if (rtg.sides.get(side) == MachineSides.Mode.OUTPUT) {
                 EnergyPush.toSide(level, pos, rtg.energy, side, Tuning.RTG_PUSH_PER_TICK);
             }
         }

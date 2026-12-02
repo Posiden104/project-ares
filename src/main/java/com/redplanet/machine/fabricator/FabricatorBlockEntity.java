@@ -1,7 +1,7 @@
 package com.redplanet.machine.fabricator;
 
 import net.minecraft.core.Direction;
-import com.redplanet.power.PowerSides;
+import com.redplanet.power.MachineSides;
 import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.machine.RedPlanetRecipes;
@@ -65,7 +65,7 @@ import java.util.List;
  * them shows in the list and pays for crafts, after the input slots. A finished craft that will not
  * fit in the outputs goes into a touching locker set to output.
  */
-public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuProvider, PowerSides.Holder {
+public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuProvider, MachineSides.Holder {
     public static final int INPUT_SLOTS = 6;
     public static final int OUTPUT_SLOTS = 3;
     public static final int FIRST_OUTPUT = INPUT_SLOTS;
@@ -159,10 +159,10 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
     }
 
     /** Which faces take power in; a wrench can disconnect any of them. */
-    private final PowerSides sides = new PowerSides(this, PowerSides.CONSUMER);
+    private final MachineSides sides = new MachineSides(this, MachineSides.CONSUMER).items(MachineSides.ALL);
 
     @Override
-    public PowerSides sides() {
+    public MachineSides sides() {
         return sides;
     }
 

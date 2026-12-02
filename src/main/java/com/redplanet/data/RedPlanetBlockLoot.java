@@ -83,7 +83,8 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropSelf(RedPlanetBlocks.MACHINE_BLOCK.get());
         dropSelf(RedPlanetBlocks.VENT.get());
         dropSelf(RedPlanetBlocks.AIR_MONITOR.get());
-        dropSelf(RedPlanetBlocks.CO2_SCRUBBER.get());
+        // No power to keep, but its face settings ride on the item like every machine's.
+        keepsSides(RedPlanetBlocks.CO2_SCRUBBER.get());
         dropSelf(RedPlanetBlocks.DUCT.get());
         dropSelf(RedPlanetBlocks.SEALED_DUCT.get());
         dropSelf(RedPlanetBlocks.SUPPLY_VENT.get());
@@ -94,9 +95,10 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
                         .add(LootItem.lootTableItem(dropped)
                                 .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                                         .include(RedPlanetDataComponents.STORED_ENERGY.get())
-                                        .include(RedPlanetDataComponents.STORED_AIR.get()))))));
+                                        .include(RedPlanetDataComponents.STORED_AIR.get())
+                                        .include(RedPlanetDataComponents.MACHINE_SIDES.get()))))));
         dropSelf(RedPlanetBlocks.BROKEN_RTG.get());
-        dropSelf(RedPlanetBlocks.RESISTOR.get());
+        keepsSides(RedPlanetBlocks.RESISTOR.get());
         dropSelf(RedPlanetBlocks.SEALED_CABLE.get());
         // The wall glow stick drops like the standing one (dropsLike), so it shares this table.
         dropSelf(RedPlanetBlocks.GLOW_STICK.get());
@@ -107,7 +109,8 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
                         .add(LootItem.lootTableItem(block)
                                 .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                                         .include(RedPlanetDataComponents.STORED_ENERGY.get())
-                                        .include(RedPlanetDataComponents.BATTERY_HEALTH.get()))))));
+                                        .include(RedPlanetDataComponents.BATTERY_HEALTH.get())
+                                        .include(RedPlanetDataComponents.MACHINE_SIDES.get()))))));
         // A bed is two blocks and one item: only the head half drops, or you would get two back.
         add(RedPlanetBlocks.CRYO_BUNK.get(),
                 block -> createSinglePropConditionTable(block, BedBlock.PART, BedPart.HEAD));
@@ -148,14 +151,28 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropWhenSilkTouch(RedPlanetBlocks.CRACKED_VIEWPORT.get());
     }
 
-    /** Drops itself with its stored power on the item (see {@code PoweredBlockEntity}). */
+    /**
+     * Drops itself with its stored power and its face settings on the item (see
+     * {@code PoweredBlockEntity}).
+     */
     private void keepsPower(Block block) {
         add(block, dropped -> LootTable.lootTable().withPool(applyExplosionCondition(dropped,
                 LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
                         .add(LootItem.lootTableItem(dropped)
                                 .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
-                                        .include(RedPlanetDataComponents.STORED_ENERGY.get()))))));
+                                        .include(RedPlanetDataComponents.STORED_ENERGY.get())
+                                        .include(RedPlanetDataComponents.MACHINE_SIDES.get()))))));
+    }
+
+    /** Drops itself with its face settings on the item. */
+    private void keepsSides(Block block) {
+        add(block, dropped -> LootTable.lootTable().withPool(applyExplosionCondition(dropped,
+                LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(dropped)
+                                .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                        .include(RedPlanetDataComponents.MACHINE_SIDES.get()))))));
     }
 
     /**

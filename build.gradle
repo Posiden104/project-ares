@@ -27,6 +27,7 @@ if (!project.hasProperty('noBump')
         def next = "${found.group(1)}.${found.group(2)}.${(found.group(3) as int) + 1}".toString()
         propsFile.write(text.substring(0, found.start()) + "mod_version=" + next + text.substring(found.end()), 'UTF-8')
         project.ext.mod_version = next
+        project.ext.versionBumped = true
         logger.lifecycle("Red Planet version ${next}")
     } else {
         logger.warn("mod_version in gradle.properties is not major.minor.patch; not bumping it")
@@ -34,6 +35,51 @@ if (!project.hasProperty('noBump')
 }
 
 version = mod_version
+
+// Once a bumped build's jar is packaged, the version bump is committed on its own ("Red Planet 0.2.2",
+// gradle.properties only: anything else changed or staged is left as it was), and that commit gets an
+// annotated tag, v0.2.2, so a jar can be traced back to the code it was built from. Builds with -PnoBump
+// neither commit nor tag. If the commit or tag fails (tag already exists, git missing, not a git
+// checkout), the build warns and carries on; no tag is made without the commit.
+if (project.findProperty('versionBumped')) {
+    def tagVersion = mod_version.toString()
+    def tagName = "v${tagVersion}".toString()
+    def repoDir = rootDir
+    tasks.named('jar') {
+        doLast { task ->
+            def log = task.logger
+            def git = { List<String> args ->
+                def proc = (['git'] + args).execute(null, repoDir)
+                def out = new StringBuilder(), err = new StringBuilder()
+                proc.waitForProcessOutput(out, err)
+                [code: proc.exitValue(), out: out.toString().trim(), err: err.toString().trim()]
+            }
+            try {
+                def dirty = git(['status', '--porcelain', '--untracked-files=no']).out.readLines()
+                        .findAll { !it.endsWith('gradle.properties') }
+                if (dirty) {
+                    log.warn("Tagging ${tagName}, but ${dirty.size()} tracked file(s) have uncommitted changes, " +
+                            "so the jar holds code the tagged commit does not")
+                }
+                def message = "Red Planet ${tagVersion}".toString()
+                def commit = git(['commit', '--only', '-m', message, '--', 'gradle.properties'])
+                if (commit.code != 0) {
+                    log.warn("Could not commit the version bump, so not tagging ${tagName}: ${commit.err ?: commit.out}")
+                    return
+                }
+                def result = git(['tag', '-a', tagName, '-m', message])
+                if (result.code == 0) {
+                    log.lifecycle("Committed the version bump as ${git(['rev-parse', '--short', 'HEAD']).out} and tagged it ${tagName}")
+                } else {
+                    log.warn("Committed the version bump, but could not tag ${tagName}: ${result.err}")
+                }
+            } catch (IOException e) {
+                log.warn("Could not tag ${tagName}: git not found (${e.message})")
+            }
+        }
+    }
+}
+
 group = mod_group_id
 
 sourceSets.main.resources {

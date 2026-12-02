@@ -1,7 +1,7 @@
 package com.redplanet.machine;
 
 import net.minecraft.core.Direction;
-import com.redplanet.power.PowerSides;
+import com.redplanet.power.MachineSides;
 import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -28,7 +28,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>It takes whatever is pushed into it, from any side, up to the setting per tick; what it took last
  * tick is what it shows as its draw.
  */
-public class ResistorBlockEntity extends BlockEntity implements MenuProvider, PowerSides.Holder {
+public class ResistorBlockEntity extends BlockEntity implements MenuProvider, MachineSides.Holder {
     public static final int DATA_RESISTANCE = 0;
     public static final int DATA_DRAW = 1;
     public static final int DATA_COUNT = 2;
@@ -99,10 +99,10 @@ public class ResistorBlockEntity extends BlockEntity implements MenuProvider, Po
     }
 
     /** Which faces take power in; a wrench can disconnect any of them. */
-    private final PowerSides sides = new PowerSides(this, PowerSides.CONSUMER);
+    private final MachineSides sides = new MachineSides(this, MachineSides.CONSUMER);
 
     @Override
-    public PowerSides sides() {
+    public MachineSides sides() {
         return sides;
     }
 
@@ -164,5 +164,26 @@ public class ResistorBlockEntity extends BlockEntity implements MenuProvider, Po
         if (tag.contains("resistance")) {
             resistance = Mth.clamp(tag.getInt("resistance"), 0, Tuning.RESISTOR_MAX);
         }
+    }
+
+    // --- Face settings ride on the item ---
+
+    @Override
+    protected void applyImplicitComponents(BlockEntity.DataComponentInput components) {
+        super.applyImplicitComponents(components);
+        sides.apply(components.get(com.redplanet.item.RedPlanetDataComponents.MACHINE_SIDES.get()));
+    }
+
+    @Override
+    protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        sides.collect(components);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void removeComponentsFromTag(net.minecraft.nbt.CompoundTag tag) {
+        super.removeComponentsFromTag(tag);
+        MachineSides.removeFrom(tag);
     }
 }

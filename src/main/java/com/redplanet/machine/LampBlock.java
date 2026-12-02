@@ -1,7 +1,7 @@
 package com.redplanet.machine;
 
 import net.minecraft.core.Direction;
-import com.redplanet.power.PowerSides;
+import com.redplanet.power.MachineSides;
 import com.mojang.serialization.MapCodec;
 import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlockEntities;
@@ -63,7 +63,7 @@ public class LampBlock extends BaseEntityBlock {
     }
 
     /** The lamp's small buffer and its on/off decision. */
-    public static class Entity extends PoweredBlockEntity implements PowerSides.Holder {
+    public static class Entity extends PoweredBlockEntity implements MachineSides.Holder {
         private final MachineEnergy energy =
                 new MachineEnergy(Tuning.LAMP_BUFFER, Tuning.LAMP_MAX_INPUT, 0, this::setChanged);
 
@@ -72,10 +72,10 @@ public class LampBlock extends BaseEntityBlock {
         }
 
         /** Which faces take power in; a wrench can disconnect any of them. */
-        private final PowerSides sides = new PowerSides(this, PowerSides.CONSUMER);
+        private final MachineSides sides = new MachineSides(this, MachineSides.CONSUMER);
 
         @Override
-        public PowerSides sides() {
+        public MachineSides sides() {
             return sides;
         }
 

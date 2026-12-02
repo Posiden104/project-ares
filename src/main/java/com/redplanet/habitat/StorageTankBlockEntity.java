@@ -3,9 +3,9 @@ package com.redplanet.habitat;
 import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.item.RedPlanetDataComponents;
-import com.redplanet.item.StoredAir;
+import com.redplanet.gas.GasStack;
 import com.redplanet.power.MachineEnergy;
-import com.redplanet.power.PowerSides;
+import com.redplanet.power.MachineSides;
 import com.redplanet.power.PoweredBlockEntity;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import net.minecraft.core.BlockPos;
@@ -49,7 +49,7 @@ import java.util.List;
  * <p>Air is never made or lost here: everything it takes from a room it keeps, and everything it lets
  * out it had.
  */
-public class StorageTankBlockEntity extends PoweredBlockEntity implements PowerSides.Holder {
+public class StorageTankBlockEntity extends PoweredBlockEntity implements MachineSides.Holder {
     /** Ticks between checks of which rooms it reaches. */
     private static final int ROOM_CHECK_INTERVAL = 40;
     /** Ticks between updates of its looks and what clients are sent. */
@@ -66,7 +66,7 @@ public class StorageTankBlockEntity extends PoweredBlockEntity implements PowerS
 
     private final MachineEnergy energy = new MachineEnergy(
             Tuning.STORAGE_TANK_BUFFER, Tuning.STORAGE_TANK_MAX_INPUT, 0, this::setChanged);
-    private final PowerSides sides = new PowerSides(this, PowerSides.CONSUMER);
+    private final MachineSides sides = new MachineSides(this, MachineSides.CONSUMER).gas(MachineSides.ALL);
 
     /** Air held, in blocks of air at full pressure, CO2 included. */
     private double air;
@@ -102,7 +102,7 @@ public class StorageTankBlockEntity extends PoweredBlockEntity implements PowerS
     }
 
     @Override
-    public PowerSides sides() {
+    public MachineSides sides() {
         return sides;
     }
 
@@ -291,11 +291,17 @@ public class StorageTankBlockEntity extends PoweredBlockEntity implements PowerS
             }
             BlockState neighbour = level.getBlockState(cell);
             if (DuctNetworks.isDuct(neighbour)) {
+                // Its gas setting on that face: output lets air out down the duct, input pumps through
+                // it (on the gauge side), both does both, disconnected (or a cut duct) neither.
+                if (!DuctNetworks.joined(level, pos, side)) {
+                    continue;
+                }
+                MachineSides.Mode gas = sides.get(MachineSides.Resource.GAS, side);
                 for (BlockPos vent : DuctNetworks.get(level, cell).vents()) {
-                    if (!vents.contains(vent)) {
+                    if (gas.givesOut() && !vents.contains(vent)) {
                         vents.add(vent);
                     }
-                    if (side == gauge) {
+                    if (side == gauge && gas.takesIn()) {
                         inputVents.add(vent);
                     }
                 }
@@ -473,7 +479,8 @@ public class StorageTankBlockEntity extends PoweredBlockEntity implements PowerS
     @Override
     protected void applyImplicitComponents(BlockEntity.DataComponentInput components) {
         super.applyImplicitComponents(components);
-        StoredAir stored = components.get(RedPlanetDataComponents.STORED_AIR.get());
+        GasStack stored = components.get(RedPlanetDataComponents.STORED_AIR.get());
+        // One gas per tank: this is an air tank, so it keeps the air and nothing else.
         if (stored != null) {
             air = Mth.clamp(stored.air(), 0.0, Tuning.STORAGE_TANK_CAPACITY);
             co2 = Mth.clamp(stored.co2(), 0.0, air);
@@ -484,7 +491,7 @@ public class StorageTankBlockEntity extends PoweredBlockEntity implements PowerS
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
         if (air > 1.0E-6) {
-            components.set(RedPlanetDataComponents.STORED_AIR.get(), new StoredAir(air, co2));
+            components.set(RedPlanetDataComponents.STORED_AIR.get(), GasStack.ofAir(air, co2));
         }
     }
 

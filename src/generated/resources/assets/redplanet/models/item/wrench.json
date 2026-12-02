@@ -1,5 +1,25 @@
 {
   "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "redplanet:item/wrench_items",
+      "predicate": {
+        "redplanet:mode": 0.0
+      }
+    },
+    {
+      "model": "redplanet:item/wrench_power",
+      "predicate": {
+        "redplanet:mode": 1.0
+      }
+    },
+    {
+      "model": "redplanet:item/wrench_gas",
+      "predicate": {
+        "redplanet:mode": 2.0
+      }
+    }
+  ],
   "textures": {
     "layer0": "redplanet:item/wrench"
   }

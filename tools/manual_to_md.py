@@ -113,10 +113,10 @@ def page_markdown(n, raw):
         if title.isupper():
             title = sentence_case(title)
         body = "\n".join(lines[1:]).strip()
-        head = f"## {title}\n\n<sub>Page {n}</sub>"
+        head = f"## {title}\n\n-# Page {n}"
     else:
         body = text
-        head = f"<sub>Page {n}</sub>"
+        head = f"-# Page {n}"
     # A line like "  - Chief Engineer" is a signature, not a list item.
     body = re.sub(r"(?m)^\s*- ", r"\\- ", body)
     # Single line breaks in the book are real breaks; keep them in Markdown.

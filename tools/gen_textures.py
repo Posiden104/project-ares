@@ -1815,6 +1815,27 @@ def wrench(rng: random.Random) -> Image.Image:
     return img
 
 
+# The band under the jaw shows the wrench's mode: blue items, yellow power, green gas.
+WRENCH_MODE_COLOURS = {
+    "items": ((84, 150, 236, 255), (44, 92, 170, 255)),
+    "power": ((240, 206, 64, 255), (176, 140, 24, 255)),
+    "gas": ((96, 206, 110, 255), (40, 134, 60, 255)),
+}
+
+
+def wrench_mode(mode):
+    light, dark = WRENCH_MODE_COLOURS[mode]
+
+    def drawn(rng: random.Random) -> Image.Image:
+        img = wrench(rng)
+        for i in range(2):
+            x, y = 8 - i, 7 + i
+            img.putpixel((x, y), light)
+            img.putpixel((x + 1, y), dark)
+        return img
+    return drawn
+
+
 def broken(draw):
     def drawn(rng: random.Random) -> Image.Image:
         img = draw(rng)
@@ -2001,7 +2022,11 @@ ITEM_TEXTURES = {
     "handheld_air_monitor": handheld_air_monitor,
     "co2_filter": co2_filter,
     "suit_repair_kit": suit_repair_kit,
-    "wrench": wrench,
+    # The plain wrench model is the power look, so a wrench with no mode set shows power.
+    "wrench": wrench_mode("power"),
+    "wrench_items": wrench_mode("items"),
+    "wrench_power": wrench_mode("power"),
+    "wrench_gas": wrench_mode("gas"),
 }
 
 ARMOR_OUT_DIR = OUT_DIR.parent / "models/armor"

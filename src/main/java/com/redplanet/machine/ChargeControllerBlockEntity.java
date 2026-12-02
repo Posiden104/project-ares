@@ -5,7 +5,7 @@ import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.power.EnergyPush;
 import com.redplanet.power.MachineEnergy;
 import com.redplanet.power.PoweredBlockEntity;
-import com.redplanet.power.PowerSides;
+import com.redplanet.power.MachineSides;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -25,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
  * is overcharged. A controller in between buffers what the battery cannot take and only hands it on
  * when there is room, so the battery is never pushed past full.
  */
-public class ChargeControllerBlockEntity extends PoweredBlockEntity implements PowerSides.Holder {
+public class ChargeControllerBlockEntity extends PoweredBlockEntity implements MachineSides.Holder {
     private final MachineEnergy energy = new MachineEnergy(Tuning.CHARGE_CONTROLLER_BUFFER,
             Tuning.CHARGE_CONTROLLER_THROUGHPUT, Tuning.CHARGE_CONTROLLER_THROUGHPUT, this::setChanged);
 
@@ -95,16 +95,39 @@ public class ChargeControllerBlockEntity extends PoweredBlockEntity implements P
         }
     };
 
+    /** A face set both ways: takes power in and gives it out, evening out with other storage. */
+    private final IEnergyStorage both = new EnergyPush.BothWays() {
+        @Override
+        public int receiveEnergy(int amount, boolean simulate) {
+            return energy.receiveEnergy(amount, simulate);
+        }
+
+        @Override
+        public int extractEnergy(int amount, boolean simulate) {
+            return energy.extractEnergy(amount, simulate);
+        }
+
+        @Override
+        public int getEnergyStored() {
+            return energy.getEnergyStored();
+        }
+
+        @Override
+        public int getMaxEnergyStored() {
+            return energy.getMaxEnergyStored();
+        }
+    };
+
     /** Which faces take power in, give it out, or are disconnected. Placed: out of the front, in elsewhere. */
-    private final PowerSides sides = new PowerSides(this, PowerSides.STORAGE);
+    private final MachineSides sides = new MachineSides(this, MachineSides.STORAGE);
 
     public ChargeControllerBlockEntity(BlockPos pos, BlockState state) {
         super(RedPlanetBlockEntities.CHARGE_CONTROLLER.get(), pos, state);
-        sides.set(state.getValue(ChargeControllerBlock.FACING), PowerSides.Mode.OUTPUT);
+        sides.setDefault(state.getValue(ChargeControllerBlock.FACING), MachineSides.Mode.OUTPUT);
     }
 
     @Override
-    public PowerSides sides() {
+    public MachineSides sides() {
         return sides;
     }
 
@@ -115,6 +138,7 @@ public class ChargeControllerBlockEntity extends PoweredBlockEntity implements P
         return switch (sides.get(side)) {
             case INPUT -> input;
             case OUTPUT -> output;
+            case INPUT_OUTPUT -> both;
             case DISABLED -> null;
         };
     }
@@ -129,9 +153,14 @@ public class ChargeControllerBlockEntity extends PoweredBlockEntity implements P
         // Regulated, out of every output face, within the controller's one throughput limit.
         int budget = Tuning.CHARGE_CONTROLLER_THROUGHPUT;
         for (Direction side : Direction.values()) {
-            if (budget > 0 && controller.sides.get(side) == PowerSides.Mode.OUTPUT) {
+            MachineSides.Mode mode = controller.sides.get(side);
+            if (budget > 0 && mode.givesOut()) {
                 int was = controller.energy.getEnergyStored();
-                EnergyPush.toSide(level, pos, controller.energy, side, budget);
+                if (mode == MachineSides.Mode.INPUT_OUTPUT) {
+                    EnergyPush.toSideBalanced(level, pos, controller.energy, side, budget);
+                } else {
+                    EnergyPush.toSide(level, pos, controller.energy, side, budget);
+                }
                 budget -= was - controller.energy.getEnergyStored();
             }
         }

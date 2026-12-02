@@ -212,6 +212,13 @@ public final class PowerNetworks {
                     IEnergyStorage target = open.get(i);
                     int left = open.size() - i;
                     int share = (remaining + left - 1) / left;
+                    // Pushed from a both-ways face: other both-ways storage only gets evened out.
+                    int limit = EnergyPush.limitFor(target);
+                    boolean limited = limit < share;
+                    share = Math.min(share, limit);
+                    if (share <= 0) {
+                        continue;
+                    }
                     int taken;
                     if (unregulated && !simulate && target instanceof BatteryBlockEntity.Input input) {
                         // A battery offered solar power it has no room for is being overcharged.
@@ -220,7 +227,7 @@ public final class PowerNetworks {
                         taken = target.receiveEnergy(share, simulate);
                     }
                     remaining -= taken;
-                    if (taken == share) {
+                    if (taken == share && !limited) {
                         stillTaking.add(target);
                     }
                 }

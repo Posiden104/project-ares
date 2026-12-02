@@ -1,6 +1,6 @@
 # Wrench modes and machine sides (design notes)
 
-**Notes only. Nothing here is built or approved to build.** Written 2026-12-01 from this request:
+**Built 2026-12-02** ([MODLOG.md:2459](../MODLOG.md#L2459)), except the aimed-face outline and Jade readouts. Written 2026-12-01 from this request:
 
 ## Decisions (2026-12-02)
 

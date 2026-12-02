@@ -40,10 +40,14 @@ public final class RedPlanetDataComponents {
             "battery_health",
             builder -> builder.persistent(Codec.intRange(0, Integer.MAX_VALUE)).networkSynchronized(ByteBufCodecs.VAR_INT));
 
-    /** The air in a storage tank item, so picking a tank up does not empty it. */
-    public static final Supplier<DataComponentType<StoredAir>> STORED_AIR = COMPONENTS.registerComponentType(
+    /**
+     * The gas in a storage tank item, so picking a tank up does not empty it. Still called stored_air,
+     * and items saved before gases had names read as that air ({@link com.redplanet.gas.GasStack#CODEC}).
+     */
+    public static final Supplier<DataComponentType<com.redplanet.gas.GasStack>> STORED_AIR = COMPONENTS.registerComponentType(
             "stored_air",
-            builder -> builder.persistent(StoredAir.CODEC).networkSynchronized(StoredAir.STREAM_CODEC));
+            builder -> builder.persistent(com.redplanet.gas.GasStack.CODEC)
+                    .networkSynchronized(com.redplanet.gas.GasStack.STREAM_CODEC));
 
     /** Ticks of light left in a flashlight or a flashlight helmet before it needs a fresh cell. */
     public static final Supplier<DataComponentType<Integer>> LIGHT_CHARGE = COMPONENTS.registerComponentType(
@@ -54,6 +58,21 @@ public final class RedPlanetDataComponents {
     public static final Supplier<DataComponentType<Boolean>> LIGHT_ON = COMPONENTS.registerComponentType(
             "light_on",
             builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
+    /**
+     * A machine's face settings ({@link com.redplanet.power.MachineSides}), so a machine picked up and
+     * put down elsewhere needs no setting up again. Absent means the defaults.
+     */
+    public static final Supplier<DataComponentType<net.minecraft.nbt.CompoundTag>> MACHINE_SIDES =
+            COMPONENTS.registerComponentType("machine_sides", builder -> builder
+                    .persistent(net.minecraft.nbt.CompoundTag.CODEC).networkSynchronized(ByteBufCodecs.COMPOUND_TAG));
+
+    /** What a wrench sets: items, power or gas. Absent means power, as every wrench did at first. */
+    public static final Supplier<DataComponentType<com.redplanet.power.MachineSides.Resource>> WRENCH_MODE =
+            COMPONENTS.registerComponentType("wrench_mode", builder -> builder
+                    .persistent(com.redplanet.power.MachineSides.Resource.CODEC)
+                    .networkSynchronized(ByteBufCodecs.idMapper(
+                            i -> com.redplanet.power.MachineSides.Resource.values()[i], Enum::ordinal)));
 
     public static void register(IEventBus modBus) {
         COMPONENTS.register(modBus);

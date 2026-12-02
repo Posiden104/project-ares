@@ -175,7 +175,7 @@ Shape sets mean block, stairs, slab and (for solids) wall.
 
 Wrench modes (items, power, gas) and an input/output option for faces: see
 [docs/wrench-and-sides.md](docs/wrench-and-sides.md). It needs a gas type that does not exist yet,
-which M3, M4, M10 and M11 would also use.
+which M3, M4, M10 and M11 would also use. — **Built** ([MODLOG.md:2459](MODLOG.md#L2459))
 
 ## Suggested first batches
 

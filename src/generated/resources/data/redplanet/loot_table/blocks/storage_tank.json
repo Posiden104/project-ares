@@ -16,7 +16,8 @@
               "function": "minecraft:copy_components",
               "include": [
                 "redplanet:stored_energy",
-                "redplanet:stored_air"
+                "redplanet:stored_air",
+                "redplanet:machine_sides"
               ],
               "source": "block_entity"
             }
