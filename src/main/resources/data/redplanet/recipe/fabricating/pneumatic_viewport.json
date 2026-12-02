@@ -1,0 +1,19 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:hull_frame",
+      "count": 2
+    },
+    {
+      "item": "redplanet:cable"
+    },
+    {
+      "item": "minecraft:glass"
+    }
+  ],
+  "result": {
+    "id": "redplanet:pneumatic_viewport"
+  },
+  "time": 120
+}

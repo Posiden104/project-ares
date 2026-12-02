@@ -1,0 +1,16 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:signal_wire"
+    },
+    {
+      "item": "redplanet:hull_plating"
+    }
+  ],
+  "result": {
+    "id": "redplanet:sealed_signal_wire",
+    "count": 2
+  },
+  "time": 80
+}

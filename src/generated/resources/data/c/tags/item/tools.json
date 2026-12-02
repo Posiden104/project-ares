@@ -1,5 +1,8 @@
 {
   "values": [
-    "#c:tools/wrench"
+    "#c:tools/wrench",
+    "redplanet:knife",
+    "redplanet:titanium_knife",
+    "redplanet:flashlight"
   ]
 }

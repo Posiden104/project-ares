@@ -1,0 +1,223 @@
+package com.redplanet.habitat;
+
+import com.redplanet.RedPlanetSounds;
+import com.redplanet.Tuning;
+import com.redplanet.block.RedPlanetBlockEntities;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * An airlock controller's cycle: pumping its airlock down, or filling it back up, over
+ * {@link Tuning#AIRLOCK_CYCLE_TICKS}.
+ *
+ * <p>Air is not made or destroyed here any more than anywhere else; it moves.
+ * <ul>
+ *   <li><b>Pumping down</b>, the airlock's air goes into any storage tanks touching the airlock, then
+ *       into the room the panel itself is in (the habitat, for the inner panel) up to full, and whatever
+ *       is left is vented outside.</li>
+ *   <li><b>Filling</b>, air comes out of those storage tanks, then from the room the panel is in, as
+ *       long as that room stays breathable. With neither, it says so and stops.</li>
+ * </ul>
+ */
+public class AirlockControllerBlockEntity extends BlockEntity {
+    private static final int STATUS_INTERVAL = 20;
+
+    /** 0 idle; 1 pumping down; 2 filling. */
+    private int cycle;
+    /** A cell of the airlock, found when the cycle started. */
+    private long airlockCell;
+
+    public AirlockControllerBlockEntity(BlockPos pos, BlockState state) {
+        super(RedPlanetBlockEntities.AIRLOCK_CONTROLLER.get(), pos, state);
+    }
+
+    private Direction facing() {
+        return getBlockState().getValue(AirlockControllerBlock.FACING);
+    }
+
+    /**
+     * The airlock: the room beyond the wall the panel is on, else the room the panel is in; and only a
+     * room small enough to be an airlock.
+     */
+    private @Nullable AirSpace findAirlock(ServerLevel level) {
+        BlockPos beyond = worldPosition.relative(facing().getOpposite(), 2);
+        AirSpace room = small(AirSpaces.roomAt(level, beyond));
+        if (room == null) {
+            room = small(AirSpaces.roomAt(level, worldPosition));
+        }
+        return room;
+    }
+
+    private static @Nullable AirSpace small(@Nullable AirSpace room) {
+        return room != null && room.volume() <= Tuning.AIRLOCK_MAX_VOLUME ? room : null;
+    }
+
+    /** The room the panel sits in, if it is a different room from the airlock and holds air. */
+    private @Nullable AirSpace ownRoom(ServerLevel level, AirSpace airlock) {
+        AirSpace own = AirSpaces.trackedAt(level, worldPosition);
+        return own != null && own != airlock && !own.leaking() ? own : null;
+    }
+
+    /** Pressed by a player, or by a redstone signal (null player). */
+    public void press(@Nullable Player player) {
+        if (!(level instanceof ServerLevel server)) {
+            return;
+        }
+        if (cycle != 0) {
+            tell(player, "message.redplanet.airlock.busy", ChatFormatting.GOLD);
+            return;
+        }
+        AirSpace airlock = findAirlock(server);
+        if (airlock == null) {
+            tell(player, "message.redplanet.airlock.none", ChatFormatting.RED);
+            return;
+        }
+        airlockCell = airlock.anyCell();
+        cycle = airlock.pressure() >= 0.5 ? 1 : 2;
+        tell(player, cycle == 1 ? "message.redplanet.airlock.depressurising" : "message.redplanet.airlock.pressurising",
+                ChatFormatting.AQUA);
+        server.playSound(null, worldPosition, RedPlanetSounds.AIRLOCK_CYCLE.get(), SoundSource.BLOCKS, 1.0F,
+                cycle == 1 ? 0.9F : 1.1F);
+        setStatus(AirlockControllerBlock.Status.CYCLING);
+        setChanged();
+    }
+
+    private static void tell(@Nullable Player player, String key, ChatFormatting colour) {
+        if (player != null) {
+            player.displayClientMessage(Component.translatable(key).withStyle(colour), true);
+        }
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, AirlockControllerBlockEntity controller) {
+        ServerLevel server = (ServerLevel) level;
+        if (controller.cycle != 0) {
+            controller.tickCycle(server);
+        } else if (Math.floorMod(level.getGameTime() + pos.asLong(), STATUS_INTERVAL) == 0) {
+            controller.refreshStatus(server);
+        }
+    }
+
+    private void tickCycle(ServerLevel level) {
+        AirSpace airlock = AirSpaces.trackedAt(level, BlockPos.of(airlockCell));
+        if (airlock == null) {
+            airlock = AirSpaces.roomAt(level, BlockPos.of(airlockCell));
+        }
+        if (airlock == null || airlock.leaking() || airlock.volume() > Tuning.AIRLOCK_MAX_VOLUME) {
+            // The airlock was opened up mid-cycle; nothing more to do.
+            finish();
+            return;
+        }
+        double rate = Math.max(0.05, (double) airlock.volume() / Tuning.AIRLOCK_CYCLE_TICKS);
+        List<StorageTankBlockEntity> tanks = tanks(level, airlock);
+        AirSpace own = ownRoom(level, airlock);
+        if (cycle == 1) {
+            double share = airlock.co2Fraction();
+            double out = AirSpaces.takeAir(level, airlock, Math.min(rate, airlock.air()));
+            for (StorageTankBlockEntity tank : tanks) {
+                out -= tank.store(out, share);
+            }
+            if (own != null && out > 0.0) {
+                out -= AirSpaces.addAir(level, own, out, 1.0, share);
+            }
+            // Anything still left is vented outside.
+            if (airlock.pressure() < 0.01) {
+                AirSpaces.setPressure(level, airlock, 0.0);
+                finish();
+            }
+        } else {
+            double want = Math.min(rate, Math.max(0.0, airlock.volume() - airlock.air()));
+            double got = 0.0;
+            for (StorageTankBlockEntity tank : tanks) {
+                if (got >= want) {
+                    break;
+                }
+                double share = tank.co2Share();
+                double drawn = tank.draw(want - got);
+                AirSpaces.addAir(level, airlock, drawn, 1.0, share);
+                got += drawn;
+            }
+            if (got < want && own != null && own.o2Pressure() > Tuning.BREATHABLE_O2_PRESSURE + 0.05) {
+                double share = own.co2Fraction();
+                double drawn = AirSpaces.takeAir(level, own, want - got);
+                AirSpaces.addAir(level, airlock, drawn, 1.0, share);
+                got += drawn;
+            }
+            if (airlock.pressure() >= 0.999) {
+                finish();
+            } else if (got <= 1.0E-6) {
+                level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BASS.value(),
+                        SoundSource.BLOCKS, 0.6F, 0.6F);
+                finish();
+            }
+        }
+    }
+
+    private void finish() {
+        cycle = 0;
+        if (level instanceof ServerLevel server) {
+            // Show the result at once rather than on the next status check.
+            refreshStatus(server);
+        }
+        setChanged();
+    }
+
+    private void refreshStatus(ServerLevel level) {
+        AirSpace airlock = findAirlock(level);
+        setStatus(airlock == null ? AirlockControllerBlock.Status.NONE
+                : airlock.o2Pressure() >= Tuning.BREATHABLE_O2_PRESSURE ? AirlockControllerBlock.Status.PRESSURISED
+                : AirlockControllerBlock.Status.VACUUM);
+    }
+
+    /** Storage tanks with a face against the airlock. */
+    private static List<StorageTankBlockEntity> tanks(ServerLevel level, AirSpace airlock) {
+        List<StorageTankBlockEntity> found = new ArrayList<>();
+        List<BlockPos> seen = new ArrayList<>();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (long cell : airlock.cells) {
+            for (Direction side : Direction.values()) {
+                cursor.set(cell).move(side);
+                if (level.isLoaded(cursor) && level.getBlockEntity(cursor) instanceof StorageTankBlockEntity tank
+                        && !seen.contains(cursor)) {
+                    seen.add(cursor.immutable());
+                    found.add(tank);
+                }
+            }
+        }
+        return found;
+    }
+
+    private void setStatus(AirlockControllerBlock.Status status) {
+        if (level != null && getBlockState().getValue(AirlockControllerBlock.STATUS) != status) {
+            level.setBlock(worldPosition, getBlockState().setValue(AirlockControllerBlock.STATUS, status),
+                    Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putInt("cycle", cycle);
+        tag.putLong("airlock", airlockCell);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        cycle = tag.getInt("cycle");
+        airlockCell = tag.getLong("airlock");
+    }
+}

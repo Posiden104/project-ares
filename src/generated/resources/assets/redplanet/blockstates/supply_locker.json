@@ -1,18 +1,48 @@
 {
   "variants": {
-    "facing=east": {
+    "facing=east,link=input": {
+      "model": "redplanet:block/supply_locker_input",
+      "y": 90
+    },
+    "facing=east,link=off": {
       "model": "redplanet:block/supply_locker",
       "y": 90
     },
-    "facing=north": {
+    "facing=east,link=output": {
+      "model": "redplanet:block/supply_locker_output",
+      "y": 90
+    },
+    "facing=north,link=input": {
+      "model": "redplanet:block/supply_locker_input"
+    },
+    "facing=north,link=off": {
       "model": "redplanet:block/supply_locker"
     },
-    "facing=south": {
+    "facing=north,link=output": {
+      "model": "redplanet:block/supply_locker_output"
+    },
+    "facing=south,link=input": {
+      "model": "redplanet:block/supply_locker_input",
+      "y": 180
+    },
+    "facing=south,link=off": {
       "model": "redplanet:block/supply_locker",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,link=output": {
+      "model": "redplanet:block/supply_locker_output",
+      "y": 180
+    },
+    "facing=west,link=input": {
+      "model": "redplanet:block/supply_locker_input",
+      "y": 270
+    },
+    "facing=west,link=off": {
       "model": "redplanet:block/supply_locker",
+      "y": 270
+    },
+    "facing=west,link=output": {
+      "model": "redplanet:block/supply_locker_output",
       "y": 270
     }
   }

@@ -84,15 +84,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:bread",
+          "name": "redplanet:nutrient_bar",
           "functions": [
             {
               "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 6,
-                "max": 10
-              }
+              "count": 5
             }
           ]
         }

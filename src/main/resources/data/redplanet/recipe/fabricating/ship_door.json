@@ -1,0 +1,17 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 2
+    },
+    {
+      "item": "redplanet:hull_plating",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:ship_door"
+  },
+  "time": 120
+}

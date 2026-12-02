@@ -30,7 +30,11 @@
     [],
     [],
     [
-      "redplanet:meteor"
+      "redplanet:loose_regolith_patch",
+      "redplanet:loose_regolith",
+      "redplanet:meteor",
+      "redplanet:rock_pile",
+      "redplanet:mound_cave"
     ],
     [],
     [],
@@ -38,6 +42,9 @@
     [
       "redplanet:hematite_ore",
       "redplanet:ilmenite_ore",
+      "redplanet:copper_ore",
+      "redplanet:dense_stone",
+      "redplanet:dense_regolith",
       "redplanet:permafrost",
       "redplanet:permafrost_surface"
     ]

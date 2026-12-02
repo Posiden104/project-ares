@@ -38,6 +38,9 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
+import com.redplanet.block.LockerLinks;
+import com.redplanet.block.SupplyLockerBlock;
+import com.redplanet.block.SupplyLockerBlockEntity;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -57,6 +60,10 @@ import java.util.List;
  *
  * <p>Work only advances on ticks it can pay for. Out of power, a craft pauses where it is rather than
  * failing or resetting.
+ *
+ * <p>Supply lockers touching it and set to input ({@link LockerLinks}) count as more input: what is in
+ * them shows in the list and pays for crafts, after the input slots. A finished craft that will not
+ * fit in the outputs goes into a touching locker set to output.
  */
 public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuProvider, PowerSides.Holder {
     public static final int INPUT_SLOTS = 6;
@@ -116,6 +123,12 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
     private int progress;
     private int maxProgress;
     private int status = STATUS_IDLE;
+    /**
+     * What the input lockers hold, totalled. On the server, as of the last check; on the client, as the
+     * last block update carried it, for the recipe list.
+     */
+    private List<ItemStack> linked = List.of();
+    private int linkedLockers;
 
     private final ContainerData data = new ContainerData() {
         @Override
@@ -175,6 +188,47 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
         return Collections.unmodifiableList(queue);
     }
 
+    /** What the touching input lockers hold, totalled. Not to be modified. */
+    public List<ItemStack> linkedStock() {
+        return linked;
+    }
+
+    private List<SupplyLockerBlockEntity> inputLockers() {
+        return level == null ? List.of() : LockerLinks.lockers(level, worldPosition, SupplyLockerBlock.Link.INPUT);
+    }
+
+    private List<SupplyLockerBlockEntity> outputLockers() {
+        return level == null ? List.of() : LockerLinks.lockers(level, worldPosition, SupplyLockerBlock.Link.OUTPUT);
+    }
+
+    /** Re-reads the input lockers, and tells clients if what they hold changed. */
+    private void refreshLinked() {
+        List<SupplyLockerBlockEntity> lockers = inputLockers();
+        List<ItemStack> now = LockerLinks.stock(lockers);
+        if (!sameStock(now, linked) || lockers.size() != linkedLockers) {
+            linked = now;
+            linkedLockers = lockers.size();
+            queueChanged();
+        }
+    }
+
+    /** How many input lockers touch it, as of the last check (or the last update, on the client). */
+    public int linkedLockers() {
+        return linkedLockers;
+    }
+
+    private static boolean sameStock(List<ItemStack> a, List<ItemStack> b) {
+        if (a.size() != b.size()) {
+            return false;
+        }
+        for (int i = 0; i < a.size(); i++) {
+            if (!ItemStack.matches(a.get(i), b.get(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** The input slots' live stacks. Callers must not modify them; the planner works on copies. */
     public List<ItemStack> inputs() {
         List<ItemStack> stacks = new ArrayList<>(INPUT_SLOTS);
@@ -213,7 +267,9 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
         if (recipe == null) {
             return;
         }
-        int possible = FabricatorPlanner.maxCrafts(inputs(), recipe, MAX_PER_ENTRY);
+        List<ItemStack> pool = new ArrayList<>(inputs());
+        pool.addAll(LockerLinks.stock(inputLockers()));
+        int possible = FabricatorPlanner.maxCrafts(pool, recipe, MAX_PER_ENTRY);
         int n = amount <= 0 ? possible : Math.min(amount, possible);
         if (n <= 0) {
             return;
@@ -329,6 +385,9 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
         if (fabricator.legacyUnpaid) {
             fabricator.payLegacyQueue();
         }
+        if (Math.floorMod(level.getGameTime() + pos.asLong(), 20) == 0) {
+            fabricator.refreshLinked();
+        }
         if (fabricator.inputsChanged && level.getGameTime() % 10 == 0) {
             fabricator.inputsChanged = false;
             fabricator.queueAutomatic(level);
@@ -393,7 +452,10 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
      * taken; or takes nothing and returns null if the inputs cannot pay for it.
      */
     private @Nullable List<ItemStack> takeIngredients(FabricatingRecipe recipe) {
-        if (FabricatorPlanner.take(inputs(), recipe) == null) {
+        List<SupplyLockerBlockEntity> lockers = inputLockers();
+        List<ItemStack> pool = new ArrayList<>(inputs());
+        pool.addAll(LockerLinks.stock(lockers));
+        if (FabricatorPlanner.take(pool, recipe) == null) {
             return null;
         }
         List<ItemStack> taken = new ArrayList<>();
@@ -407,6 +469,16 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
                     taken.add(out);
                 }
             }
+            if (need > 0) {
+                // The rest from the input lockers.
+                for (ItemStack out : LockerLinks.take(lockers, wanted.ingredient(), need)) {
+                    need -= out.getCount();
+                    taken.add(out);
+                }
+            }
+        }
+        if (!lockers.isEmpty()) {
+            refreshLinked();
         }
         return taken;
     }
@@ -474,6 +546,10 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
         }
         for (int slot = FIRST_OUTPUT; slot < TOTAL_SLOTS && !left.isEmpty(); slot++) {
             left = items.insertItem(slot, left, simulate);
+        }
+        if (!left.isEmpty()) {
+            // Overflow into the output lockers.
+            left = LockerLinks.insert(outputLockers(), left, simulate);
         }
         return left;
     }
@@ -551,6 +627,18 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
         }
         if (tag.contains("queue")) {
             loadQueue(tag.getList("queue", Tag.TAG_COMPOUND), registries);
+        }
+        if (tag.contains("linked")) {
+            List<ItemStack> stock = new ArrayList<>();
+            for (Tag entry : tag.getList("linked", Tag.TAG_COMPOUND)) {
+                CompoundTag compound = (CompoundTag) entry;
+                ItemStack.parse(registries, compound.getCompound("item")).ifPresent(stack -> {
+                    stack.setCount(compound.getInt("count"));
+                    stock.add(stack);
+                });
+            }
+            linked = stock;
+            linkedLockers = tag.getInt("lockers");
         }
     }
 
@@ -641,6 +729,17 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.put("queue", saveQueue(registries, false));
+        ListTag stock = new ListTag();
+        for (ItemStack stack : linked) {
+            // Counts can exceed a stack's limit here (they are totals), so each is saved as a single
+            // item plus its count.
+            CompoundTag entry = new CompoundTag();
+            entry.put("item", stack.copyWithCount(1).save(registries));
+            entry.putInt("count", stack.getCount());
+            stock.add(entry);
+        }
+        tag.put("linked", stock);
+        tag.putInt("lockers", linkedLockers);
         return tag;
     }
 

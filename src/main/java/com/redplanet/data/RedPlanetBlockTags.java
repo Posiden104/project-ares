@@ -33,6 +33,16 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.TORN_HULL_PLATING.get(),
                         RedPlanetBlocks.HULL_FRAME.get(),
                         RedPlanetBlocks.CRACKED_VIEWPORT.get(),
+                        // A cable is a thin strip of conduit, not a wall: running one through a hole leaves the
+                        // hole. The sealed cable is the one that goes through a wall.
+                        RedPlanetBlocks.CABLE.get(),
+                        // Signal wire is a strip like the cable; the panels and the scaffold are no
+                        // walls either.
+                        RedPlanetBlocks.SIGNAL_WIRE.get(),
+                        RedPlanetBlocks.PALM_READER.get(),
+                        RedPlanetBlocks.AIRLOCK_CONTROLLER.get(),
+                        RedPlanetBlocks.SOLAR_SCAFFOLD.get(),
+                        RedPlanetBlocks.LOOSE_REGOLITH.get(),
                         // Loose dust and stacked rubble: full of gaps.
                         RedPlanetBlocks.REGOLITH.get(),
                         RedPlanetBlocks.SCORCHED_REGOLITH.get(),
@@ -93,12 +103,29 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.SEALED_CABLE.get());
 
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(pickaxeBlocks());
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(RedPlanetBlocks.SHIP_DOOR.get(), RedPlanetBlocks.BULKHEAD_VIEWPORT.get(),
+                RedPlanetBlocks.PNEUMATIC_DOOR.get(), RedPlanetBlocks.PNEUMATIC_VIEWPORT.get(),
+                RedPlanetBlocks.AIRLOCK_CONTROLLER.get(), RedPlanetBlocks.PALM_READER.get(),
+                RedPlanetBlocks.SIGNAL_WIRE.get(), RedPlanetBlocks.SEALED_SIGNAL_WIRE.get(),
+                RedPlanetBlocks.SOLAR_SCAFFOLD.get(), RedPlanetBlocks.COPPER_ORE.get(), RedPlanetBlocks.DENSE_ROCK.get());
+        tag(BlockTags.DOORS).add(RedPlanetBlocks.SHIP_DOOR.get(), RedPlanetBlocks.BULKHEAD_VIEWPORT.get(),
+                RedPlanetBlocks.PNEUMATIC_DOOR.get(), RedPlanetBlocks.PNEUMATIC_VIEWPORT.get());
+        tag(BlockTags.BUTTONS).add(RedPlanetBlocks.PALM_READER.get());
+        tag(BlockTags.NEEDS_STONE_TOOL).add(RedPlanetBlocks.SHIP_DOOR.get(), RedPlanetBlocks.BULKHEAD_VIEWPORT.get());
+        // Meteor rock: an iron pickaxe or better, and slow even then.
+        tag(BlockTags.NEEDS_IRON_TOOL).add(RedPlanetBlocks.DENSE_ROCK.get());
+        // Deep stone: what diamond tools can mine, which on this planet means titanium.
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(RedPlanetBlocks.DENSE_STONE.get());
+        tag(BlockTags.NEEDS_DIAMOND_TOOL).add(RedPlanetBlocks.DENSE_STONE.get());
+        tag(BlockTags.MINEABLE_WITH_SHOVEL).add(RedPlanetBlocks.DENSE_REGOLITH.get());
+        tag(Tags.Blocks.ORES).add(RedPlanetBlocks.COPPER_ORE.get());
+        tag(Tags.Blocks.ORES_COPPER).add(RedPlanetBlocks.COPPER_ORE.get());
         tag(BlockTags.NEEDS_STONE_TOOL).add(stoneTierBlocks());
         tag(BlockTags.NEEDS_IRON_TOOL).add(RedPlanetBlocks.REINFORCED_BULKHEAD.get());
 
         tag(BlockTags.MINEABLE_WITH_SHOVEL)
                 .add(RedPlanetBlocks.SCORCHED_REGOLITH.get(), RedPlanetBlocks.REGOLITH.get())
-                .add(RedPlanetBlocks.HABITAT_SOIL.get());
+                .add(RedPlanetBlocks.HABITAT_SOIL.get(), RedPlanetBlocks.LOOSE_REGOLITH.get());
 
         // What saplings, flowers and most plants check for "can I stand here". Habitat soil is in it;
         // regolith is not, so the planet's own surface stays barren.
@@ -120,6 +147,10 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.SCORCHED_REGOLITH.get(),
                         RedPlanetBlocks.HEMATITE_ORE.get(),
                         RedPlanetBlocks.ILMENITE_ORE.get(),
+                        RedPlanetBlocks.COPPER_ORE.get(),
+                        RedPlanetBlocks.LOOSE_REGOLITH.get(),
+                        RedPlanetBlocks.DENSE_STONE.get(),
+                        RedPlanetBlocks.DENSE_REGOLITH.get(),
                         RedPlanetBlocks.PERMAFROST.get());
 
         tag(BlockTags.MINEABLE_WITH_PICKAXE)

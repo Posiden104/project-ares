@@ -45,6 +45,16 @@ public final class RedPlanetDataComponents {
             "stored_air",
             builder -> builder.persistent(StoredAir.CODEC).networkSynchronized(StoredAir.STREAM_CODEC));
 
+    /** Ticks of light left in a flashlight or a flashlight helmet before it needs a fresh cell. */
+    public static final Supplier<DataComponentType<Integer>> LIGHT_CHARGE = COMPONENTS.registerComponentType(
+            "light_charge",
+            builder -> builder.persistent(Codec.intRange(0, Integer.MAX_VALUE)).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** Whether a flashlight or flashlight helmet is switched on. Absent is off. */
+    public static final Supplier<DataComponentType<Boolean>> LIGHT_ON = COMPONENTS.registerComponentType(
+            "light_on",
+            builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
     public static void register(IEventBus modBus) {
         COMPONENTS.register(modBus);
     }

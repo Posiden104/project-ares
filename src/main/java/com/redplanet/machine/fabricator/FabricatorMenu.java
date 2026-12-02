@@ -135,6 +135,21 @@ public class FabricatorMenu extends AbstractContainerMenu {
         return stacks;
     }
 
+    /** What the fabricator's input lockers hold, totalled, as this side last heard. */
+    public List<ItemStack> linked() {
+        return machine == null ? List.of() : machine.linkedStock();
+    }
+
+    /** How many input lockers the machine has, as this side last heard. */
+    public int linkedLockers() {
+        return machine == null ? 0 : machine.linkedLockers();
+    }
+
+    /** The machine, for opening one of its lockers from the screen (server side). */
+    public @Nullable FabricatorBlockEntity machine() {
+        return machine;
+    }
+
     /** Server side, from {@code FabricatorQueuePayload}. */
     public void requestQueue(ResourceLocation recipe, int amount) {
         if (machine != null) {

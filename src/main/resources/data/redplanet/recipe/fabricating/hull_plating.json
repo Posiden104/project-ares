@@ -2,10 +2,7 @@
   "type": "redplanet:fabricating",
   "ingredients": [
     {
-      "tag": "c:ingots/iron"
-    },
-    {
-      "item": "redplanet:rust_cobblestone",
+      "tag": "c:ingots/iron",
       "count": 2
     }
   ],

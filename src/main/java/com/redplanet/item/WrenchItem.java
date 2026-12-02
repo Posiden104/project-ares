@@ -52,6 +52,19 @@ public class WrenchItem extends Item {
         BlockPos pos = context.getClickedPos();
         BlockState state = level.getBlockState(pos);
         Player player = context.getPlayer();
+        if (player != null && !player.isSecondaryUseActive()
+                && state.getBlock() instanceof com.redplanet.block.SupplyLockerBlock) {
+            // A locker: step what it does for the machines beside it.
+            if (!level.isClientSide) {
+                com.redplanet.block.SupplyLockerBlock.Link link =
+                        state.getValue(com.redplanet.block.SupplyLockerBlock.LINK).next();
+                level.setBlock(pos, state.setValue(com.redplanet.block.SupplyLockerBlock.LINK, link), Block.UPDATE_ALL);
+                level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.5F, 1.4F);
+                player.displayClientMessage(Component.translatable("message.redplanet.locker.link",
+                        Component.translatable("locker.redplanet.link." + link.getSerializedName())), true);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (player == null || !state.is(RedPlanetTags.WRENCH_PICKUP)) {
             return InteractionResult.PASS;
         }

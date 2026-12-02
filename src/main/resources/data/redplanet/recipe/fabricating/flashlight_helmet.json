@@ -1,0 +1,19 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:space_suit_helmet"
+    },
+    {
+      "item": "redplanet:flashlight",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:flashlight_helmet",
+    "components": {
+      "redplanet:light_charge": 12000
+    }
+  },
+  "time": 120
+}

@@ -82,6 +82,10 @@ public final class RedPlanetBlockEntities {
             BLOCK_ENTITY_TYPES.register("storage_tank", () -> BlockEntityType.Builder.of(
                     com.redplanet.habitat.StorageTankBlockEntity::new, RedPlanetBlocks.STORAGE_TANK.get()).build(null));
 
+    public static final Supplier<BlockEntityType<com.redplanet.habitat.AirlockControllerBlockEntity>> AIRLOCK_CONTROLLER =
+            BLOCK_ENTITY_TYPES.register("airlock_controller", () -> BlockEntityType.Builder.of(
+                    com.redplanet.habitat.AirlockControllerBlockEntity::new, RedPlanetBlocks.AIRLOCK_CONTROLLER.get()).build(null));
+
     public static void register(IEventBus modBus) {
         BLOCK_ENTITY_TYPES.register(modBus);
     }

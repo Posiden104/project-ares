@@ -105,11 +105,11 @@ public class DuctBlock extends Block {
 
     /**
      * Whether a duct joins what is on its {@code side}: another duct, an oxygen generator, a storage
-     * tank, or a supply vent on any face but its grille.
+     * tank, a CO2 scrubber, or a supply vent on any face but its grille.
      */
     public static boolean joins(BlockState neighbour, Direction side) {
         if (DuctNetworks.isDuct(neighbour) || neighbour.getBlock() instanceof OxygenGeneratorBlock
-                || neighbour.getBlock() instanceof StorageTankBlock) {
+                || neighbour.getBlock() instanceof StorageTankBlock || neighbour.getBlock() instanceof Co2ScrubberBlock) {
             return true;
         }
         return neighbour.getBlock() instanceof SupplyVentBlock

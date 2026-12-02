@@ -1,5 +1,7 @@
 {
   "values": [
+    "redplanet:ship_door",
+    "redplanet:bulkhead_viewport",
     "redplanet:hull_plating",
     "redplanet:hull_plating_stairs",
     "redplanet:hull_plating_slab",

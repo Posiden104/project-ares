@@ -32,8 +32,19 @@ public class HeldLightBlock extends Block {
     /** How long one stands before it checks whether its holder is still there. */
     public static final int RECHECK_TICKS = 20;
 
+    /** How bright it glows: a held glow stick, or one point of a flashlight's beam. */
+    public static final net.minecraft.world.level.block.state.properties.IntegerProperty LEVEL =
+            net.minecraft.world.level.block.state.properties.BlockStateProperties.LEVEL;
+
     public HeldLightBlock(BlockBehaviour.Properties properties) {
         super(properties);
+        registerDefaultState(stateDefinition.any().setValue(LEVEL, com.redplanet.Tuning.HELD_GLOW_STICK_LIGHT));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(
+            net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(LEVEL);
     }
 
     @Override

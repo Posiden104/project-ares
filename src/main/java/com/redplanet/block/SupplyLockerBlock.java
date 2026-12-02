@@ -26,14 +26,47 @@ import org.jetbrains.annotations.Nullable;
  * <p>Its other job is to start full. A locker placed by the crash site carries a loot table, which is
  * rolled the first time anyone opens it — so each player's wreck has its own kit, and a locker a
  * player places themselves is just storage.
+ *
+ * <p>A locker beside a fabricator or a recycler also works with it ({@link LockerLinks}). Set with a
+ * wrench, it is one of:
+ * <ul>
+ *   <li><b>Input</b> (as placed): the machine uses what is in it as if it were in its own input slots.</li>
+ *   <li><b>Output</b>: what the machine makes goes into it once the machine's own output is full.</li>
+ *   <li><b>Off</b>: just a locker.</li>
+ * </ul>
+ * A small light on its door shows which: blue input, orange output, dark off.
  */
 public class SupplyLockerBlock extends BaseEntityBlock {
     public static final MapCodec<SupplyLockerBlock> CODEC = simpleCodec(SupplyLockerBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static final net.minecraft.world.level.block.state.properties.EnumProperty<Link> LINK =
+            net.minecraft.world.level.block.state.properties.EnumProperty.create("link", Link.class);
+
+    /** What a locker does for the machines beside it. */
+    public enum Link implements net.minecraft.util.StringRepresentable {
+        INPUT("input"),
+        OUTPUT("output"),
+        OFF("off");
+
+        private final String name;
+
+        Link(String name) {
+            this.name = name;
+        }
+
+        public Link next() {
+            return values()[(ordinal() + 1) % values().length];
+        }
+
+        @Override
+        public String getSerializedName() {
+            return name;
+        }
+    }
 
     public SupplyLockerBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LINK, Link.INPUT));
     }
 
     @Override
@@ -43,7 +76,7 @@ public class SupplyLockerBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, LINK);
     }
 
     /** Door toward the player who placed it, like a furnace. */

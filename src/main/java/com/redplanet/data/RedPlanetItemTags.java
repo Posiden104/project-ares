@@ -31,6 +31,7 @@ public class RedPlanetItemTags extends ItemTagsProvider {
     protected void addTags(HolderLookup.Provider provider) {
         copy(Tags.Blocks.ORES, Tags.Items.ORES);
         copy(Tags.Blocks.ORES_IRON, Tags.Items.ORES_IRON);
+        copy(Tags.Blocks.ORES_COPPER, Tags.Items.ORES_COPPER);
         copy(RedPlanetTags.ORES_TITANIUM_BLOCK, RedPlanetTags.ORES_TITANIUM);
 
         tag(RedPlanetTags.RAW_TITANIUM).add(RedPlanetItems.RAW_TITANIUM.get());
@@ -41,5 +42,14 @@ public class RedPlanetItemTags extends ItemTagsProvider {
         // The tag every tech mod's wrench carries, so wrenches are interchangeable across mods.
         tag(Tags.Items.TOOLS_WRENCH).add(RedPlanetItems.WRENCH.get());
         tag(Tags.Items.TOOLS).addTag(Tags.Items.TOOLS_WRENCH);
+
+        tag(net.minecraft.tags.ItemTags.PICKAXES).add(RedPlanetItems.TITANIUM_PICKAXE.get());
+        tag(net.minecraft.tags.ItemTags.SHOVELS).add(RedPlanetItems.TITANIUM_SHOVEL.get());
+        tag(Tags.Items.TOOLS).add(RedPlanetItems.KNIFE.get(), RedPlanetItems.TITANIUM_KNIFE.get(),
+                RedPlanetItems.FLASHLIGHT.get());
+        tag(net.minecraft.tags.ItemTags.HEAD_ARMOR).add(RedPlanetItems.FLASHLIGHT_HELMET.get());
+        tag(Tags.Items.FOODS).add(RedPlanetItems.NUTRIENT_BAR.get());
+        tag(net.minecraft.tags.ItemTags.DURABILITY_ENCHANTABLE).add(RedPlanetItems.KNIFE.get(),
+                RedPlanetItems.TITANIUM_KNIFE.get());
     }
 }

@@ -25,8 +25,8 @@ import java.util.List;
 /**
  * A CO2 scrubber's filter and its scrubbing.
  *
- * <p>Once a second it takes a share of the CO2 out of each room touching one of its faces, up to a
- * limit. The CO2 goes with the air it was part of, so the room's pressure drops a little and the
+ * <p>Once a second it takes a share of the CO2 out of each room touching one of its faces, or reached
+ * through a duct touching it, up to a limit shared between them. The CO2 goes with the air it was part of, so the room's pressure drops a little and the
  * generator eventually makes it up. The filter wears by how much CO2 it took; when it is spent it
  * breaks and scrubbing stops until another is fitted.
  */
@@ -129,16 +129,32 @@ public class Co2ScrubberBlockEntity extends BlockEntity {
         return removed;
     }
 
-    /** The rooms touching its faces, each once. */
+    /**
+     * The rooms it cleans, each once: those touching its faces, and those facing the supply vents of any
+     * duct run touching it. Ducts carry air both ways, so one scrubber on a duct run can clean every
+     * room the run reaches, sharing its usual limit between them.
+     */
     private static List<AirSpace> rooms(ServerLevel level, BlockPos pos) {
         List<AirSpace> rooms = new ArrayList<>(2);
         for (Direction side : Direction.values()) {
-            AirSpace room = AirSpaces.trackedAt(level, pos.relative(side));
-            if (room != null && !room.isDead() && !rooms.contains(room)) {
-                rooms.add(room);
+            BlockPos cell = pos.relative(side);
+            if (level.isLoaded(cell) && DuctNetworks.isDuct(level.getBlockState(cell))) {
+                for (BlockPos ventPos : DuctNetworks.get(level, cell).vents()) {
+                    if (level.isLoaded(ventPos) && level.getBlockEntity(ventPos) instanceof SupplyVentBlockEntity vent) {
+                        add(rooms, AirSpaces.trackedAt(level, vent.front()));
+                    }
+                }
+            } else {
+                add(rooms, AirSpaces.trackedAt(level, cell));
             }
         }
         return rooms;
+    }
+
+    private static void add(List<AirSpace> rooms, AirSpace room) {
+        if (room != null && !room.isDead() && !rooms.contains(room)) {
+            rooms.add(room);
+        }
     }
 
     /** Wears the filter by the CO2 it took, breaking it when spent. */

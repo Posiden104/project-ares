@@ -1,7 +1,9 @@
 {
   "values": [
+    "redplanet:dense_regolith",
     "redplanet:scorched_regolith",
     "redplanet:regolith",
-    "redplanet:habitat_soil"
+    "redplanet:habitat_soil",
+    "redplanet:loose_regolith"
   ]
 }

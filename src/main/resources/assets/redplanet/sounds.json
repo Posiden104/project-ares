@@ -52,5 +52,32 @@
         "stream": true
       }
     ]
+  },
+  "block.pneumatic_door": {
+    "subtitle": "subtitles.redplanet.block.pneumatic_door",
+    "sounds": [
+      "redplanet:pneumatic_door"
+    ]
+  },
+  "environment.pressure_equalise": {
+    "subtitle": "subtitles.redplanet.environment.pressure_equalise",
+    "sounds": [
+      "redplanet:pressure_equalise"
+    ]
+  },
+  "block.airlock_cycle": {
+    "subtitle": "subtitles.redplanet.block.airlock_cycle",
+    "sounds": [
+      "redplanet:airlock_cycle"
+    ]
+  },
+  "weather.grit_on_glass": {
+    "subtitle": "subtitles.redplanet.weather.grit_on_glass",
+    "sounds": [
+      {
+        "name": "redplanet:grit_on_glass",
+        "stream": true
+      }
+    ]
   }
 }

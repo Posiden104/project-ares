@@ -1,0 +1,13 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/iron"
+    }
+  ],
+  "result": {
+    "id": "redplanet:hull_frame",
+    "count": 4
+  },
+  "time": 60
+}

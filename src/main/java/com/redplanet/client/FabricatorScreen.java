@@ -77,9 +77,21 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
         inventoryLabelY = FabricatorMenu.INVENTORY_Y - 11;
     }
 
+    /** Opens the supply locker linked as this fabricator's input; shown only while there is one. */
+    private net.minecraft.client.gui.components.Button lockerButton;
+
     @Override
     protected void init() {
         super.init();
+        lockerButton = addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
+                        Component.translatable("gui.redplanet.fabricator.locker"),
+                        button -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                                new com.redplanet.network.PlayerActionPayload(
+                                        com.redplanet.network.PlayerActionPayload.OPEN_LINKED_LOCKER, menu.containerId)))
+                .bounds(leftPos + imageWidth - 8 - 44, topPos + FabricatorMenu.INVENTORY_Y - 14, 44, 12)
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(
+                        Component.translatable("gui.redplanet.fabricator.locker.tooltip")))
+                .build());
         refreshOptions();
     }
 
@@ -87,6 +99,9 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
     protected void containerTick() {
         super.containerTick();
         refreshOptions();
+        if (lockerButton != null) {
+            lockerButton.visible = menu.linkedLockers() > 0;
+        }
     }
 
     /** Recomputes the list from the materials and the queue; cheap enough to run every tick. */
@@ -96,7 +111,9 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
         }
         RecipeManager recipes = minecraft.level.getRecipeManager();
         // Queued crafts have already taken their materials, so the inputs are exactly what is free.
-        List<ItemStack> free = menu.inputs();
+        List<ItemStack> free = new ArrayList<>(menu.inputs());
+        // What touching input lockers hold counts too.
+        free.addAll(FabricatorPlanner.copy(menu.linked()));
         List<Option> next = new ArrayList<>();
         for (RecipeHolder<FabricatingRecipe> holder : FabricatorPlanner.all(recipes)) {
             int n = FabricatorPlanner.maxCrafts(free, holder.value(), FabricatorBlockEntity.MAX_PER_ENTRY);

@@ -250,6 +250,26 @@ public class StorageTankBlockEntity extends PoweredBlockEntity implements PowerS
         return taken;
     }
 
+    /**
+     * Lets up to {@code amount} of its air out to whoever asked (an airlock controller filling its
+     * room). Returns how much came out; its CO2 share is {@link #co2Share()} as it was before.
+     */
+    public double draw(double amount) {
+        double out = Math.min(amount, air);
+        if (out <= 0.0) {
+            return 0.0;
+        }
+        double share = co2Share();
+        air -= out;
+        co2 = Math.max(0.0, Math.min(air, co2 - out * share));
+        if (air < 1.0E-9) {
+            air = 0.0;
+            co2 = 0.0;
+        }
+        setChanged();
+        return out;
+    }
+
     /** How much more air it can hold. */
     public double space() {
         return Math.max(0.0, Tuning.STORAGE_TANK_CAPACITY - air);

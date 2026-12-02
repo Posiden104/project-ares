@@ -29,7 +29,9 @@ the rest of a tech pack plug into it.
 
 The terrain is rolling red plains broken by flat-topped mesas whose cliffs show bare rust stone,
 with a few blocks of regolith dust over everything, caves and canyons under it, old meteor craters
-scattered across it, and no water anywhere: water boils away unless it is inside a pressurised room.
+and heaps of rust stone (sometimes with ore showing) scattered across it, a rare hollow mound with a
+doorway in its side that can be sealed and lived in, and no water anywhere: water boils away unless it
+is inside a pressurised room. The night sky is thick with stars and a Milky Way.
 Every week or so a meteor shower streaks the sky. What lands can come down on anything: it damages
 builds, kills a player caught in the open, and on clear ground leaves a crater, sometimes with ore.
 
@@ -90,7 +92,9 @@ are also slowed and slowly hurt. A complete suit with air in its tank takes over
 beep, and hands back to room air once the CO₂ is below 3%. The air monitors turn to their warning
 colour at 2%.
 
-A **CO₂ scrubber** cleans every room touching one of its faces. It needs no power; it takes a share of
+A **CO₂ scrubber** cleans every room touching one of its faces. Connect a duct to it and it also
+cleans every room that duct run's supply vents face, so one scrubber can serve a whole base. Its limit
+is shared between all the rooms it cleans. It needs no power; it takes a share of
 the CO₂ each second, and with it that much air, so pressure slowly falls and the generator makes it
 up. Its **filter** wears by how much CO₂ it removes and breaks when spent; use the scrubber with a new
 filter to swap it, sneak-use empty-handed to take it out, or let a hopper feed in a replacement once
@@ -139,7 +143,7 @@ own air (the thin bar, only when it is not full).
 
 Air escapes through two things: open space, and anything tagged `redplanet:leaks_air` — the damaged
 ship parts, regolith (scorched too) and cobblestone, all solid enough to stand on and still full of
-gaps. So a habitat built on open ground needs a floor. Everything else holds air, rust stone
+gaps. So a habitat built on open ground needs a floor. A plain cable leaks too, being a strip of conduit rather than a wall: bring power through a wall with a Sealed Cable. Everything else holds air, rust stone
 included, so a cave in solid rock can be sealed.
 That is deliberately a blocklist rather than a list of approved airtight blocks: a habitat built
 from any other mod's blocks seals correctly instead of suffocating you for a reason nothing on
@@ -154,6 +158,7 @@ The wreck you start beside, from `docs/crashed-ship-blocks.md`:
 | Hull Plating (+ stairs, slab, wall) | The intact ship. Holds air |
 | Scorched Hull Plating (+ stairs, slab, wall) | Same material, came through the fire |
 | Reinforced Bulkhead | Structural grade, iron tools and up |
+| Ship Door | A steel pressure door that opens by hand. Shut it holds air, open it lets it through; two make an airlock |
 | Torn Hull Plating | A gash you can see through. **Leaks** |
 | Hull Frame | Exposed ribs, climbable. **Leaks** |
 | Cracked Viewport | Spiderwebbed glass. **Leaks**, and only Silk Touch recovers it |

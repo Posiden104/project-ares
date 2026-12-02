@@ -35,6 +35,11 @@ public final class MeteorShower extends SavedData {
 
     private boolean active;
     private int remaining = Tuning.METEOR_FIRST_CALM;
+    /**
+     * The side of the sky this shower comes from, as a compass angle: every meteor of one shower comes
+     * in from it, as if the planet had run into a single stream of rock.
+     */
+    private double heading;
 
     public static MeteorShower get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(MeteorShower::new, MeteorShower::load), NAME);
@@ -63,27 +68,42 @@ public final class MeteorShower extends SavedData {
         if (remaining % 200 == 0) {
             setDirty();
         }
+        RandomSource rng = level.getRandom();
         if (!active) {
+            // Between showers, very rarely, a lone meteor from anywhere.
+            for (ServerPlayer player : level.players()) {
+                if (!player.isSpectator() && rng.nextInt(Tuning.METEOR_STRAY_EVERY) == 0) {
+                    impact(level, player, rng, rng.nextFloat() < Tuning.METEOR_ORE_CHANCE,
+                            rng.nextDouble() * Math.PI * 2);
+                }
+            }
             return;
         }
-        RandomSource rng = level.getRandom();
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator()) {
                 continue;
             }
             if (rng.nextInt(Tuning.METEOR_STREAK_EVERY) == 0) {
-                streak(level, player, rng);
+                streak(level, player, rng, heading);
             }
             if (rng.nextInt(Tuning.METEOR_IMPACT_EVERY) == 0) {
-                impact(level, player, rng, rng.nextFloat() < Tuning.METEOR_ORE_CHANCE);
+                impact(level, player, rng, rng.nextFloat() < Tuning.METEOR_ORE_CHANCE, heading);
             }
         }
+    }
+
+    /** The side of the sky the current (or last) shower comes from. */
+    public double heading() {
+        return heading;
     }
 
     /** Starts or ends a shower now. Also what the command uses. */
     public void set(ServerLevel level, boolean shower) {
         RandomSource rng = level.getRandom();
         active = shower;
+        if (shower) {
+            heading = rng.nextDouble() * Math.PI * 2;
+        }
         remaining = shower
                 ? Mth.randomBetweenInclusive(rng, Tuning.METEOR_SHOWER_MIN, Tuning.METEOR_SHOWER_MAX)
                 : Mth.randomBetweenInclusive(rng, Tuning.METEOR_CALM_MIN, Tuning.METEOR_CALM_MAX);
@@ -96,13 +116,13 @@ public final class MeteorShower extends SavedData {
     }
 
     /** A meteor that burns up high over the plains, somewhere the player can see it. */
-    private static void streak(ServerLevel level, ServerPlayer player, RandomSource rng) {
+    private static void streak(ServerLevel level, ServerPlayer player, RandomSource rng, double heading) {
         double angle = rng.nextDouble() * Math.PI * 2;
         double distance = 20 + rng.nextDouble() * 50;
         int x = Mth.floor(player.getX() + Math.cos(angle) * distance);
         int z = Mth.floor(player.getZ() + Math.sin(angle) * distance);
         int burnAt = player.getBlockY() + 40 + rng.nextInt(40);
-        level.addFreshEntity(MeteorEntity.aimed(level, x, burnAt, z, true, false, player.position()));
+        level.addFreshEntity(MeteorEntity.aimed(level, x, burnAt, z, true, false, spread(heading, rng)));
     }
 
     /**
@@ -110,13 +130,18 @@ public final class MeteorShower extends SavedData {
      * {@link Tuning#METEOR_MAX_DISTANCE}, spread evenly over that area, the player's own spot and
      * their habitat included. Returns whether one was sent (not if the spot picked is not loaded).
      */
-    public static boolean impact(ServerLevel level, ServerPlayer player, RandomSource rng, boolean ore) {
+    public static boolean impact(ServerLevel level, ServerPlayer player, RandomSource rng, boolean ore, double heading) {
         double angle = rng.nextDouble() * Math.PI * 2;
         // The square root spreads hits evenly over the circle instead of bunching them at its middle.
         double distance = Math.sqrt(rng.nextDouble()) * Tuning.METEOR_MAX_DISTANCE;
         int x = Mth.floor(player.getX() + Math.cos(angle) * distance);
         int z = Mth.floor(player.getZ() + Math.sin(angle) * distance);
-        return aimAt(level, player, x, z, ore);
+        return aimAt(level, player, x, z, ore, spread(heading, rng));
+    }
+
+    /** A shower's heading, give or take a little, so the streaks run near-parallel but not ruler-straight. */
+    private static double spread(double heading, RandomSource rng) {
+        return heading + (rng.nextDouble() - 0.5) * 0.25;
     }
 
     /**
@@ -131,7 +156,7 @@ public final class MeteorShower extends SavedData {
             int z = Mth.floor(player.getZ() + Math.sin(angle) * distance);
             if (level.hasChunkAt(new net.minecraft.core.BlockPos(x, player.getBlockY(), z))
                     && Meteor.siteIsClear(level, Heightmap.Types.MOTION_BLOCKING, x, z, 4)) {
-                return aimAt(level, player, x, z, ore);
+                return aimAt(level, player, x, z, ore, get(level).heading);
             }
         }
         return false;
@@ -139,11 +164,16 @@ public final class MeteorShower extends SavedData {
 
     /** Sends one down on exactly this column, whatever is there. */
     public static boolean aimAt(ServerLevel level, ServerPlayer player, int x, int z, boolean ore) {
+        return aimAt(level, player, x, z, ore, get(level).heading);
+    }
+
+    /** Sends one down on exactly this column from the given side of the sky. */
+    public static boolean aimAt(ServerLevel level, ServerPlayer player, int x, int z, boolean ore, double heading) {
         if (!level.hasChunkAt(new net.minecraft.core.BlockPos(x, player.getBlockY(), z))) {
             return false;
         }
         int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1;
-        level.addFreshEntity(MeteorEntity.aimed(level, x, surface, z, false, ore, player.position()));
+        level.addFreshEntity(MeteorEntity.aimed(level, x, surface, z, false, ore, heading));
         return true;
     }
 
@@ -151,6 +181,7 @@ public final class MeteorShower extends SavedData {
         MeteorShower shower = new MeteorShower();
         shower.active = tag.getBoolean("active");
         shower.remaining = Math.max(1, tag.getInt("remaining"));
+        shower.heading = tag.getDouble("heading");
         return shower;
     }
 
@@ -158,6 +189,7 @@ public final class MeteorShower extends SavedData {
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putBoolean("active", active);
         tag.putInt("remaining", remaining);
+        tag.putDouble("heading", heading);
         return tag;
     }
 }

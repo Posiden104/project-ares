@@ -203,6 +203,81 @@ def air_rush() -> None:
     write_ogg("air_rush", (roar + 0.5 * hiss) * flutter, 0.7)
 
 
+def pneumatic_door() -> None:
+    """A sliding door: a smooth electric whoosh, a motor's soft whine under a short sweep of air."""
+    rng = np.random.default_rng(0x5EED)
+    seconds = 0.9
+    n = int(RATE * seconds)
+    t = np.arange(n) / RATE
+    air = circular_filtered_noise(rng, n, lambda f: band(f, 400, 3200, 300))
+    air /= np.std(air)
+    # The sweep: the air band rises and falls in loudness like something sliding past.
+    envelope = np.sin(np.pi * np.clip(t / seconds, 0, 1)) ** 1.6
+    # A motor whine gliding up then settling.
+    pitch = 220 + 160 * np.sin(np.pi * np.clip(t / seconds, 0, 1))
+    whine = np.sin(2 * np.pi * np.cumsum(pitch) / RATE) + 0.3 * np.sin(4 * np.pi * np.cumsum(pitch) / RATE)
+    thunk = np.sin(2 * np.pi * 90 * t) * np.exp(-np.maximum(0, t - 0.78) / 0.04) * (t > 0.78)
+    out = envelope * (0.8 * air + 0.25 * whine) + 0.5 * thunk
+    out *= np.minimum(1.0, t / 0.01)
+    out[-int(RATE * 0.04):] *= np.linspace(1, 0, int(RATE * 0.04))
+    write_ogg("pneumatic_door", out, 0.75)
+
+
+def pressure_equalise() -> None:
+    """Air rushing between two rooms as they even out: a sharp hiss that fades over a second and a half."""
+    rng = np.random.default_rng(0xE0A1)
+    seconds = 1.6
+    n = int(RATE * seconds)
+    t = np.arange(n) / RATE
+    hiss = circular_filtered_noise(rng, n, lambda f: band(f, 900, 7000, 500))
+    rush = circular_filtered_noise(rng, n, lambda f: band(f, 150, 900, 100))
+    hiss /= np.std(hiss)
+    rush /= np.std(rush)
+    out = np.minimum(1.0, t / 0.008) * (hiss * np.exp(-t / 0.45) + 0.7 * rush * np.exp(-t / 0.3))
+    out[-int(RATE * 0.05):] *= np.linspace(1, 0, int(RATE * 0.05))
+    write_ogg("pressure_equalise", out, 0.8)
+
+
+def airlock_cycle() -> None:
+    """An airlock pumping: a clunk, then a long steady hiss with a pump's pulse, and a closing clunk."""
+    rng = np.random.default_rng(0xA1C)
+    seconds = 3.2
+    n = int(RATE * seconds)
+    t = np.arange(n) / RATE
+    hiss = circular_filtered_noise(rng, n, lambda f: band(f, 700, 5000, 400))
+    hiss /= np.std(hiss)
+    pulse = 0.8 + 0.2 * np.sin(2 * np.pi * 6 * t)
+    body = np.clip(t / 0.25, 0, 1) * np.clip((seconds - 0.2 - t) / 0.4, 0, 1)
+    def clunk(at):
+        d = np.maximum(0, t - at)
+        return (t >= at) * np.sin(2 * np.pi * 70 * d) * np.exp(-d / 0.05)
+    out = 0.6 * hiss * pulse * body + 0.9 * clunk(0.0) + 0.8 * clunk(seconds - 0.25)
+    out[-int(RATE * 0.03):] *= np.linspace(1, 0, int(RATE * 0.03))
+    write_ogg("airlock_cycle", out, 0.8)
+
+
+def grit_on_glass() -> None:
+    """Wind-blown sand on glass: a dense patter of tiny ticks over a dry hiss. Loops seamlessly."""
+    rng = np.random.default_rng(0x6215)
+    seconds = 6
+    n = RATE * seconds
+    t = np.arange(n) / RATE
+    hiss = circular_filtered_noise(rng, n, lambda f: band(f, 2500, 9000, 800))
+    hiss /= np.std(hiss)
+    ticks = np.zeros(n)
+    tick_len = int(RATE * 0.004)
+    tick_t = np.arange(tick_len) / RATE
+    for _ in range(int(seconds * 260)):
+        at = rng.integers(0, n)
+        freq = rng.uniform(3000, 7500)
+        amp = rng.uniform(0.2, 1.0) ** 2
+        grain = amp * np.sin(2 * np.pi * freq * tick_t) * np.exp(-tick_t / 0.0012)
+        idx = (at + np.arange(tick_len)) % n
+        ticks[idx] += grain
+    gust = 0.75 + 0.25 * np.sin(2 * np.pi * 2 * t / seconds) * np.sin(2 * np.pi * 5 * t / seconds)
+    write_ogg("grit_on_glass", (0.35 * hiss + ticks) * gust, 0.6)
+
+
 def main() -> None:
     if shutil.which("ffmpeg") is None:
         raise SystemExit("ffmpeg is not on the PATH")
@@ -214,6 +289,10 @@ def main() -> None:
     suit_co2()
     decompression()
     air_rush()
+    pneumatic_door()
+    pressure_equalise()
+    airlock_cycle()
+    grit_on_glass()
 
 
 if __name__ == "__main__":

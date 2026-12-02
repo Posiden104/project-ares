@@ -1470,6 +1470,79 @@ def storage_tank_top_pumping(rng: random.Random) -> Image.Image:
 
 # name -> (draw function, seed key). The seed key defaults to the name; a connected-texture family
 # shares one so its tiles line up.
+DOOR_LIGHT_OK = (88, 190, 96, 255)
+DOOR_WINDOW = (36, 44, 52, 255)
+DOOR_GLINT = (120, 150, 170, 255)
+
+
+def _door_panel(rng: random.Random) -> Image.Image:
+    """A pressure door's steel face: lit from the top-left, a heavy frame, no rivets to snag on."""
+    img = new_image(HULL)
+    for i in range(SIZE):
+        img.putpixel((i, 0), HULL_LIGHT)
+        img.putpixel((0, i), HULL_LIGHT)
+        img.putpixel((i, SIZE - 1), HULL_SHADOW)
+        img.putpixel((SIZE - 1, i), HULL_SHADOW)
+    # An inset panel, so the door has a frame and a face.
+    for i in range(2, SIZE - 2):
+        img.putpixel((i, 2), HULL_SHADOW)
+        img.putpixel((2, i), HULL_SHADOW)
+        img.putpixel((i, SIZE - 3), HULL_LIGHT)
+        img.putpixel((SIZE - 3, i), HULL_LIGHT)
+    noise(img, rng, [HULL_SHADOW, HULL_LIGHT], 0.04)
+    return img
+
+
+def ship_door_top(rng: random.Random) -> Image.Image:
+    """The upper half: a small round-cornered porthole and a hazard band along the top edge."""
+    img = _door_panel(rng)
+    for x in range(1, SIZE - 1):
+        if (x // 2) % 2 == 0:
+            img.putpixel((x, 1), HAZARD)
+    _fill(img, 4, 4, 12, 11, HULL_DARK)
+    _fill(img, 5, 5, 11, 10, DOOR_WINDOW)
+    for x, y in ((5, 5), (6, 5), (5, 6)):
+        img.putpixel((x, y), DOOR_GLINT)
+    return img
+
+
+def ship_door_bottom(rng: random.Random) -> Image.Image:
+    """The lower half: a handle plate with a green ready light, and a hazard kick plate."""
+    img = _door_panel(rng)
+    for x in range(1, SIZE - 1):
+        if (x // 2) % 2 == 0:
+            img.putpixel((x, SIZE - 2), HAZARD)
+    _fill(img, 10, 3, 14, 8, HULL_DARK)
+    _fill(img, 11, 4, 13, 5, DOOR_LIGHT_OK)
+    _fill(img, 11, 6, 13, 7, HULL_SHADOW)
+    # A seam where the two halves meet reads as one door.
+    for x in range(1, SIZE - 1):
+        img.putpixel((x, 0), HULL_DARK)
+    return img
+
+
+def ship_door_item(rng: random.Random) -> Image.Image:
+    """The whole door, upright and seen from the front."""
+    img = new_image()
+    top = ship_door_top(random.Random("redplanet:ship_door_top"))
+    bottom = ship_door_bottom(random.Random("redplanet:ship_door_bottom"))
+    for y in range(16):
+        for x in range(16):
+            source = top if y < 8 else bottom
+            sy = (y * 2) % 16
+            sx = x
+            # Squash each half to eight rows by taking every second row, and narrow to ten columns.
+            if 3 <= x < 13:
+                img.putpixel((x, y), source.getpixel((round((x - 3) * 15 / 9), sy)))
+    for x in range(3, 13):
+        img.putpixel((x, 0), HULL_LIGHT)
+        img.putpixel((x, 15), HULL_DARK)
+    for y in range(16):
+        img.putpixel((3, y), HULL_LIGHT)
+        img.putpixel((12, y), HULL_SHADOW)
+    return img
+
+
 TEXTURES = {
     "hull_plating": (hull_plating, "hull_plating"),
     "scorched_hull_plating": (scorched_hull_plating, "scorched_hull_plating"),
@@ -1558,6 +1631,8 @@ TEXTURES = {
     "resistor_side_on": (_resistor_side(True), "resistor"),
     "resistor_top": (resistor_top, "resistor"),
     "sealed_cable": (sealed_cable, "sealed_cable"),
+    "ship_door_top": (ship_door_top, "ship_door_top"),
+    "ship_door_bottom": (ship_door_bottom, "ship_door_bottom"),
     "sealed_cable_port": (sealed_cable_port, "sealed_cable"),
     "glow_stick": (glow_stick, "glow_stick"),
 }
@@ -1911,6 +1986,7 @@ def battery_cell(rng: random.Random) -> Image.Image:
 
 ITEM_TEXTURES = {
     "battery_cell": battery_cell,
+    "ship_door": ship_door_item,
     "raw_titanium": raw_titanium,
     "titanium_ingot": titanium_ingot,
     "space_suit_helmet": space_suit_helmet,
@@ -1936,6 +2012,488 @@ ARMOR_TEXTURES = {
     "space_suit_layer_2": space_suit_layer_2,
 }
 
+
+
+# --- Leonidas's second playtest: new blocks and items -------------------------------------------
+
+WINDOW_GLASS = (176, 214, 232, 96)
+WINDOW_GLINT = (236, 248, 255, 170)
+
+
+def _window(img, x0, y0, x1, y1):
+    """A see-through pane in a door: dark frame, faint blue glass, a glint in the top-left corner."""
+    for y in range(y0 - 1, y1 + 1):
+        for x in range(x0 - 1, x1 + 1):
+            img.putpixel((x, y), HULL_DARK)
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            img.putpixel((x, y), WINDOW_GLASS)
+    for x, y in ((x0, y0), (x0 + 1, y0), (x0, y0 + 1)):
+        img.putpixel((x, y), WINDOW_GLINT)
+
+
+def bulkhead_door_top(rng: random.Random) -> Image.Image:
+    """The bulkhead door's upper half: solid, a hazard band along the top and two bracing bars."""
+    img = _door_panel(rng)
+    for x in range(1, SIZE - 1):
+        if (x // 2) % 2 == 0:
+            img.putpixel((x, 1), HAZARD)
+    for y in (6, 10):
+        for x in range(4, 12):
+            img.putpixel((x, y), HULL_DARK)
+            img.putpixel((x, y - 1), HULL_LIGHT)
+    return img
+
+
+def bulkhead_viewport_top(rng: random.Random) -> Image.Image:
+    """The viewport's upper half: the door with a broad window you can see through."""
+    img = _door_panel(rng)
+    for x in range(1, SIZE - 1):
+        if (x // 2) % 2 == 0:
+            img.putpixel((x, 1), HAZARD)
+    _window(img, 4, 4, 12, 13)
+    return img
+
+
+PNEU = (176, 184, 190, 255)
+PNEU_SHADE = (138, 146, 152, 255)
+PNEU_DARK = (96, 104, 110, 255)
+PNEU_LIGHT = (208, 214, 220, 255)
+PNEU_STRIP = (96, 214, 230, 255)
+
+
+def _pneumatic_panel(rng: random.Random) -> Image.Image:
+    """A smooth sliding panel: pale steel, one leading-edge seam and a lit strip down it."""
+    img = new_image(PNEU)
+    for i in range(SIZE):
+        img.putpixel((0, i), PNEU_LIGHT)
+        img.putpixel((SIZE - 1, i), PNEU_DARK)
+    for y in range(SIZE):
+        img.putpixel((12, y), PNEU_SHADE)
+        img.putpixel((13, y), PNEU_STRIP if 3 <= y <= 12 else PNEU_SHADE)
+    noise(img, rng, [PNEU_SHADE], 0.03)
+    return img
+
+
+def pneumatic_door_top(rng: random.Random) -> Image.Image:
+    img = _pneumatic_panel(rng)
+    for x in range(1, SIZE - 1):
+        img.putpixel((x, 0), PNEU_LIGHT)
+    return img
+
+
+def pneumatic_door_bottom(rng: random.Random) -> Image.Image:
+    img = _pneumatic_panel(rng)
+    for x in range(1, SIZE - 1):
+        img.putpixel((x, SIZE - 1), PNEU_DARK)
+        if (x // 2) % 2 == 0:
+            img.putpixel((x, SIZE - 2), HAZARD)
+    # The seam where the two halves meet.
+    for x in range(1, SIZE - 1):
+        img.putpixel((x, 0), PNEU_SHADE)
+    return img
+
+
+def pneumatic_viewport_top(rng: random.Random) -> Image.Image:
+    """The pneumatic door with a small window in the middle of its upper half."""
+    img = pneumatic_door_top(rng)
+    _window(img, 4, 4, 10, 10)
+    return img
+
+
+def pneumatic_door_edge(rng: random.Random) -> Image.Image:
+    """The panel's thin edges: dark steel with the lit strip's end."""
+    img = new_image(PNEU_DARK)
+    noise(img, rng, [PNEU_SHADE], 0.06)
+    return img
+
+
+LIGHT_GREEN = (80, 220, 100, 255)
+LIGHT_AMBER_ON = (255, 176, 48, 255)
+LIGHT_RED_ON = (240, 64, 52, 255)
+LIGHT_OFF = (44, 48, 52, 255)
+
+
+def _airlock_controller(light):
+    """The airlock panel: a bezel round a big round lamp-button, and a small two-arrow glyph under it."""
+    def draw(rng: random.Random) -> Image.Image:
+        img = new_image(HULL)
+        noise(img, rng, [HULL_SHADOW], 0.03)
+        for x in range(4, 12):
+            img.putpixel((x, 3), HULL_LIGHT)
+            img.putpixel((x, 12), HULL_DARK)
+        for y in range(3, 13):
+            img.putpixel((4, y), HULL_LIGHT)
+            img.putpixel((11, y), HULL_DARK)
+        rim = tuple(max(0, c - 70) for c in light[:3]) + (255,)
+        for y in range(4, 10):
+            for x in range(5, 11):
+                dx, dy = x - 7.5, y - 6.5
+                d = dx * dx + dy * dy
+                if d <= 7.5:
+                    img.putpixel((x, y), light if d <= 3.5 else rim)
+        img.putpixel((6, 5), (255, 255, 255, 200) if light != LIGHT_OFF else HULL_SHADOW)
+        for x, y in ((6, 11), (7, 10), (7, 11), (8, 11), (8, 10), (9, 11)):
+            img.putpixel((x, y), HULL_DARK)
+        return img
+    return draw
+
+
+PALM_GLASS = (24, 40, 48, 255)
+PALM_GLOW = (90, 220, 240, 255)
+
+
+def palm_reader(rng: random.Random) -> Image.Image:
+    """A scanning plate: dark glass with a glowing outline of a hand, in a steel bezel."""
+    img = new_image(HULL)
+    for y in range(3, 13):
+        for x in range(3, 13):
+            img.putpixel((x, y), PALM_GLASS)
+    hand = [
+        "..........",
+        "...x.x....",
+        "..xx.x.x..",
+        "..x.x.x.x.",
+        "..x.x.x.x.",
+        "..x.....x.",
+        "x.x.....x.",
+        ".xx.....x.",
+        "..x....x..",
+        "...xxxx...",
+    ]
+    for y, row in enumerate(hand):
+        for x, ch in enumerate(row):
+            if ch == "x":
+                img.putpixel((3 + x, 3 + y), PALM_GLOW)
+    return img
+
+
+SIGNAL = (190, 104, 58, 255)
+SIGNAL_DARK = (122, 62, 34, 255)
+SIGNAL_LIGHT = (226, 150, 96, 255)
+SIGNAL_ON = (255, 96, 60, 255)
+SIGNAL_ON_HOT = (255, 190, 140, 255)
+
+
+def _signal_wire(on: bool):
+    """Bare copper signal wire. The model samples the middle of this texture, like the cable's; lit, the
+    wire glows red down its length."""
+    def draw(rng: random.Random) -> Image.Image:
+        img = new_image(SIGNAL)
+        noise(img, rng, [SIGNAL_DARK, SIGNAL_LIGHT], 0.1)
+        for i in range(SIZE):
+            for j in (7, 8):
+                img.putpixel((i, j), SIGNAL_ON if on else (SIGNAL_LIGHT if j == 7 else SIGNAL))
+                img.putpixel((j, i), SIGNAL_ON_HOT if on and i % 3 == 0
+                             else SIGNAL_ON if on else (SIGNAL_LIGHT if j == 7 else SIGNAL))
+        return img
+    return draw
+
+
+def _sealed_signal_wire(on: bool):
+    """A casing block like the sealed cable, with copper contacts on every face and a status dot."""
+    def draw(rng: random.Random) -> Image.Image:
+        img = supply_locker_top(random.Random("redplanet:supply_locker_top"))
+        for y in range(5, 11):
+            for x in range(5, 11):
+                ring = x in (5, 10) or y in (5, 10)
+                img.putpixel((x, y), SIGNAL_DARK if ring else SIGNAL)
+        for x, y in ((7, 7), (8, 7), (7, 8), (8, 8)):
+            img.putpixel((x, y), SIGNAL_ON if on else SIGNAL_LIGHT)
+        for x in range(2, 14):
+            img.putpixel((x, 2), SIGNAL_DARK)
+            img.putpixel((x, 13), SIGNAL_DARK)
+        return img
+    return draw
+
+
+SCAFFOLD = (150, 158, 164, 255)
+SCAFFOLD_DARK = (98, 106, 112, 255)
+
+
+def solar_scaffold_side(rng: random.Random) -> Image.Image:
+    """An open truss: a frame round the edge and a cross brace, see-through between the struts."""
+    img = new_image()
+    for i in range(SIZE):
+        for edge in (0, 1):
+            img.putpixel((edge, i), SCAFFOLD)
+            img.putpixel((SIZE - 1 - edge, i), SCAFFOLD_DARK)
+        img.putpixel((i, 0), SCAFFOLD)
+        img.putpixel((i, 1), SCAFFOLD)
+        img.putpixel((i, SIZE - 1), SCAFFOLD_DARK)
+    for i in range(2, SIZE - 2):
+        img.putpixel((i, i), SCAFFOLD)
+        img.putpixel((i, i + 1 if i + 1 < SIZE - 1 else i), SCAFFOLD_DARK)
+        img.putpixel((SIZE - 1 - i, i), SCAFFOLD)
+    return img
+
+
+def solar_scaffold_top(rng: random.Random) -> Image.Image:
+    """The deck a panel sits on: steel grating."""
+    img = new_image(SCAFFOLD)
+    for y in range(SIZE):
+        for x in range(SIZE):
+            if x % 4 == 3 or y % 4 == 3:
+                img.putpixel((x, y), SCAFFOLD_DARK)
+    for i in range(SIZE):
+        img.putpixel((i, 0), HULL_LIGHT)
+        img.putpixel((0, i), HULL_LIGHT)
+    return img
+
+
+def copper_ore(rng: random.Random) -> Image.Image:
+    """Copper: orange-brown nodules with a green patina glint."""
+    return _ore(rng, (186, 104, 58, 255), (126, 66, 36, 255), (104, 196, 150, 255),
+                ((3, 4), (11, 3), (6, 8), (13, 10), (3, 12), (9, 13)))
+
+
+def dense_rock(rng: random.Random) -> Image.Image:
+    """Meteor rock: near-black and close-grained, fused by the heat of its fall, with rusty flecks."""
+    img = new_image((44, 36, 36, 255))
+    noise(img, rng, [(32, 26, 27, 255), (58, 48, 46, 255), (36, 30, 30, 255)], 0.5)
+    noise(img, rng, [(112, 52, 36, 255), (138, 70, 44, 255)], 0.04)
+    # A few hairline cracks catching the light.
+    for _ in range(3):
+        x, y = rng.randrange(SIZE), rng.randrange(SIZE)
+        for _ in range(4):
+            img.putpixel((x % SIZE, y % SIZE), (76, 64, 60, 255))
+            x += rng.choice((-1, 0, 1))
+            y += 1
+    return img
+
+
+def loose_regolith(rng: random.Random) -> Image.Image:
+    """Wind-heaped dust: paler than packed regolith, and coarser, with little ripples in it."""
+    base, dark, light = (112, 64, 46, 255), (90, 50, 38, 255), (140, 86, 62, 255)
+    img = new_image(base)
+    noise(img, rng, [dark, light, light, dark], 0.5)
+    for y in (3, 8, 13):
+        for x in range(SIZE):
+            if (x + y) % 5 != 0:
+                img.putpixel((x, y), light)
+    return img
+
+
+def _locker_front_light(colour):
+    """The locker door with a small status light: what it does for a machine beside it."""
+    def draw(rng: random.Random) -> Image.Image:
+        img = supply_locker_front(random.Random("redplanet:supply_locker_front"))
+        rim = tuple(max(0, c - 80) for c in colour[:3]) + (255,)
+        for x, y in ((4, 11), (5, 11), (4, 12), (5, 12)):
+            img.putpixel((x, y), colour)
+        for x, y in ((3, 11), (3, 12), (6, 11), (6, 12), (4, 10), (5, 10), (4, 13), (5, 13)):
+            img.putpixel((x, y), rim)
+        return img
+    return draw
+
+
+TEXTURES.update({
+    "bulkhead_door_top": (bulkhead_door_top, "ship_door_top"),
+    "bulkhead_viewport_top": (bulkhead_viewport_top, "ship_door_top"),
+    "pneumatic_door_top": (pneumatic_door_top, "pneumatic_door"),
+    "pneumatic_door_bottom": (pneumatic_door_bottom, "pneumatic_door"),
+    "pneumatic_viewport_top": (pneumatic_viewport_top, "pneumatic_door"),
+    "pneumatic_door_edge": (pneumatic_door_edge, "pneumatic_door"),
+    "airlock_controller_none": (_airlock_controller(LIGHT_OFF), "airlock_controller"),
+    "airlock_controller_pressurised": (_airlock_controller(LIGHT_GREEN), "airlock_controller"),
+    "airlock_controller_vacuum": (_airlock_controller(LIGHT_RED_ON), "airlock_controller"),
+    "airlock_controller_cycling": (_airlock_controller(LIGHT_AMBER_ON), "airlock_controller"),
+    "palm_reader": (palm_reader, "palm_reader"),
+    "signal_wire": (_signal_wire(False), "signal_wire"),
+    "signal_wire_on": (_signal_wire(True), "signal_wire"),
+    "sealed_signal_wire": (_sealed_signal_wire(False), "sealed_signal_wire"),
+    "sealed_signal_wire_on": (_sealed_signal_wire(True), "sealed_signal_wire"),
+    "solar_scaffold_side": (solar_scaffold_side, "solar_scaffold"),
+    "solar_scaffold_top": (solar_scaffold_top, "solar_scaffold"),
+    "copper_ore": (copper_ore, "copper_ore"),
+    "dense_rock": (dense_rock, "dense_rock"),
+    "loose_regolith": (loose_regolith, "loose_regolith"),
+    "supply_locker_front_input": (_locker_front_light((80, 170, 255, 255)), "supply_locker_front"),
+    "supply_locker_front_output": (_locker_front_light((255, 150, 50, 255)), "supply_locker_front"),
+})
+
+
+def _door_item(top, bottom, seed):
+    """A door's item: the whole door, upright and seen from the front, squeezed into one square."""
+    def draw(rng: random.Random) -> Image.Image:
+        img = new_image()
+        t = top(random.Random(f"redplanet:{seed}"))
+        b = bottom(random.Random(f"redplanet:{seed}"))
+        for y in range(16):
+            for x in range(3, 13):
+                source = t if y < 8 else b
+                img.putpixel((x, y), source.getpixel((round((x - 3) * 15 / 9), (y * 2) % 16)))
+        return img
+    return draw
+
+
+def _tool(mask, palette):
+    def draw(rng: random.Random) -> Image.Image:
+        img = new_image()
+        for y, row in enumerate(mask):
+            for x, ch in enumerate(row):
+                if ch != ".":
+                    img.putpixel((x, y), palette[ch])
+        return img
+    return draw
+
+
+IRON_TOOL = {"L": (214, 220, 226, 255), "M": (170, 178, 186, 255), "D": (96, 104, 110, 255),
+             "H": SUIT_ACCENT, "h": (150, 70, 26, 255), "G": (60, 64, 70, 255)}
+TITANIUM_TOOL = {"L": (236, 238, 246, 255), "M": (186, 192, 208, 255), "D": (112, 118, 134, 255),
+                 "H": (60, 66, 74, 255), "h": (34, 38, 44, 255), "G": (214, 110, 44, 255)}
+
+PICKAXE_MASK = [
+    "................",
+    "....LLLLLL......",
+    "...LMMMMMMLD....",
+    "....DDDDDMMMD...",
+    "........DMMMD...",
+    ".......Hh.DMMD..",
+    "......Hh...DMD..",
+    ".....Hh.....DMD.",
+    "....Hh......DMD.",
+    "...Hh........DD.",
+    "..Hh............",
+    ".Hh.............",
+    "Hh..............",
+    "................",
+    "................",
+    "................",
+]
+SHOVEL_MASK = [
+    "................",
+    "...........LMM..",
+    "..........LMMMD.",
+    ".........LMMMMD.",
+    ".........MMMMD..",
+    "........GDMDD...",
+    ".......Hh.......",
+    "......Hh........",
+    ".....Hh.........",
+    "....Hh..........",
+    "...Hh...........",
+    "..Hh............",
+    ".Hh.............",
+    "Hh..............",
+    "................",
+    "................",
+]
+KNIFE_MASK = [
+    "................",
+    "..............L.",
+    ".............LM.",
+    "............LMD.",
+    "...........LMD..",
+    "..........LMD...",
+    ".........LMD....",
+    "........LMD.....",
+    ".......LMD......",
+    "......GMD.......",
+    ".....GGG........",
+    "....Hh.G........",
+    "...Hh...........",
+    "..Hh............",
+    ".Hh.............",
+    "................",
+]
+
+
+def nutrient_bar(rng: random.Random) -> Image.Image:
+    """A ration bar in a foil wrapper with an orange label band."""
+    img = new_image()
+    foil, foil_dark, foil_light = (176, 182, 190, 255), (120, 126, 134, 255), (222, 228, 234, 255)
+    band, band_dark = SUIT_ACCENT, (150, 70, 26, 255)
+    for i in range(11):
+        x0, y = 2 + i, 11 - i // 2
+        for dy in range(4):
+            x = x0
+            yy = y + dy - 1
+            if 0 <= yy < SIZE:
+                colour = foil_light if dy == 0 else foil_dark if dy == 3 else foil
+                if 4 <= i <= 6:
+                    colour = band if dy < 3 else band_dark
+                img.putpixel((x, yy), colour)
+    # Crimped ends.
+    for dy in range(4):
+        img.putpixel((1, 10 + dy - 1), foil_dark)
+        img.putpixel((13, 6 + dy - 1), foil_dark)
+    return img
+
+
+def flashlight(rng: random.Random) -> Image.Image:
+    """A torch-shaped light, diagonal like the tools: dark body, orange grip band, a bright lens."""
+    img = new_image()
+    body, body_light, body_dark = (70, 76, 84, 255), (110, 118, 126, 255), (40, 44, 50, 255)
+    for i in range(9):
+        x, y = 3 + i, 12 - i
+        img.putpixel((x, y), body_light)
+        img.putpixel((x + 1, y), body)
+        img.putpixel((x + 1, y + 1), body_dark)
+        if i in (2, 3):
+            img.putpixel((x, y), SUIT_ACCENT)
+            img.putpixel((x + 1, y), (176, 86, 32, 255))
+    # The head and lens.
+    for x, y in ((12, 3), (13, 3), (12, 2), (13, 4), (14, 3), (13, 2)):
+        img.putpixel((x, y), body_light)
+    for x, y in ((13, 1), (14, 1), (14, 2), (15, 2)):
+        img.putpixel((x, y), (255, 236, 150, 255))
+    return img
+
+
+FLASHLIGHT_HELMET_LAMP = (255, 230, 140, 255)
+
+
+def flashlight_helmet(rng: random.Random) -> Image.Image:
+    """The suit helmet with a lamp on each side of the visor."""
+    img = from_mask(HELMET_MASK)
+    for x, y in ((1, 6), (1, 7), (14, 6), (14, 7)):
+        img.putpixel((x, y), (70, 76, 84, 255))
+    for x, y in ((0, 6), (0, 7), (15, 6), (15, 7)):
+        img.putpixel((x, y), FLASHLIGHT_HELMET_LAMP)
+    return img
+
+
+ITEM_TEXTURES.update({
+    "ship_door": _door_item(bulkhead_door_top, ship_door_bottom, "ship_door_top"),
+    "bulkhead_viewport": _door_item(bulkhead_viewport_top, ship_door_bottom, "ship_door_top"),
+    "pneumatic_door": _door_item(pneumatic_door_top, pneumatic_door_bottom, "pneumatic_door"),
+    "pneumatic_viewport": _door_item(pneumatic_viewport_top, pneumatic_door_bottom, "pneumatic_door"),
+    "titanium_pickaxe": _tool(PICKAXE_MASK, TITANIUM_TOOL),
+    "titanium_shovel": _tool(SHOVEL_MASK, TITANIUM_TOOL),
+    "knife": _tool(KNIFE_MASK, IRON_TOOL),
+    "titanium_knife": _tool(KNIFE_MASK, TITANIUM_TOOL),
+    "nutrient_bar": nutrient_bar,
+    "flashlight": flashlight,
+    "flashlight_helmet": flashlight_helmet,
+    "flashlight_helmet_broken": broken(flashlight_helmet),
+})
+
+
+
+def dense_stone(rng: random.Random) -> Image.Image:
+    """Deep rock: dark brown-grey, packed so tight it shows in thin pressure layers."""
+    img = new_image((72, 54, 50, 255))
+    noise(img, rng, [(58, 44, 41, 255), (84, 64, 58, 255), (66, 50, 46, 255)], 0.5)
+    for y in (4, 9, 13):
+        for x in range(SIZE):
+            if rng.random() < 0.8:
+                img.putpixel((x, y), (48, 36, 34, 255))
+    return img
+
+
+def dense_regolith(rng: random.Random) -> Image.Image:
+    """Packed regolith: darker than the surface dust, with pale grit set in it."""
+    img = new_image((62, 34, 26, 255))
+    noise(img, rng, [(50, 28, 22, 255), (76, 44, 34, 255)], 0.5)
+    noise(img, rng, [(128, 100, 84, 255)], 0.05)
+    return img
+
+
+TEXTURES.update({
+    "dense_stone": (dense_stone, "dense_stone"),
+    "dense_regolith": (dense_regolith, "dense_regolith"),
+})
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)

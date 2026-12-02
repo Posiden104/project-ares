@@ -44,7 +44,8 @@ public final class RedPlanetClient {
     public static void clientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             for (var piece : java.util.List.of(RedPlanetItems.SPACE_SUIT_HELMET, RedPlanetItems.SPACE_SUIT_CHESTPLATE,
-                    RedPlanetItems.SPACE_SUIT_LEGGINGS, RedPlanetItems.SPACE_SUIT_BOOTS)) {
+                    RedPlanetItems.SPACE_SUIT_LEGGINGS, RedPlanetItems.SPACE_SUIT_BOOTS,
+                    RedPlanetItems.FLASHLIGHT_HELMET)) {
                 ItemProperties.register(piece.get(), RedPlanet.id("broken"),
                         (stack, level, entity, seed) -> SpaceSuitItem.isBroken(stack) ? 1.0F : 0.0F);
             }
@@ -99,6 +100,22 @@ public final class RedPlanetClient {
         event.registerAbove(VanillaGuiLayers.AIR_LEVEL, RedPlanet.id("oxygen_gauge"), OxygenHud::render);
     }
 
+    /** One-line hints for blocks whose use is not obvious from the name. */
+    private static final java.util.Map<net.minecraft.world.item.Item, String> BLOCK_HINTS = new java.util.IdentityHashMap<>();
+
+    @SubscribeEvent
+    public static void hintsReady(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.AIRLOCK_CONTROLLER.asItem(), "tooltip.redplanet.airlock_controller");
+            BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.PALM_READER.asItem(), "tooltip.redplanet.palm_reader");
+            BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.SIGNAL_WIRE.asItem(), "tooltip.redplanet.signal_wire");
+            BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.SEALED_SIGNAL_WIRE.asItem(), "tooltip.redplanet.sealed_signal_wire");
+            BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.SOLAR_SCAFFOLD.asItem(), "tooltip.redplanet.solar_scaffold");
+            BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.PNEUMATIC_DOOR.asItem(), "tooltip.redplanet.pneumatic_door");
+            BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.PNEUMATIC_VIEWPORT.asItem(), "tooltip.redplanet.pneumatic_door");
+        });
+    }
+
     /** Any block carrying stored power says so. The battery already shows its own, with its capacity. */
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event) {
@@ -125,6 +142,11 @@ public final class RedPlanetClient {
             }
         } else if (event.getItemStack().is(RedPlanetItems.CO2_FILTER.get())) {
             event.getToolTip().add(Component.translatable("tooltip.redplanet.co2_filter").withStyle(ChatFormatting.GRAY));
+        } else {
+            String hint = BLOCK_HINTS.get(event.getItemStack().getItem());
+            if (hint != null) {
+                event.getToolTip().add(Component.translatable(hint).withStyle(ChatFormatting.GRAY));
+            }
         }
         Integer stored = event.getItemStack().get(RedPlanetDataComponents.STORED_ENERGY.get());
         if (stored != null && !(event.getItemStack().getItem() instanceof BatteryItem)) {

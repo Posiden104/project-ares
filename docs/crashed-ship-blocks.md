@@ -28,7 +28,7 @@ The spec below says the flood fill treats blocks tagged `redplanet:airtight` as 
 
 **Loose ground leaks (changed 2026-11-30).** Patching a breach with regolith used to work. After playtest feedback, regolith, scorched regolith and cobblestone of every kind are on the leak list too, so patches and floors need a solid material. It is still a blocklist: unknown and modded blocks seal, apart from anything in the shared `c:cobblestones` tag. Rust stone holds air.
 
-Currently tagged `redplanet:leaks_air`: `torn_hull_plating`, `hull_frame`, `cracked_viewport`, `regolith`, `scorched_regolith`, `rust_cobblestone`, and the vanilla cobblestones with their stairs, slabs and walls. `oxygen_leak_vent` joins them when it exists.
+Currently tagged `redplanet:leaks_air`: `torn_hull_plating`, `hull_frame`, `cracked_viewport`, `regolith`, `scorched_regolith`, `rust_cobblestone`, `cable` (a thin strip, not a wall; the sealed cable is the pass-through), and the vanilla cobblestones with their stairs, slabs and walls. `oxygen_leak_vent` joins them when it exists.
 
 ## Conventions
 
@@ -42,7 +42,7 @@ Currently tagged `redplanet:leaks_air`: `torn_hull_plating`, `hull_frame`, `crac
 
 | Tag | Contents | Status |
 |---|---|---|
-| `redplanet:leaks_air` | torn hull plating, hull frame, cracked viewport; later the oxygen leak vent, cable bundle, sparking wire, ship debris | **done** (first three) |
+| `redplanet:leaks_air` | torn hull plating, hull frame, cracked viewport, regolith, cobblestone, cable; later the oxygen leak vent, cable bundle, sparking wire, ship debris | **done** (first three) |
 | `redplanet:ship_hull` | all hull plating variants, torn hull plating, hull frame, reinforced bulkhead (used for structure-wide checks and the salvage tool) | **done** |
 | `minecraft:climbable` | hull_frame | **done** |
 | `minecraft:mineable/pickaxe`, `needs_stone_tool`, `needs_iron_tool`, `mineable/shovel` | per the tool column below | **done** |

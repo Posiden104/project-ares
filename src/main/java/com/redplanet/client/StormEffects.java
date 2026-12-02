@@ -48,6 +48,7 @@ public final class StormEffects {
             return;
         }
         StormWindSound.tickClient();
+        GritSound.tickClient();
         SuitAlarms.tickClient();
         float strength = strength(1.0F);
         if (strength > 0.05F) {

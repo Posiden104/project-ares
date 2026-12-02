@@ -59,10 +59,17 @@ public final class AirSpaces {
 
     // --- Change tracking ---
 
-    /** From the mixin: a block changed somewhere in a server world. */
+    /**
+     * From the mixin: a block changed somewhere in a server world.
+     *
+     * <p>Only changes made on the server thread count. World generation also sets blocks through
+     * this hook, from its own threads, while the server thread is working through the same queue:
+     * the sets are not thread-safe, and a room cannot exist in ground that is still being generated.
+     */
     public static void onBlockChanged(ServerLevel level, BlockPos pos, BlockState oldState, BlockState newState) {
         if (SealedRoomCheck.carriesAir(oldState) == SealedRoomCheck.carriesAir(newState)
-                || !RedPlanetDimensions.isAirless(level.dimension())) {
+                || !RedPlanetDimensions.isAirless(level.dimension())
+                || !level.getServer().isSameThread()) {
             return;
         }
         AirData data = AirData.get(level);
@@ -178,6 +185,14 @@ public final class AirSpaces {
                 return;
             }
         }
+        Decompression.equalise(level, pos, side -> {
+            long next = BlockPos.offset(pos.asLong(), side);
+            AirSpace room = data.index.get(next);
+            if (room != null) {
+                return room.pressure();
+            }
+            return fill.fresh.contains(next) ? 0.0 : Double.NaN;
+        }, after);
         merge(data, fill, air, co2);
     }
 

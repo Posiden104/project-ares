@@ -24,7 +24,7 @@ import java.util.WeakHashMap;
  * Duct networks: touching {@link DuctBlock ducts} carry air as one, from any oxygen generator touching
  * them to every {@link SupplyVentBlock supply vent} they reach, and between them and any
  * {@link StorageTankBlock storage tanks} touching them. Air goes both ways: a tank pumping through a duct
- * draws the rooms its vents face.
+ * draws the rooms its vents face, and a {@link Co2ScrubberBlock scrubber} on a duct cleans them.
  *
  * <p>Found by a flood fill and cached per level, like {@link com.redplanet.power.PowerNetworks}: any change
  * next to a duct, and any chunk loading or unloading, drops the cached network. Server side only.

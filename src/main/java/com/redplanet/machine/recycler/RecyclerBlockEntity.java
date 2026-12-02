@@ -191,6 +191,9 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, RecyclerBlockEntity recycler) {
+        if (Math.floorMod(level.getGameTime() + pos.asLong(), 20) == 0) {
+            recycler.feedFromLockers(level);
+        }
         boolean working = recycler.tickWork(level);
         if (state.getValue(RecyclerBlock.ACTIVE) != working) {
             level.setBlock(pos, state.setValue(RecyclerBlock.ACTIVE, working), Block.UPDATE_ALL);
@@ -247,13 +250,70 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
         return true;
     }
 
-    /** Moves one result from a full meter into the output. Returns false if there is no room. */
+    /**
+     * Tops the input slot up from touching supply lockers set to input: more of what is in it, or, if it
+     * is empty, the first thing in them that it can recycle.
+     */
+    private void feedFromLockers(Level level) {
+        java.util.List<com.redplanet.block.SupplyLockerBlockEntity> lockers = com.redplanet.block.LockerLinks.lockers(
+                level, worldPosition, com.redplanet.block.SupplyLockerBlock.Link.INPUT);
+        if (lockers.isEmpty()) {
+            return;
+        }
+        ItemStack input = items.getStackInSlot(INPUT_SLOT);
+        int room = input.isEmpty() ? 64 : input.getMaxStackSize() - input.getCount();
+        if (room <= 0) {
+            return;
+        }
+        java.util.function.Predicate<ItemStack> wanted = input.isEmpty()
+                ? stack -> level.getRecipeManager().getRecipeFor(RedPlanetRecipes.RECYCLING.get(),
+                        new SingleRecipeInput(stack), level).isPresent()
+                : stack -> ItemStack.isSameItemSameComponents(stack, input);
+        // Take one kind at a time: find the first match, then only more of exactly that.
+        ItemStack first = ItemStack.EMPTY;
+        for (com.redplanet.block.SupplyLockerBlockEntity locker : lockers) {
+            for (int i = 0; i < locker.getContainerSize() && first.isEmpty(); i++) {
+                if (!locker.getItem(i).isEmpty() && wanted.test(locker.getItem(i))) {
+                    first = locker.getItem(i).copy();
+                }
+            }
+        }
+        if (first.isEmpty()) {
+            return;
+        }
+        ItemStack kind = first;
+        for (ItemStack taken : com.redplanet.block.LockerLinks.take(lockers,
+                stack -> ItemStack.isSameItemSameComponents(stack, kind), Math.min(room, kind.getMaxStackSize()))) {
+            ItemStack left = items.insertItem(INPUT_SLOT, taken, false);
+            if (!left.isEmpty()) {
+                com.redplanet.block.LockerLinks.insert(lockers, left, false);
+            }
+        }
+    }
+
+    /**
+     * Moves one result from a full meter into the output, or into a touching locker set to output when
+     * the slot is full. Returns false if there is no room anywhere.
+     */
     private boolean emit() {
         ItemStack out = items.getStackInSlot(OUTPUT_SLOT);
         boolean room = out.isEmpty() || (ItemStack.isSameItemSameComponents(out, pending)
                 && out.getCount() + pending.getCount() <= out.getMaxStackSize());
         if (!room) {
-            return false;
+            java.util.List<com.redplanet.block.SupplyLockerBlockEntity> lockers = level == null ? java.util.List.of()
+                    : com.redplanet.block.LockerLinks.lockers(level, worldPosition,
+                            com.redplanet.block.SupplyLockerBlock.Link.OUTPUT);
+            if (lockers.isEmpty() || !com.redplanet.block.LockerLinks.insert(lockers, pending, true).isEmpty()) {
+                return false;
+            }
+            com.redplanet.block.LockerLinks.insert(lockers, pending.copy(), false);
+            meter -= PARTS_PER_OUTPUT;
+            if (meter <= 0) {
+                meter = 0;
+                pending = ItemStack.EMPTY;
+            }
+            setChanged();
+            return true;
         }
         items.insertItem(OUTPUT_SLOT, pending.copy(), false);
         meter -= PARTS_PER_OUTPUT;

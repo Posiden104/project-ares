@@ -25,7 +25,8 @@ public final class RedPlanetPayloads {
     // 8: the oxygen packet carries the room's air instead of a room state; air monitor settings.
     // 9: decompression pull.
     // 10: storage tank settings.
-    private static final String PROTOCOL_VERSION = "10";
+    // 11: player actions (the light key, opening a fabricator's locker).
+    private static final String PROTOCOL_VERSION = "11";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -39,6 +40,8 @@ public final class RedPlanetPayloads {
                 AirMonitorConfigPayload.TYPE, AirMonitorConfigPayload.STREAM_CODEC, RedPlanetPayloads::receiveAirMonitorConfig);
         registrar.playToServer(
                 StorageTankConfigPayload.TYPE, StorageTankConfigPayload.STREAM_CODEC, RedPlanetPayloads::receiveStorageTankConfig);
+        registrar.playToServer(
+                PlayerActionPayload.TYPE, PlayerActionPayload.STREAM_CODEC, RedPlanetPayloads::receivePlayerAction);
         registrar.playToClient(
                 OxygenSyncPayload.TYPE, OxygenSyncPayload.STREAM_CODEC, RedPlanetPayloads::receiveOxygenOnClient);
         registrar.playToClient(
@@ -67,6 +70,29 @@ public final class RedPlanetPayloads {
                     && player.canInteractWithBlock(payload.pos(), 4.0)
                     && player.level().getBlockEntity(payload.pos()) instanceof com.redplanet.habitat.StorageTankBlockEntity tank) {
                 tank.configure(payload.mode(), payload.redstone(), payload.emergency());
+            }
+        });
+    }
+
+    private static void receivePlayerAction(PlayerActionPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (!(context.player() instanceof ServerPlayer player)) {
+                return;
+            }
+            switch (payload.action()) {
+                case PlayerActionPayload.TOGGLE_LIGHT -> com.redplanet.item.Flashlights.toggleKey(player);
+                case PlayerActionPayload.OPEN_LINKED_LOCKER -> {
+                    if (player.containerMenu instanceof FabricatorMenu menu
+                            && menu.containerId == payload.containerId() && menu.stillValid(player)
+                            && menu.machine() != null) {
+                        var locker = com.redplanet.block.LockerLinks.firstInput(player.level(),
+                                menu.machine().getBlockPos());
+                        if (locker != null) {
+                            player.openMenu(locker);
+                        }
+                    }
+                }
+                default -> { }
             }
         });
     }

@@ -1,0 +1,10 @@
+{
+  "type": "redplanet:recycling",
+  "ingredient": {
+    "tag": "c:crops"
+  },
+  "count": 8,
+  "result": {
+    "id": "minecraft:bone_meal"
+  }
+}

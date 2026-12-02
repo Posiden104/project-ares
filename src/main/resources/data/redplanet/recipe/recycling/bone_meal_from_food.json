@@ -1,0 +1,24 @@
+{
+  "type": "redplanet:recycling",
+  "ingredient": {
+    "type": "neoforge:difference",
+    "base": {
+      "tag": "c:foods"
+    },
+    "subtracted": {
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "tag": "c:crops"
+        },
+        {
+          "tag": "c:seeds"
+        }
+      ]
+    }
+  },
+  "count": 6,
+  "result": {
+    "id": "minecraft:bone_meal"
+  }
+}

@@ -1,7 +1,11 @@
 package com.redplanet.block;
 
 import com.redplanet.RedPlanet;
+import com.redplanet.Tuning;
+import com.redplanet.item.Flashlights;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
@@ -20,11 +24,14 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * A glow stick held in either hand lights the space around you.
+ * Light a player carries: a glow stick held in either hand, and a flashlight's beam (see
+ * {@link Flashlights}).
  *
- * <p>There is no dynamic lighting in vanilla, so this does it the server way: an invisible glowing
- * {@link HeldLightBlock} sits in the air at the holder's head (or feet, if the head is in a block) and
- * is moved when they move. Every player sees it, and it needs nothing on the client.
+ * <p>There is no dynamic lighting in vanilla, so this does it the server way: invisible glowing
+ * {@link HeldLightBlock}s sit in the air where the light should be and are moved when the holder moves.
+ * A held glow stick is one at the head (or feet, if the head is in a block); a flashlight is a few
+ * along the line the holder is looking down, dimmer the further out they are. Every player sees them,
+ * and they need nothing on the client.
  *
  * <p>Placed and removed without neighbour or shape updates ({@link #FLAGS}), so walking past a cable,
  * a vent or a door does not make them re-check themselves every step. The light engine still updates.
@@ -36,15 +43,30 @@ public final class HeldLight {
     /** Tell clients, nothing else: no neighbour updates, no shape updates. */
     static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
-    private record Lit(ResourceKey<Level> dimension, BlockPos pos) {}
+    /** Each player's lights: the world they are in, and each position's brightness. */
+    private record Lit(ResourceKey<Level> dimension, Map<BlockPos, Integer> points) {}
 
-    /** Where each holder's light is now. */
     private static final Map<UUID, Lit> LIT = new ConcurrentHashMap<>();
 
-    /** Whether a holder's light is meant to be at this position right now. */
+    /** Whether any player's light is meant to be at this position right now. */
     static boolean isLit(ServerLevel level, BlockPos pos) {
-        Lit here = new Lit(level.dimension(), pos);
-        return LIT.containsValue(here);
+        for (Lit lit : LIT.values()) {
+            if (lit.dimension() == level.dimension() && lit.points().containsKey(pos)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The brightest any player wants this position, or 0. */
+    private static int wantedLevel(ResourceKey<Level> dimension, BlockPos pos) {
+        int best = 0;
+        for (Lit lit : LIT.values()) {
+            if (lit.dimension() == dimension) {
+                best = Math.max(best, lit.points().getOrDefault(pos, 0));
+            }
+        }
+        return best;
     }
 
     public static boolean holding(Player player) {
@@ -62,35 +84,80 @@ public final class HeldLight {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.serverLevel().getGameTime() % 2 != 0) {
             return;
         }
+        ServerLevel level = player.serverLevel();
         Lit before = LIT.get(player.getUUID());
-        Lit after = null;
-        if (holding(player) && !player.isSpectator() && player.isAlive()) {
-            ServerLevel level = player.serverLevel();
-            BlockPos head = BlockPos.containing(player.getEyePosition());
-            BlockPos at = canLight(level, head) ? head
-                    : canLight(level, player.blockPosition()) ? player.blockPosition() : null;
-            if (at != null) {
-                after = new Lit(level.dimension(), at);
-            } else if (before != null && before.dimension() == level.dimension()
-                    && before.pos().distSqr(head) <= 2) {
-                // Squeezed into a gap with no air at head or feet: keep the last one, it is close.
-                after = before;
+        Map<BlockPos, Integer> points = new HashMap<>();
+        if (!player.isSpectator() && player.isAlive()) {
+            if (holding(player)) {
+                BlockPos head = BlockPos.containing(player.getEyePosition());
+                BlockPos at = canLight(level, head) ? head
+                        : canLight(level, player.blockPosition()) ? player.blockPosition() : null;
+                if (at != null) {
+                    points.put(at, Tuning.HELD_GLOW_STICK_LIGHT);
+                } else if (before != null && before.dimension() == level.dimension()) {
+                    // Squeezed into a gap with no air at head or feet: keep the nearest old one.
+                    for (Map.Entry<BlockPos, Integer> old : before.points().entrySet()) {
+                        if (old.getKey().distSqr(head) <= 2) {
+                            points.put(old.getKey(), old.getValue());
+                            break;
+                        }
+                    }
+                }
             }
+            Flashlights.beam(player, (pos, brightness) -> {
+                if (canLight(level, pos)) {
+                    points.merge(pos.immutable(), brightness, Math::max);
+                }
+            });
         }
-        if (java.util.Objects.equals(before, after)) {
+        Lit after = points.isEmpty() ? null : new Lit(level.dimension(), points);
+        if (Objects.equals(before, after)) {
             return;
         }
         if (after != null) {
             LIT.put(player.getUUID(), after);
-            ServerLevel level = player.serverLevel();
-            if (!level.getBlockState(after.pos()).is(RedPlanetBlocks.HELD_LIGHT.get())) {
-                level.setBlock(after.pos(), RedPlanetBlocks.HELD_LIGHT.get().defaultBlockState(), FLAGS);
-            }
         } else {
             LIT.remove(player.getUUID());
         }
+        if (after != null) {
+            for (Map.Entry<BlockPos, Integer> point : after.points().entrySet()) {
+                show(level, point.getKey());
+            }
+        }
         if (before != null) {
-            unlight(player, before);
+            ServerLevel old = player.server.getLevel(before.dimension());
+            if (old != null) {
+                for (BlockPos pos : before.points().keySet()) {
+                    if (after == null || after.dimension() != before.dimension() || !after.points().containsKey(pos)) {
+                        show(old, pos);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Brings one position into line with what every player wants there: a light at the brightest level
+     * asked for, or plain air if nobody wants one.
+     */
+    private static void show(ServerLevel level, BlockPos pos) {
+        if (!level.hasChunkAt(pos)) {
+            return;
+        }
+        BlockState state = level.getBlockState(pos);
+        boolean ours = state.is(RedPlanetBlocks.HELD_LIGHT.get());
+        int wanted = wantedLevel(level.dimension(), pos);
+        if (wanted > 0) {
+            if (!ours && !state.is(Blocks.AIR) && !state.is(Blocks.CAVE_AIR)) {
+                return;
+            }
+            BlockState light = RedPlanetBlocks.HELD_LIGHT.get().defaultBlockState()
+                    .setValue(HeldLightBlock.LEVEL, Math.min(15, wanted));
+            if (state != light) {
+                level.setBlock(pos, light, FLAGS);
+            }
+        } else if (ours) {
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
         }
     }
 
@@ -103,23 +170,15 @@ public final class HeldLight {
         return state.is(Blocks.AIR) || state.is(Blocks.CAVE_AIR) || state.is(RedPlanetBlocks.HELD_LIGHT.get());
     }
 
-    /** Takes a light away now, unless another holder's light is at the same spot. */
-    private static void unlight(ServerPlayer player, Lit lit) {
-        if (LIT.containsValue(lit)) {
-            return;
-        }
-        ServerLevel level = player.server.getLevel(lit.dimension());
-        if (level != null && level.hasChunkAt(lit.pos()) && level.getBlockState(lit.pos()).is(RedPlanetBlocks.HELD_LIGHT.get())) {
-            level.setBlock(lit.pos(), Blocks.AIR.defaultBlockState(), FLAGS);
-        }
-    }
-
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             Lit lit = LIT.remove(player.getUUID());
-            if (lit != null) {
-                unlight(player, lit);
+            ServerLevel level = lit == null ? null : player.server.getLevel(lit.dimension());
+            if (level != null) {
+                for (BlockPos pos : lit.points().keySet()) {
+                    show(level, pos);
+                }
             }
         }
     }

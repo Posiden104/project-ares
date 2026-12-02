@@ -26,6 +26,12 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
  * <p>Panels are conduits ({@link PowerNetworks}): a field of touching panels is one network, and so is a
  * panel joined to cables. Its power goes to every machine, battery or cable the network touches, pooled
  * once a tick by the network's first panel.
+ *
+ * <p>Under a glass roof (sky light still reaching it, but no open sky) a panel makes a little less
+ * ({@link Tuning#SOLAR_GLASS_FACTOR}). Inside a pressurised room no dust reaches it at all; let the room's
+ * air out and the dust that comes in with the outside covers it at once. Standing straight on regolith, a
+ * panel out in the open gathers dust {@link Tuning#SOLAR_DUST_GROUND_MULTIPLIER}x as fast; a solar
+ * scaffold keeps it off the ground.
  */
 public class SolarPanelBlockEntity extends PoweredBlockEntity {
     /** How often the panel re-reads the sky. The sun moves slowly; once a second is plenty. */
@@ -40,6 +46,9 @@ public class SolarPanelBlockEntity extends PoweredBlockEntity {
 
     /** Whether the panel had open sky above it at the last check. Dust only settles under open sky. */
     private boolean exposed;
+
+    /** Whether it was under glass in a pressurised room at the last check: dust cannot reach it there. */
+    private boolean sheltered;
 
     /** Ticks of dust settled toward the next level. */
     private int dustProgress;
@@ -94,7 +103,17 @@ public class SolarPanelBlockEntity extends PoweredBlockEntity {
 
         // Offset by position so a field of panels does not all check on the same tick.
         if (panel.output < 0 || Math.floorMod(level.getGameTime() + pos.asLong(), SKY_CHECK_INTERVAL) == 0) {
-            panel.exposed = level.dimensionType().hasSkyLight() && level.canSeeSky(pos.above());
+            boolean open = level.dimensionType().hasSkyLight() && level.canSeeSky(pos.above());
+            boolean sheltered = !open && underGlass(level, pos) && pressurised(level, pos.above());
+            if (panel.sheltered && !sheltered && !open && dust < Tuning.SOLAR_DUST_MAX) {
+                // The room it was safe in lost its air: the dust blows straight in over it.
+                dust = Tuning.SOLAR_DUST_MAX;
+                state = state.setValue(SolarPanelBlock.DUST, dust);
+                level.setBlock(pos, state, Block.UPDATE_CLIENTS);
+                panel.dustProgress = 0;
+            }
+            panel.sheltered = sheltered;
+            panel.exposed = open || underGlass(level, pos) && !sheltered;
             float clean = outputAt(level, pos);
             int output = Math.round(clean * (1.0F - Tuning.SOLAR_DUST_PENALTY * dust));
             int sun = Math.round(clean * 100.0F / Tuning.SOLAR_PEAK_PER_TICK);
@@ -114,7 +133,11 @@ public class SolarPanelBlockEntity extends PoweredBlockEntity {
         }
 
         if (panel.exposed && dust < Tuning.SOLAR_DUST_MAX) {
-            panel.dustProgress += 1 + (int) (DustStorm.intensity(level) * Tuning.SOLAR_DUST_STORM_MULTIPLIER);
+            int settling = 1 + (int) (DustStorm.intensity(level) * Tuning.SOLAR_DUST_STORM_MULTIPLIER);
+            if (onGround(level, pos)) {
+                settling *= Tuning.SOLAR_DUST_GROUND_MULTIPLIER;
+            }
+            panel.dustProgress += settling;
             if (panel.dustProgress >= Tuning.SOLAR_DUST_TICKS_PER_LEVEL) {
                 panel.dustProgress = 0;
                 level.setBlock(pos, state.setValue(SolarPanelBlock.DUST, dust + 1), Block.UPDATE_CLIENTS);
@@ -139,13 +162,47 @@ public class SolarPanelBlockEntity extends PoweredBlockEntity {
      * ({@link Tuning#STORM_SOLAR_PENALTY}) on top.
      */
     public static float outputAt(Level level, BlockPos pos) {
-        if (!level.dimensionType().hasSkyLight() || !level.canSeeSky(pos.above())) {
+        if (!level.dimensionType().hasSkyLight()) {
+            return 0;
+        }
+        float roof;
+        if (level.canSeeSky(pos.above())) {
+            roof = 1.0F;
+        } else if (underGlass(level, pos)) {
+            roof = Tuning.SOLAR_GLASS_FACTOR;
+        } else {
             return 0;
         }
         int darkness = level.getSkyDarken();
         float sun = Tuning.SOLAR_PEAK_PER_TICK * (11 - darkness) / 11.0F;
         float storm = 1.0F - Tuning.STORM_SOLAR_PENALTY * DustStorm.intensity(level);
-        return Math.max(0.0F, sun * storm);
+        return Math.max(0.0F, sun * storm * roof);
+    }
+
+    /**
+     * Whatever is over it lets the whole sky's light through, without being open sky: glass. Sky light
+     * passes glass undimmed, while anything solid would cut it.
+     */
+    private static boolean underGlass(Level level, BlockPos pos) {
+        return !level.canSeeSky(pos.above())
+                && level.getBrightness(net.minecraft.world.level.LightLayer.SKY, pos.above()) >= 15;
+    }
+
+    /** Whether the air over it is a room with air in it (thin or better). */
+    private static boolean pressurised(Level level, BlockPos above) {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel server)) {
+            return false;
+        }
+        com.redplanet.habitat.AirReading air = com.redplanet.habitat.AirSpaces.read(server, above);
+        return air != null && air.enclosed() && (air.breathable() || air.thin());
+    }
+
+    /** Standing straight on the planet's loose ground, which the wind keeps throwing up over it. */
+    private static boolean onGround(Level level, BlockPos pos) {
+        BlockState below = level.getBlockState(pos.below());
+        return below.is(com.redplanet.block.RedPlanetBlocks.REGOLITH.get())
+                || below.is(com.redplanet.block.RedPlanetBlocks.LOOSE_REGOLITH.get())
+                || below.is(com.redplanet.block.RedPlanetBlocks.SCORCHED_REGOLITH.get());
     }
 
     @Override
@@ -153,6 +210,7 @@ public class SolarPanelBlockEntity extends PoweredBlockEntity {
         super.saveAdditional(tag, registries);
         tag.putInt("energy", energy.getEnergyStored());
         tag.putInt("dust_progress", dustProgress);
+        tag.putBoolean("sheltered", sheltered);
     }
 
     /**
@@ -167,6 +225,7 @@ public class SolarPanelBlockEntity extends PoweredBlockEntity {
         }
         if (tag.contains("dust_progress")) {
             dustProgress = tag.getInt("dust_progress");
+            sheltered = tag.getBoolean("sheltered");
         }
         if (tag.contains("output")) {
             output = tag.getInt("output");

@@ -1993,3 +1993,331 @@ up to 2 s later (found while testing: turned away from the duct it kept pumping 
 
 **Not verified:** a supply vent's light while pumped through; pumping through a vent that a generator
 is feeding in the same tick.
+
+### 2026-12-01 — Central scrubbing through ducts
+
+Owner: "Commit and keep working". Stage 5 committed first (`dfb1800`). Took the next item from the
+rework plan's Later list, return ducts for central scrubbing, built on the owner's rule that ducts are
+just pipes for air and carry it both ways.
+
+A **CO₂ scrubber** with a duct touching it now cleans every room that duct run's supply vents face, as
+well as the rooms touching its own faces. Its usual limit (enough for eight players) and filter wear
+are shared between all of them, so a central scrubber is a convenience, not extra capacity. Ducts now
+join scrubbers. There is no separate return duct block.
+
+**My choices:** scrubbing through a vent does not count against the vent's 0.4-a-tick flow limit (it
+moves only a little air: the CO₂ taken, about 0.01 a second per room) and does not light the vent.
+
+**Verified** (throwaway `tanktest` world, deleted after; `runServer` and RCON):
+- Two 27-block rooms on one duct run with supply vents, and a third room with no duct; all at 4% CO₂.
+  A scrubber with a new filter on the duct took both ducted rooms to 3.59% in 10 s, evenly, and left
+  the third at 4.00%. The filter lost 11 points for the 0.23 CO₂ taken, as it should.
+- **Stage 5 leftovers:** a comparator reading a storage tank gave 7 at half full, 15 full and 1 at
+  10 of 400. A tank broken with 200 air, 5 CO₂ and 1500 FE dropped an item carrying all three.
+
+**Not verified:** placing that item back (needs a player); the tank's ring colours and light level;
+the duct's look joining a scrubber.
+
+### 2026-12-01 — Builds bump the patch number
+
+Owner: "when gradle builds, can you have it auto increment the patch number? major.minor.patch?"
+
+`build.gradle` now adds one to the patch number of `mod_version` in `gradle.properties` whenever the
+`build`, `assemble` or `jar` task is run (0.2.0 → 0.2.1), before anything reads the version, so the
+jar's name and its `neoforge.mods.toml` get the new number. Run tasks (`runClient`, `runServer`) and
+plain compiles leave it alone, and `-PnoBump` builds without bumping. Major and minor are changed by
+hand.
+
+**Verified:** two builds in a row gave `redplanet-0.2.1.jar` then `redplanet-0.2.2.jar` (the
+configuration cache does not skip the bump, since `gradle.properties` changes each time), and the
+0.2.2 jar's `neoforge.mods.toml` says `version="0.2.2"`. `build -PnoBump` and `compileJava` left it at
+0.2.2. I set it back to 0.2.0 afterwards, so the next build is 0.2.1.
+
+### 2026-12-01 — Builds write the manual out
+
+Owner: "In the build, can it run the manual to md file and make sure the new build number is at the
+top?"
+
+A `manualToMarkdown` Gradle task runs `tools/manual_to_md.py`, and `build` depends on it, so every build
+rewrites `docs/survival-manual.md`. The script now reads `mod_version` from `gradle.properties` and puts
+"Red Planet <version>" under the title; it runs after the bump, so the file shows the new number. It
+needs Python 3: the `py` launcher on Windows, `python3` elsewhere, or `-Ppython=<path>`. When nothing it
+reads has changed, Gradle skips it.
+
+**Verified:** a build bumped 0.2.0 to 0.2.1 and the file's top read "Red Planet 0.2.1"; a `-PnoBump`
+build with nothing changed skipped the task. Version set back to 0.2.0 after, and the file rewritten
+to match.
+
+### 2026-12-01 — Everything left in issues.md and ideas.md
+
+Owner: "look at the issues and ideas files and implement or fix everything in them. if anything
+conflicts with the new o2 system, bring it up with me." The rover stays skipped (decided earlier).
+Crops and trees dying is held for a decision (see the end).
+
+- *Ship door* (`block/ShipDoorBlock`, `ship_door`): a pressure door of its own instead of the iron door
+  in the wreck. A vanilla `DoorBlock` underneath with its own `BlockSetType`, so it opens by hand (no
+  more buttons beside the wreck's doors) and still works with a button or redstone. Drawn with a porthole
+  and hazard bands; 2 iron and 2 hull plating in the fabricator. Air treats it as it does any door:
+  shut it holds air, open it lets air through (`SealedRoomCheck`, unchanged), so two make an airlock.
+  The wreck's two doors are ship doors. Manual page 6 says so.
+- *Ilmenite in the manual*: the titanium page now says it sits in rust stone anywhere from bedrock up to
+  y 40, so dig down.
+- *Capacitor Bank*: every player-facing "battery" is now "Capacitor Bank" (tooltips, messages, the Jade
+  option, manual pages 21 and 22), and the repair item is the **Capacitor Cell**. Ids are unchanged
+  (`redplanet:battery`, `battery_cell`), so saved worlds and recipes are unaffected.
+- *Scorched regolith recycles at 64 to a raw iron*, twice regolith's 128
+  (`recipe/recycling/raw_iron_from_scorched_regolith.json`). Manual page 17 lists it.
+- *Cables leak air*: plain cable is in `leaks_air`. A cable is a strip of conduit, not a wall, so running
+  one through a gap leaves the gap; the Sealed Cable is the way through a wall. README and the block spec
+  say so.
+- *Tank and lung icons* on the oxygen gauge (`client/OxygenHud`): a gas cylinder above the wide bar and a
+  pair of lungs above the thin one, drawn pixel by pixel in the bar's colour, so still no art files. The
+  suit-crack mark moved above the cylinder.
+- *Swap tanks from the hotbar* (`OxygenTankItem.use`): using a tank held in a hand puts it into the suit's
+  tank slot and puts the fitted one in the hand, after settling the fitted tank's running use. Needs a
+  suit chest piece; otherwise does nothing.
+- *More stars and a Milky Way* (`client/StarField`): about 2,600 extra stars and 3,600 more crowded along
+  a tilted band, with 150 soft patches of bluish and dusty glow for the band itself. Drawn after the
+  vanilla sky, fading with it at dawn and in rain and dust storms. Fixed layout, so the same every time.
+- *Waterlogged blocks boil too* (`Evaporation`, `Decompression`): water poured into a waterlogged block
+  (slab, fence) outside a pressurised room boils away at once, and one touching a room that loses its
+  air boils off with the standing water. The block stays. Standing water in a depressurised room already
+  boiled a layer at a time (the oxygen rework); the note about it was out of date.
+- *Rock heaps* (`worldgen/RockPileFeature`, `rock_pile`): 10 to 50 rust stone blocks of no fixed shape,
+  grown block by block from a seed, with a one-in-five chance of hematite or ilmenite showing in them.
+  About one per five chunks, never within 64 blocks of the origin.
+- *Hollow mounds* (`worldgen/MoundCaveFeature`, `mound_cave`): a rust stone dome 10 to 40 long and wide,
+  peak 4 to 10, built around the middle of its chunk, with a regolith skin and one doorway 1 to 3 wide
+  and 2 to 6 high in a side. Inside is a chamber whose walls, roof and floor are rust stone, so it holds
+  air once the doorway is closed. Only on level, untouched ground; about one in 220 chunks.
+  `Mound cave at ...` is logged at debug.
+- **Found while testing: a thread bug in the room tracker.** `AirSpaces.onBlockChanged` ran for blocks
+  set by world generation, on its own threads, while the server thread was working through the same
+  queue. With the new features generating thousands of blocks it crashed the server (`Index -1 out of
+  bounds for length 65` in a `LongLinkedOpenHashSet`). It now ignores changes made off the server
+  thread: a room cannot exist in ground that is still being generated. The meteor feature had the same
+  hazard, just rarely.
+
+**Verified** (throwaway `world-r5-test`, deleted after; `runServer` + `runClientAutoJoin`):
+- Test room of hull plating with a ship door: door shut sealed (100 blocks), open not sealed. A plain
+  cable in the wall: not sealed; a sealed cable: sealed. A waterlogged slab and a water block in the
+  unpressurised room both boiled at once.
+- Opening the wreck's ship door by hand worked. The door's screenshot shows the porthole and hazard bands.
+- A tank held in the hand with the suit's holding 1,000: after using it the hand held the 1,000 tank
+  (856 once used) and the suit 4,680.
+- HUD: the cylinder shows above the tank bar with the crack above it; with the chest piece removed the
+  lungs icon showed above the thin bar.
+- Night sky screenshot: a thick star field and a Milky Way band.
+- 1,350 chunks generated after the thread fix with no errors: 5 to 6 mounds, and the rock heaps.
+  Screenshots show the dome with its doorway, lintel and regolith skin. Plugging a mound's doorway with
+  hull plating gave "Sealed: 442 blocks". Before that, a flood fill of dumped chambers found three leaks
+  (a roof cell skinned in regolith, a doorway end taller than the dome beside it, a regolith floor), all
+  fixed; the only openings left were the doorways.
+- Manual pages 6, 9, 17, 18, 21 and 22 screenshotted. Page 18 first ran over a line, so its last sentence
+  was dropped.
+
+**Not verified:** the recycler actually turning scorched regolith into iron (the recipe loads; 64 is one of
+the divisors the recycler's meter supports); mounds on steep ground (they refuse to generate there); how
+the rock heaps look from close up; a meteor landing on a ship door; multiplayer.
+
+**For the owner, where this touches the oxygen rework:**
+1. *Cables now leak.* Anyone who ran a plain cable through a hab wall now has a hole there; the Sealed
+   Cable is the fix. Cables inside a room are fine.
+2. *Crops and trees dying (held).* Today plants in a room that is not pressurised stop growing and resume
+   when it is pressurised again. Leonidas wants them killed. With the new rooms any leak, or the generator
+   being off, would wipe a farm, so this wants a decision on how fast: at once, after a delay, or only
+   what is still unpressurised after a few minutes. Grown trees would need separate handling.
+3. *The room tracker was unsafe against world generation* (fixed above). Anything else that sets blocks
+   from a worldgen thread is now ignored by it, which is right for generation but means a structure
+   placed by worldgen next to an existing, tracked room would not update that room until its next check.
+
+### 2026-12-01 — Leonidas's second playtest: issues and ideas
+
+Owner: "cool, get started on those 2 documents now" (the issues and ideas just sorted from Leonidas_Rex's
+second playtest). Everything in both lists is done except: the night-sky additions (on hold, he has not
+seen the new stars), the tree-apple growth (owner: won't do), and dense stone that needs a *titanium*
+pickaxe (see the end).
+
+**Issues**
+
+- *Locker food*: the crash locker holds 5 nutrient bars instead of 6–10 bread
+  (`loot_table/chests/crash_locker.json`).
+- *Wreck doors*: the outer door is the ship door, now named **Bulkhead Door** and drawn solid (no
+  porthole). The inner door (cabin to utility room) is the new **Bulkhead Viewport**: the same door with
+  a real see-through window, translucent (`CrashSite.utilityRoom`). Manual page 6 says "viewport door".
+- *Fewer meteors at world generation*: the meteor feature's rarity went from 1 in 16 chunks to 1 in 40
+  (`placed_feature/meteor.json`).
+- *Meteor make-up* (`worldgen/Meteor`): the meteor itself is now **Dense Rock** (new block: iron pickaxe
+  or better, hardness 15, so about 4 s a block with an iron pick) veined a quarter with rust stone, so
+  there is a quicker way in to the ore at its heart, which is unchanged. Impact slag now shows in the rim
+  (18%) and in the scorch marks beyond it (12%) as well as in the floor. Shower meteors land the same.
+- *Lone meteors*: between showers, each player has a 1 in 96,000 chance a tick of one coming down near
+  them, about one every four in-game days (`Tuning.METEOR_STRAY_EVERY`).
+- *Showers come from one side*: each shower picks a compass heading when it starts (saved with it), and
+  every streak and impact in it comes in from that side, give or take a few degrees. A meteor whose
+  start would be beyond the entity-ticking range starts further along its own path at the same slant
+  (`MeteorEntity.aimed`).
+- *Generator yellow on unsealed rooms*: it already does this (`noRoom` in `OxygenGeneratorBlockEntity`):
+  yellow when switched on, powered, and every side it touches is unsealed air or a leaking room. It shows
+  red instead when it has no power, which takes precedence. Checked in the code, not changed.
+- *Pressure release through a door* (`Decompression.equalise`, called from `AirSpaces.opening`): when a
+  door or vent opens between closed rooms whose pressures differ by 15 points or more, the air rushes
+  through with a hiss and a gust of cloud particles blowing toward the emptier side, and anyone within
+  about a block and a half is pushed that way (0.6 blocks/tick at a full difference). The rooms' air
+  evens out at once, as it already did, so an airlock with its vent shut is filled from the habitat
+  when the inner door opens. With the vent open the pressures are already level, so nothing happens.
+  This is also the vent's "air stream" idea.
+- *Breathing in a doorway*: a player standing in the block of a shut door (both eye and feet in
+  non-air cells) now breathes the air of the side they stand on: the neighbouring cell in the direction
+  they are off the block's middle (`SealedRoomCheck.besideDoorway`, used by both the oxygen check and
+  the CO2 bookkeeping).
+- *Vent equalising*: already works, instantly: opening a vent or door between two closed rooms pools
+  their air and both read the average at once, then a generator brings both up together. The monitors
+  jump rather than slide.
+- *Storage tank capacity*: already works as Leonidas describes: one tank holds 400 blocks of air;
+  several tanks touching a room (or on one duct run) each pump or release on their own, so more tanks
+  fill or empty a room faster and hold more.
+- *Held glow sticks light half as far*: light level 6 held (was 12), 12 when set down
+  (`Tuning.HELD_GLOW_STICK_LIGHT`).
+- *Suits wear twice as fast in storms*: one point per piece every 60 ticks outside in a storm (was 120).
+- *Hull plating*: 2 iron ingots for 4 (was 1 iron and 2 rust cobblestone). Manual page 13 says so.
+
+**Ideas**
+
+- *Nutrient bar*: 2 bread and an apple. A quarter of the hunger bar (5) and as much saturation as the
+  game allows.
+- *Knife* and *titanium knife* (`item/KnifeItem`): 1 iron or 1 titanium ingot; 250 and 500 uses. Cuts
+  leaves off whole (it can do the shears' cutting, which vanilla's leaf loot checks for) and fast. Used
+  on oak or dark oak leaves it picks at them for an apple: 8% a try, a point of wear, half a second
+  between tries, leaves left on the tree.
+- *Titanium pickaxe* (3 ingots) and *titanium shovel* (1): 750 uses, speed 7, mines anything diamond
+  can.
+- *Flashlight* (`item/FlashlightItem`, `item/Flashlights`): glass, iron ingot, capacitor cell; comes
+  with a full cell. Use (or the light key, **L**) switches it; switched on with the cell spent, it takes
+  a fresh capacitor cell from the inventory; sneak-use puts a fresh one in at any time. A cell is spent
+  whole and lasts 10 minutes of light (12,000 ticks), shown by a charge bar. The beam is three invisible
+  lights down the line you look along (brightness 8, 7, 5 at 2, 5 and 8 blocks), stopping at the first
+  wall: about five wide, fading out around ten blocks.
+- *Flashlight space suit helmet* (`item/FlashlightHelmetItem`): a suit helmet and 2 flashlights. Still a
+  suit helmet in every way. The L key switches it; use a capacitor cell while wearing it to put the cell
+  in. Its beam is five lights out to 19 blocks, brighter, so it lights about twice as far and wider.
+- *Held lights reworked for this* (`block/HeldLight`, `HeldLightBlock`): a player can now carry several
+  light points at different levels, and the invisible light block takes its level from a state property.
+- *L key* (`client/LightKey`): bound to L by default, as asked. L is also vanilla's advancements key;
+  while both are on L, L switches the light and does not open advancements. Rebinding either in Controls
+  separates them.
+- *Darker nights and dust storms* (`RedPlanetSkyEffects.adjustLightmapColors`): the sky's share of the
+  light is cut by up to 85% at midnight and 55% in a full storm (combined, they stack). Block light is
+  untouched, so lamps, glow sticks and the flashlights light the dark normally. Caves are as before.
+- *Solar panels* (`SolarPanelBlockEntity`): a panel standing straight on regolith (or loose or scorched
+  regolith) gathers dust twice as fast. The new **Solar Scaffold** (2 hull frames; an open truss with a
+  grating deck) lifts it off the ground. A panel under a glass roof (sky light still reaching it) makes
+  85% of its open-sky output; if the room it is in holds air (40% O2 or more) no dust settles at all, and
+  the moment that room loses its air the panel is fully dusted.
+- *Airlock Controller* (`habitat/AirlockControllerBlock`, `...BlockEntity`): an air monitor, a cable and
+  an iron ingot. A wall panel; press it (or give it a redstone pulse) and its airlock is pumped down or
+  filled over 3 seconds. It works on the room on the far side of the wall it is mounted on, or if there
+  is no closed room there, the room it is in; only rooms of up to 256 blocks, so it can never empty a
+  habitat. Pumping down puts the air into storage tanks touching the airlock, then into the room the
+  panel is in up to full, and vents the rest. Filling takes air from those tanks, then from the panel's
+  room while it stays above 75% O2. Its lamp: green full, red empty, amber cycling, dark when it finds
+  no airlock. One on each side of the airlock, as asked.
+- *Supply lockers with machines* (`block/LockerLinks`, `SupplyLockerBlock.LINK`): a wrench steps a locker
+  through *input* (as placed), *output* and *off*, shown by a small blue, orange or no light on its door.
+  An input locker touching a fabricator counts as more input: its contents show in the recipe list and
+  pay for crafts after the input slots. A fabricator's finished items go into an output locker once its
+  own outputs are full. The fabricator screen has a **Locker** button that opens its input locker. A
+  recycler tops its input slot up from an input locker once a second (one kind of item at a time) and
+  puts results into an output locker when its output slot is full. Locker sides are set on the locker,
+  not the machine, because a machine's face hidden behind a locker cannot be clicked.
+- *Plants die in thin air* (`farming/PlantDeath`): this is also the owner's own idea about 40% O2. Below
+  40% O2 they die at once: leaves wither, logs stay, potatoes, carrots and beetroot pop out as their
+  harvest, everything else that grows is gone. Inside a room it happens in the same round that boils
+  off its water (`Decompression.boil`), a layer at a time; a plant placed where there is no air dies
+  as it is placed; one missed dies the next time it tries to grow.
+- *Pneumatic Door* and *Pneumatic Viewport* (`block/PneumaticDoorBlock`): 2 hull frames and a cable (and
+  a glass for the viewport, which has a small window in its upper half). A door underneath, so it holds
+  air shut and lets air through open, and works by hand or redstone. Open, it slides into the wall on its
+  hinge side: only a one-pixel edge is left in the doorway. It snaps open rather than animating the slide.
+  Its sound is a new electric whoosh.
+- *Hull frames are craftable*: 1 iron ingot for 4, since the pneumatic doors and the scaffold need them.
+- *Grit on glass* (`client/GritSound`): a looped patter of sand on glass while a storm blows: at full
+  volume outside, half volume indoors within 3 blocks of glass with open sky on one side. The visor's
+  "tink" on each point of suit wear still plays on top.
+- *Supply locker recipe*: 4 hull plating.
+- *Palm Reader*: glass, iron ingot, cable. A hand-sized scanner plate on a wall, floor or ceiling: a
+  button underneath (one second of signal), with a chime.
+- *Copper*: **Copper Ore** in rust stone (16 veins of 8 a chunk, y -16 to 96), any pickaxe, drops vanilla
+  raw copper and is tagged as copper ore. The fabricator smelts raw copper to a copper ingot.
+- *Signal Wire* (`power/SignalWireBlock`, `SignalNetworks`): 1 copper ingot for 8. Thin copper line that
+  joins into networks; the whole network carries the strongest signal fed into any part of it, at full
+  strength, however long. It gives its signal to the blocks it touches (not through them). Glows red
+  while carrying a signal. Air passes it, like the cable.
+- *Sealed Signal Wire*: a signal wire and a hull plating for 2. A full, airtight block in the same
+  network, carrying the signal through every face.
+- *Loose Regolith*: paler regolith that falls like sand. About 13 single blocks a chunk replace regolith
+  in the top three layers, and one chunk in 50 has a drift (a disk 2–6 blocks across and up to 5 deep,
+  roughly 10–200 blocks).
+- *Bone meal from the recycler*: 4 saplings, 8 crops, 12 seeds or 6 of any other food make one.
+- *Rock heaps*: done earlier the same day (the rock pile feature).
+
+**New sounds** (`tools/gen_sounds.py`): pneumatic door, pressure equalising, airlock cycle, grit on glass.
+**New textures** (`tools/gen_textures.py`): all of the above. The ship door's item and upper half lost
+their porthole.
+
+**Not done:**
+1. *Dense stone needing a titanium pickaxe, and dense regolith that wears iron shovels* ("maybe"
+   ideas). The titanium pickaxe and shovel exist now, but meteor rock is iron-pickaxe rock as the issue
+   asked, and there is no titanium-only stone or dense regolith in the world yet. Where should they
+   generate?
+2. *The pneumatic doors' slide is not animated*: they snap open. A smooth slide needs a block entity
+   renderer.
+
+**Verified** (throwaway `world-r6-test`, deleted after; `runServer` + `runClientAutoJoin`, with
+`-PwithInventoryMods=false`, because Mouse Tweaks crashes datagen and the test runs):
+- All 1356 recipes load, the new ones included; datagen and the logs show no missing models, textures or
+  errors.
+- Signal wire: a lever lit a redstone lamp 35 blocks of wire away; every piece read power 15; a sealed
+  signal wire in the line carried it; breaking the line put the far end and the lamp out.
+- A 75-block hull-plating room at 100% with a 45-block empty airlock behind a shut door: standing in the
+  door's block on the room's side read "Breathable" and the oxygen stayed at 600/600; on the airlock side,
+  "Not breathable".
+- Opening that door by hand: the rooms evened out at 61.5% and the player beside it was pushed 0.7 blocks
+  toward the airlock; the screenshot shows the gust of cloud.
+- Airlock controller on the room's side of the wall: with both at 62.5% it pumped the airlock to 0 and the
+  room to 99.5%; pressed again, it filled the airlock from the room until the room reached 74.5% (airlock
+  41.7%) and stopped. Lamp red ("vacuum") throughout, as both were under 70%.
+- Pumping down an airlock with potatoes (ripe), oak leaves, an oak log and a poppy in it: 4 potatoes on
+  the floor, leaves and poppy gone, the log still there.
+- A fabricator with empty inputs and an input locker of iron, glass and capacitor cells listed the
+  flashlight among others; queueing one took its materials out of the locker; the Locker button opened the
+  locker. **Found while testing:** queueing first checked only the fabricator's own slots and refused;
+  fixed (`FabricatorBlockEntity.enqueue`).
+- Midnight outdoors: near black under the stars; with the flashlight on, the ground ahead lit (screenshots).
+  The flashlight's charge ran down while on (12000 → 11640).
+- A meteor on flat ground: crater, 25 dense rock, 3 hematite at the heart, 8 impact slag in the rim and
+  scorch.
+
+**Not verified:** the flashlight helmet and the L key; the grit sound and the darkness in a storm; the
+pneumatic doors' models and slide; the palm reader; the recycler with lockers and output overflow; solar
+panels under glass and on regolith; loose regolith and copper ore in new terrain; a shower's meteors all
+from one side; the bone-meal recipes in the recycler (they load); multiplayer.
+
+### 2026-12-02 — Dense stone and dense regolith, deep underground
+
+Owner, on where titanium-only dense stone and dense regolith should generate: "Deep underground".
+
+- **Dense Stone** (`dense_stone`): dark, layered deep rock, hardness 6. Tagged as needing a diamond-grade
+  tool, which on this planet means the titanium pickaxe (an iron pickaxe gets nothing from it). Blobs of up
+  to 48 in the rust stone from bedrock up to y -8, about 10% of the rock there. It only replaces rust
+  stone, and ilmenite still generates up to y 40, so titanium is always reachable with an iron pickaxe.
+- **Dense Regolith** (`dense_regolith`): packed, dark regolith with pale grit, hardness 1.5. Any shovel
+  digs it, but anything but a titanium shovel takes 2 extra points of wear a block (`block/DenseRegolith`,
+  `Tuning.DENSE_REGOLITH_EXTRA_WEAR`). Pockets of up to 32 in the rust stone from y -48 to 16.
+- Both drop themselves, are in the creative tab, and caves and canyons cut through them.
+
+**Verified** (throwaway `world-r7-test`, deleted after): a 32×32 area generated 5,971 dense stone below
+y -8 at the first setting (about 21%, so its count was halved) and 789 dense regolith between y -48 and 14,
+with ilmenite still present above y -8.
+
+**Not verified:** mining either in game (an iron pickaxe failing on dense stone, the extra shovel wear).

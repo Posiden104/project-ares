@@ -10,9 +10,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
- * A meteor's crater: a scorched bowl with glass fused into its floor and a low rim of thrown-out dust,
- * and in the middle the meteor itself, a lump of glowing impact slag half buried in the floor,
- * sometimes with a few ore blocks inside.
+ * A meteor's crater: a scorched bowl with glass and glowing slag fused into its floor, a low rim of
+ * thrown-out dust with slag scattered through it, and in the middle the meteor itself: a lump of dense
+ * rock, veined with rust stone, half buried in the floor, sometimes with a few ore blocks at its heart.
+ *
+ * <p>Dense rock needs an iron pickaxe and is slow even then; the rust stone through it is the quicker
+ * way in to the ore.
  *
  * <p>Shared by world generation ({@link MeteorFeature}, old meteors lying on the plains) and the
  * meteor shower (new ones, as they land). Works on any {@link WorldGenLevel}, which a live
@@ -41,6 +44,11 @@ public final class Meteor {
                 || state.is(RedPlanetBlocks.RUST_COBBLESTONE.get())
                 || state.is(RedPlanetBlocks.SCORCHED_REGOLITH.get())
                 || state.is(RedPlanetBlocks.IMPACT_SLAG.get())
+                || state.is(RedPlanetBlocks.DENSE_ROCK.get())
+                || state.is(RedPlanetBlocks.DENSE_STONE.get())
+                || state.is(RedPlanetBlocks.DENSE_REGOLITH.get())
+                || state.is(RedPlanetBlocks.LOOSE_REGOLITH.get())
+                || state.is(RedPlanetBlocks.COPPER_ORE.get())
                 || state.is(RedPlanetBlocks.PERMAFROST.get())
                 || state.is(RedPlanetBlocks.HEMATITE_ORE.get())
                 || state.is(RedPlanetBlocks.ILMENITE_ORE.get());
@@ -119,31 +127,37 @@ public final class Meteor {
                 } else if (d <= radius + 1.4) {
                     // The rim: dust thrown out of the bowl, a block high, scorched near the edge.
                     if (rng.nextFloat() < 0.7F) {
-                        BlockState rim = rng.nextFloat() < 0.8F ? scorched : RedPlanetBlocks.REGOLITH.get().defaultBlockState();
+                        float kind = rng.nextFloat();
+                        BlockState rim = kind < 0.18F ? slag : kind < 0.82F ? scorched
+                                : RedPlanetBlocks.REGOLITH.get().defaultBlockState();
                         level.setBlock(cursor.set(x, t + 1, z), rim, FLAGS);
                     }
                 } else if (rng.nextFloat() < 0.5F && isNatural(level.getBlockState(cursor.set(x, t, z)))) {
                     // Scorch marks beyond the rim. The site check does not reach this far out, so
                     // only natural ground takes them.
-                    level.setBlock(cursor.set(x, t, z), scorched, FLAGS);
+                    level.setBlock(cursor.set(x, t, z), rng.nextFloat() < 0.12F ? slag : scorched, FLAGS);
                 }
             }
         }
 
-        // The meteor: a rough ball of slag about five across, its middle a block above the floor.
+        // The meteor: a rough ball of dense rock about five across, veined with rust stone, its middle a
+        // block above the floor.
+        BlockState dense = RedPlanetBlocks.DENSE_ROCK.get().defaultBlockState();
+        BlockState rust = RedPlanetBlocks.RUST_STONE.get().defaultBlockState();
         BlockPos core = new BlockPos(cx, centreFloor + 1, cz);
         for (int dx = -2; dx <= 2; dx++) {
             for (int dy = -2; dy <= 2; dy++) {
                 for (int dz = -2; dz <= 2; dz++) {
                     double d = Math.sqrt(dx * dx + dy * dy * 1.2 + dz * dz);
                     if (d <= 1.6 || d <= 2.3 && rng.nextFloat() < 0.55F) {
-                        level.setBlock(cursor.set(core.getX() + dx, core.getY() + dy, core.getZ() + dz), slag, FLAGS);
+                        level.setBlock(cursor.set(core.getX() + dx, core.getY() + dy, core.getZ() + dz),
+                                rng.nextFloat() < 0.25F ? rust : dense, FLAGS);
                     }
                 }
             }
         }
         if (ore) {
-            // Two or three ore blocks at the heart, where the slag closes over them.
+            // Two or three ore blocks at the heart, where the rock closes over them.
             int count = 2 + rng.nextInt(2);
             BlockPos[] heart = {core, core.above(), core.below(), core.north(), core.south(), core.east(), core.west()};
             for (int i = 0; i < count; i++) {

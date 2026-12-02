@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=east,powered=false,status=cycling": {
+      "model": "redplanet:block/airlock_controller_cycling",
+      "y": 90
+    },
+    "facing=east,powered=false,status=none": {
+      "model": "redplanet:block/airlock_controller_none",
+      "y": 90
+    },
+    "facing=east,powered=false,status=pressurised": {
+      "model": "redplanet:block/airlock_controller_pressurised",
+      "y": 90
+    },
+    "facing=east,powered=false,status=vacuum": {
+      "model": "redplanet:block/airlock_controller_vacuum",
+      "y": 90
+    },
+    "facing=east,powered=true,status=cycling": {
+      "model": "redplanet:block/airlock_controller_cycling",
+      "y": 90
+    },
+    "facing=east,powered=true,status=none": {
+      "model": "redplanet:block/airlock_controller_none",
+      "y": 90
+    },
+    "facing=east,powered=true,status=pressurised": {
+      "model": "redplanet:block/airlock_controller_pressurised",
+      "y": 90
+    },
+    "facing=east,powered=true,status=vacuum": {
+      "model": "redplanet:block/airlock_controller_vacuum",
+      "y": 90
+    },
+    "facing=north,powered=false,status=cycling": {
+      "model": "redplanet:block/airlock_controller_cycling"
+    },
+    "facing=north,powered=false,status=none": {
+      "model": "redplanet:block/airlock_controller_none"
+    },
+    "facing=north,powered=false,status=pressurised": {
+      "model": "redplanet:block/airlock_controller_pressurised"
+    },
+    "facing=north,powered=false,status=vacuum": {
+      "model": "redplanet:block/airlock_controller_vacuum"
+    },
+    "facing=north,powered=true,status=cycling": {
+      "model": "redplanet:block/airlock_controller_cycling"
+    },
+    "facing=north,powered=true,status=none": {
+      "model": "redplanet:block/airlock_controller_none"
+    },
+    "facing=north,powered=true,status=pressurised": {
+      "model": "redplanet:block/airlock_controller_pressurised"
+    },
+    "facing=north,powered=true,status=vacuum": {
+      "model": "redplanet:block/airlock_controller_vacuum"
+    },
+    "facing=south,powered=false,status=cycling": {
+      "model": "redplanet:block/airlock_controller_cycling",
+      "y": 180
+    },
+    "facing=south,powered=false,status=none": {
+      "model": "redplanet:block/airlock_controller_none",
+      "y": 180
+    },
+    "facing=south,powered=false,status=pressurised": {
+      "model": "redplanet:block/airlock_controller_pressurised",
+      "y": 180
+    },
+    "facing=south,powered=false,status=vacuum": {
+      "model": "redplanet:block/airlock_controller_vacuum",
+      "y": 180
+    },
+    "facing=south,powered=true,status=cycling": {
+      "model": "redplanet:block/airlock_controller_cycling",
+      "y": 180
+    },
+    "facing=south,powered=true,status=none": {
+      "model": "redplanet:block/airlock_controller_none",
+      "y": 180
+    },
+    "facing=south,powered=true,status=pressurised": {
+      "model": "redplanet:block/airlock_controller_pressurised",
+      "y": 180
+    },
+    "facing=south,powered=true,status=vacuum": {
+      "model": "redplanet:block/airlock_controller_vacuum",
+      "y": 180
+    },
+    "facing=west,powered=false,status=cycling": {
+      "model": "redplanet:block/airlock_controller_cycling",
+      "y": 270
+    },
+    "facing=west,powered=false,status=none": {
+      "model": "redplanet:block/airlock_controller_none",
+      "y": 270
+    },
+    "facing=west,powered=false,status=pressurised": {
+      "model": "redplanet:block/airlock_controller_pressurised",
+      "y": 270
+    },
+    "facing=west,powered=false,status=vacuum": {
+      "model": "redplanet:block/airlock_controller_vacuum",
+      "y": 270
+    },
+    "facing=west,powered=true,status=cycling": {
+      "model": "redplanet:block/airlock_controller_cycling",
+      "y": 270
+    },
+    "facing=west,powered=true,status=none": {
+      "model": "redplanet:block/airlock_controller_none",
+      "y": 270
+    },
+    "facing=west,powered=true,status=pressurised": {
+      "model": "redplanet:block/airlock_controller_pressurised",
+      "y": 270
+    },
+    "facing=west,powered=true,status=vacuum": {
+      "model": "redplanet:block/airlock_controller_vacuum",
+      "y": 270
+    }
+  }
+}

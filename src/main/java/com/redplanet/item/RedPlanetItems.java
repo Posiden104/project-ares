@@ -57,6 +57,47 @@ public final class RedPlanetItems {
     public static final DeferredItem<WrenchItem> WRENCH = ITEMS.registerItem(
             "wrench", props -> new WrenchItem(props.durability(com.redplanet.Tuning.WRENCH_DURABILITY)));
 
+    // --- Food ---
+
+    /**
+     * Ration bar: a quarter of the hunger bar, but as filling as a feast. Saturation is capped at the
+     * hunger level, so this asks for the most there is.
+     */
+    public static final DeferredItem<Item> NUTRIENT_BAR = ITEMS.registerItem("nutrient_bar", props -> new Item(props
+            .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(5).saturationModifier(2.0F).build())));
+
+    // --- Tools ---
+
+    /**
+     * Titanium tools: tougher than iron and able to mine what diamond can, since there are no diamonds
+     * here.
+     */
+    public static final net.minecraft.world.item.Tier TITANIUM_TIER = new net.neoforged.neoforge.common.SimpleTier(
+            net.minecraft.tags.BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 750, 7.0F, 2.5F, 12,
+            () -> net.minecraft.world.item.crafting.Ingredient.of(com.redplanet.RedPlanetTags.INGOTS_TITANIUM));
+
+    public static final DeferredItem<net.minecraft.world.item.PickaxeItem> TITANIUM_PICKAXE = ITEMS.registerItem(
+            "titanium_pickaxe", props -> new net.minecraft.world.item.PickaxeItem(TITANIUM_TIER, props.attributes(
+                    net.minecraft.world.item.PickaxeItem.createAttributes(TITANIUM_TIER, 1.0F, -2.8F))));
+
+    public static final DeferredItem<net.minecraft.world.item.ShovelItem> TITANIUM_SHOVEL = ITEMS.registerItem(
+            "titanium_shovel", props -> new net.minecraft.world.item.ShovelItem(TITANIUM_TIER, props.attributes(
+                    net.minecraft.world.item.ShovelItem.createAttributes(TITANIUM_TIER, 1.5F, -3.0F))));
+
+    /** Cuts leaves whole and picks apples. See {@link KnifeItem}. */
+    public static final DeferredItem<KnifeItem> KNIFE = ITEMS.registerItem(
+            "knife", props -> new KnifeItem(props.durability(com.redplanet.Tuning.KNIFE_DURABILITY)));
+    public static final DeferredItem<KnifeItem> TITANIUM_KNIFE = ITEMS.registerItem(
+            "titanium_knife", props -> new KnifeItem(props.durability(com.redplanet.Tuning.KNIFE_DURABILITY * 2)));
+
+    // --- Light ---
+
+    public static final DeferredItem<FlashlightItem> FLASHLIGHT = ITEMS.registerItem(
+            "flashlight", props -> new FlashlightItem(props.stacksTo(1)));
+
+    public static final DeferredItem<FlashlightHelmetItem> FLASHLIGHT_HELMET = ITEMS.registerItem(
+            "flashlight_helmet", FlashlightHelmetItem::new);
+
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);
     }

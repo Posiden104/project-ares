@@ -17,6 +17,9 @@ import net.minecraft.client.gui.GuiGraphics;
  * Both turn amber, then red, as they run low. There are no numbers, and nothing about the room: the
  * air monitors are for that.
  *
+ * <p>Each bar has a small icon above it, a gas cylinder for the tank and a pair of lungs for your own
+ * air, in the bar's colour.
+ *
  * <p>Drawn with filled rectangles rather than a texture, so it ships no art.
  */
 public final class OxygenHud {
@@ -37,6 +40,30 @@ public final class OxygenHud {
     /** A tank in an incomplete suit feeds nothing: drawn grey. */
     private static final int COLOUR_IDLE_TANK = 0xFF8A8F96;
 
+    /** A gas cylinder with its valve, 7 wide. */
+    private static final String[] TANK_ICON = {
+            "...#...",
+            "..###..",
+            ".#####.",
+            ".#...#.",
+            ".#...#.",
+            ".#...#.",
+            ".#...#.",
+            ".#...#.",
+            ".#...#.",
+            ".#####."};
+    /** A windpipe and two lungs, 7 wide. */
+    private static final String[] LUNG_ICON = {
+            "...#...",
+            "...#...",
+            ".##.##.",
+            "###.###",
+            "###.###",
+            "###.###",
+            ".##.##."};
+    /** Gap between an icon's bottom and the bar's frame. */
+    private static final int ICON_GAP = 2;
+
     public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.options.hideGui) {
@@ -56,14 +83,17 @@ public final class OxygenHud {
             float tank = ClientOxygenState.tankFraction();
             int colour = !ClientOxygenState.suitComplete() ? COLOUR_IDLE_TANK : colourFor(tank, COLOUR_TANK);
             bar(graphics, tankLeft, top, TANK_WIDTH, tank, colour);
+            icon(graphics, TANK_ICON, tankLeft + TANK_WIDTH / 2 - 3, top, colour);
             if (ClientOxygenState.suitComplete() && ClientOxygenState.suitBreached()) {
-                crack(graphics, tankLeft + TANK_WIDTH / 2 - 3, top - 10);
+                crack(graphics, tankLeft + TANK_WIDTH / 2 - 3, top - TANK_ICON.length - ICON_GAP - 11);
             }
         }
 
         float lungs = ClientOxygenState.fraction();
         if (lungs < 0.999F) {
-            bar(graphics, lungLeft, top, LUNG_WIDTH, lungs, colourFor(lungs, COLOUR_OK));
+            int colour = colourFor(lungs, COLOUR_OK);
+            bar(graphics, lungLeft, top, LUNG_WIDTH, lungs, colour);
+            icon(graphics, LUNG_ICON, lungLeft + LUNG_WIDTH / 2 + 1, top, colour);
         }
     }
 
@@ -74,6 +104,25 @@ public final class OxygenHud {
         int filled = Math.round(HEIGHT * Math.max(0.0F, Math.min(1.0F, fraction)));
         if (filled > 0) {
             graphics.fill(left, top + HEIGHT - filled, left + width, top + HEIGHT, colour);
+        }
+    }
+
+    /** A pixel icon sitting just above a bar whose top is at {@code barTop}: black outline, then colour. */
+    private static void icon(GuiGraphics graphics, String[] rows, int left, int barTop, int colour) {
+        int top = barTop - ICON_GAP - rows.length - 1;
+        for (int y = 0; y < rows.length; y++) {
+            for (int x = 0; x < rows[y].length(); x++) {
+                if (rows[y].charAt(x) == '#') {
+                    graphics.fill(left + x - 1, top + y - 1, left + x + 2, top + y + 2, COLOUR_FRAME);
+                }
+            }
+        }
+        for (int y = 0; y < rows.length; y++) {
+            for (int x = 0; x < rows[y].length(); x++) {
+                if (rows[y].charAt(x) == '#') {
+                    graphics.fill(left + x, top + y, left + x + 1, top + y + 1, colour);
+                }
+            }
         }
     }
 

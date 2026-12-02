@@ -39,6 +39,23 @@ public final class RedPlanetSounds {
     /** Air rushing out of a leaking room, looped for whoever is inside it. */
     public static final DeferredHolder<SoundEvent, SoundEvent> AIR_RUSH = register("environment.air_rush");
 
+    /**
+     * A pneumatic door sliding: a smooth electric whoosh. Made here rather than through the register's
+     * supplier, because the door's {@code BlockSetType} needs the event itself when blocks are made.
+     */
+    public static final SoundEvent PNEUMATIC_DOOR_EVENT = SoundEvent.createVariableRangeEvent(RedPlanet.id("block.pneumatic_door"));
+    public static final DeferredHolder<SoundEvent, SoundEvent> PNEUMATIC_DOOR =
+            SOUNDS.register("block.pneumatic_door", () -> PNEUMATIC_DOOR_EVENT);
+
+    /** Air rushing through a door or vent between rooms of different pressure as they even out. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> PRESSURE_EQUALISE = register("environment.pressure_equalise");
+
+    /** An airlock controller pumping its room down or filling it: a long hiss. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> AIRLOCK_CYCLE = register("block.airlock_cycle");
+
+    /** Wind-blown grit pattering on glass and on the suit, looped while a storm blows. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> GRIT_ON_GLASS = register("weather.grit_on_glass");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(RedPlanet.id(name)));
     }

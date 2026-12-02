@@ -17,6 +17,12 @@ public final class RedPlanetFeatures {
     public static final DeferredHolder<Feature<?>, MeteorFeature> METEOR =
             FEATURES.register("meteor", () -> new MeteorFeature(NoneFeatureConfiguration.CODEC));
 
+    public static final DeferredHolder<Feature<?>, RockPileFeature> ROCK_PILE =
+            FEATURES.register("rock_pile", () -> new RockPileFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final DeferredHolder<Feature<?>, MoundCaveFeature> MOUND_CAVE =
+            FEATURES.register("mound_cave", () -> new MoundCaveFeature(NoneFeatureConfiguration.CODEC));
+
     public static void register(IEventBus modBus) {
         FEATURES.register(modBus);
     }

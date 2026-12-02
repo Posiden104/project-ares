@@ -14,6 +14,25 @@ tasks.named('wrapper', Wrapper).configure {
     distributionType = Wrapper.DistributionType.BIN
 }
 
+// Each build (the build, assemble or jar task) adds one to the patch number in gradle.properties:
+// 0.2.0 becomes 0.2.1. Run and test tasks (runClient, runServer...) leave it alone. Pass -PnoBump to
+// build without bumping. Change the major or minor number by hand; the patch counts on from there.
+def bumpTasks = ['build', 'assemble', 'jar']
+if (!project.hasProperty('noBump')
+        && gradle.startParameter.taskNames.any { task -> bumpTasks.contains(task.tokenize(':').last()) }) {
+    def propsFile = file('gradle.properties')
+    def text = propsFile.getText('UTF-8')
+    def found = text =~ /(?m)^mod_version=(\d+)\.(\d+)\.(\d+)[ \t]*$/
+    if (found.find()) {
+        def next = "${found.group(1)}.${found.group(2)}.${(found.group(3) as int) + 1}".toString()
+        propsFile.write(text.substring(0, found.start()) + "mod_version=" + next + text.substring(found.end()), 'UTF-8')
+        project.ext.mod_version = next
+        logger.lifecycle("Red Planet version ${next}")
+    } else {
+        logger.warn("mod_version in gradle.properties is not major.minor.patch; not bumping it")
+    }
+}
+
 version = mod_version
 group = mod_group_id
 
@@ -228,6 +247,23 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 sourceSets.main.resources.srcDir generateModMetadata
 // To avoid having to run "generateModMetadata" manually, make it run on every project reload
 neoForge.ideSyncTask generateModMetadata
+
+// Writes the in-game Survival Manual out to docs/survival-manual.md, with this build's version at the
+// top, for reading while playtesting. Runs with every build, after the version bump. Needs Python 3:
+// the "py" launcher on Windows, "python3" elsewhere, or name one with -Ppython=<path>.
+def manualToMarkdown = tasks.register("manualToMarkdown", Exec) {
+    group = "documentation"
+    description = "Writes the Survival Manual to docs/survival-manual.md."
+    def python = project.findProperty("python")
+            ?: (System.getProperty("os.name").toLowerCase().contains("windows") ? "py" : "python3")
+    commandLine python, "tools/manual_to_md.py"
+    inputs.file("tools/manual_to_md.py")
+    inputs.file("src/main/resources/assets/redplanet/lang/en_us.json")
+    inputs.file("src/main/resources/data/redplanet/loot_table/books/survival_manual.json")
+    inputs.property("version", mod_version)
+    outputs.file("docs/survival-manual.md")
+}
+tasks.named("build") { dependsOn manualToMarkdown }
 
 // Example configuration to allow publishing using the maven-publish plugin
 publishing {

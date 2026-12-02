@@ -135,6 +135,91 @@ public final class RedPlanetBlocks {
                     .sound(SoundType.METAL));
 
     /**
+     * The ship's pressure door. Opens by hand; shut, it holds air like a wall, and open it lets air
+     * through, so two in a row are an airlock.
+     */
+    public static final DeferredBlock<ShipDoorBlock> SHIP_DOOR = BLOCKS.registerBlock(
+            "ship_door",
+            ShipDoorBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(4.0F, 9.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.DESTROY));
+
+    static {
+        ITEMS.register("ship_door", () -> new net.minecraft.world.item.DoubleHighBlockItem(
+                SHIP_DOOR.get(), new Item.Properties()));
+    }
+
+    /**
+     * The bulkhead viewport: the ship door with a real window in its upper half, so you can see who is
+     * in the airlock before you open it. Holds air like any door.
+     */
+    public static final DeferredBlock<ShipDoorBlock> BULKHEAD_VIEWPORT = BLOCKS.registerBlock(
+            "bulkhead_viewport",
+            ShipDoorBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(4.0F, 9.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.DESTROY));
+
+    /** A door that slides sideways into the wall with a whoosh. See {@link PneumaticDoorBlock}. */
+    public static final DeferredBlock<PneumaticDoorBlock> PNEUMATIC_DOOR = BLOCKS.registerBlock(
+            "pneumatic_door", PneumaticDoorBlock::new, pneumaticDoor());
+
+    /** The pneumatic door with a small window in its upper half. */
+    public static final DeferredBlock<PneumaticDoorBlock> PNEUMATIC_VIEWPORT = BLOCKS.registerBlock(
+            "pneumatic_viewport", PneumaticDoorBlock::new, pneumaticDoor());
+
+    static {
+        ITEMS.register("bulkhead_viewport", () -> new net.minecraft.world.item.DoubleHighBlockItem(
+                BULKHEAD_VIEWPORT.get(), new Item.Properties()));
+        ITEMS.register("pneumatic_door", () -> new net.minecraft.world.item.DoubleHighBlockItem(
+                PNEUMATIC_DOOR.get(), new Item.Properties()));
+        ITEMS.register("pneumatic_viewport", () -> new net.minecraft.world.item.DoubleHighBlockItem(
+                PNEUMATIC_VIEWPORT.get(), new Item.Properties()));
+    }
+
+    private static BlockBehaviour.Properties pneumaticDoor() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                .strength(3.0F, 6.0F)
+                .requiresCorrectToolForDrops()
+                .sound(SoundType.METAL)
+                .noOcclusion()
+                .pushReaction(PushReaction.DESTROY);
+    }
+
+    /** Pumps an airlock down or fills it at the press of a panel. See {@link com.redplanet.habitat.AirlockControllerBlock}. */
+    public static final DeferredBlock<com.redplanet.habitat.AirlockControllerBlock> AIRLOCK_CONTROLLER = registerBlock(
+            "airlock_controller",
+            com.redplanet.habitat.AirlockControllerBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(1.5F, 6.0F)
+                    .noOcclusion()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(com.redplanet.habitat.AirlockControllerBlock.STATUS)
+                            == com.redplanet.habitat.AirlockControllerBlock.Status.NONE ? 0 : 4));
+
+    /** A hand-sized scanner that gives a redstone pulse when touched: a button, in this ship's style. */
+    public static final DeferredBlock<PalmReaderBlock> PALM_READER = registerBlock(
+            "palm_reader",
+            PalmReaderBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(1.5F, 6.0F)
+                    .noCollission()
+                    .sound(SoundType.METAL)
+                    .pushReaction(PushReaction.DESTROY));
+
+    /**
      * The wall air monitor: a thin panel with a screen showing the air in front of it, and a redstone
      * signal on a reading. Air passes through it, so it never seals a gap.
      */
@@ -320,6 +405,44 @@ public final class RedPlanetBlocks {
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.METAL));
 
+    /** Redstone that never fades, however long the run. See {@link com.redplanet.power.SignalNetworks}. */
+    public static final DeferredBlock<com.redplanet.power.SignalWireBlock> SIGNAL_WIRE = registerBlock(
+            "signal_wire",
+            com.redplanet.power.SignalWireBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE)
+                    .strength(0.3F, 1.0F)
+                    .sound(SoundType.COPPER)
+                    .noOcclusion()
+                    .isRedstoneConductor(RedPlanetBlocks::never));
+
+    /** A full block of wall with signal wire through it: airtight, carries a signal through every face. */
+    public static final DeferredBlock<com.redplanet.power.SealedSignalWireBlock> SEALED_SIGNAL_WIRE = registerBlock(
+            "sealed_signal_wire",
+            com.redplanet.power.SealedSignalWireBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .isRedstoneConductor(RedPlanetBlocks::never));
+
+    /**
+     * A frame to stand solar panels on, a block off the ground. A panel straight on regolith gathers
+     * dust twice as fast; one on a scaffold does not.
+     */
+    public static final DeferredBlock<Block> SOLAR_SCAFFOLD = registerBlock(
+            "solar_scaffold",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(2.0F, 4.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .isViewBlocking(RedPlanetBlocks::never)
+                    .isSuffocating(RedPlanetBlocks::never));
+
     /** A load bank for testing: burns as many FE per tick as it is set to. */
     public static final DeferredBlock<ResistorBlock> RESISTOR = registerBlock(
             "resistor",
@@ -386,7 +509,7 @@ public final class RedPlanetBlocks {
                     .noLootTable()
                     .replaceable()
                     .instabreak()
-                    .lightLevel(state -> com.redplanet.Tuning.GLOW_STICK_LIGHT)
+                    .lightLevel(state -> state.getValue(HeldLightBlock.LEVEL))
                     .pushReaction(PushReaction.DESTROY));
 
     static {
@@ -479,6 +602,71 @@ public final class RedPlanetBlocks {
                     .strength(1.0F, 1.0F)
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.GLASS));
+
+    /**
+     * Copper, which the signal wire is drawn from. Green-brown nodules in rust stone; any pickaxe takes
+     * it, and it drops vanilla raw copper, so it is tagged {@code c:ores/copper} like any copper ore.
+     */
+    public static final DeferredBlock<Block> COPPER_ORE = registerBlock(
+            "copper_ore",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_RED)
+                    .strength(3.0F, 3.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.STONE));
+
+    /**
+     * What meteors are made of: rock fused dense by the heat of its fall. An iron pickaxe or better, and
+     * slow even then; rust stone in it is the quicker way in to the ore at its heart.
+     */
+    public static final DeferredBlock<Block> DENSE_ROCK = registerBlock(
+            "dense_rock",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(15.0F, 30.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.DEEPSLATE));
+
+    /**
+     * The planet's deep rock: compacted under the weight of everything above it, deep underground. Only
+     * a titanium pickaxe (or anything that can mine what diamond can) breaks it.
+     */
+    public static final DeferredBlock<Block> DENSE_STONE = registerBlock(
+            "dense_stone",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BROWN)
+                    .strength(6.0F, 12.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.DEEPSLATE));
+
+    /**
+     * Regolith packed hard in pockets deep underground. Any shovel digs it, but it wears anything but a
+     * titanium shovel {@link com.redplanet.Tuning#DENSE_REGOLITH_EXTRA_WEAR} points more a block (see
+     * {@link DenseRegolith}).
+     */
+    public static final DeferredBlock<Block> DENSE_REGOLITH = registerBlock(
+            "dense_regolith",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_BROWN)
+                    .strength(1.5F, 3.0F)
+                    .sound(SoundType.GRAVEL));
+
+    /**
+     * Regolith the wind has heaped up loose: paler, and it falls like sand. Unlike the packed regolith
+     * around it, it will not stay up over your head.
+     */
+    public static final DeferredBlock<net.minecraft.world.level.block.ColoredFallingBlock> LOOSE_REGOLITH = registerBlock(
+            "loose_regolith",
+            props -> new net.minecraft.world.level.block.ColoredFallingBlock(
+                    new net.minecraft.util.ColorRGBA(0xA8684A), props),
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_ORANGE)
+                    .strength(0.5F, 0.5F)
+                    .sound(SoundType.SAND));
 
     /** What rust stone breaks into: the first building material that is not salvage. */
     public static final DeferredBlock<Block> RUST_COBBLESTONE = registerBlock(

@@ -97,11 +97,19 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         hullFrame();
         cryoBunk();
 
-        horizontalBlock(
-                RedPlanetBlocks.SUPPLY_LOCKER.get(),
-                modBlock("supply_locker_side"),
-                modBlock("supply_locker_front"),
-                modBlock("supply_locker_top"));
+        // The locker's door carries a small light for what it does for a machine beside it.
+        ModelFile lockerOff = models().orientable("supply_locker",
+                modBlock("supply_locker_side"), modBlock("supply_locker_front"), modBlock("supply_locker_top"));
+        ModelFile lockerInput = models().orientable("supply_locker_input",
+                modBlock("supply_locker_side"), modBlock("supply_locker_front_input"), modBlock("supply_locker_top"));
+        ModelFile lockerOutput = models().orientable("supply_locker_output",
+                modBlock("supply_locker_side"), modBlock("supply_locker_front_output"), modBlock("supply_locker_top"));
+        horizontalBlock(RedPlanetBlocks.SUPPLY_LOCKER.get(), state -> switch (state.getValue(
+                com.redplanet.block.SupplyLockerBlock.LINK)) {
+            case INPUT -> lockerInput;
+            case OUTPUT -> lockerOutput;
+            case OFF -> lockerOff;
+        });
         itemFromBlockModel(RedPlanetBlocks.SUPPLY_LOCKER.get());
 
         simpleBlockWithItem(
@@ -242,6 +250,33 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         getVariantBuilder(RedPlanetBlocks.LAMP.get()).forAllStates(state -> ConfiguredModel.builder()
                 .modelFile(state.getValue(LampBlock.LIT) ? lampOn : lampOff).build());
         itemFromBlockModel(RedPlanetBlocks.LAMP.get());
+
+        // Ship door (the bulkhead door): a solid steel pressure door; the item shows the whole door.
+        doorBlockWithRenderType(RedPlanetBlocks.SHIP_DOOR.get(), modBlock("ship_door_bottom"), modBlock("bulkhead_door_top"),
+                "cutout");
+        // The bulkhead viewport: the same door with a window you can see through, so translucent.
+        doorBlockWithRenderType(RedPlanetBlocks.BULKHEAD_VIEWPORT.get(), modBlock("ship_door_bottom"),
+                modBlock("bulkhead_viewport_top"), "translucent");
+        itemModels().singleTexture("bulkhead_viewport", mcLoc("item/generated"), "layer0", modLoc("item/bulkhead_viewport"));
+        pneumaticDoor(RedPlanetBlocks.PNEUMATIC_DOOR.get(), "pneumatic_door_top", "cutout");
+        pneumaticDoor(RedPlanetBlocks.PNEUMATIC_VIEWPORT.get(), "pneumatic_viewport_top", "translucent");
+        airlockController();
+        palmReader();
+        signalWire();
+        solarScaffold();
+        solidCube(RedPlanetBlocks.COPPER_ORE);
+        solidCube(RedPlanetBlocks.DENSE_ROCK);
+        solidCube(RedPlanetBlocks.DENSE_STONE);
+        solidCube(RedPlanetBlocks.DENSE_REGOLITH);
+        solidCube(RedPlanetBlocks.LOOSE_REGOLITH);
+        itemModels().basicItem(RedPlanetItems.NUTRIENT_BAR.get());
+        itemModels().basicItem(RedPlanetItems.FLASHLIGHT.get());
+        handheld(RedPlanetItems.TITANIUM_PICKAXE.get());
+        handheld(RedPlanetItems.TITANIUM_SHOVEL.get());
+        handheld(RedPlanetItems.KNIFE.get());
+        handheld(RedPlanetItems.TITANIUM_KNIFE.get());
+        suitPiece(RedPlanetItems.FLASHLIGHT_HELMET.get());
+        itemModels().singleTexture("ship_door", mcLoc("item/generated"), "layer0", modLoc("item/ship_door"));
 
         // Vent: open slats you can see darkness through, or shut louvres.
         ModelFile ventOpen = models().cubeAll("vent", modBlock("vent"));
@@ -452,6 +487,151 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         // instead. The name must be the block's own: it is written to models/item/<name>.json, and
         // that is the exact path the item looks for.
         itemModels().wallInventory(name(wall.get()), texture);
+    }
+
+    /** A tool held like vanilla's: diagonal in the hand. */
+    private void handheld(net.minecraft.world.item.Item item) {
+        String name = BuiltInRegistries.ITEM.getKey(item).getPath();
+        itemModels().withExistingParent(name, mcLoc("item/handheld")).texture("layer0", modLoc("item/" + name));
+    }
+
+    /**
+     * A pneumatic door: one box per state, the same boxes its hitbox uses ({@link
+     * com.redplanet.block.PneumaticDoorBlock#box}), so shut it fills the doorway and open it is a sliver
+     * against the hinge-side wall. The big faces carry the door's art; the thin ones its edge.
+     */
+    private void pneumaticDoor(net.minecraft.world.level.block.DoorBlock block, String top, String renderType) {
+        String name = name(block);
+        ResourceLocation edge = modBlock("pneumatic_door_edge");
+        java.util.Map<String, ModelFile> made = new java.util.HashMap<>();
+        getVariantBuilder(block).forAllStatesExcept(state -> {
+            Direction facing = state.getValue(net.minecraft.world.level.block.DoorBlock.FACING);
+            boolean upper = state.getValue(net.minecraft.world.level.block.DoorBlock.HALF)
+                    == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER;
+            boolean right = state.getValue(net.minecraft.world.level.block.DoorBlock.HINGE)
+                    == net.minecraft.world.level.block.state.properties.DoorHingeSide.RIGHT;
+            boolean open = state.getValue(net.minecraft.world.level.block.DoorBlock.OPEN);
+            String key = name + "_" + (upper ? "top" : "bottom") + "_" + facing.getSerializedName()
+                    + (open ? (right ? "_open_right" : "_open_left") : "");
+            ModelFile model = made.computeIfAbsent(key, k -> {
+                float[] b = com.redplanet.block.PneumaticDoorBlock.box(facing, right, open);
+                Direction.Axis thin = facing.getAxis();
+                BlockModelBuilder builder = models().getBuilder(k)
+                        .renderType(renderType)
+                        .texture("front", modBlock(upper ? top : "pneumatic_door_bottom"))
+                        .texture("edge", edge)
+                        .texture("particle", modBlock(upper ? top : "pneumatic_door_bottom"));
+                var element = builder.element().from(b[0], b[1], b[2]).to(b[3], b[4], b[5]);
+                for (Direction face : Direction.values()) {
+                    element.face(face).texture(face.getAxis() == thin ? "#front" : "#edge").end();
+                }
+                element.end();
+                return builder;
+            });
+            return ConfiguredModel.builder().modelFile(model).build();
+        }, net.minecraft.world.level.block.DoorBlock.POWERED);
+        itemModels().singleTexture(name, mcLoc("item/generated"), "layer0", modLoc("item/" + name));
+    }
+
+    /** The airlock panel: a small plate on the wall, its lamp coloured by what the airlock is doing. */
+    private void airlockController() {
+        java.util.Map<com.redplanet.habitat.AirlockControllerBlock.Status, ModelFile> models =
+                new java.util.EnumMap<>(com.redplanet.habitat.AirlockControllerBlock.Status.class);
+        for (var status : com.redplanet.habitat.AirlockControllerBlock.Status.values()) {
+            String texture = "airlock_controller_" + status.getSerializedName();
+            models.put(status, models().withExistingParent(texture, mcLoc("block/block"))
+                    .texture("particle", modBlock("air_monitor_side"))
+                    .texture("front", modBlock(texture))
+                    .texture("side", modBlock("air_monitor_side"))
+                    .element().from(4, 3, 15).to(12, 13, 16)
+                    .face(Direction.NORTH).texture("#front").uvs(4, 3, 12, 13).end()
+                    .face(Direction.SOUTH).texture("#side").cullface(Direction.SOUTH).end()
+                    .face(Direction.EAST).texture("#side").end()
+                    .face(Direction.WEST).texture("#side").end()
+                    .face(Direction.UP).texture("#side").end()
+                    .face(Direction.DOWN).texture("#side").end()
+                    .end());
+        }
+        horizontalBlock(RedPlanetBlocks.AIRLOCK_CONTROLLER.get(),
+                state -> models.get(state.getValue(com.redplanet.habitat.AirlockControllerBlock.STATUS)));
+        itemModels().withExistingParent("airlock_controller", modLoc("block/airlock_controller_pressurised"));
+    }
+
+    /** The palm reader: a thin plate, pushed in a little while it gives its signal. */
+    private void palmReader() {
+        ModelFile up = palmPlate("palm_reader", 1.0F);
+        ModelFile pressed = palmPlate("palm_reader_pressed", 0.5F);
+        buttonBlock(RedPlanetBlocks.PALM_READER.get(), up, pressed);
+        itemModels().singleTexture("palm_reader", mcLoc("item/generated"), "layer0", modBlock("palm_reader"));
+    }
+
+    private ModelFile palmPlate(String name, float depth) {
+        return models().withExistingParent(name, mcLoc("block/block"))
+                .texture("particle", modBlock("palm_reader"))
+                .texture("front", modBlock("palm_reader"))
+                .texture("side", modBlock("air_monitor_side"))
+                .element().from(3, 0, 3).to(13, depth, 13)
+                .face(Direction.UP).texture("#front").uvs(3, 3, 13, 13).end()
+                .face(Direction.DOWN).texture("#side").cullface(Direction.DOWN).end()
+                .face(Direction.NORTH).texture("#side").end()
+                .face(Direction.SOUTH).texture("#side").end()
+                .face(Direction.EAST).texture("#side").end()
+                .face(Direction.WEST).texture("#side").end()
+                .end();
+    }
+
+    /**
+     * Signal wire: a 2-pixel core and an arm toward each joined side, like the cable; glowing red while
+     * it carries a signal. The sealed signal wire is a plain block, lit the same way.
+     */
+    private void signalWire() {
+        Integer[] lit = new Integer[15];
+        for (int i = 0; i < 15; i++) {
+            lit[i] = i + 1;
+        }
+        var power = com.redplanet.power.SignalNetworks.POWER;
+        ModelFile coreOff = beams("signal_wire_core", modBlock("signal_wire"), new float[] {7, 7, 7, 9, 9, 9});
+        ModelFile coreOn = beams("signal_wire_core_on", modBlock("signal_wire_on"), new float[] {7, 7, 7, 9, 9, 9});
+        ModelFile armOff = beams("signal_wire_arm", modBlock("signal_wire"), new float[] {7, 7, 0, 9, 9, 7});
+        ModelFile armOn = beams("signal_wire_arm_on", modBlock("signal_wire_on"), new float[] {7, 7, 0, 9, 9, 7});
+        var builder = getMultipartBuilder(RedPlanetBlocks.SIGNAL_WIRE.get());
+        builder.part().modelFile(coreOff).addModel().condition(power, 0).end();
+        builder.part().modelFile(coreOn).addModel().condition(power, lit).end();
+        Object[][] sides = {
+                {net.minecraft.world.level.block.state.properties.BlockStateProperties.NORTH, 0, 0},
+                {net.minecraft.world.level.block.state.properties.BlockStateProperties.EAST, 0, 90},
+                {net.minecraft.world.level.block.state.properties.BlockStateProperties.SOUTH, 0, 180},
+                {net.minecraft.world.level.block.state.properties.BlockStateProperties.WEST, 0, 270},
+                {net.minecraft.world.level.block.state.properties.BlockStateProperties.UP, 270, 0},
+                {net.minecraft.world.level.block.state.properties.BlockStateProperties.DOWN, 90, 0}};
+        for (Object[] side : sides) {
+            @SuppressWarnings("unchecked")
+            var property = (net.minecraft.world.level.block.state.properties.BooleanProperty) side[0];
+            int x = (Integer) side[1];
+            int y = (Integer) side[2];
+            builder.part().modelFile(armOff).rotationX(x).rotationY(y).addModel()
+                    .condition(property, true).condition(power, 0).end();
+            builder.part().modelFile(armOn).rotationX(x).rotationY(y).addModel()
+                    .condition(property, true).condition(power, lit).end();
+        }
+        itemModels().getBuilder("signal_wire")
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("metal", modBlock("signal_wire"))
+                .texture("particle", modBlock("signal_wire"))
+                .element().from(7, 7, 0).to(9, 9, 16).allFaces((face, f) -> f.texture("#metal")).end();
+
+        ModelFile sealedOff = models().cubeAll("sealed_signal_wire", modBlock("sealed_signal_wire"));
+        ModelFile sealedOn = models().cubeAll("sealed_signal_wire_on", modBlock("sealed_signal_wire_on"));
+        getVariantBuilder(RedPlanetBlocks.SEALED_SIGNAL_WIRE.get()).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(power) > 0 ? sealedOn : sealedOff).build());
+        itemFromBlockModel(RedPlanetBlocks.SEALED_SIGNAL_WIRE.get());
+    }
+
+    /** The solar scaffold: open truss sides you can see through, and a grating deck. */
+    private void solarScaffold() {
+        ModelFile model = models().cubeBottomTop("solar_scaffold", modBlock("solar_scaffold_side"),
+                modBlock("solar_scaffold_top"), modBlock("solar_scaffold_top")).renderType("cutout");
+        simpleBlockWithItem(RedPlanetBlocks.SOLAR_SCAFFOLD.get(), model);
     }
 
     private void solidCube(DeferredBlock<? extends Block> block) {

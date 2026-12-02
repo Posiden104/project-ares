@@ -1,0 +1,13 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/copper"
+    }
+  ],
+  "result": {
+    "id": "redplanet:signal_wire",
+    "count": 8
+  },
+  "time": 60
+}

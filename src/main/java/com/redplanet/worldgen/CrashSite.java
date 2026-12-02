@@ -14,7 +14,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LeverBlock;
 import com.redplanet.machine.OxygenGeneratorBlock;
@@ -441,7 +440,7 @@ public final class CrashSite {
         level.setBlock(origin.offset(6, 2, 0), RedPlanetBlocks.CRACKED_VIEWPORT.get().defaultBlockState(), FLAGS);
     }
 
-    /** An iron door in the +Z wall with a button either side: in and out without breaking the seal. */
+    /** A ship door in the +Z wall: in and out without breaking the seal. */
     private static void door(ServerLevel level, BlockPos origin) {
         // Clear a step outside so the door opens onto something walkable.
         for (int dx = 2; dx <= 4; dx++) {
@@ -452,21 +451,16 @@ public final class CrashSite {
             }
         }
 
-        BlockState door = Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.SOUTH);
+        BlockState door = RedPlanetBlocks.SHIP_DOOR.get().defaultBlockState().setValue(DoorBlock.FACING, Direction.SOUTH);
         // Upper half first: placing the lower half makes the upper re-check its partner, and it must
         // find the matching half already there or it removes itself.
         level.setBlock(origin.offset(3, 2, 3), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), FLAGS);
         level.setBlock(origin.offset(3, 1, 3), door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), FLAGS);
-
-        // Both buttons hang off the same wall block beside the door, which powers the door when pressed.
-        BlockState button = Blocks.POLISHED_BLACKSTONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.WALL);
-        level.setBlock(origin.offset(4, 2, 2), button.setValue(ButtonBlock.FACING, Direction.NORTH), FLAGS);
-        level.setBlock(origin.offset(4, 2, 4), button.setValue(ButtonBlock.FACING, Direction.SOUTH), FLAGS);
     }
 
     /**
      * The utility room: the stern section of the hull, {@code x -9..-7}, behind a bulkhead from the
-     * cabin. It has its own iron door with a button either side, an air vent above the door, and the
+     * cabin. It has its own ship door, an air vent above the door, and the
      * stern breach — the stern took the impact, and tore open here.
      *
      * <p>The ship's oxygen generator is set into the port wall, with the ship's RTG beneath it — knocked
@@ -484,13 +478,9 @@ public final class CrashSite {
         }
 
         // The door, in the middle of the bulkhead. Upper half first, as for the main door.
-        BlockState door = Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.WEST);
+        BlockState door = RedPlanetBlocks.BULKHEAD_VIEWPORT.get().defaultBlockState().setValue(DoorBlock.FACING, Direction.WEST);
         level.setBlock(origin.offset(AFT_BULKHEAD, 2, 0), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), FLAGS);
         level.setBlock(origin.offset(AFT_BULKHEAD, 1, 0), door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), FLAGS);
-        // Both buttons on the bulkhead block beside the door, which powers the door when pressed.
-        BlockState button = Blocks.POLISHED_BLACKSTONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.WALL);
-        level.setBlock(origin.offset(AFT_BULKHEAD + 1, 2, -1), button.setValue(ButtonBlock.FACING, Direction.EAST), FLAGS);
-        level.setBlock(origin.offset(AFT_BULKHEAD - 1, 2, -1), button.setValue(ButtonBlock.FACING, Direction.WEST), FLAGS);
 
         // The vent over the door: air reaches the cabin with the door shut.
         level.setBlock(origin.offset(AFT_BULKHEAD, 3, 0), RedPlanetBlocks.VENT.get().defaultBlockState(), FLAGS);

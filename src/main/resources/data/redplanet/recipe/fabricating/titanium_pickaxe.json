@@ -1,0 +1,13 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/titanium",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "redplanet:titanium_pickaxe"
+  },
+  "time": 140
+}

@@ -59,7 +59,38 @@ public final class SealedRoomCheck {
             return eye;
         }
         AirReading feet = AirSpaces.read(level, player.blockPosition());
-        return feet != null ? feet : AirReading.OPEN;
+        if (feet != null) {
+            return feet;
+        }
+        BlockPos beside = besideDoorway(player);
+        AirReading side = beside == null ? null : AirSpaces.read(level, beside);
+        return side != null ? side : AirReading.OPEN;
+    }
+
+    /**
+     * A player standing in the block of a shut door (or anything else thin they can share a block with)
+     * has no air cell at eye or feet: the door's block holds air back. They are on one side of the panel
+     * or the other, and breathe that side's air: the cell next to theirs in the direction they stand off
+     * the block's middle. Null if neither eye nor feet is in such a block.
+     */
+    private static @org.jetbrains.annotations.Nullable BlockPos besideDoorway(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        BlockPos[] cells = {BlockPos.containing(player.getEyePosition()), player.blockPosition()};
+        for (BlockPos cell : cells) {
+            BlockState state = level.getBlockState(cell);
+            if (state.isCollisionShapeFullBlock(level, cell)) {
+                continue;
+            }
+            double dx = player.getX() - (cell.getX() + 0.5);
+            double dz = player.getZ() - (cell.getZ() + 0.5);
+            Direction toward = Math.abs(dx) >= Math.abs(dz)
+                    ? (dx >= 0 ? Direction.EAST : Direction.WEST)
+                    : (dz >= 0 ? Direction.SOUTH : Direction.NORTH);
+            if (carriesAir(level.getBlockState(cell.relative(toward)))) {
+                return cell.relative(toward);
+            }
+        }
+        return null;
     }
 
     /**
@@ -79,7 +110,15 @@ public final class SealedRoomCheck {
             return null;
         }
         AirSpace eye = AirSpaces.trackedAt(level, BlockPos.containing(player.getEyePosition()));
-        return eye != null ? eye : AirSpaces.trackedAt(level, player.blockPosition());
+        if (eye != null) {
+            return eye;
+        }
+        AirSpace feet = AirSpaces.trackedAt(level, player.blockPosition());
+        if (feet != null) {
+            return feet;
+        }
+        BlockPos beside = besideDoorway(player);
+        return beside == null ? null : AirSpaces.trackedAt(level, beside);
     }
 
     /**

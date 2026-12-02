@@ -43,14 +43,29 @@ public class MeteorEntity extends Entity {
      */
     public static MeteorEntity aimed(ServerLevel level, int x, int surfaceY, int z, boolean burnsUp, boolean ore,
             Vec3 viewer) {
-        MeteorEntity meteor = new MeteorEntity(RedPlanetEntities.METEOR.get(), level);
         RandomSource rng = level.getRandom();
         double towardViewer = Math.atan2(viewer.z - (z + 0.5), viewer.x - (x + 0.5));
-        double angle = towardViewer + (rng.nextDouble() - 0.5) * 2.0;
+        return aimed(level, x, surfaceY, z, burnsUp, ore, towardViewer + (rng.nextDouble() - 0.5) * 2.0);
+    }
+
+    /**
+     * A meteor coming in from a given compass {@code heading} (radians, as {@code atan2(z, x)} of the
+     * way back up its path): every meteor of a shower shares one, so they all streak in from the same
+     * side of the sky.
+     *
+     * <p>If its starting point is beyond where the server runs entities, it starts further along its
+     * own path instead, at the same slant, rather than hanging frozen out there.
+     */
+    public static MeteorEntity aimed(ServerLevel level, int x, int surfaceY, int z, boolean burnsUp, boolean ore,
+            double heading) {
+        MeteorEntity meteor = new MeteorEntity(RedPlanetEntities.METEOR.get(), level);
         double rise = Tuning.METEOR_START_HEIGHT;
         double across = rise * 0.45;
         Vec3 end = new Vec3(x + 0.5, surfaceY + 0.5, z + 0.5);
-        Vec3 start = end.add(Math.cos(angle) * across, rise, Math.sin(angle) * across);
+        Vec3 start = end.add(Math.cos(heading) * across, rise, Math.sin(heading) * across);
+        for (int step = 0; step < 8 && !level.isPositionEntityTicking(net.minecraft.core.BlockPos.containing(start)); step++) {
+            start = start.lerp(end, 0.15);
+        }
         meteor.setPos(start);
         meteor.setDeltaMovement(end.subtract(start).normalize().scale(Tuning.METEOR_SPEED));
         meteor.targetX = x;

@@ -1,0 +1,21 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "minecraft:glass"
+    },
+    {
+      "tag": "c:ingots/iron"
+    },
+    {
+      "item": "redplanet:battery_cell"
+    }
+  ],
+  "result": {
+    "id": "redplanet:flashlight",
+    "components": {
+      "redplanet:light_charge": 12000
+    }
+  },
+  "time": 80
+}

@@ -1,0 +1,13 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:hull_frame",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:solar_scaffold"
+  },
+  "time": 60
+}

@@ -1,0 +1,100 @@
+{
+  "variants": {
+    "facing=east,half=lower,hinge=left,open=false": {
+      "model": "redplanet:block/pneumatic_door_bottom_east"
+    },
+    "facing=east,half=lower,hinge=left,open=true": {
+      "model": "redplanet:block/pneumatic_door_bottom_east_open_left"
+    },
+    "facing=east,half=lower,hinge=right,open=false": {
+      "model": "redplanet:block/pneumatic_door_bottom_east"
+    },
+    "facing=east,half=lower,hinge=right,open=true": {
+      "model": "redplanet:block/pneumatic_door_bottom_east_open_right"
+    },
+    "facing=east,half=upper,hinge=left,open=false": {
+      "model": "redplanet:block/pneumatic_door_top_east"
+    },
+    "facing=east,half=upper,hinge=left,open=true": {
+      "model": "redplanet:block/pneumatic_door_top_east_open_left"
+    },
+    "facing=east,half=upper,hinge=right,open=false": {
+      "model": "redplanet:block/pneumatic_door_top_east"
+    },
+    "facing=east,half=upper,hinge=right,open=true": {
+      "model": "redplanet:block/pneumatic_door_top_east_open_right"
+    },
+    "facing=north,half=lower,hinge=left,open=false": {
+      "model": "redplanet:block/pneumatic_door_bottom_north"
+    },
+    "facing=north,half=lower,hinge=left,open=true": {
+      "model": "redplanet:block/pneumatic_door_bottom_north_open_left"
+    },
+    "facing=north,half=lower,hinge=right,open=false": {
+      "model": "redplanet:block/pneumatic_door_bottom_north"
+    },
+    "facing=north,half=lower,hinge=right,open=true": {
+      "model": "redplanet:block/pneumatic_door_bottom_north_open_right"
+    },
+    "facing=north,half=upper,hinge=left,open=false": {
+      "model": "redplanet:block/pneumatic_door_top_north"
+    },
+    "facing=north,half=upper,hinge=left,open=true": {
+      "model": "redplanet:block/pneumatic_door_top_north_open_left"
+    },
+    "facing=north,half=upper,hinge=right,open=false": {
+      "model": "redplanet:block/pneumatic_door_top_north"
+    },
+    "facing=north,half=upper,hinge=right,open=true": {
+      "model": "redplanet:block/pneumatic_door_top_north_open_right"
+    },
+    "facing=south,half=lower,hinge=left,open=false": {
+      "model": "redplanet:block/pneumatic_door_bottom_south"
+    },
+    "facing=south,half=lower,hinge=left,open=true": {
+      "model": "redplanet:block/pneumatic_door_bottom_south_open_left"
+    },
+    "facing=south,half=lower,hinge=right,open=false": {
+      "model": "redplanet:block/pneumatic_door_bottom_south"
+    },
+    "facing=south,half=lower,hinge=right,open=true": {
+      "model": "redplanet:block/pneumatic_door_bottom_south_open_right"
+    },
+    "facing=south,half=upper,hinge=left,open=false": {
+      "model": "redplanet:block/pneumatic_door_top_south"
+    },
+    "facing=south,half=upper,hinge=left,open=true": {
+      "model": "redplanet:block/pneumatic_door_top_south_open_left"
+    },
+    "facing=south,half=upper,hinge=right,open=false": {
+      "model": "redplanet:block/pneumatic_door_top_south"
+    },
+    "facing=south,half=upper,hinge=right,open=true": {
+      "model": "redplanet:block/pneumatic_door_top_south_open_right"
+    },
+    "facing=west,half=lower,hinge=left,open=false": {
+      "model": "redplanet:block/pneumatic_door_bottom_west"
+    },
+    "facing=west,half=lower,hinge=left,open=true": {
+      "model": "redplanet:block/pneumatic_door_bottom_west_open_left"
+    },
+    "facing=west,half=lower,hinge=right,open=false": {
+      "model": "redplanet:block/pneumatic_door_bottom_west"
+    },
+    "facing=west,half=lower,hinge=right,open=true": {
+      "model": "redplanet:block/pneumatic_door_bottom_west_open_right"
+    },
+    "facing=west,half=upper,hinge=left,open=false": {
+      "model": "redplanet:block/pneumatic_door_top_west"
+    },
+    "facing=west,half=upper,hinge=left,open=true": {
+      "model": "redplanet:block/pneumatic_door_top_west_open_left"
+    },
+    "facing=west,half=upper,hinge=right,open=false": {
+      "model": "redplanet:block/pneumatic_door_top_west"
+    },
+    "facing=west,half=upper,hinge=right,open=true": {
+      "model": "redplanet:block/pneumatic_door_top_west_open_right"
+    }
+  }
+}

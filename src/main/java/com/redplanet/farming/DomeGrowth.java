@@ -47,6 +47,7 @@ public final class DomeGrowth {
     public static void onCropGrow(CropGrowEvent.Pre event) {
         if (!canGrow(event.getLevel(), event.getPos())) {
             event.setResult(CropGrowEvent.Pre.Result.DO_NOT_GROW);
+            dieIfAirless(event.getLevel(), event.getPos());
         }
     }
 
@@ -54,6 +55,24 @@ public final class DomeGrowth {
     public static void onGrowFeature(BlockGrowFeatureEvent event) {
         if (!canGrow(event.getLevel(), event.getPos())) {
             event.setCanceled(true);
+            dieIfAirless(event.getLevel(), event.getPos());
+        }
+    }
+
+    /**
+     * A plant that tried to grow in air too thin for it dies instead (see {@link PlantDeath}). Done on
+     * the next tick, not in the middle of the plant's own tick.
+     */
+    private static void dieIfAirless(LevelAccessor accessor, BlockPos pos) {
+        if (accessor instanceof ServerLevel level && PlantDeath.airTooThin(level, pos)) {
+            BlockPos at = pos.immutable();
+            level.getServer().execute(() -> {
+                var state = level.getBlockState(at);
+                if (PlantDeath.isPlant(state)) {
+                    PlantDeath.kill(level, at, state);
+                    PlantDeath.witherSound(level, at);
+                }
+            });
         }
     }
 

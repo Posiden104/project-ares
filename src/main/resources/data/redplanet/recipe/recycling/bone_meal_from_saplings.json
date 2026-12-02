@@ -1,0 +1,10 @@
+{
+  "type": "redplanet:recycling",
+  "ingredient": {
+    "tag": "minecraft:saplings"
+  },
+  "count": 4,
+  "result": {
+    "id": "minecraft:bone_meal"
+  }
+}

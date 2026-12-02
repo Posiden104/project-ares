@@ -177,6 +177,12 @@ public final class Tuning {
     /** The share of a panel's output each dust level takes away. Three levels leave a quarter. */
     public static final float SOLAR_DUST_PENALTY = 0.25F;
 
+    /** A panel under a glass roof makes this share of what it would under open sky. */
+    public static final float SOLAR_GLASS_FACTOR = 0.85F;
+
+    /** How much faster dust settles on a panel standing straight on regolith, out in the open. */
+    public static final int SOLAR_DUST_GROUND_MULTIPLIER = 2;
+
     /** The deepest dust gets. Cleaning a panel (use it with an empty hand) takes it back to 0. */
     public static final int SOLAR_DUST_MAX = 3;
 
@@ -227,6 +233,38 @@ public final class Tuning {
     /** Glow sticks are softer than a torch (14). */
     public static final int GLOW_STICK_LIGHT = 12;
 
+    /**
+     * A glow stick held in a hand lights half as far as one set down: enough to see your feet by, not
+     * to light a cave. A flashlight is the thing for that.
+     */
+    public static final int HELD_GLOW_STICK_LIGHT = 6;
+
+    /**
+     * How long one capacitor cell runs a flashlight or a flashlight helmet, in ticks of light: 12000 is
+     * ten minutes, about one night. A new light comes with a full cell.
+     */
+    public static final int FLASHLIGHT_CHARGE = 12000;
+
+    /**
+     * A flashlight's beam, as lights set along the line it points down: each pair is a distance from
+     * the holder's eyes in blocks and the brightness there. Block light falls off by one per block from
+     * each, so this lights a band about five wide that fades out around ten blocks out.
+     */
+    public static final int[][] FLASHLIGHT_BEAM = {{2, 8}, {5, 7}, {8, 5}};
+
+    /** Extra wear a block of dense regolith puts on any shovel but a titanium one. */
+    public static final int DENSE_REGOLITH_EXTRA_WEAR = 2;
+
+    /** An iron knife's life in uses; a titanium one has twice this. */
+    public static final int KNIFE_DURABILITY = 250;
+
+    /** The chance one pick at oak leaves with a knife finds an apple, and the wait between picks. */
+    public static final float KNIFE_APPLE_CHANCE = 0.08F;
+    public static final int KNIFE_PICK_COOLDOWN = 10;
+
+    /** The helmet's beam: twice as far and wider, fading out around twenty blocks. */
+    public static final int[][] HELMET_BEAM = {{2, 9}, {6, 10}, {11, 10}, {16, 8}, {19, 5}};
+
     // --- Dust storms ---
 
     /** Calm before the first storm in a new world: long enough to get a habitat up. 4 in-game days. */
@@ -243,6 +281,13 @@ public final class Tuning {
     public static final int STORM_RAGE_MIN = 3600;
     public static final int STORM_RAGE_MAX = 6000;
 
+    /**
+     * How much of the sky's light is taken away at midnight, and in a full dust storm (at any hour).
+     * Block light is untouched, so lamps, glow sticks and flashlights light the dark as they should.
+     */
+    public static final float NIGHT_DARKNESS = 0.85F;
+    public static final float STORM_DARKNESS = 0.55F;
+
     /** The share of solar output a full storm takes away. The RTG is untouched. */
     public static final float STORM_SOLAR_PENALTY = 0.75F;
 
@@ -255,10 +300,10 @@ public final class Tuning {
 
     /**
      * Out in the open in a storm at least half strength, every worn space suit piece takes one point
-     * of wear this often. At 120, a whole storm spent outside costs about 50 points a piece — a third
-     * of the helmet. The suit never breaks outright; it wears down to broken.
+     * of wear this often. At 60, a whole storm spent outside costs about 100 points a piece — two
+     * thirds of the helmet. The suit never breaks outright; it wears down to broken.
      */
-    public static final int STORM_SUIT_WEAR_INTERVAL = 120;
+    public static final int STORM_SUIT_WEAR_INTERVAL = 60;
 
     // --- Meteor showers ---
 
@@ -274,6 +319,11 @@ public final class Tuning {
     public static final int METEOR_STREAK_EVERY = 25;
     /** On average, one meteor that lands per this many ticks, per player: 6 to 9 a shower. */
     public static final int METEOR_IMPACT_EVERY = 400;
+    /**
+     * Between showers, the odds each tick, per player, of a lone meteor coming down near them: one in
+     * this, about one every four in-game days.
+     */
+    public static final int METEOR_STRAY_EVERY = 96000;
     /** Chance that a landed meteor carries 2–3 ore blocks. Worldgen meteors always do. */
     public static final float METEOR_ORE_CHANCE = 0.35F;
     public static final int METEOR_MAX_DISTANCE = 72;
@@ -431,6 +481,21 @@ public final class Tuning {
 
     /** O2 pressure below which a storage tank set to emergency release lets its air out by itself. */
     public static final double STORAGE_TANK_EMERGENCY_PRESSURE = 0.70;
+
+    /** How long an airlock controller takes to pump its airlock down or fill it: three seconds. */
+    public static final int AIRLOCK_CYCLE_TICKS = 60;
+
+    /** The biggest room an airlock controller will cycle, so it can never empty a whole habitat. */
+    public static final int AIRLOCK_MAX_VOLUME = 256;
+
+    /**
+     * A door or vent opened between rooms whose pressures differ by at least this much hisses and
+     * pushes whoever is beside it toward the emptier side.
+     */
+    public static final double EQUALISE_MIN_DIFFERENCE = 0.15;
+
+    /** How hard that push is at a full difference of pressure, in blocks per tick. */
+    public static final double EQUALISE_PUSH = 0.6;
 
     /** Ticks between rounds of standing water boiling off around a room low on air. */
     public static final int BOIL_INTERVAL = 20;

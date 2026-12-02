@@ -119,7 +119,7 @@ which wastes air.
 - Needs **no power**. Its running cost is filters.
 - Makes no O₂ and does not fill tanks.
 - Cleans only the air space it touches, including rooms joined by open doors or pass-through vents.
-  A closed-off room needs its own scrubber, because supply ducts only send air out.
+  A closed-off room needs its own scrubber, or a duct from a scrubber to a supply vent in it.
 - A filter wears in proportion to the CO₂ removed. When it breaks, scrubbing stops until it is
   replaced.
 - A hopper can insert a replacement once the old filter breaks.
@@ -182,7 +182,8 @@ Releases air from a duct into a room.
 
 - Carry air from generators to supply vents, and to and from storage tanks.
 - Hold **no air**. Delivery is instant, up to a flow limit.
-- Only send air out to rooms. There are no return ducts yet.
+- Carry air both ways: a storage tank pumping through a duct, or a scrubber on one, reaches every
+  room the duct run's supply vents face.
 - Need a way to pass through walls without leaking.
 - The power cable network (`PowerNetworks`, `SealedCableBlock`) is a useful model for connecting
   them.
@@ -468,7 +469,9 @@ Storing, releasing and pumping, controls, redstone, the emergency setting and st
 - **Plants:** growing crops slowly turn CO₂ back into breathable air, making the bio dome part of
   life support. A dome would need many plants to support a player.
 - **Pressure door.**
-- **Return ducts** for central scrubbing.
+- **Return ducts** for central scrubbing. — **Built**: ducts carry air both ways, so a scrubber with a
+  duct on it cleans every room that duct run's supply vents face, sharing its usual limit between them.
+  No separate return duct block. See [MODLOG](../MODLOG.md#L1997).
 
 ## Open questions
 
