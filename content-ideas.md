@@ -129,10 +129,10 @@ Shape sets mean block, stairs, slab and (for solids) wall.
 
 | Code | Block | Notes |
 |---|---|---|
-| D1 | **Rust Stone shapes** | stairs, slabs, walls for rust stone and rust cobblestone |
-| D2 | **Rust Stone Bricks, Tiles, Pillar, Chiseled** | with shape sets |
+| D1 | **Rust Stone shapes** | stairs, slabs, walls for rust stone and rust cobblestone — **Built** ([MODLOG.md:2415](MODLOG.md#L2415)) |
+| D2 | **Rust Stone Bricks, Tiles, Pillar, Chiseled** | with shape sets — **Built** ([MODLOG.md:2415](MODLOG.md#L2415)) |
 | D3 | **Polished Rust Stone** | smooth, clean |
-| D4 | **Sintered Regolith Brick** | heated regolith that **holds air**, an early building block. Loose regolith still leaks |
+| D4 | **Sintered Regolith Brick** | heated regolith that **holds air**, an early building block. Loose regolith still leaks — **Built** ([MODLOG.md:2415](MODLOG.md#L2415)) |
 | D5 | **Basalt Brick and Polished Basalt** | dark contrast set (from N1) |
 | D6 | **Fused Glass** (amber, bubbled) | tinted glass from scorched regolith; matches the crater lore |
 
@@ -140,7 +140,7 @@ Shape sets mean block, stairs, slab and (for solids) wall.
 
 | Code | Block | Notes |
 |---|---|---|
-| D7 | **Ribbed / Riveted Hull Plating** | texture variants with shape sets |
+| D7 | **Ribbed / Riveted Hull Plating** | texture variants with shape sets — **Built** ([MODLOG.md:2415](MODLOG.md#L2415)) |
 | D8 | **Painted Hull Panels** (white, grey, orange, blue) | pigments from gypsum, copper, iron |
 | D9 | **Hazard Stripe Block and Trim** | airlocks and machine bays |
 | D10 | **Reinforced Window** | resists meteor damage better than glass |
@@ -151,7 +151,7 @@ Shape sets mean block, stairs, slab and (for solids) wall.
 
 | Code | Block | Notes |
 |---|---|---|
-| D13 | **Habitat Wall Panel** (white, from gypsum) | plain, seam and trim versions |
+| D13 | **Habitat Wall Panel** (white, from gypsum) | plain, seam and trim versions — **Built** ([MODLOG.md:2415](MODLOG.md#L2415)) |
 | D14 | **Deck Plate and Diamond-Tread Floor** | solid floors |
 | D15 | **Catwalk Grating and Handrail** | see-through; grating leaks air |
 | D16 | **Ceiling Light Panel and Light Strip** | powered, flush-mounted cousins of the habitat lamp |

@@ -1,0 +1,13 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:rust_stone_bricks"
+    }
+  ],
+  "result": {
+    "id": "redplanet:rust_stone_brick_slab",
+    "count": 2
+  },
+  "time": 20
+}

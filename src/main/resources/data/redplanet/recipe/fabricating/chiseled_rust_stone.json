@@ -1,0 +1,12 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:rust_stone"
+    }
+  ],
+  "result": {
+    "id": "redplanet:chiseled_rust_stone"
+  },
+  "time": 20
+}

@@ -10,6 +10,17 @@
     "redplanet:scorched_hull_plating_stairs",
     "redplanet:scorched_hull_plating_slab",
     "redplanet:scorched_hull_plating_wall",
-    "redplanet:hematite_ore"
+    "redplanet:hematite_ore",
+    "redplanet:ribbed_hull_plating",
+    "redplanet:ribbed_hull_plating_stairs",
+    "redplanet:ribbed_hull_plating_slab",
+    "redplanet:ribbed_hull_plating_wall",
+    "redplanet:riveted_hull_plating",
+    "redplanet:riveted_hull_plating_stairs",
+    "redplanet:riveted_hull_plating_slab",
+    "redplanet:riveted_hull_plating_wall",
+    "redplanet:habitat_wall_panel",
+    "redplanet:habitat_wall_panel_seam",
+    "redplanet:habitat_wall_panel_trim"
   ]
 }

@@ -1,0 +1,12 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:habitat_wall_panel"
+    }
+  ],
+  "result": {
+    "id": "redplanet:habitat_wall_panel_seam"
+  },
+  "time": 20
+}

@@ -2636,6 +2636,210 @@ def motor(rng: random.Random) -> Image.Image:
     return img
 
 
+# --- Building pack (content-ideas.md D2, D4, D7, D13) ---
+
+
+def _bricks(img, rng, rows, body, light, dark, mortar, brick_w=8):
+    """Running-bond bricks: mortar joints, each brick lit along its top and shaded along its bottom."""
+    h = SIZE // rows
+    for row in range(rows):
+        y0 = row * h
+        offset = (brick_w // 2) * (row % 2)
+        for x in range(SIZE):
+            img.putpixel((x, y0), mortar)
+            img.putpixel((x, y0 + 1), light)
+            img.putpixel((x, y0 + h - 1), dark)
+        for x in range(offset, SIZE + offset, brick_w):
+            for y in range(y0, y0 + h):
+                img.putpixel((x % SIZE, y), mortar)
+            for y in range(y0 + 1, y0 + h):
+                img.putpixel(((x + 1) % SIZE, y), light)
+    noise(img, rng, [body, dark], 0.06)
+
+
+def rust_stone_bricks(rng: random.Random) -> Image.Image:
+    """Dressed rust stone in running bond, four courses to a block."""
+    img = new_image(ROCK)
+    noise(img, rng, [ROCK_DARK, ROCK_LIGHT], 0.18)
+    _bricks(img, rng, 4, ROCK, ROCK_LIGHT, ROCK_DARK, ROCK_MORTAR)
+    return img
+
+
+def rust_stone_tiles(rng: random.Random) -> Image.Image:
+    """Four square floor tiles with dark grout, each a slightly different shade."""
+    img = new_image(ROCK)
+    for tx, ty in ((0, 0), (8, 0), (0, 8), (8, 8)):
+        shade = rng.choice((ROCK, ROCK, ROCK_LIGHT))
+        _fill(img, tx, ty, tx + 8, ty + 8, shade)
+        for i in range(8):
+            img.putpixel((tx + i, ty), ROCK_MORTAR)
+            img.putpixel((tx, ty + i), ROCK_MORTAR)
+            img.putpixel((tx + i, ty + 1), ROCK_LIGHT)
+            img.putpixel((tx + 7, ty + i), ROCK_DARK)
+    noise(img, rng, [ROCK_DARK], 0.05)
+    return img
+
+
+def rust_stone_pillar_side(rng: random.Random) -> Image.Image:
+    """A fluted column: vertical grooves between a cap band at each end."""
+    img = new_image(ROCK)
+    noise(img, rng, [ROCK_DARK, ROCK_LIGHT], 0.15)
+    for x in range(1, SIZE, 4):
+        for y in range(2, SIZE - 2):
+            img.putpixel((x, y), ROCK_DARK)
+            img.putpixel((x + 1, y), ROCK_LIGHT)
+    for y in (0, SIZE - 2):
+        for x in range(SIZE):
+            img.putpixel((x, y), ROCK_LIGHT)
+            img.putpixel((x, y + 1), ROCK_MORTAR)
+    return img
+
+
+def rust_stone_pillar_top(rng: random.Random) -> Image.Image:
+    """The column's end: square rings cut into it."""
+    img = new_image(ROCK)
+    noise(img, rng, [ROCK_DARK, ROCK_LIGHT], 0.15)
+    for ring, colour in ((0, ROCK_MORTAR), (2, ROCK_DARK), (5, ROCK_DARK)):
+        for i in range(ring, SIZE - ring):
+            for x, y in ((i, ring), (ring, i), (i, SIZE - 1 - ring), (SIZE - 1 - ring, i)):
+                img.putpixel((x, y), colour)
+    return img
+
+
+def chiseled_rust_stone(rng: random.Random) -> Image.Image:
+    """A carved panel: a raised frame around a ringed planet."""
+    img = new_image(ROCK)
+    noise(img, rng, [ROCK_DARK, ROCK_LIGHT], 0.12)
+    for i in range(SIZE):
+        img.putpixel((i, 0), ROCK_MORTAR)
+        img.putpixel((0, i), ROCK_MORTAR)
+        img.putpixel((i, 1), ROCK_LIGHT)
+        img.putpixel((1, i), ROCK_LIGHT)
+        img.putpixel((i, SIZE - 1), ROCK_DARK)
+        img.putpixel((SIZE - 1, i), ROCK_DARK)
+    for i in range(3, SIZE - 3):
+        for x, y in ((i, 3), (3, i)):
+            img.putpixel((x, y), ROCK_DARK)
+        for x, y in ((i, SIZE - 4), (SIZE - 4, i)):
+            img.putpixel((x, y), ROCK_LIGHT)
+    # The planet, lit from the top-left, and its ring.
+    for y in range(5, 11):
+        for x in range(5, 11):
+            dx, dy = x - 7.5, y - 7.5
+            if dx * dx + dy * dy <= 7.5:
+                img.putpixel((x, y), ROCK_LIGHT if dx + dy < -1 else ROCK)
+    for x in range(4, 12):
+        img.putpixel((x, 9 - (x - 4) // 3), ROCK_DARK)
+    return img
+
+
+SINTER = (150, 74, 46, 255)
+SINTER_DARK = (110, 52, 34, 255)
+SINTER_LIGHT = (180, 96, 60, 255)
+SINTER_JOINT = (70, 38, 30, 255)
+SINTER_GLAZE = (214, 150, 96, 255)
+
+
+def sintered_regolith_bricks(rng: random.Random) -> Image.Image:
+    """Small, baked bricks of the red dust, with glassy flecks where it fused."""
+    img = new_image(SINTER)
+    noise(img, rng, [SINTER_DARK, SINTER_LIGHT], 0.22)
+    _bricks(img, rng, 4, SINTER, SINTER_LIGHT, SINTER_DARK, SINTER_JOINT)
+    noise(img, rng, [SINTER_GLAZE], 0.03)
+    return img
+
+
+def ribbed_hull_plating(rng: random.Random) -> Image.Image:
+    """Hull steel pressed into vertical ribs, a rivet line across top and bottom."""
+    img = new_image(HULL)
+    for x in range(SIZE):
+        phase = x % 4
+        colour = (HULL_LIGHT, HULL, HULL_SHADOW, HULL_DARK)[phase]
+        for y in range(SIZE):
+            img.putpixel((x, y), colour)
+    for x in range(SIZE):
+        img.putpixel((x, 0), HULL_LIGHT)
+        img.putpixel((x, SIZE - 1), HULL_DARK)
+    for x in range(2, SIZE, 4):
+        img.putpixel((x, 2), RIVET)
+        img.putpixel((x, SIZE - 3), RIVET)
+    noise(img, rng, [HULL_SHADOW, HULL_LIGHT], 0.03)
+    return img
+
+
+def riveted_hull_plating(rng: random.Random) -> Image.Image:
+    """One whole plate, held by a ring of rivets."""
+    img = new_image(HULL)
+    for i in range(SIZE):
+        img.putpixel((i, 0), HULL_LIGHT)
+        img.putpixel((0, i), HULL_LIGHT)
+        img.putpixel((i, SIZE - 1), HULL_DARK)
+        img.putpixel((SIZE - 1, i), HULL_DARK)
+    for i in range(2, SIZE - 2, 3):
+        for x, y in ((i, 2), (2, i), (i, SIZE - 3), (SIZE - 3, i)):
+            img.putpixel((x, y), RIVET)
+            if y > 0:
+                img.putpixel((x, y - 1), HULL_LIGHT)
+    noise(img, rng, [HULL_SHADOW, HULL_LIGHT], 0.05)
+    return img
+
+
+PANEL_WHITE = (222, 224, 220, 255)
+PANEL_SHADE = (196, 199, 196, 255)
+PANEL_LIGHT = (240, 241, 238, 255)
+PANEL_EDGE = (160, 164, 164, 255)
+PANEL_TRIM = (70, 110, 150, 255)
+PANEL_TRIM_DARK = (48, 80, 112, 255)
+
+
+def habitat_wall_panel(rng: random.Random) -> Image.Image:
+    """A clean white interior panel with a soft bevel."""
+    img = new_image(PANEL_WHITE)
+    noise(img, rng, [PANEL_SHADE, PANEL_LIGHT], 0.08)
+    for i in range(SIZE):
+        img.putpixel((i, 0), PANEL_LIGHT)
+        img.putpixel((0, i), PANEL_LIGHT)
+        img.putpixel((i, SIZE - 1), PANEL_EDGE)
+        img.putpixel((SIZE - 1, i), PANEL_EDGE)
+    return img
+
+
+def habitat_wall_panel_seam(rng: random.Random) -> Image.Image:
+    """The panel split down the middle by a seam, with two flush screws."""
+    img = habitat_wall_panel(rng)
+    for y in range(SIZE):
+        img.putpixel((7, y), PANEL_EDGE)
+        img.putpixel((8, y), PANEL_LIGHT)
+    for x, y in ((4, 3), (11, 12)):
+        img.putpixel((x, y), PANEL_EDGE)
+    return img
+
+
+def habitat_wall_panel_trim(rng: random.Random) -> Image.Image:
+    """The panel with a blue band along the bottom: a skirting line for a corridor."""
+    img = habitat_wall_panel(rng)
+    _fill(img, 0, 11, SIZE, 15, PANEL_TRIM)
+    for x in range(SIZE):
+        img.putpixel((x, 11), PANEL_LIGHT)
+        img.putpixel((x, 14), PANEL_TRIM_DARK)
+    return img
+
+
+TEXTURES.update({
+    "rust_stone_bricks": (rust_stone_bricks, "rust_stone_bricks"),
+    "rust_stone_tiles": (rust_stone_tiles, "rust_stone_tiles"),
+    "rust_stone_pillar_side": (rust_stone_pillar_side, "rust_stone_pillar_side"),
+    "rust_stone_pillar_top": (rust_stone_pillar_top, "rust_stone_pillar_top"),
+    "chiseled_rust_stone": (chiseled_rust_stone, "chiseled_rust_stone"),
+    "sintered_regolith_bricks": (sintered_regolith_bricks, "sintered_regolith_bricks"),
+    "ribbed_hull_plating": (ribbed_hull_plating, "ribbed_hull_plating"),
+    "riveted_hull_plating": (riveted_hull_plating, "riveted_hull_plating"),
+    "habitat_wall_panel": (habitat_wall_panel, "habitat_wall_panel"),
+    "habitat_wall_panel_seam": (habitat_wall_panel_seam, "habitat_wall_panel_seam"),
+    "habitat_wall_panel_trim": (habitat_wall_panel_trim, "habitat_wall_panel_trim"),
+})
+
+
 ITEM_TEXTURES.update({
     "silica": silica,
     "silicon_wafer": silicon_wafer,

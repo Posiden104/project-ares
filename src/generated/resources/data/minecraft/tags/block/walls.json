@@ -1,6 +1,13 @@
 {
   "values": [
     "redplanet:hull_plating_wall",
-    "redplanet:scorched_hull_plating_wall"
+    "redplanet:scorched_hull_plating_wall",
+    "redplanet:rust_stone_wall",
+    "redplanet:rust_cobblestone_wall",
+    "redplanet:rust_stone_brick_wall",
+    "redplanet:rust_stone_tile_wall",
+    "redplanet:sintered_regolith_brick_wall",
+    "redplanet:ribbed_hull_plating_wall",
+    "redplanet:riveted_hull_plating_wall"
   ]
 }

@@ -1,0 +1,12 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:rust_stone_tiles"
+    }
+  ],
+  "result": {
+    "id": "redplanet:rust_stone_tile_wall"
+  },
+  "time": 20
+}

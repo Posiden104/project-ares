@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "redplanet:block/sintered_regolith_brick_slab"
+    },
+    "type=double": {
+      "model": "redplanet:block/sintered_regolith_bricks"
+    },
+    "type=top": {
+      "model": "redplanet:block/sintered_regolith_brick_slab_top"
+    }
+  }
+}

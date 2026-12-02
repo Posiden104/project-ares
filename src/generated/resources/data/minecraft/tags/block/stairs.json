@@ -1,0 +1,11 @@
+{
+  "values": [
+    "redplanet:rust_stone_stairs",
+    "redplanet:rust_cobblestone_stairs",
+    "redplanet:rust_stone_brick_stairs",
+    "redplanet:rust_stone_tile_stairs",
+    "redplanet:sintered_regolith_brick_stairs",
+    "redplanet:ribbed_hull_plating_stairs",
+    "redplanet:riveted_hull_plating_stairs"
+  ]
+}

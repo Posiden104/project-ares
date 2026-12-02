@@ -1,0 +1,11 @@
+{
+  "values": [
+    "redplanet:rust_stone_slab",
+    "redplanet:rust_cobblestone_slab",
+    "redplanet:rust_stone_brick_slab",
+    "redplanet:rust_stone_tile_slab",
+    "redplanet:sintered_regolith_brick_slab",
+    "redplanet:ribbed_hull_plating_slab",
+    "redplanet:riveted_hull_plating_slab"
+  ]
+}

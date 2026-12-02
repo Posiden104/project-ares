@@ -724,6 +724,101 @@ public final class RedPlanetBlocks {
                     .lightLevel(state -> 8)
                     .sound(SoundType.BASALT));
 
+    // --- Building pack (content-ideas.md D1, D2, D4, D7, D13) ---
+    //
+    // Shapes are cut in the fabricator at stonecutter rates: one block makes one stair, two slabs or
+    // one wall. Everything here holds air except the rust cobblestone shapes, which leak like the
+    // cobblestone they are cut from.
+
+    public static final DeferredBlock<StairBlock> RUST_STONE_STAIRS = registerStairs("rust_stone_stairs", RUST_STONE, rustStone());
+    public static final DeferredBlock<SlabBlock> RUST_STONE_SLAB = registerBlock("rust_stone_slab", SlabBlock::new, rustStone());
+    public static final DeferredBlock<WallBlock> RUST_STONE_WALL = registerBlock("rust_stone_wall", WallBlock::new, rustStone().forceSolidOn());
+
+    public static final DeferredBlock<StairBlock> RUST_COBBLESTONE_STAIRS =
+            registerStairs("rust_cobblestone_stairs", RUST_COBBLESTONE, rustCobblestone());
+    public static final DeferredBlock<SlabBlock> RUST_COBBLESTONE_SLAB =
+            registerBlock("rust_cobblestone_slab", SlabBlock::new, rustCobblestone());
+    public static final DeferredBlock<WallBlock> RUST_COBBLESTONE_WALL =
+            registerBlock("rust_cobblestone_wall", WallBlock::new, rustCobblestone().forceSolidOn());
+
+    /** Dressed rust stone, the planet's own masonry. */
+    public static final DeferredBlock<Block> RUST_STONE_BRICKS = registerBlock("rust_stone_bricks", Block::new, rustStone());
+    public static final DeferredBlock<StairBlock> RUST_STONE_BRICK_STAIRS =
+            registerStairs("rust_stone_brick_stairs", RUST_STONE_BRICKS, rustStone());
+    public static final DeferredBlock<SlabBlock> RUST_STONE_BRICK_SLAB =
+            registerBlock("rust_stone_brick_slab", SlabBlock::new, rustStone());
+    public static final DeferredBlock<WallBlock> RUST_STONE_BRICK_WALL =
+            registerBlock("rust_stone_brick_wall", WallBlock::new, rustStone().forceSolidOn());
+
+    /** Square-cut floor tiles. */
+    public static final DeferredBlock<Block> RUST_STONE_TILES = registerBlock("rust_stone_tiles", Block::new, rustStone());
+    public static final DeferredBlock<StairBlock> RUST_STONE_TILE_STAIRS =
+            registerStairs("rust_stone_tile_stairs", RUST_STONE_TILES, rustStone());
+    public static final DeferredBlock<SlabBlock> RUST_STONE_TILE_SLAB =
+            registerBlock("rust_stone_tile_slab", SlabBlock::new, rustStone());
+    public static final DeferredBlock<WallBlock> RUST_STONE_TILE_WALL =
+            registerBlock("rust_stone_tile_wall", WallBlock::new, rustStone().forceSolidOn());
+
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> RUST_STONE_PILLAR =
+            registerBlock("rust_stone_pillar", net.minecraft.world.level.block.RotatedPillarBlock::new, rustStone());
+    public static final DeferredBlock<Block> CHISELED_RUST_STONE = registerBlock("chiseled_rust_stone", Block::new, rustStone());
+
+    /**
+     * Regolith baked hard in the fabricator. Unlike the loose dust it is made from, it holds air: the
+     * first proper building block that does not cost metal.
+     */
+    public static final DeferredBlock<Block> SINTERED_REGOLITH_BRICKS =
+            registerBlock("sintered_regolith_bricks", Block::new, sintered());
+    public static final DeferredBlock<StairBlock> SINTERED_REGOLITH_BRICK_STAIRS =
+            registerStairs("sintered_regolith_brick_stairs", SINTERED_REGOLITH_BRICKS, sintered());
+    public static final DeferredBlock<SlabBlock> SINTERED_REGOLITH_BRICK_SLAB =
+            registerBlock("sintered_regolith_brick_slab", SlabBlock::new, sintered());
+    public static final DeferredBlock<WallBlock> SINTERED_REGOLITH_BRICK_WALL =
+            registerBlock("sintered_regolith_brick_wall", WallBlock::new, sintered().forceSolidOn());
+
+    /** Hull plating pressed with ribs: the same steel, a different face. */
+    public static final DeferredBlock<Block> RIBBED_HULL_PLATING = registerBlock("ribbed_hull_plating", Block::new, hull());
+    public static final DeferredBlock<StairBlock> RIBBED_HULL_PLATING_STAIRS =
+            registerStairs("ribbed_hull_plating_stairs", RIBBED_HULL_PLATING, hull());
+    public static final DeferredBlock<SlabBlock> RIBBED_HULL_PLATING_SLAB =
+            registerBlock("ribbed_hull_plating_slab", SlabBlock::new, hull());
+    public static final DeferredBlock<WallBlock> RIBBED_HULL_PLATING_WALL =
+            registerBlock("ribbed_hull_plating_wall", WallBlock::new, hull().forceSolidOn());
+
+    /** One whole plate held by a ring of rivets. */
+    public static final DeferredBlock<Block> RIVETED_HULL_PLATING = registerBlock("riveted_hull_plating", Block::new, hull());
+    public static final DeferredBlock<StairBlock> RIVETED_HULL_PLATING_STAIRS =
+            registerStairs("riveted_hull_plating_stairs", RIVETED_HULL_PLATING, hull());
+    public static final DeferredBlock<SlabBlock> RIVETED_HULL_PLATING_SLAB =
+            registerBlock("riveted_hull_plating_slab", SlabBlock::new, hull());
+    public static final DeferredBlock<WallBlock> RIVETED_HULL_PLATING_WALL =
+            registerBlock("riveted_hull_plating_wall", WallBlock::new, hull().forceSolidOn());
+
+    /** White interior panels: plain, with a seam, and with a trim band along the bottom. */
+    public static final DeferredBlock<Block> HABITAT_WALL_PANEL = registerBlock("habitat_wall_panel", Block::new, panel());
+    public static final DeferredBlock<Block> HABITAT_WALL_PANEL_SEAM = registerBlock("habitat_wall_panel_seam", Block::new, panel());
+    public static final DeferredBlock<Block> HABITAT_WALL_PANEL_TRIM = registerBlock("habitat_wall_panel_trim", Block::new, panel());
+
+    private static BlockBehaviour.Properties rustStone() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).strength(1.5F, 6.0F)
+                .requiresCorrectToolForDrops().sound(SoundType.STONE);
+    }
+
+    private static BlockBehaviour.Properties rustCobblestone() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).strength(2.0F, 6.0F)
+                .requiresCorrectToolForDrops().sound(SoundType.STONE);
+    }
+
+    private static BlockBehaviour.Properties sintered() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(1.5F, 6.0F)
+                .requiresCorrectToolForDrops().sound(SoundType.MUD_BRICKS);
+    }
+
+    private static BlockBehaviour.Properties panel() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(2.0F, 6.0F)
+                .requiresCorrectToolForDrops().sound(SoundType.METAL);
+    }
+
     // --- Plumbing ---
 
     private static boolean never(BlockState state, BlockGetter level, BlockPos pos) {

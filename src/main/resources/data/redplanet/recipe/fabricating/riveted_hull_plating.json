@@ -1,0 +1,12 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:hull_plating"
+    }
+  ],
+  "result": {
+    "id": "redplanet:riveted_hull_plating"
+  },
+  "time": 20
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "redplanet:block/rust_stone_tile_slab"
+    },
+    "type=double": {
+      "model": "redplanet:block/rust_stone_tiles"
+    },
+    "type=top": {
+      "model": "redplanet:block/rust_stone_tile_slab_top"
+    }
+  }
+}

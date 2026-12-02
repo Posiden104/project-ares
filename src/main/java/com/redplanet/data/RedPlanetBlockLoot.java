@@ -121,6 +121,29 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         add(RedPlanetBlocks.HULL_PLATING_SLAB.get(), this::createSlabItemTable);
         add(RedPlanetBlocks.SCORCHED_HULL_PLATING_SLAB.get(), this::createSlabItemTable);
 
+        // Building pack: everything drops itself, rust stone shapes included (they are dressed
+        // stone, not living rock, so they do not break to cobble).
+        for (var block : java.util.List.of(
+                RedPlanetBlocks.RUST_STONE_STAIRS, RedPlanetBlocks.RUST_STONE_WALL,
+                RedPlanetBlocks.RUST_COBBLESTONE_STAIRS, RedPlanetBlocks.RUST_COBBLESTONE_WALL,
+                RedPlanetBlocks.RUST_STONE_BRICKS, RedPlanetBlocks.RUST_STONE_BRICK_STAIRS, RedPlanetBlocks.RUST_STONE_BRICK_WALL,
+                RedPlanetBlocks.RUST_STONE_TILES, RedPlanetBlocks.RUST_STONE_TILE_STAIRS, RedPlanetBlocks.RUST_STONE_TILE_WALL,
+                RedPlanetBlocks.RUST_STONE_PILLAR, RedPlanetBlocks.CHISELED_RUST_STONE,
+                RedPlanetBlocks.SINTERED_REGOLITH_BRICKS, RedPlanetBlocks.SINTERED_REGOLITH_BRICK_STAIRS,
+                RedPlanetBlocks.SINTERED_REGOLITH_BRICK_WALL,
+                RedPlanetBlocks.RIBBED_HULL_PLATING, RedPlanetBlocks.RIBBED_HULL_PLATING_STAIRS, RedPlanetBlocks.RIBBED_HULL_PLATING_WALL,
+                RedPlanetBlocks.RIVETED_HULL_PLATING, RedPlanetBlocks.RIVETED_HULL_PLATING_STAIRS,
+                RedPlanetBlocks.RIVETED_HULL_PLATING_WALL,
+                RedPlanetBlocks.HABITAT_WALL_PANEL, RedPlanetBlocks.HABITAT_WALL_PANEL_SEAM, RedPlanetBlocks.HABITAT_WALL_PANEL_TRIM)) {
+            dropSelf(block.get());
+        }
+        for (var slab : java.util.List.of(
+                RedPlanetBlocks.RUST_STONE_SLAB, RedPlanetBlocks.RUST_COBBLESTONE_SLAB, RedPlanetBlocks.RUST_STONE_BRICK_SLAB,
+                RedPlanetBlocks.RUST_STONE_TILE_SLAB, RedPlanetBlocks.SINTERED_REGOLITH_BRICK_SLAB,
+                RedPlanetBlocks.RIBBED_HULL_PLATING_SLAB, RedPlanetBlocks.RIVETED_HULL_PLATING_SLAB)) {
+            add(slab.get(), this::createSlabItemTable);
+        }
+
         // Already cracked; breaking it finishes the job. Silk Touch recovers the pane intact.
         dropWhenSilkTouch(RedPlanetBlocks.CRACKED_VIEWPORT.get());
     }

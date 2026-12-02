@@ -1,0 +1,17 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:hull_plating",
+      "count": 2
+    },
+    {
+      "item": "redplanet:silica"
+    }
+  ],
+  "result": {
+    "id": "redplanet:habitat_wall_panel",
+    "count": 2
+  },
+  "time": 60
+}

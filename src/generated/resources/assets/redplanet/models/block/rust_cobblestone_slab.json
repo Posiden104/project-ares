@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "redplanet:block/rust_cobblestone",
+    "side": "redplanet:block/rust_cobblestone",
+    "top": "redplanet:block/rust_cobblestone"
+  }
+}

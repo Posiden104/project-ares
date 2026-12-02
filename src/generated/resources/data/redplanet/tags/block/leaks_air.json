@@ -27,6 +27,9 @@
     {
       "id": "#c:cobblestones",
       "required": false
-    }
+    },
+    "redplanet:rust_cobblestone_stairs",
+    "redplanet:rust_cobblestone_slab",
+    "redplanet:rust_cobblestone_wall"
   ]
 }

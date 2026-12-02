@@ -170,6 +170,45 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
         tag(BlockTags.WALLS)
                 .add(RedPlanetBlocks.HULL_PLATING_WALL.get(), RedPlanetBlocks.SCORCHED_HULL_PLATING_WALL.get());
 
+        // Building pack. Cobblestone shapes leak like cobblestone; every other shape seals.
+        tag(RedPlanetTags.LEAKS_AIR).add(RedPlanetBlocks.RUST_COBBLESTONE_STAIRS.get(),
+                RedPlanetBlocks.RUST_COBBLESTONE_SLAB.get(), RedPlanetBlocks.RUST_COBBLESTONE_WALL.get());
+        Block[] stone = {
+            RedPlanetBlocks.RUST_STONE_STAIRS.get(), RedPlanetBlocks.RUST_STONE_SLAB.get(), RedPlanetBlocks.RUST_STONE_WALL.get(),
+            RedPlanetBlocks.RUST_COBBLESTONE_STAIRS.get(), RedPlanetBlocks.RUST_COBBLESTONE_SLAB.get(),
+            RedPlanetBlocks.RUST_COBBLESTONE_WALL.get(),
+            RedPlanetBlocks.RUST_STONE_BRICKS.get(), RedPlanetBlocks.RUST_STONE_BRICK_STAIRS.get(),
+            RedPlanetBlocks.RUST_STONE_BRICK_SLAB.get(), RedPlanetBlocks.RUST_STONE_BRICK_WALL.get(),
+            RedPlanetBlocks.RUST_STONE_TILES.get(), RedPlanetBlocks.RUST_STONE_TILE_STAIRS.get(),
+            RedPlanetBlocks.RUST_STONE_TILE_SLAB.get(), RedPlanetBlocks.RUST_STONE_TILE_WALL.get(),
+            RedPlanetBlocks.RUST_STONE_PILLAR.get(), RedPlanetBlocks.CHISELED_RUST_STONE.get(),
+            RedPlanetBlocks.SINTERED_REGOLITH_BRICKS.get(), RedPlanetBlocks.SINTERED_REGOLITH_BRICK_STAIRS.get(),
+            RedPlanetBlocks.SINTERED_REGOLITH_BRICK_SLAB.get(), RedPlanetBlocks.SINTERED_REGOLITH_BRICK_WALL.get(),
+        };
+        // Metal: a stone pickaxe or better, like hull plating.
+        Block[] metal = {
+            RedPlanetBlocks.RIBBED_HULL_PLATING.get(), RedPlanetBlocks.RIBBED_HULL_PLATING_STAIRS.get(),
+            RedPlanetBlocks.RIBBED_HULL_PLATING_SLAB.get(), RedPlanetBlocks.RIBBED_HULL_PLATING_WALL.get(),
+            RedPlanetBlocks.RIVETED_HULL_PLATING.get(), RedPlanetBlocks.RIVETED_HULL_PLATING_STAIRS.get(),
+            RedPlanetBlocks.RIVETED_HULL_PLATING_SLAB.get(), RedPlanetBlocks.RIVETED_HULL_PLATING_WALL.get(),
+            RedPlanetBlocks.HABITAT_WALL_PANEL.get(), RedPlanetBlocks.HABITAT_WALL_PANEL_SEAM.get(),
+            RedPlanetBlocks.HABITAT_WALL_PANEL_TRIM.get(),
+        };
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(stone).add(metal);
+        tag(BlockTags.NEEDS_STONE_TOOL).add(metal);
+        tag(BlockTags.WALLS).add(RedPlanetBlocks.RUST_STONE_WALL.get(), RedPlanetBlocks.RUST_COBBLESTONE_WALL.get(),
+                RedPlanetBlocks.RUST_STONE_BRICK_WALL.get(), RedPlanetBlocks.RUST_STONE_TILE_WALL.get(),
+                RedPlanetBlocks.SINTERED_REGOLITH_BRICK_WALL.get(), RedPlanetBlocks.RIBBED_HULL_PLATING_WALL.get(),
+                RedPlanetBlocks.RIVETED_HULL_PLATING_WALL.get());
+        tag(BlockTags.STAIRS).add(RedPlanetBlocks.RUST_STONE_STAIRS.get(), RedPlanetBlocks.RUST_COBBLESTONE_STAIRS.get(),
+                RedPlanetBlocks.RUST_STONE_BRICK_STAIRS.get(), RedPlanetBlocks.RUST_STONE_TILE_STAIRS.get(),
+                RedPlanetBlocks.SINTERED_REGOLITH_BRICK_STAIRS.get(), RedPlanetBlocks.RIBBED_HULL_PLATING_STAIRS.get(),
+                RedPlanetBlocks.RIVETED_HULL_PLATING_STAIRS.get());
+        tag(BlockTags.SLABS).add(RedPlanetBlocks.RUST_STONE_SLAB.get(), RedPlanetBlocks.RUST_COBBLESTONE_SLAB.get(),
+                RedPlanetBlocks.RUST_STONE_BRICK_SLAB.get(), RedPlanetBlocks.RUST_STONE_TILE_SLAB.get(),
+                RedPlanetBlocks.SINTERED_REGOLITH_BRICK_SLAB.get(), RedPlanetBlocks.RIBBED_HULL_PLATING_SLAB.get(),
+                RedPlanetBlocks.RIVETED_HULL_PLATING_SLAB.get());
+
         // Exposed ribs are something to climb out of the wreck on.
         tag(BlockTags.CLIMBABLE).add(RedPlanetBlocks.HULL_FRAME.get());
     }

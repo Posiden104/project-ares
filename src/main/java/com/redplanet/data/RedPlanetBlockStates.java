@@ -62,6 +62,26 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 RedPlanetBlocks.SCORCHED_HULL_PLATING_WALL,
                 "scorched_hull_plating");
 
+        // Building pack. Rust stone's and rust cobblestone's shapes come after their cubes, further
+        // down: a slab's double model is the cube, which must already exist.
+        hullSet(RedPlanetBlocks.RUST_STONE_BRICKS, RedPlanetBlocks.RUST_STONE_BRICK_STAIRS,
+                RedPlanetBlocks.RUST_STONE_BRICK_SLAB, RedPlanetBlocks.RUST_STONE_BRICK_WALL, "rust_stone_bricks");
+        hullSet(RedPlanetBlocks.RUST_STONE_TILES, RedPlanetBlocks.RUST_STONE_TILE_STAIRS,
+                RedPlanetBlocks.RUST_STONE_TILE_SLAB, RedPlanetBlocks.RUST_STONE_TILE_WALL, "rust_stone_tiles");
+        axisBlock(RedPlanetBlocks.RUST_STONE_PILLAR.get(), modBlock("rust_stone_pillar_side"), modBlock("rust_stone_pillar_top"));
+        itemFromBlockModel(RedPlanetBlocks.RUST_STONE_PILLAR.get());
+        solidCube(RedPlanetBlocks.CHISELED_RUST_STONE);
+        hullSet(RedPlanetBlocks.SINTERED_REGOLITH_BRICKS, RedPlanetBlocks.SINTERED_REGOLITH_BRICK_STAIRS,
+                RedPlanetBlocks.SINTERED_REGOLITH_BRICK_SLAB, RedPlanetBlocks.SINTERED_REGOLITH_BRICK_WALL,
+                "sintered_regolith_bricks");
+        hullSet(RedPlanetBlocks.RIBBED_HULL_PLATING, RedPlanetBlocks.RIBBED_HULL_PLATING_STAIRS,
+                RedPlanetBlocks.RIBBED_HULL_PLATING_SLAB, RedPlanetBlocks.RIBBED_HULL_PLATING_WALL, "ribbed_hull_plating");
+        hullSet(RedPlanetBlocks.RIVETED_HULL_PLATING, RedPlanetBlocks.RIVETED_HULL_PLATING_STAIRS,
+                RedPlanetBlocks.RIVETED_HULL_PLATING_SLAB, RedPlanetBlocks.RIVETED_HULL_PLATING_WALL, "riveted_hull_plating");
+        solidCube(RedPlanetBlocks.HABITAT_WALL_PANEL);
+        solidCube(RedPlanetBlocks.HABITAT_WALL_PANEL_SEAM);
+        solidCube(RedPlanetBlocks.HABITAT_WALL_PANEL_TRIM);
+
         solidCube(RedPlanetBlocks.REINFORCED_BULKHEAD);
         solidCube(RedPlanetBlocks.REGOLITH);
         solidCube(RedPlanetBlocks.HABITAT_SOIL);
@@ -80,6 +100,9 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         suitPiece(RedPlanetItems.SPACE_SUIT_BOOTS.get());
         solidCube(RedPlanetBlocks.RUST_STONE);
         solidCube(RedPlanetBlocks.RUST_COBBLESTONE);
+        shapes(RedPlanetBlocks.RUST_STONE_STAIRS, RedPlanetBlocks.RUST_STONE_SLAB, RedPlanetBlocks.RUST_STONE_WALL, "rust_stone");
+        shapes(RedPlanetBlocks.RUST_COBBLESTONE_STAIRS, RedPlanetBlocks.RUST_COBBLESTONE_SLAB,
+                RedPlanetBlocks.RUST_COBBLESTONE_WALL, "rust_cobblestone");
         solidCube(RedPlanetBlocks.SCORCHED_REGOLITH);
         solidCube(RedPlanetBlocks.IMPACT_SLAG);
 
@@ -479,9 +502,17 @@ public class RedPlanetBlockStates extends BlockStateProvider {
             DeferredBlock<SlabBlock> slab,
             DeferredBlock<WallBlock> wall,
             String textureName) {
-        ResourceLocation texture = modBlock(textureName);
-
         solidCube(base);
+        shapes(stairs, slab, wall, textureName);
+    }
+
+    /** Stairs, slab and wall cut from a block whose cube model is made elsewhere. */
+    private void shapes(
+            DeferredBlock<StairBlock> stairs,
+            DeferredBlock<SlabBlock> slab,
+            DeferredBlock<WallBlock> wall,
+            String textureName) {
+        ResourceLocation texture = modBlock(textureName);
 
         stairsBlock(stairs.get(), texture);
         itemFromBlockModel(stairs.get());

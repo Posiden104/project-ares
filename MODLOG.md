@@ -2411,3 +2411,47 @@ the buffer so the player can start recycling something else".
 
 **Not verified:** input lockers (they use the same `accepts` check as the hopper); the tooltips (the
 harness does not move the mouse); the Clean button's inactive look on an empty meter.
+
+### 2026-12-02 — Building pack: stone shapes, bricks, sintered regolith, hull variants, wall panels
+
+Owner: "Let's do the building pack" (content-ideas.md batch 1: D1, D2, D4, D7, D13). 31 blocks, all
+decorative; no new systems.
+
+**Blocks** (`RedPlanetBlocks`, "Building pack" section):
+- *D1:* stairs, slab and wall for rust stone and for rust cobblestone.
+- *D2:* rust stone bricks and rust stone tiles, each with stairs, slab and wall; rust stone pillar
+  (rotates like a log); chiseled rust stone (a framed, ringed planet).
+- *D4:* sintered regolith bricks with stairs, slab and wall. **Holds air**, where the regolith it is
+  baked from leaks: the first sealing block that costs no metal.
+- *D7:* ribbed and riveted hull plating, each with stairs, slab and wall. Not in `ship_hull` (they are
+  made, not salvage).
+- *D13:* habitat wall panel, seamed panel and trimmed panel (blue skirting band). White, metal, stone
+  pickaxe like hull plating.
+
+**Air:** everything seals except the rust cobblestone shapes, which join `leaks_air` like vanilla's
+cobblestone shapes.
+
+**Recipes** (fabricator, 37 files). Shapes at stonecutter rates: 1 block → 1 stairs, 2 slabs or 1 wall,
+20 ticks. This also adds the **missing recipes for hull plating and scorched hull plating stairs, slabs
+and walls**, which existed as blocks but could not be made. Bricks, tiles, pillar and chiseled: 1 rust
+stone each. Sintered bricks: 1 regolith, 100 ticks. Ribbed and riveted: 1 hull plating each. Wall panel:
+2 hull plating + 1 silica → 2 panels, 60 ticks (content-ideas.md said gypsum, which does not exist yet;
+silica is the white stand-in). Seamed and trimmed: 1 panel each.
+
+**Also:** tags (pickaxe; stone tool for the metal ones; `walls`, `stairs`, `slabs`), slab loot drops
+two from a double, 11 textures in `tools/gen_textures.py` (the unrelated `cryo_panel.png` drift was
+reverted again), lang names, creative tab. `RedPlanetBlockStates.shapes()` makes the shapes for a block
+whose cube is made elsewhere; it must run after that cube, since a slab's double model is the cube.
+
+**Verified** (throwaway `buildtest`, deleted after; `runServer` + `runClientAutoJoin`):
+- 1400 recipes load (1363 + 37), no errors; no missing models or textures in the client log.
+- Screenshots of every block, shape and the horizontal pillar; walls join their neighbours.
+- On the planet, a hollow 5×5×5 box of sintered bricks with one face of trimmed panels and one of
+  ribbed hull: sealed (27 blocks). One wall block swapped: rust cobblestone slab and rust cobblestone
+  wall leak; rust stone brick slab, rust stone wall and riveted hull stairs seal; plain regolith leaks.
+- `/loot ... mine`: double sintered slab drops 2; pillar, ribbed wall, seamed panel, cobblestone
+  stairs and tiles drop themselves.
+
+**Not verified:** crafting each recipe in the fabricator (they load, in the same format as working
+ones); the stone-pickaxe requirement on the metal blocks (`/loot mine` ignores tool tier); JEI pages.
+The Survival Manual does not mention sintered bricks yet.

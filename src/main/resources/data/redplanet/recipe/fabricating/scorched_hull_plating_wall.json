@@ -1,0 +1,12 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:scorched_hull_plating"
+    }
+  ],
+  "result": {
+    "id": "redplanet:scorched_hull_plating_wall"
+  },
+  "time": 20
+}

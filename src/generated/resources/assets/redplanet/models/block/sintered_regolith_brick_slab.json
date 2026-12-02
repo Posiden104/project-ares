@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "redplanet:block/sintered_regolith_bricks",
+    "side": "redplanet:block/sintered_regolith_bricks",
+    "top": "redplanet:block/sintered_regolith_bricks"
+  }
+}

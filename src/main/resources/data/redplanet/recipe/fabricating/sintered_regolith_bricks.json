@@ -1,0 +1,12 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:regolith"
+    }
+  ],
+  "result": {
+    "id": "redplanet:sintered_regolith_bricks"
+  },
+  "time": 100
+}
