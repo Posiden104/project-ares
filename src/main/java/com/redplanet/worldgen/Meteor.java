@@ -49,6 +49,7 @@ public final class Meteor {
                 || state.is(RedPlanetBlocks.DENSE_REGOLITH.get())
                 || state.is(RedPlanetBlocks.LOOSE_REGOLITH.get())
                 || state.is(RedPlanetBlocks.COPPER_ORE.get())
+                || state.is(RedPlanetBlocks.SILICA_DEPOSIT.get())
                 || state.is(RedPlanetBlocks.PERMAFROST.get())
                 || state.is(RedPlanetBlocks.HEMATITE_ORE.get())
                 || state.is(RedPlanetBlocks.ILMENITE_ORE.get());

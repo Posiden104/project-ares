@@ -9,13 +9,21 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
+import com.redplanet.machine.RedPlanetRecipes;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * The recycler's screen, in the fabricator's flat style: input, a grinding arrow, the output, and
- * under them the iron powder the machine has ground so far, as a bar that drops a raw iron into the
- * output when it fills. That bar is the part a player needs to understand — one item in does not mean
- * one item out.
+ * under them the meter: what the machine has ground so far, labelled with what it is making, as a bar
+ * that drops one into the output when it fills. That bar is the part a player needs to understand —
+ * one item in does not mean one item out. The Clean button beside it throws the meter away.
  */
 public class RecyclerScreen extends AbstractContainerScreen<RecyclerMenu> {
     private static final int PANEL = 0xFF3A3D42;
@@ -34,6 +42,14 @@ public class RecyclerScreen extends AbstractContainerScreen<RecyclerMenu> {
     /** The iron powder bar: what has been ground so far toward the next raw iron. */
     private static final int METER_X = 47, METER_Y = 62, METER_W = 85, METER_H = 5;
     private static final int GAUGE_X = 154, GAUGE_Y = 18, GAUGE_W = 12, GAUGE_H = 54;
+    /** Room for the meter's label, up to the power gauge. */
+    private static final int LABEL_W = GAUGE_X - METER_X - 3;
+    /** Throws the meter away: left of the bar, level with it. */
+    private static final int CLEAN_X = 8, CLEAN_Y = 57, CLEAN_W = 34, CLEAN_H = 14;
+    /** The label when the input is waiting on a meter that holds something else. */
+    private static final int WARNING = 0xFFE8A33A;
+
+    private @Nullable Button cleanButton;
 
     public RecyclerScreen(RecyclerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -53,10 +69,57 @@ public class RecyclerScreen extends AbstractContainerScreen<RecyclerMenu> {
                     mouseX, mouseY);
         }
         if (isHovering(METER_X, METER_Y - 11, METER_W, METER_H + 13, mouseX, mouseY)) {
-            graphics.renderComponentTooltip(font, List.of(
-                    Component.translatable("gui.redplanet.recycler.powder"),
-                    Component.translatable("gui.redplanet.recycler.powder_hint")), mouseX, mouseY);
+            ItemStack pending = menu.pending();
+            List<Component> lines = new ArrayList<>();
+            if (pending.isEmpty()) {
+                lines.add(Component.translatable("gui.redplanet.recycler.empty"));
+                lines.add(Component.translatable("gui.redplanet.recycler.empty_hint"));
+            } else {
+                lines.add(Component.translatable("gui.redplanet.recycler.making", pending.getHoverName()));
+                lines.add(Component.translatable("gui.redplanet.recycler.making_hint", pending.getHoverName()));
+                if (blocked()) {
+                    lines.add(Component.translatable("gui.redplanet.recycler.blocked_hint", pending.getHoverName())
+                            .withColor(WARNING));
+                }
+            }
+            graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
         }
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        cleanButton = addRenderableWidget(Button.builder(Component.translatable("gui.redplanet.recycler.clean"),
+                        b -> {
+                            if (minecraft != null && minecraft.gameMode != null) {
+                                minecraft.gameMode.handleInventoryButtonClick(menu.containerId, RecyclerMenu.BUTTON_CLEAN);
+                            }
+                        })
+                .bounds(leftPos + CLEAN_X, topPos + CLEAN_Y, CLEAN_W, CLEAN_H)
+                .tooltip(Tooltip.create(Component.translatable("gui.redplanet.recycler.clean_hint")))
+                .build());
+        cleanButton.active = !menu.pending().isEmpty();
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        if (cleanButton != null) {
+            cleanButton.active = !menu.pending().isEmpty();
+        }
+    }
+
+    /** The input holds something that grinds into a different result from the one the meter holds. */
+    private boolean blocked() {
+        ItemStack pending = menu.pending();
+        ItemStack input = menu.slots.get(RecyclerBlockEntity.INPUT_SLOT).getItem();
+        if (pending.isEmpty() || input.isEmpty() || minecraft == null || minecraft.level == null) {
+            return false;
+        }
+        return minecraft.level.getRecipeManager()
+                .getRecipeFor(RedPlanetRecipes.RECYCLING.get(), new SingleRecipeInput(input), minecraft.level)
+                .map(recipe -> !ItemStack.isSameItem(recipe.value().result(), pending))
+                .orElse(false);
     }
 
     @Override
@@ -114,8 +177,11 @@ public class RecyclerScreen extends AbstractContainerScreen<RecyclerMenu> {
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, title, titleLabelX, titleLabelY, LABEL, false);
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, LABEL, false);
-        Component label = Component.translatable(menu.compacting() > 0
-                ? "gui.redplanet.recycler.compacting" : "gui.redplanet.recycler.powder");
-        graphics.drawString(font, label, METER_X, METER_Y - 10, LABEL, false);
+        ItemStack pending = menu.pending();
+        Component label = pending.isEmpty() ? Component.translatable("gui.redplanet.recycler.empty")
+                : Component.translatable(menu.compacting() > 0
+                        ? "gui.redplanet.recycler.compacting" : "gui.redplanet.recycler.making", pending.getHoverName());
+        graphics.drawString(font, font.plainSubstrByWidth(label.getString(), LABEL_W), METER_X, METER_Y - 10,
+                blocked() ? WARNING : LABEL, false);
     }
 }

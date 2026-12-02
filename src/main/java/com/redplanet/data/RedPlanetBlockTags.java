@@ -107,7 +107,10 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                 RedPlanetBlocks.PNEUMATIC_DOOR.get(), RedPlanetBlocks.PNEUMATIC_VIEWPORT.get(),
                 RedPlanetBlocks.AIRLOCK_CONTROLLER.get(), RedPlanetBlocks.PALM_READER.get(),
                 RedPlanetBlocks.SIGNAL_WIRE.get(), RedPlanetBlocks.SEALED_SIGNAL_WIRE.get(),
-                RedPlanetBlocks.SOLAR_SCAFFOLD.get(), RedPlanetBlocks.COPPER_ORE.get(), RedPlanetBlocks.DENSE_ROCK.get());
+                RedPlanetBlocks.SOLAR_SCAFFOLD.get(), RedPlanetBlocks.COPPER_ORE.get(), RedPlanetBlocks.DENSE_ROCK.get(),
+                RedPlanetBlocks.SILICA_DEPOSIT.get(), RedPlanetBlocks.MACHINE_BLOCK.get());
+        tag(Tags.Blocks.ORES).add(RedPlanetBlocks.SILICA_DEPOSIT.get());
+        tag(RedPlanetTags.ORES_SILICA_BLOCK).add(RedPlanetBlocks.SILICA_DEPOSIT.get());
         tag(BlockTags.DOORS).add(RedPlanetBlocks.SHIP_DOOR.get(), RedPlanetBlocks.BULKHEAD_VIEWPORT.get(),
                 RedPlanetBlocks.PNEUMATIC_DOOR.get(), RedPlanetBlocks.PNEUMATIC_VIEWPORT.get());
         tag(BlockTags.BUTTONS).add(RedPlanetBlocks.PALM_READER.get());
@@ -148,6 +151,7 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.HEMATITE_ORE.get(),
                         RedPlanetBlocks.ILMENITE_ORE.get(),
                         RedPlanetBlocks.COPPER_ORE.get(),
+                        RedPlanetBlocks.SILICA_DEPOSIT.get(),
                         RedPlanetBlocks.LOOSE_REGOLITH.get(),
                         RedPlanetBlocks.DENSE_STONE.get(),
                         RedPlanetBlocks.DENSE_REGOLITH.get(),

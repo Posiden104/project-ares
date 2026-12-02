@@ -265,6 +265,13 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         signalWire();
         solarScaffold();
         solidCube(RedPlanetBlocks.COPPER_ORE);
+        solidCube(RedPlanetBlocks.SILICA_DEPOSIT);
+        solidCube(RedPlanetBlocks.MACHINE_BLOCK);
+        itemModels().basicItem(RedPlanetItems.SILICA.get());
+        itemModels().basicItem(RedPlanetItems.SILICON_WAFER.get());
+        itemModels().basicItem(RedPlanetItems.COPPER_WIRE.get());
+        itemModels().basicItem(RedPlanetItems.CIRCUIT_BOARD.get());
+        itemModels().basicItem(RedPlanetItems.MOTOR.get());
         solidCube(RedPlanetBlocks.DENSE_ROCK);
         solidCube(RedPlanetBlocks.DENSE_STONE);
         solidCube(RedPlanetBlocks.DENSE_REGOLITH);

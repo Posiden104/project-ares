@@ -383,6 +383,19 @@ public final class RedPlanetBlocks {
                     .sound(SoundType.METAL)
                     .lightLevel(state -> state.getValue(RecyclerBlock.ACTIVE) ? 3 : 0));
 
+    /**
+     * The bare iron casing every machine is built around (see {@code docs/electronics.md}). On its own
+     * it is a plain block that holds air, so it builds walls as well as machines.
+     */
+    public static final DeferredBlock<Block> MACHINE_BLOCK = registerBlock(
+            "machine_block",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL));
+
     // --- Power ---
 
     /** Carries power between machines, batteries and solar panels. */
@@ -613,6 +626,19 @@ public final class RedPlanetBlocks {
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.TERRACOTTA_RED)
                     .strength(3.0F, 3.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.STONE));
+
+    /**
+     * Silica: pale, glassy seams in the rust stone and the dust over it, near the surface and in canyon
+     * walls. Any pickaxe; drops a few silica, the stuff of silicon wafers and redstone.
+     */
+    public static final DeferredBlock<Block> SILICA_DEPOSIT = registerBlock(
+            "silica_deposit",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SAND)
+                    .strength(2.0F, 3.0F)
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.STONE));
 

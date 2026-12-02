@@ -1,0 +1,10 @@
+{
+  "type": "redplanet:recycling",
+  "ingredient": {
+    "item": "redplanet:loose_regolith"
+  },
+  "count": 64,
+  "result": {
+    "id": "redplanet:silica"
+  }
+}

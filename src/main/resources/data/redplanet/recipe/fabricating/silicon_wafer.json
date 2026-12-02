@@ -1,0 +1,8 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    { "item": "redplanet:silica", "count": 2 }
+  ],
+  "result": { "id": "redplanet:silicon_wafer" },
+  "time": 160
+}

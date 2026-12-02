@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:ore",
+  "config": {
+    "size": 14,
+    "discard_chance_on_air_exposure": 0.0,
+    "targets": [
+      {
+        "target": { "predicate_type": "minecraft:block_match", "block": "redplanet:rust_stone" },
+        "state": { "Name": "redplanet:silica_deposit" }
+      },
+      {
+        "target": { "predicate_type": "minecraft:block_match", "block": "redplanet:regolith" },
+        "state": { "Name": "redplanet:silica_deposit" }
+      }
+    ]
+  }
+}

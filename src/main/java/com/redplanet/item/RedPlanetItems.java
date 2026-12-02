@@ -22,6 +22,23 @@ public final class RedPlanetItems {
      */
     public static final DeferredItem<Item> TITANIUM_INGOT = ITEMS.registerSimpleItem("titanium_ingot");
 
+    // --- Electronics (docs/electronics.md) ---
+
+    /** What a silica deposit breaks into. Wafers, and with copper wire, redstone. */
+    public static final DeferredItem<Item> SILICA = ITEMS.registerSimpleItem("silica");
+
+    /** Two silica, slowly refined. The bottleneck for circuit boards. */
+    public static final DeferredItem<Item> SILICON_WAFER = ITEMS.registerSimpleItem("silicon_wafer");
+
+    /** Six from a copper ingot: the cheap part of every circuit and motor. */
+    public static final DeferredItem<Item> COPPER_WIRE = ITEMS.registerSimpleItem("copper_wire");
+
+    /** Wire, a wafer and iron. The machines that think need one. */
+    public static final DeferredItem<Item> CIRCUIT_BOARD = ITEMS.registerSimpleItem("circuit_board");
+
+    /** Wire wound on iron, with a titanium shaft. For the machines to come that move. */
+    public static final DeferredItem<Item> MOTOR = ITEMS.registerSimpleItem("motor");
+
     // --- Space suit ---
 
     public static final DeferredItem<SpaceSuitItem> SPACE_SUIT_HELMET = ITEMS.registerItem(

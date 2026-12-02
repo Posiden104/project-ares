@@ -2321,3 +2321,93 @@ y -8 at the first setting (about 21%, so its count was halved) and 789 dense reg
 with ilmenite still present above y -8.
 
 **Not verified:** mining either in game (an iron pickaxe failing on dense stone, the extra shovel wear).
+
+### 2026-12-02 — Electronics: silica, circuit boards and the Machine Block
+
+Owner: "Let's start building!", after designing the electronics tier in `docs/electronics.md`
+(decisions there: real names, gate existing machines, copper only from ore plus a starting stock, the
+first circuit board is crafted, every machine needs a Machine Block, battery cells in the battery, the
+basic solar panel left alone).
+
+- *Chalcopyrite Ore*: the existing Copper Ore is renamed on screen only. Its id stays `copper_ore`, so
+  worlds and its generation are unchanged.
+- *Silica Deposit* (`silica_deposit`): pale banded seams. Replaces rust stone **and** regolith, veins of
+  14, 6 a chunk, y 0 to 128 peaking at 64. Any pickaxe; drops 2–4 silica (Fortune adds more, Silk Touch
+  gives the block). Tagged `c:ores` and `c:ores/silica`; meteors may dig through it; caves cut it.
+- *Items* (all fabricator recipes): **Copper Wire** (1 copper ingot for 6), **Silicon Wafer** (2 silica,
+  160 ticks), **Circuit Board** (3 wire, a wafer, 1 iron), **Motor** (3 wire, 2 iron, 1 titanium; nothing
+  uses it yet, it is for the machines to come), and vanilla **Redstone** (1 wire and 1 silica for 2), so
+  redstone can be had at last. Silica is tagged `c:gems/silica`, the wafer `c:silicon`.
+- *Silica from the recycler*: 64 loose regolith for 1 silica (`recycling/silica_from_loose_regolith.json`).
+  64, not the 256 the design suggested, because the recycler's meter only splits evenly by divisors of
+  40,320.
+- *Machine Block* (`machine_block`): 4 iron. A plain casing that holds air, so it builds walls too. Every
+  machine recipe takes one; where the recipe had 4 or more iron the block replaces it:
+  oxygen generator (block, 2 titanium, 2 glass, **circuit board**), charge controller (block, titanium,
+  2 cable, **circuit board**), capacitor bank (block, 2 titanium, 2 hull plating, **4 capacitor cells**),
+  CO₂ scrubber (block, titanium, cable), resistor bank (block, 2 cable), fabricator (block, 2 iron,
+  2 titanium, 4 hull plating), recycler (block, 2 hull plating), storage tank (block, 2 titanium, duct).
+  The wall and handheld air monitors gain a circuit board, but no block. The basic solar panel is
+  unchanged. Neither the fabricator nor the recycler needs a circuit board, and both come in the locker,
+  so nothing can lock a player out.
+- *Supply locker*: 4 copper ingots.
+- *Survival Manual*: three new pages after titanium (copper and silica, the recipes, machine blocks);
+  the capacitor bank and charge controller pages give the new recipes, and the bio dome page no longer
+  quotes the generator's.
+- *Textures* (`tools/gen_textures.py`): silica deposit, machine block, and the five items.
+
+**Verified** (throwaway `world-elec-test`, deleted after; `runServer` + `runClientAutoJoin`,
+`-PwithInventoryMods=false`):
+- All 1363 recipes load (1356 + 7 new), no errors; datagen clean.
+- 16 fresh chunks: 39 to 107 silica deposits a chunk between y 0 and 127 (about 66); in four of them
+  70–87 copper ore and 136–177 hematite.
+- Mining a deposit with a pickaxe (`/loot ... mine`): 3, 2, 2 and 4 silica.
+- Fabricator with an input locker: crafted copper wire (×2, 12 wire), a silicon wafer, 2 redstone, a
+  motor, a machine block and a circuit board, each taking exactly its ingredients from the locker. With
+  4 iron, 2 titanium and 2 glass but no circuit board, the oxygen generator was **not** offered. With 2
+  machine blocks, a circuit board, 4 titanium, 2 glass, 4 capacitor cells and 2 hull plating it made an
+  oxygen generator and a capacitor bank and left the locker empty.
+- Recycler fed 64 loose regolith: one silica in its output.
+- Screenshots: the three blocks side by side; manual pages 19, 20, 21, 24, 25 and 30 all fit.
+
+**Not verified:** silica deposits as seen in canyon walls and on the surface in new terrain; JEI pages
+for the new recipes; multiplayer with two players' lockers.
+
+**Noticed, not changed:** the recycler's meter is labelled "Iron powder" whatever it grinds, so it says
+iron powder while making silica (and bone meal, from before). Changed in the next entry
+([MODLOG.md:2380](MODLOG.md#L2380)).
+
+### 2026-12-02 — Recycler: says what it is making, holds one result, Clean button
+
+Owner: "change the recycler to say what it's making. If there's some iron powder in the recycler, it
+should not process other things that don't give iron. There should be a "clean" button that discards
+the buffer so the player can start recycling something else".
+
+**Changed.**
+- *The meter's label* names its result: "Making: Raw Iron", "Making: Silica", "Pressing: …" while
+  compacting, "Empty" when there is nothing in it. The result is synced as a seventh ContainerData slot
+  (`DATA_PENDING`, the item's registry id, -1 when empty). The tooltip explains the bar, and when the
+  input holds something with a different result the label turns orange and the tooltip says it waits
+  until that result is done or Clean is pressed. Lang keys `powder` and `powder_hint` are replaced by
+  `empty`, `empty_hint`, `making`, `making_hint`, `blocked_hint`, `clean`, `clean_hint`; `compacting`
+  now takes the item name.
+- *One result at a time.* `tickWork` already refused to grind an input whose result differs from a
+  part-full meter. New: hoppers, pipes and input lockers will not feed such an input in at all
+  (`RecyclerBlockEntity.accepts`, used by the automation handler and `feedFromLockers`), so they no
+  longer clog the input slot with something that cannot run. The player's own hand is not stopped; the
+  screen says why it waits.
+- *Clean button* left of the meter (inactive when the meter is empty). It uses vanilla's menu-button
+  packet (`RecyclerMenu.clickMenuButton`, as the resistor does), so no new payload or protocol bump.
+  It throws away the meter, its result, the compacting time and the current item's progress; the input
+  and output slots are untouched. What the meter held is lost.
+
+**Verified** (throwaway `recyclertest`, deleted after; `runServer` + `runClientAutoJoin`,
+`-PwithInventoryMods=false`), with the meter seeded half full of raw iron by `/data merge`:
+- A hopper of 8 loose regolith (silica) on top: nothing entered; the meter stayed at 20160.
+- A hopper of 8 regolith (raw iron): all 8 went in and were ground, meter +2520 (8 × 315).
+- 16 loose regolith put in by hand: not ground; label "Making: Raw Iron" in orange (screenshot).
+- Clean pressed: the 16 were then ground, meter 10080 (16 × 630) toward silica, label "Making: Silica"
+  (screenshot).
+
+**Not verified:** input lockers (they use the same `accepts` check as the hopper); the tooltips (the
+harness does not move the mouse); the Clean button's inactive look on an empty meter.

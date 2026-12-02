@@ -14,6 +14,8 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
+import net.minecraft.core.registries.BuiltInRegistries;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The recycler's screen, server and client side. Built like the recycler's: the server on the real
@@ -30,26 +32,33 @@ public class RecyclerMenu extends AbstractContainerMenu {
     private static final int MACHINE_SLOTS = 2;
     private static final int PLAYER_SLOTS = 36;
 
+    /** {@link #clickMenuButton} id of the Clean button. */
+    public static final int BUTTON_CLEAN = 0;
+
     private final ContainerData data;
     private final ContainerLevelAccess access;
+    /** The real machine; null on the client. */
+    private final @Nullable RecyclerBlockEntity machine;
 
     /** Server side: the real machine. */
     public RecyclerMenu(int id, Inventory inventory, RecyclerBlockEntity recycler) {
         this(id, inventory, recycler.items(), recycler.data(),
-                ContainerLevelAccess.create(recycler.getLevel(), recycler.getBlockPos()));
+                ContainerLevelAccess.create(recycler.getLevel(), recycler.getBlockPos()), recycler);
     }
 
     /** Client side, from the open-menu packet. */
     public static RecyclerMenu fromNetwork(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
         buf.readBlockPos(); // Sent for future use (e.g. side config); the client needs nothing from it yet.
         return new RecyclerMenu(id, inventory, new ItemStackHandler(MACHINE_SLOTS),
-                new SimpleContainerData(RecyclerBlockEntity.DATA_COUNT), ContainerLevelAccess.NULL);
+                new SimpleContainerData(RecyclerBlockEntity.DATA_COUNT), ContainerLevelAccess.NULL, null);
     }
 
-    private RecyclerMenu(int id, Inventory inventory, IItemHandler items, ContainerData data, ContainerLevelAccess access) {
+    private RecyclerMenu(int id, Inventory inventory, IItemHandler items, ContainerData data,
+            ContainerLevelAccess access, @Nullable RecyclerBlockEntity machine) {
         super(RedPlanetMenus.RECYCLER.get(), id);
         this.data = data;
         this.access = access;
+        this.machine = machine;
 
         addSlot(new SlotItemHandler(items, RecyclerBlockEntity.INPUT_SLOT, INPUT_X, INPUT_Y));
         addSlot(new SlotItemHandler(items, RecyclerBlockEntity.OUTPUT_SLOT, OUTPUT_X, OUTPUT_Y) {
@@ -95,6 +104,22 @@ public class RecyclerMenu extends AbstractContainerMenu {
     /** Ticks a full meter has spent compacting; 0 when it is not full. */
     public int compacting() {
         return data.get(RecyclerBlockEntity.DATA_COMPACT);
+    }
+
+    /** What the meter is filling toward; empty when the meter is empty. */
+    public ItemStack pending() {
+        int id = data.get(RecyclerBlockEntity.DATA_PENDING);
+        return id < 0 ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.byId(id));
+    }
+
+    /** The Clean button: throw the meter away. Vanilla has already checked the player can still use the menu. */
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (id == BUTTON_CLEAN && machine != null) {
+            machine.clean();
+            return true;
+        }
+        return false;
     }
 
     /** Shift-click: machine slots go to the player; the player's items go into the inputs. */

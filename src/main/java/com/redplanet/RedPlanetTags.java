@@ -50,6 +50,12 @@ public final class RedPlanetTags {
     public static final TagKey<Item> RAW_TITANIUM = TagKey.create(Registries.ITEM, common("raw_materials/titanium"));
     public static final TagKey<Item> INGOTS_TITANIUM = TagKey.create(Registries.ITEM, common("ingots/titanium"));
 
+    /** Silica, under the shared names other mods (Mekanism, silicon makers) look for. */
+    public static final TagKey<Block> ORES_SILICA_BLOCK = TagKey.create(Registries.BLOCK, common("ores/silica"));
+    public static final TagKey<Item> ORES_SILICA = TagKey.create(Registries.ITEM, common("ores/silica"));
+    public static final TagKey<Item> GEMS_SILICA = TagKey.create(Registries.ITEM, common("gems/silica"));
+    public static final TagKey<Item> SILICON = TagKey.create(Registries.ITEM, common("silicon"));
+
     private static TagKey<Block> tag(String path) {
         return TagKey.create(Registries.BLOCK, RedPlanet.id(path));
     }

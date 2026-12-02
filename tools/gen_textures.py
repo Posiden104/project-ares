@@ -2495,6 +2495,155 @@ TEXTURES.update({
     "dense_regolith": (dense_regolith, "dense_regolith"),
 })
 
+
+# --- Electronics (docs/electronics.md) ---
+
+SILICA_BODY = (226, 214, 188, 255)
+SILICA_SHADE = (178, 160, 132, 255)
+SILICA_GLINT = (250, 248, 238, 255)
+
+
+def silica_deposit(rng: random.Random) -> Image.Image:
+    """Pale cream seams through the rust stone, glassy where the light catches them."""
+    img = rust_stone(random.Random("redplanet:rust_stone"))
+    # Two banded seams running across the block, a little wavy.
+    for start in (4, 10):
+        y = start
+        for x in range(SIZE):
+            for dy in (0, 1):
+                img.putpixel((x, (y + dy) % SIZE), SILICA_BODY if dy == 0 else SILICA_SHADE)
+            if rng.random() < 0.25:
+                img.putpixel((x, y % SIZE), SILICA_GLINT)
+            if rng.random() < 0.3:
+                y += rng.choice((-1, 1))
+                y = max(start - 1, min(start + 1, y))
+    return img
+
+
+MACHINE_BODY = (88, 94, 100, 255)
+MACHINE_LIGHT = (136, 144, 150, 255)
+MACHINE_DARK = (48, 52, 56, 255)
+
+
+def machine_block(rng: random.Random) -> Image.Image:
+    """A bare iron casing: a lit frame, a recessed middle panel and a bolt in each corner."""
+    img = new_image(MACHINE_BODY)
+    noise(img, rng, [(82, 88, 94, 255), (94, 100, 106, 255)], 0.3)
+    for i in range(SIZE):
+        img.putpixel((i, 0), MACHINE_LIGHT)
+        img.putpixel((0, i), MACHINE_LIGHT)
+        img.putpixel((i, SIZE - 1), MACHINE_DARK)
+        img.putpixel((SIZE - 1, i), MACHINE_DARK)
+    # The recessed panel: shadow along its top and left, light along its bottom and right.
+    for i in range(4, 12):
+        img.putpixel((i, 4), MACHINE_DARK)
+        img.putpixel((4, i), MACHINE_DARK)
+        img.putpixel((i, 11), MACHINE_LIGHT)
+        img.putpixel((11, i), MACHINE_LIGHT)
+    _fill(img, 5, 5, 11, 11, (72, 78, 84, 255))
+    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        img.putpixel((x, y), MACHINE_LIGHT)
+        img.putpixel((x + 1, y + 1), MACHINE_DARK)
+    return img
+
+
+TEXTURES.update({
+    "silica_deposit": (silica_deposit, "silica_deposit"),
+    "machine_block": (machine_block, "machine_block"),
+})
+
+
+COPPER = (214, 120, 70, 255)
+COPPER_LIGHT = (246, 170, 110, 255)
+COPPER_DARK = (140, 70, 40, 255)
+
+
+def silica(rng: random.Random) -> Image.Image:
+    """A small heap of pale, glassy grains."""
+    img = new_image()
+    for y in range(SIZE):
+        for x in range(SIZE):
+            dx, dy = (x - 7.5) / 6.0, (y - 10.0) / 4.0
+            if dy <= 1.0 and dx * dx + dy * dy + rng.uniform(-0.2, 0.2) <= 1.0:
+                img.putpixel((x, y), rng.choice((SILICA_BODY, SILICA_BODY, SILICA_SHADE, SILICA_GLINT)))
+    return img
+
+
+def silicon_wafer(rng: random.Random) -> Image.Image:
+    """A round grey-blue wafer with a sheen across it and a flat edge."""
+    img = new_image()
+    for y in range(SIZE):
+        for x in range(SIZE):
+            dx, dy = x - 7.5, y - 7.5
+            if dx * dx + dy * dy <= 42 and y < 14:
+                sheen = abs((x - y) - 2) <= 1
+                img.putpixel((x, y), (176, 190, 214, 255) if sheen else (96, 108, 132, 255))
+    for x in range(3, 13):
+        img.putpixel((x, 13), (64, 72, 90, 255))
+    return img
+
+
+def copper_wire(rng: random.Random) -> Image.Image:
+    """A coil of copper wire, loops stacked diagonally."""
+    img = new_image()
+    for i in range(5):
+        cx, cy = 4 + i * 2, 11 - i * 2
+        for dx, dy in ((-2, 0), (-1, -1), (0, -2), (1, -1), (2, 0), (1, 1), (0, 2), (-1, 1)):
+            x, y = cx + dx, cy + dy
+            if 0 <= x < SIZE and 0 <= y < SIZE:
+                img.putpixel((x, y), COPPER_LIGHT if dy < 0 else COPPER if dy == 0 else COPPER_DARK)
+    return img
+
+
+def circuit_board(rng: random.Random) -> Image.Image:
+    """A green board with copper traces, a black chip and gold pins along one edge."""
+    img = new_image()
+    board, board_dark = (44, 120, 62, 255), (26, 78, 40, 255)
+    _fill(img, 1, 3, 15, 14, board)
+    for x in range(1, 15):
+        img.putpixel((x, 13), board_dark)
+    for y in range(3, 14):
+        img.putpixel((14, y), board_dark)
+    for x, y in ((3, 5), (4, 5), (5, 5), (5, 6), (5, 7), (3, 10), (4, 10), (5, 10), (6, 10), (11, 6),
+                 (12, 6), (12, 7), (12, 8), (12, 9), (11, 9)):
+        img.putpixel((x, y), COPPER)
+    _fill(img, 7, 5, 11, 9, (30, 30, 34, 255))
+    for x in range(8, 11):
+        img.putpixel((x, 5), (70, 70, 76, 255))
+    for x in range(2, 14, 2):
+        img.putpixel((x, 14), (230, 190, 70, 255))
+    return img
+
+
+def motor(rng: random.Random) -> Image.Image:
+    """A small electric motor: a steel can with copper windings showing and a shaft out the front."""
+    img = new_image()
+    _fill(img, 3, 4, 12, 13, MACHINE_BODY)
+    for y in range(4, 13):
+        img.putpixel((3, y), MACHINE_LIGHT)
+        img.putpixel((11, y), MACHINE_DARK)
+    for x in range(3, 12):
+        img.putpixel((x, 4), MACHINE_LIGHT)
+        img.putpixel((x, 12), MACHINE_DARK)
+    # Windings through a window in the can.
+    for y in range(6, 11):
+        for x in range(5, 10):
+            img.putpixel((x, y), COPPER if (x + y) % 2 else COPPER_DARK)
+    # Shaft out to the right.
+    for x in range(12, 15):
+        img.putpixel((x, 8), (200, 206, 214, 255))
+        img.putpixel((x, 9), (120, 126, 134, 255))
+    return img
+
+
+ITEM_TEXTURES.update({
+    "silica": silica,
+    "silicon_wafer": silicon_wafer,
+    "copper_wire": copper_wire,
+    "circuit_board": circuit_board,
+    "motor": motor,
+})
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for name, (draw, seed_key) in TEXTURES.items():

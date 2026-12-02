@@ -1,19 +1,10 @@
 {
   "type": "redplanet:fabricating",
   "ingredients": [
-    {
-      "tag": "c:ingots/iron",
-      "count": 3
-    },
-    {
-      "tag": "c:ingots/titanium"
-    },
-    {
-      "item": "redplanet:cable"
-    }
+    { "item": "redplanet:machine_block" },
+    { "tag": "c:ingots/titanium" },
+    { "item": "redplanet:cable" }
   ],
-  "result": {
-    "id": "redplanet:co2_scrubber"
-  },
+  "result": { "id": "redplanet:co2_scrubber" },
   "time": 300
 }

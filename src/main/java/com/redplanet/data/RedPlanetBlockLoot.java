@@ -10,6 +10,11 @@ import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
+import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
+import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.BedBlock;
@@ -69,6 +74,13 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropSelf(RedPlanetBlocks.DENSE_REGOLITH.get());
         dropSelf(RedPlanetBlocks.LOOSE_REGOLITH.get());
         add(RedPlanetBlocks.COPPER_ORE.get(), block -> createOreDrop(block, Items.RAW_COPPER));
+        // 2 to 4 silica, more with Fortune, like vanilla's multi-drop ores (redstone, lapis).
+        add(RedPlanetBlocks.SILICA_DEPOSIT.get(), block -> createSilkTouchDispatchTable(block,
+                applyExplosionDecay(block, LootItem.lootTableItem(RedPlanetItems.SILICA.get())
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 4.0F)))
+                        .apply(ApplyBonusCount.addUniformBonusCount(
+                                registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE))))));
+        dropSelf(RedPlanetBlocks.MACHINE_BLOCK.get());
         dropSelf(RedPlanetBlocks.VENT.get());
         dropSelf(RedPlanetBlocks.AIR_MONITOR.get());
         dropSelf(RedPlanetBlocks.CO2_SCRUBBER.get());

@@ -1,6 +1,6 @@
 # Electronics (design proposal)
 
-**Designed, not built.** This expands the "Electronics" batch in
+**Built 2026-12-02** ([MODLOG.md:2325](../MODLOG.md#L2325)). Where the build differs from this design, the MODLOG says so (silica from 64 loose regolith, not 256 regolith). This expands the "Electronics" batch in
 [content-ideas.md](../content-ideas.md) (O1, O2, R1 to R5, R13). Every number is a starting value to
 tune in playtesting, in the same spirit as
 [Tuning.java](../src/main/java/com/redplanet/Tuning.java).

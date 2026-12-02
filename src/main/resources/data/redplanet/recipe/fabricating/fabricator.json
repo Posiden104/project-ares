@@ -1,21 +1,11 @@
 {
   "type": "redplanet:fabricating",
   "ingredients": [
-    {
-      "tag": "c:ingots/iron",
-      "count": 6
-    },
-    {
-      "tag": "c:ingots/titanium",
-      "count": 2
-    },
-    {
-      "item": "redplanet:hull_plating",
-      "count": 4
-    }
+    { "item": "redplanet:machine_block" },
+    { "tag": "c:ingots/iron", "count": 2 },
+    { "tag": "c:ingots/titanium", "count": 2 },
+    { "item": "redplanet:hull_plating", "count": 4 }
   ],
-  "result": {
-    "id": "redplanet:fabricator"
-  },
+  "result": { "id": "redplanet:fabricator" },
   "time": 400
 }

@@ -1,20 +1,10 @@
 {
   "type": "redplanet:fabricating",
   "ingredients": [
-    {
-      "tag": "c:ingots/iron",
-      "count": 4
-    },
-    {
-      "tag": "c:ingots/titanium",
-      "count": 2
-    },
-    {
-      "item": "redplanet:duct"
-    }
+    { "item": "redplanet:machine_block" },
+    { "tag": "c:ingots/titanium", "count": 2 },
+    { "item": "redplanet:duct" }
   ],
-  "result": {
-    "id": "redplanet:storage_tank"
-  },
+  "result": { "id": "redplanet:storage_tank" },
   "time": 300
 }

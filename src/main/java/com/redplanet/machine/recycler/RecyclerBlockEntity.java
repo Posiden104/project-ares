@@ -36,7 +36,8 @@ import java.util.List;
  * <p>Each item ground adds its share of a result to a meter — 1/128 of a raw iron for regolith, 1/32
  * for rust cobblestone — and a full meter drops one result into the output. The batch never has to
  * fit in a slot, so a recipe can ask for more than a stack. Inputs with the same result share the
- * meter; an input with a different result waits until the meter has been emptied.
+ * meter; an input with a different result waits until the meter has been emptied, and hoppers and
+ * lockers will not feed one in. The screen's Clean button throws the meter away to switch sooner.
  *
  * <p>This is the way out of a broken pickaxe with no iron found: regolith drops by hand, so a player
  * with a recycler and power can always work their way back to a pickaxe.
@@ -60,7 +61,9 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
     public static final int DATA_METER = 4;
     /** Ticks a full meter has spent compacting so far. */
     public static final int DATA_COMPACT = 5;
-    public static final int DATA_COUNT = 6;
+    /** What the meter is filling toward, as an item registry id; -1 when the meter is empty. */
+    public static final int DATA_PENDING = 6;
+    public static final int DATA_COUNT = 7;
 
     private final ItemStackHandler items = new ItemStackHandler(2) {
         @Override
@@ -89,7 +92,7 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
 
         @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            return slot == INPUT_SLOT ? items.insertItem(slot, stack, simulate) : stack;
+            return slot == INPUT_SLOT && accepts(stack) ? items.insertItem(slot, stack, simulate) : stack;
         }
 
         @Override
@@ -104,7 +107,7 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return slot == INPUT_SLOT;
+            return slot == INPUT_SLOT && accepts(stack);
         }
     };
 
@@ -130,6 +133,8 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
                 case DATA_CAPACITY -> energy.getMaxEnergyStored();
                 case DATA_METER -> (int) ((long) meter * 1000 / PARTS_PER_OUTPUT);
                 case DATA_COMPACT -> compacting;
+                case DATA_PENDING -> meter > 0 && !pending.isEmpty()
+                        ? net.minecraft.core.registries.BuiltInRegistries.ITEM.getId(pending.getItem()) : -1;
                 default -> 0;
             };
         }
@@ -177,6 +182,39 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
     /** Parts collected toward the next result, out of {@link #PARTS_PER_OUTPUT}. */
     public int meter() {
         return meter;
+    }
+
+    /** What the meter is filling toward; empty when the meter is empty. */
+    public ItemStack pending() {
+        return meter > 0 ? pending : ItemStack.EMPTY;
+    }
+
+    /**
+     * Whether hoppers, pipes and lockers may put this in the input: something the recycler can grind
+     * whose result matches what the meter already holds. A player's own hand is not stopped; the
+     * screen says why it waits.
+     */
+    public boolean accepts(ItemStack stack) {
+        if (level == null || stack.isEmpty()) {
+            return false;
+        }
+        RecipeHolder<RecyclingRecipe> recipe = level.getRecipeManager()
+                .getRecipeFor(RedPlanetRecipes.RECYCLING.get(), new SingleRecipeInput(stack), level).orElse(null);
+        return recipe != null && (meter <= 0 || pending.isEmpty()
+                || ItemStack.isSameItemSameComponents(pending, recipe.value().result()));
+    }
+
+    /**
+     * Throws away the meter and what it was filling toward, so something with a different result can be
+     * ground. The input and output slots are left alone.
+     */
+    public void clean() {
+        meter = 0;
+        pending = ItemStack.EMPTY;
+        compacting = 0;
+        progress = 0;
+        recipeDirty = true;
+        setChanged();
     }
 
     /** One item's worth of a result, in parts. */
@@ -265,9 +303,10 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
         if (room <= 0) {
             return;
         }
+        // When empty, the first thing it can grind into what the meter already holds (anything, if
+        // the meter is empty).
         java.util.function.Predicate<ItemStack> wanted = input.isEmpty()
-                ? stack -> level.getRecipeManager().getRecipeFor(RedPlanetRecipes.RECYCLING.get(),
-                        new SingleRecipeInput(stack), level).isPresent()
+                ? this::accepts
                 : stack -> ItemStack.isSameItemSameComponents(stack, input);
         // Take one kind at a time: find the first match, then only more of exactly that.
         ItemStack first = ItemStack.EMPTY;

@@ -1,0 +1,10 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    { "item": "redplanet:copper_wire", "count": 3 },
+    { "tag": "c:ingots/iron", "count": 2 },
+    { "tag": "c:ingots/titanium" }
+  ],
+  "result": { "id": "redplanet:motor" },
+  "time": 200
+}

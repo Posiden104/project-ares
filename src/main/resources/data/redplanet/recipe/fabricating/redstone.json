@@ -1,0 +1,9 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    { "item": "redplanet:copper_wire" },
+    { "item": "redplanet:silica" }
+  ],
+  "result": { "id": "minecraft:redstone", "count": 2 },
+  "time": 60
+}

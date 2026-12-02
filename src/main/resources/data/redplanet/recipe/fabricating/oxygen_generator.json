@@ -1,21 +1,11 @@
 {
   "type": "redplanet:fabricating",
   "ingredients": [
-    {
-      "tag": "c:ingots/iron",
-      "count": 4
-    },
-    {
-      "tag": "c:ingots/titanium",
-      "count": 2
-    },
-    {
-      "item": "minecraft:glass",
-      "count": 2
-    }
+    { "item": "redplanet:machine_block" },
+    { "tag": "c:ingots/titanium", "count": 2 },
+    { "item": "minecraft:glass", "count": 2 },
+    { "item": "redplanet:circuit_board" }
   ],
-  "result": {
-    "id": "redplanet:oxygen_generator"
-  },
+  "result": { "id": "redplanet:oxygen_generator" },
   "time": 400
 }

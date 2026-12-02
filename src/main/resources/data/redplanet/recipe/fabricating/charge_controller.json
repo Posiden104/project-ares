@@ -1,20 +1,11 @@
 {
   "type": "redplanet:fabricating",
   "ingredients": [
-    {
-      "tag": "c:ingots/iron",
-      "count": 2
-    },
-    {
-      "tag": "c:ingots/titanium"
-    },
-    {
-      "item": "redplanet:cable",
-      "count": 2
-    }
+    { "item": "redplanet:machine_block" },
+    { "tag": "c:ingots/titanium" },
+    { "item": "redplanet:cable", "count": 2 },
+    { "item": "redplanet:circuit_board" }
   ],
-  "result": {
-    "id": "redplanet:charge_controller"
-  },
+  "result": { "id": "redplanet:charge_controller" },
   "time": 120
 }

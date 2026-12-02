@@ -1,0 +1,10 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    { "item": "redplanet:copper_wire", "count": 3 },
+    { "item": "redplanet:silicon_wafer" },
+    { "tag": "c:ingots/iron" }
+  ],
+  "result": { "id": "redplanet:circuit_board" },
+  "time": 160
+}

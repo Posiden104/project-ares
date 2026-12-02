@@ -33,6 +33,9 @@ public class RedPlanetItemTags extends ItemTagsProvider {
         copy(Tags.Blocks.ORES_IRON, Tags.Items.ORES_IRON);
         copy(Tags.Blocks.ORES_COPPER, Tags.Items.ORES_COPPER);
         copy(RedPlanetTags.ORES_TITANIUM_BLOCK, RedPlanetTags.ORES_TITANIUM);
+        copy(RedPlanetTags.ORES_SILICA_BLOCK, RedPlanetTags.ORES_SILICA);
+        tag(RedPlanetTags.GEMS_SILICA).add(RedPlanetItems.SILICA.get());
+        tag(RedPlanetTags.SILICON).add(RedPlanetItems.SILICON_WAFER.get());
 
         tag(RedPlanetTags.RAW_TITANIUM).add(RedPlanetItems.RAW_TITANIUM.get());
         tag(Tags.Items.RAW_MATERIALS).addTag(RedPlanetTags.RAW_TITANIUM);

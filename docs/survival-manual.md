@@ -60,7 +60,7 @@ Regolith and cobble leak. Lay a floor.
 
 <sub>Page 6</sub>
 
-Through the ship door at the back is the utility room. The generator is in its wall, but the RTG under it died in the crash.
+Through the viewport door at the back is the utility room. The generator is in its wall, but the RTG under it died in the crash.
 
 Use the Wrench on the RTG.
 
@@ -146,7 +146,7 @@ Click a recipe to queue one. Shift-click queues as many as you can pay for.
 
 Start with raw iron into iron ingots.
 
-Glass is 2 regolith. Hull plating is 1 iron and 2 rust cobblestone. A new pickaxe is 3 iron, no sticks.
+Glass is 2 regolith. Hull plating is 2 iron for 4. A new pickaxe is 3 iron, no sticks.
 
 It uses 15 FE a tick while working.
 
@@ -184,9 +184,40 @@ The fabricator turns raw titanium into ingots.
 
 ---
 
-## 8. Solar
+## Copper and silica
 
 <sub>Page 19</sub>
+
+Chalcopyrite ore: orange-brown nodules in rust stone.
+
+Silica: pale seams near the surface and in canyon walls. Any pickaxe takes both.
+
+---
+
+<sub>Page 20</sub>
+
+Copper ingot: 6 copper wire.  
+2 silica: a silicon wafer.  
+Circuit board: 3 wire, a wafer, 1 iron.  
+Wire and silica: 2 redstone.
+
+Or grind 64 loose regolith into a silica.
+
+---
+
+## Machine blocks
+
+<sub>Page 21</sub>
+
+Every machine starts as a Machine Block (4 iron).
+
+Generators, charge controllers and air monitors need a circuit board too. The locker has copper to start.
+
+---
+
+## 8. Solar
+
+<sub>Page 22</sub>
 
 A Solar Panel (2 glass, 1 iron) makes up to 8 FE a tick at midday under open sky, and nothing at night.
 
@@ -194,7 +225,7 @@ Panels that touch share their power. Cable (8 from 1 iron) carries it.
 
 ---
 
-<sub>Page 20</sub>
+<sub>Page 23</sub>
 
 Two panels beside the RTG run the generator and the fabricator together by day.
 
@@ -204,15 +235,15 @@ Dust builds up on panels and cuts their output. Clean one with an empty hand, or
 
 ## 9. Night
 
-<sub>Page 21</sub>
+<sub>Page 24</sub>
 
-Store daytime power in a Capacitor Bank (4 iron, 2 titanium, 2 hull plating). Its front gives power out; the other faces take it in.
+Store daytime power in a Capacitor Bank (machine block, 2 titanium, 2 hull plating, 4 capacitor cells). Its front gives power out; the other faces take it in.
 
 ---
 
-<sub>Page 22</sub>
+<sub>Page 25</sub>
 
-Solar straight into a full capacitor bank overcharges it and wears it down. Put a Charge Controller (2 iron, 1 titanium, 2 cable) between them.
+Solar straight into a full capacitor bank overcharges it and wears it down. Put a Charge Controller (machine block, titanium, 2 cable, circuit board) between them.
 
 Capacitor Cells repair a worn capacitor bank.
 
@@ -220,7 +251,7 @@ Capacitor Cells repair a worn capacitor bank.
 
 ## The wrench
 
-<sub>Page 23</sub>
+<sub>Page 26</sub>
 
 Use it on a machine's face to switch that face between input, output and disconnected.
 
@@ -230,7 +261,7 @@ Sneak and use it to pick a machine up. It keeps its stored power.
 
 ## 10. Dust storms
 
-<sub>Page 24</sub>
+<sub>Page 27</sub>
 
 The first comes after about four days, with a warning in chat.
 
@@ -238,7 +269,7 @@ In a storm, solar falls to a quarter, air runs out faster outside, and the grit 
 
 ---
 
-<sub>Page 25</sub>
+<sub>Page 28</sub>
 
 Stay inside until it passes. The RTG does not care about the weather.
 
@@ -248,7 +279,7 @@ Keep a repair kit or two for the suit pieces a storm breaks.
 
 ## Meteor showers
 
-<sub>Page 26</sub>
+<sub>Page 29</sub>
 
 Every week or so the sky streaks with fire. Most burns up. What lands can hit anything: it wrecks builds and kills anyone in the open.
 
@@ -258,15 +289,15 @@ Get under cover. Some carry ore.
 
 ## 11. The bio dome
 
-<sub>Page 27</sub>
+<sub>Page 30</sub>
 
 Nothing grows outside. Plants grow only in a pressurised room.
 
-A glass roof still seals, so build a room with a glass roof and an oxygen generator (4 iron, 2 titanium, 2 glass).
+A glass roof still seals, so build a room with a glass roof and an oxygen generator.
 
 ---
 
-<sub>Page 28</sub>
+<sub>Page 31</sub>
 
 Habitat Soil: 2 regolith and 1 ice. Till it with your hoe.
 
@@ -274,7 +305,7 @@ Ice comes from permafrost. Break ice on a solid block in a pressurised room and 
 
 ---
 
-<sub>Page 29</sub>
+<sub>Page 32</sub>
 
 Plant the saplings and seeds from your locker. Bone meal only works inside, too.
 
@@ -284,7 +315,7 @@ Trees give wood, wood gives a crafting table, and that turns your wheat into bre
 
 ## Ducts
 
-<sub>Page 30</sub>
+<sub>Page 33</sub>
 
 A generator only fills rooms it touches. To reach more, run Air Ducts from it to a Supply Vent set into each room, grille facing in.
 
@@ -292,7 +323,7 @@ One generator fills them all, sharing its air. More generators on the same ducts
 
 ---
 
-<sub>Page 31</sub>
+<sub>Page 34</sub>
 
 A supply vent stops while its room is breached (red light) and starts again once it is sealed.
 
@@ -302,7 +333,7 @@ To take a duct through a wall, use a Sealed Duct: a duct with a hull plate. A ba
 
 ## Storage tanks
 
-<sub>Page 32</sub>
+<sub>Page 35</sub>
 
 A Storage Tank holds spare air. Generators fill it once rooms are full.
 
@@ -310,7 +341,7 @@ Use it to set it: Hold, Release (fills rooms fast, free) or Pump (draws in the r
 
 ---
 
-<sub>Page 33</sub>
+<sub>Page 36</sub>
 
 Emergency release lets it out by itself if a room falls below 70% O2.
 
@@ -320,7 +351,7 @@ Airlock: set a tank in the wall, gauge facing in. Pump the airlock out before op
 
 ## More tips
 
-<sub>Page 34</sub>
+<sub>Page 37</sub>
 
 Shut the outer airlock door before you open the inner.
 
@@ -328,7 +359,7 @@ A breach drains a room in seconds and pulls you to the hole: patch it fast. A Ve
 
 ---
 
-<sub>Page 35</sub>
+<sub>Page 38</sub>
 
 Running out of air is not instant death. You slow down, feel sick, and take damage until you get back to air.
 
@@ -336,11 +367,11 @@ Sleep in a cryo bunk to skip the night and wake there.
 
 ---
 
-<sub>Page 36</sub>
+<sub>Page 39</sub>
 
 Gravity is low: you jump higher, and falls hurt less.
 
-Glow Sticks (1 glass, 1 regolith) light the way, even held in a hand.
+Nights are dark. Glow Sticks (1 glass, 1 regolith) light a spot; a Flashlight lights the way.
 
 Good luck. Keep the lights on.  
 \- Chief Engineer

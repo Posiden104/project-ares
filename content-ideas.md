@@ -39,8 +39,8 @@ Rule of thumb: an ore only goes in if at least two things need it.
 
 | Code | Block | Where it forms | Gives | Used for |
 |---|---|---|---|---|
-| O1 | **Chalcopyrite Ore** (green-gold flecks) | rust stone, middle depths; green stains on mesa cliffs as a clue | vanilla raw copper (so other mods accept it) | wire, motors, circuits, redstone |
-| O2 | **Silica Deposit** (pale bands) | near the surface and in canyon walls | silica | silicon wafers, strong glass, advanced solar |
+| O1 | **Chalcopyrite Ore** (green-gold flecks) | rust stone, middle depths; green stains on mesa cliffs as a clue | vanilla raw copper (so other mods accept it) | wire, motors, circuits, redstone — **Built** ([MODLOG.md:2325](MODLOG.md#L2325)) |
+| O2 | **Silica Deposit** (pale bands) | near the surface and in canyon walls | silica | silicon wafers, strong glass, advanced solar — **Built** ([MODLOG.md:2325](MODLOG.md#L2325)) |
 | O3 | **Perchlorate Crust** (white salt patches) | flat open ground, one block deep | perchlorate salts | oxygen candles, rocket oxidizer |
 | O4 | **Sulfur Vent Rock** (yellow crust) | cave floors and walls, in clusters | sulfur | batteries, fertilizer, chemistry |
 | O5 | **Gypsum Vein** (white crystal seams) | canyon strata | gypsum | interior wall panels, white pigment, fertilizer |
@@ -67,11 +67,11 @@ Rule of thumb: an ore only goes in if at least two things need it.
 
 | Code | Item | Made from (rough) | Used for |
 |---|---|---|---|
-| R1 | **Copper Wire** | copper | coils, circuits |
-| R2 | **Silicon Wafer** | silica | circuits, solar |
-| R3 | **Redstone Dust** (vanilla, new recipe) | copper + silica | all vanilla redstone |
-| R4 | **Circuit Board** | wire + wafer | the gate for tier 2 machines |
-| R5 | **Motor** | wire + iron | pumps, drills, sweepers, doors |
+| R1 | **Copper Wire** | copper | coils, circuits — **Built** ([MODLOG.md:2325](MODLOG.md#L2325)) |
+| R2 | **Silicon Wafer** | silica | circuits, solar — **Built** ([MODLOG.md:2325](MODLOG.md#L2325)) |
+| R3 | **Redstone Dust** (vanilla, new recipe) | copper + silica | all vanilla redstone — **Built** ([MODLOG.md:2325](MODLOG.md#L2325)) |
+| R4 | **Circuit Board** | wire + wafer | the gate for tier 2 machines — **Built** ([MODLOG.md:2325](MODLOG.md#L2325)) |
+| R5 | **Motor** | wire + iron | pumps, drills, sweepers, doors — **Built** ([MODLOG.md:2325](MODLOG.md#L2325)) |
 | R6 | **Polymer Sheet** | crops or algae | seals, soft furnishings, suit upgrades |
 | R7 | **Pressure Seal** | polymer + titanium | pressure door, tanks, fluid pipes |
 | R8 | **Aluminum Alloy** | aluminum + titanium | rocket and rover parts |
@@ -79,7 +79,7 @@ Rule of thumb: an ore only goes in if at least two things need it.
 | R10 | **Methane Canister** | from the Sabatier Reactor (M10) | backup fuel, rocket fuel |
 | R11 | **Fertilizer** | sulfur + gypsum + plant waste | faster dome crops |
 | R12 | **Ore Scanner** (handheld) | circuit board + titanium | pings the direction of a chosen ore |
-| R13 | **Machine Block** (placeable) | 4 iron ingots | the shell every machine is built around. Decided 2026-12-01; see [docs/electronics.md](docs/electronics.md) |
+| R13 | **Machine Block** (placeable) | 4 iron ingots | the shell every machine is built around. Decided 2026-12-01; see [docs/electronics.md](docs/electronics.md) — **Built** ([MODLOG.md:2325](MODLOG.md#L2325)) |
 
 ## Machines
 
