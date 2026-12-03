@@ -82,6 +82,9 @@
                   "translate": "book.redplanet.survival_manual.electronics_3"
                 },
                 {
+                  "translate": "book.redplanet.survival_manual.electronics_4"
+                },
+                {
                   "translate": "book.redplanet.survival_manual.page17"
                 },
                 {
@@ -125,6 +128,21 @@
                 },
                 {
                   "translate": "book.redplanet.survival_manual.tanks_2"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.gas_1"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.water_1"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.water_2"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.electrolyzer"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.algae"
                 },
                 {
                   "translate": "book.redplanet.survival_manual.page28"

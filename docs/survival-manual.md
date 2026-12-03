@@ -215,9 +215,19 @@ Generators, charge controllers and air monitors need a circuit board too. The lo
 
 ---
 
-## 8. Solar
+## Copper cable
 
 -# Page 22
+
+Copper Cable (2 copper wire and a silica makes 4) carries 4000 FE a tick.
+
+Iron cable carries 400. A network carries what its weakest cable does, so one iron cable caps the run.
+
+---
+
+## 8. Solar
+
+-# Page 23
 
 A Solar Panel (2 glass, 1 iron) makes up to 8 FE a tick at midday under open sky, and nothing at night.
 
@@ -225,7 +235,7 @@ Panels that touch share their power. Cable (8 from 1 iron) carries it.
 
 ---
 
--# Page 23
+-# Page 24
 
 Two panels beside the RTG run the generator and the fabricator together by day.
 
@@ -235,13 +245,13 @@ Dust builds up on panels and cuts their output. Clean one with an empty hand, or
 
 ## 9. Night
 
--# Page 24
+-# Page 25
 
 Store daytime power in a Capacitor Bank (machine block, 2 titanium, 2 hull plating, 4 capacitor cells). Its front gives power out; the other faces take it in.
 
 ---
 
--# Page 25
+-# Page 26
 
 Solar straight into a full capacitor bank overcharges it and wears it down. Put a Charge Controller (machine block, titanium, 2 cable, circuit board) between them.
 
@@ -251,17 +261,19 @@ Capacitor Cells repair a worn capacitor bank.
 
 ## The wrench
 
--# Page 26
+-# Page 27
 
-Use it on a machine's face to switch that face between input, output and disconnected.
+Sneak-use in the air to pick a mode: items (blue), power (yellow), gas (green) or fluids (aqua).
 
-Sneak and use it to pick a machine up. It keeps its stored power.
+Use it on a machine's face to set that face: input, output, both or disconnected. On a duct or pipe it cuts or joins.
+
+Sneak-use a machine to pick it up, power and settings kept.
 
 ---
 
 ## 10. Dust storms
 
--# Page 27
+-# Page 28
 
 The first comes after about four days, with a warning in chat.
 
@@ -269,7 +281,7 @@ In a storm, solar falls to a quarter, air runs out faster outside, and the grit 
 
 ---
 
--# Page 28
+-# Page 29
 
 Stay inside until it passes. The RTG does not care about the weather.
 
@@ -279,7 +291,7 @@ Keep a repair kit or two for the suit pieces a storm breaks.
 
 ## Meteor showers
 
--# Page 29
+-# Page 30
 
 Every week or so the sky streaks with fire. Most burns up. What lands can hit anything: it wrecks builds and kills anyone in the open.
 
@@ -289,7 +301,7 @@ Get under cover. Some carry ore.
 
 ## 11. The bio dome
 
--# Page 30
+-# Page 31
 
 Nothing grows outside. Plants grow only in a pressurised room.
 
@@ -297,7 +309,7 @@ A glass roof still seals, so build a room with a glass roof and an oxygen genera
 
 ---
 
--# Page 31
+-# Page 32
 
 Habitat Soil: 2 regolith and 1 ice. Till it with your hoe.
 
@@ -305,7 +317,7 @@ Ice comes from permafrost. Break ice on a solid block in a pressurised room and 
 
 ---
 
--# Page 32
+-# Page 33
 
 Plant the saplings and seeds from your locker. Bone meal only works inside, too.
 
@@ -315,7 +327,7 @@ Trees give wood, wood gives a crafting table, and that turns your wheat into bre
 
 ## Ducts
 
--# Page 33
+-# Page 34
 
 A generator only fills rooms it touches. To reach more, run Air Ducts from it to a Supply Vent set into each room, grille facing in.
 
@@ -323,7 +335,7 @@ One generator fills them all, sharing its air. More generators on the same ducts
 
 ---
 
--# Page 34
+-# Page 35
 
 A supply vent stops while its room is breached (red light) and starts again once it is sealed.
 
@@ -333,15 +345,15 @@ To take a duct through a wall, use a Sealed Duct: a duct with a hull plate. A ba
 
 ## Storage tanks
 
--# Page 35
+-# Page 36
 
-A Storage Tank holds spare air. Generators fill it once rooms are full.
+A Storage Tank holds spare air. It stands two blocks tall. Generators fill it once rooms are full.
 
 Use it to set it: Hold, Release (fills rooms fast, free) or Pump (draws in the room in front of its gauge, or the rooms a duct there reaches, using power).
 
 ---
 
--# Page 36
+-# Page 37
 
 Emergency release lets it out by itself if a room falls below 70% O2.
 
@@ -349,9 +361,57 @@ Airlock: set a tank in the wall, gauge facing in. Pump the airlock out before op
 
 ---
 
+## Hydrogen and methane
+
+-# Page 38
+
+A Hydrogen Tank or Methane Tank holds one gas only, one block tall. Tanks of the same gas on a duct run share evenly.
+
+A run that joins two kinds of gas carries nothing. Cut it apart with the wrench in gas mode to let it flow.
+
+---
+
+## Water
+
+-# Page 39
+
+An Ice Melter turns ice, snow or permafrost into water: 10 mB a tick for 20 FE a tick, into its own tank.
+
+Put ice in its slot. An empty bucket on it takes water out; a water bucket fills it.
+
+---
+
+-# Page 40
+
+A Fluid Pipe (4 from 2 iron) carries water between tanks and machines. A whole run holds one bucket of water.
+
+Water boils away in an open pipe outside a sealed room. Cross the outside with Sealed Fluid Pipe (a pipe and a hull plate).
+
+---
+
+## Electrolyzer
+
+-# Page 41
+
+Splits water into oxygen and hydrogen for 30 FE a tick. One bucket makes 10 blocks of oxygen and 20 of hydrogen.
+
+Hydrogen leaves the back. Oxygen leaves the other faces, so a duct on the back is a hydrogen run.
+
+---
+
+## Algae bioreactor
+
+-# Page 42
+
+A glowing green tank that must touch a room. It turns the room's CO2 back into air, and grows one Algae a minute.
+
+It needs water, and daylight on top or 10 FE a tick for grow lights. Algae is food, and compostable.
+
+---
+
 ## More tips
 
--# Page 37
+-# Page 43
 
 Shut the outer airlock door before you open the inner.
 
@@ -359,7 +419,7 @@ A breach drains a room in seconds and pulls you to the hole: patch it fast. A Ve
 
 ---
 
--# Page 38
+-# Page 44
 
 Running out of air is not instant death. You slow down, feel sick, and take damage until you get back to air.
 
@@ -367,7 +427,7 @@ Sleep in a cryo bunk to skip the night and wake there.
 
 ---
 
--# Page 39
+-# Page 45
 
 Gravity is low: you jump higher, and falls hurt less.
 

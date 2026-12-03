@@ -2692,3 +2692,11 @@ on the bioreactor separately (it ran, with an RTG on top and no sky); boiling of
 64 open pipes) where only some pipes are outside; Mekanism's own tubes (only its tank was tried; a
 Mekanism tank placed by command has every side off until set). The Survival Manual and README block
 tables do not mention the new blocks yet.
+
+### 2026-12-02 — Survival Manual: the new water, gas and cable pages
+
+The Survival Manual (`survival_manual.json`, text in `en_us.json`, regenerated to
+[docs/survival-manual.md](docs/survival-manual.md) by the build) now covers what this batch adds: the
+2-tall storage tank, hydrogen and methane tanks and mixed runs, the ice melter and water, the electrolyzer,
+the algae bioreactor, copper cable, and the wrench's fluids mode. The manual is 45 pages. The README's
+block tables still do not list the new blocks.
