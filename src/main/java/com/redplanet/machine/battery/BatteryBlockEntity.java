@@ -44,12 +44,14 @@ public class BatteryBlockEntity extends BlockEntity implements MachineSides.Hold
     /** Game time of the last overcharge, or -1 for never (not saved: a reload starts clean). */
     private long lastOvercharge = -1;
 
-    /** Which faces take power in, give it out, or are disconnected. Placed: out of the front, in elsewhere. */
-    private final MachineSides sides = new MachineSides(this, MachineSides.STORAGE);
+    /**
+     * Which faces take power in, give it out, or are disconnected. Placed: both ways on every face, so
+     * it fills from and feeds whatever touches it, and only evens out with other storage set both ways.
+     */
+    private final MachineSides sides = new MachineSides(this, MachineSides.ALL);
 
     public BatteryBlockEntity(BlockPos pos, BlockState state) {
         super(RedPlanetBlockEntities.BATTERY.get(), pos, state);
-        sides.setDefault(state.getValue(BatteryBlock.FACING), MachineSides.Mode.OUTPUT);
     }
 
     @Override

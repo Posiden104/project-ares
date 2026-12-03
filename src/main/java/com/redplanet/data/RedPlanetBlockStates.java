@@ -270,13 +270,22 @@ public class RedPlanetBlockStates extends BlockStateProvider {
 
         // A 4-pixel slab of cells on a casing. Generating or not looks the same; dust shows on the cells.
         ModelFile[] solar = new ModelFile[Tuning.SOLAR_DUST_MAX + 1];
+        ModelFile[] tilted = new ModelFile[Tuning.SOLAR_DUST_MAX + 1];
         for (int dust = 0; dust <= Tuning.SOLAR_DUST_MAX; dust++) {
             String suffix = dust == 0 ? "" : "_dust" + dust;
             solar[dust] = solarPanelModel("solar_panel" + suffix, modBlock("solar_panel_top" + suffix));
+            tilted[dust] = tiltedSolarPanelModel("solar_panel_tilted" + suffix, modBlock("solar_panel_top" + suffix));
         }
-        getVariantBuilder(RedPlanetBlocks.SOLAR_PANEL.get()).forAllStatesExcept(
-                state -> ConfiguredModel.builder().modelFile(solar[state.getValue(SolarPanelBlock.DUST)]).build(),
-                SolarPanelBlock.GENERATING);
+        // Flat on the ground, whichever way it faces; on a solar frame, tilted toward its facing. The
+        // tilted model faces north and is turned for the rest.
+        getVariantBuilder(RedPlanetBlocks.SOLAR_PANEL.get()).forAllStatesExcept(state -> {
+            int dust = state.getValue(SolarPanelBlock.DUST);
+            if (!state.getValue(SolarPanelBlock.FRAMED)) {
+                return ConfiguredModel.builder().modelFile(solar[dust]).build();
+            }
+            int y = ((int) state.getValue(SolarPanelBlock.FACING).toYRot() + 180) % 360;
+            return ConfiguredModel.builder().modelFile(tilted[dust]).rotationY(y).build();
+        }, SolarPanelBlock.GENERATING);
         itemFromBlockModel(RedPlanetBlocks.SOLAR_PANEL.get());
 
         cable();
@@ -320,6 +329,9 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         solidCube(RedPlanetBlocks.DENSE_ROCK);
         solidCube(RedPlanetBlocks.DENSE_STONE);
         solidCube(RedPlanetBlocks.STAINED_RUST_STONE);
+        // Trapped gas is an air block, never drawn: an empty model keeps the loader quiet.
+        simpleBlock(RedPlanetBlocks.TRAPPED_GAS.get(), models().getBuilder("trapped_gas")
+                .texture("particle", modBlock("rust_stone")));
         for (var gasTank : java.util.List.of(RedPlanetBlocks.HYDROGEN_TANK, RedPlanetBlocks.METHANE_TANK)) {
             String name = gasTank.getId().getPath();
             simpleBlockWithItem(gasTank.get(), models().cubeColumn(name, modBlock(name + "_side"), modBlock("gas_tank_top")));
@@ -419,6 +431,34 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 .face(Direction.SOUTH).texture("#side").uvs(0, 12, 16, 16).cullface(Direction.SOUTH).end()
                 .face(Direction.EAST).texture("#side").uvs(0, 12, 16, 16).cullface(Direction.EAST).end()
                 .face(Direction.WEST).texture("#side").uvs(0, 12, 16, 16).cullface(Direction.WEST).end()
+                .end();
+    }
+
+    /**
+     * One dust level's solar panel on a frame: the panel tilted 45° on a post, its cells facing north
+     * (the low edge north, the high edge south).
+     */
+    private ModelFile tiltedSolarPanelModel(String name, ResourceLocation top) {
+        return models().getBuilder(name)
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("particle", top)
+                .texture("top", top)
+                .texture("side", modBlock("solar_panel_side"))
+                .texture("bottom", modBlock("supply_locker_top"))
+                // The post and its foot.
+                .element().from(6, 0, 6).to(10, 1, 10)
+                .allFaces((face, f) -> f.texture("#bottom").uvs(6, 6, 10, 10)).end()
+                .element().from(7, 1, 7).to(9, 8, 9)
+                .allFaces((face, f) -> f.texture("#bottom").uvs(7, 1, 9, 8)).end()
+                // The panel, laid level through the block's middle and then tilted about its centre.
+                .element().from(0, 8, 0).to(16, 10, 16)
+                .rotation().origin(8, 9, 8).axis(Direction.Axis.X).angle(-45).rescale(false).end()
+                .face(Direction.UP).texture("#top").end()
+                .face(Direction.DOWN).texture("#bottom").end()
+                .face(Direction.NORTH).texture("#side").uvs(0, 14, 16, 16).end()
+                .face(Direction.SOUTH).texture("#side").uvs(0, 14, 16, 16).end()
+                .face(Direction.EAST).texture("#side").uvs(0, 14, 16, 16).end()
+                .face(Direction.WEST).texture("#side").uvs(0, 14, 16, 16).end()
                 .end();
     }
 
@@ -596,12 +636,20 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                     == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER;
             boolean right = state.getValue(net.minecraft.world.level.block.DoorBlock.HINGE)
                     == net.minecraft.world.level.block.state.properties.DoorHingeSide.RIGHT;
-            boolean open = state.getValue(net.minecraft.world.level.block.DoorBlock.OPEN);
+            int slide = state.getValue(com.redplanet.block.PneumaticDoorBlock.SLIDE);
             String key = name + "_" + (upper ? "top" : "bottom") + "_" + facing.getSerializedName()
-                    + (open ? (right ? "_open_right" : "_open_left") : "");
+                    + (slide == 0 ? "" : (right ? "_right" : "_left")
+                    + (slide == com.redplanet.block.PneumaticDoorBlock.SLIDE_STEPS ? "_open" : "_slide" + slide));
             ModelFile model = made.computeIfAbsent(key, k -> {
-                float[] b = com.redplanet.block.PneumaticDoorBlock.box(facing, right, open);
+                float[] b = com.redplanet.block.PneumaticDoorBlock.box(facing, right, slide);
+                // The texture rides with the panel: the faces show the part of the shut door's picture
+                // that has not yet gone into the wall.
+                float[] shut = com.redplanet.block.PneumaticDoorBlock.box(facing, right, 0);
                 Direction.Axis thin = facing.getAxis();
+                int lo = thin == Direction.Axis.Z ? 0 : 2;
+                float shift = b[lo] == shut[lo] ? b[lo + 3] - shut[lo + 3] : b[lo] - shut[lo];
+                float from = b[lo] - shift;
+                float to = b[lo + 3] - shift;
                 BlockModelBuilder builder = models().getBuilder(k)
                         .renderType(renderType)
                         .texture("front", modBlock(upper ? top : "pneumatic_door_bottom"))
@@ -609,60 +657,94 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                         .texture("particle", modBlock(upper ? top : "pneumatic_door_bottom"));
                 var element = builder.element().from(b[0], b[1], b[2]).to(b[3], b[4], b[5]);
                 for (Direction face : Direction.values()) {
-                    element.face(face).texture(face.getAxis() == thin ? "#front" : "#edge").end();
+                    if (face.getAxis() != thin) {
+                        element.face(face).texture("#edge").end();
+                        continue;
+                    }
+                    // u runs along the panel as Minecraft's automatic UVs would for the shut door.
+                    boolean flip = face == Direction.NORTH || face == Direction.EAST;
+                    float u0 = flip ? 16.0F - to : from;
+                    float u1 = flip ? 16.0F - from : to;
+                    element.face(face).texture("#front").uvs(u0, 16.0F - b[4], u1, 16.0F - b[1]).end();
                 }
                 element.end();
                 return builder;
             });
             return ConfiguredModel.builder().modelFile(model).build();
-        }, net.minecraft.world.level.block.DoorBlock.POWERED);
+        }, net.minecraft.world.level.block.DoorBlock.POWERED, net.minecraft.world.level.block.DoorBlock.OPEN);
         itemModels().singleTexture(name, mcLoc("item/generated"), "layer0", modLoc("item/" + name));
     }
 
-    /** The airlock panel: a small plate on the wall, its lamp coloured by what the airlock is doing. */
+    /**
+     * The airlock panel: a small plate on the wall with an upright gauge. The gauge's lit column is
+     * its own element, as high as the airlock is full, green or red; dark with no airlock.
+     */
     private void airlockController() {
-        java.util.Map<com.redplanet.habitat.AirlockControllerBlock.Status, ModelFile> models =
-                new java.util.EnumMap<>(com.redplanet.habitat.AirlockControllerBlock.Status.class);
-        for (var status : com.redplanet.habitat.AirlockControllerBlock.Status.values()) {
-            String texture = "airlock_controller_" + status.getSerializedName();
-            models.put(status, models().withExistingParent(texture, mcLoc("block/block"))
-                    .texture("particle", modBlock("air_monitor_side"))
-                    .texture("front", modBlock(texture))
-                    .texture("side", modBlock("air_monitor_side"))
-                    .element().from(4, 3, 15).to(12, 13, 16)
-                    .face(Direction.NORTH).texture("#front").uvs(4, 3, 12, 13).end()
-                    .face(Direction.SOUTH).texture("#side").cullface(Direction.SOUTH).end()
-                    .face(Direction.EAST).texture("#side").end()
-                    .face(Direction.WEST).texture("#side").end()
-                    .face(Direction.UP).texture("#side").end()
-                    .face(Direction.DOWN).texture("#side").end()
-                    .end());
-        }
-        horizontalBlock(RedPlanetBlocks.AIRLOCK_CONTROLLER.get(),
-                state -> models.get(state.getValue(com.redplanet.habitat.AirlockControllerBlock.STATUS)));
-        itemModels().withExistingParent("airlock_controller", modLoc("block/airlock_controller_pressurised"));
+        var status = com.redplanet.habitat.AirlockControllerBlock.STATUS;
+        var gauge = com.redplanet.habitat.AirlockControllerBlock.GAUGE;
+        int steps = com.redplanet.habitat.AirlockControllerBlock.GAUGE_STEPS;
+        java.util.Map<String, ModelFile> made = new java.util.HashMap<>();
+        horizontalBlock(RedPlanetBlocks.AIRLOCK_CONTROLLER.get(), state -> {
+            var colour = state.getValue(status);
+            int level = colour == com.redplanet.habitat.AirlockControllerBlock.Status.NONE ? 0 : state.getValue(gauge);
+            String name = level == 0 ? "airlock_controller" : "airlock_controller_" + colour.getSerializedName() + "_" + level;
+            return made.computeIfAbsent(name, k -> airlockPanel(k, level == 0 ? null : colour.getSerializedName(), level));
+        });
+        itemModels().withExistingParent("airlock_controller", modLoc("block/airlock_controller_matched_" + steps));
     }
 
-    /** The palm reader: a thin plate, pushed in a little while it gives its signal. */
+    private ModelFile airlockPanel(String name, @org.jetbrains.annotations.Nullable String colour, int level) {
+        BlockModelBuilder builder = models().withExistingParent(name, mcLoc("block/block"))
+                .texture("particle", modBlock("air_monitor_side"))
+                .texture("front", modBlock("airlock_controller"))
+                .texture("side", modBlock("air_monitor_side"));
+        builder.element().from(4, 3, 15).to(12, 13, 16)
+                .face(Direction.NORTH).texture("#front").uvs(4, 3, 12, 13).end()
+                .face(Direction.SOUTH).texture("#side").cullface(Direction.SOUTH).end()
+                .face(Direction.EAST).texture("#side").end()
+                .face(Direction.WEST).texture("#side").end()
+                .face(Direction.UP).texture("#side").end()
+                .face(Direction.DOWN).texture("#side").end()
+                .end();
+        if (colour != null) {
+            // The gauge's glass is pixels 6-9 across and 4-11 down the texture: x 6-10, y 4-12 here.
+            builder.texture("fill", modBlock("airlock_gauge_" + colour))
+                    .element().from(6, 4, 14.99F).to(10, 4 + level, 14.99F)
+                    .face(Direction.NORTH).texture("#fill").uvs(6, 12 - level, 10, 12).emissivity(15, 15).ao(false).end()
+                    .end();
+        }
+        return builder;
+    }
+
+    /**
+     * The palm reader: a flat touch screen that does not move. Its hand outline glows, red while it
+     * waits and green while it gives its signal.
+     */
     private void palmReader() {
-        ModelFile up = palmPlate("palm_reader", 1.0F);
-        ModelFile pressed = palmPlate("palm_reader_pressed", 0.5F);
+        ModelFile up = palmPlate("palm_reader", "palm_reader_hand");
+        ModelFile pressed = palmPlate("palm_reader_pressed", "palm_reader_hand_on");
         buttonBlock(RedPlanetBlocks.PALM_READER.get(), up, pressed);
         itemModels().singleTexture("palm_reader", mcLoc("item/generated"), "layer0", modBlock("palm_reader"));
     }
 
-    private ModelFile palmPlate(String name, float depth) {
+    private ModelFile palmPlate(String name, String hand) {
         return models().withExistingParent(name, mcLoc("block/block"))
+                .renderType("cutout")
                 .texture("particle", modBlock("palm_reader"))
-                .texture("front", modBlock("palm_reader"))
+                .texture("front", modBlock("palm_reader_screen"))
+                .texture("hand", modBlock(hand))
                 .texture("side", modBlock("air_monitor_side"))
-                .element().from(3, 0, 3).to(13, depth, 13)
+                .element().from(3, 0, 3).to(13, 1, 13)
                 .face(Direction.UP).texture("#front").uvs(3, 3, 13, 13).end()
                 .face(Direction.DOWN).texture("#side").cullface(Direction.DOWN).end()
                 .face(Direction.NORTH).texture("#side").end()
                 .face(Direction.SOUTH).texture("#side").end()
                 .face(Direction.EAST).texture("#side").end()
                 .face(Direction.WEST).texture("#side").end()
+                .end()
+                // The hand, a hair above the glass and lit from within: a soft glow, not a lamp.
+                .element().from(3, 1.01F, 3).to(13, 1.01F, 13)
+                .face(Direction.UP).texture("#hand").uvs(3, 3, 13, 13).emissivity(11, 11).ao(false).end()
                 .end();
     }
 

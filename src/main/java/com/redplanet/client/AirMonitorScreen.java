@@ -76,6 +76,7 @@ public class AirMonitorScreen extends Screen {
                 Component.translatable(switch (signal) {
                     case AirMonitorBlockEntity.SIGNAL_TOTAL -> "gui.redplanet.air_monitor.reading.total";
                     case AirMonitorBlockEntity.SIGNAL_CO2 -> "gui.redplanet.air_monitor.reading.co2";
+                    case AirMonitorBlockEntity.SIGNAL_OFF -> "gui.redplanet.air_monitor.reading.off";
                     default -> "gui.redplanet.air_monitor.reading.o2";
                 }));
     }

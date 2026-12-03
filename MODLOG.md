@@ -2700,3 +2700,53 @@ The Survival Manual (`survival_manual.json`, text in `en_us.json`, regenerated t
 2-tall storage tank, hydrogen and methane tanks and mixed runs, the ice melter and water, the electrolyzer,
 the algae bioreactor, copper cable, and the wrench's fluids mode. The manual is 45 pages. The README's
 block tables still do not list the new blocks.
+
+### 2026-12-02 — Playtest issues: sealed gas caves, sliding doors, gauges, tilted panels
+
+The batch from `issues.md`:
+
+- *Sealed, pressurised caves* (`worldgen/SealedCaveFeature`, `habitat/CavePockets`): about one chunk in
+  six has a hollow of 3–6 blocks radius somewhere between y −48 and 48, at least 6 blocks under the
+  surface, walled all round in rust stone (a shell is laid wherever the rock was not solid or leaks). It
+  is filled with `trapped_gas`, an invisible air block with no item. The moment a cell beside it opens,
+  the cave becomes a room at 60–120 % pressure (fixed per cave), 95 % CO₂, and the trapped gas turns to
+  cave air, so it bursts once. Mined into from outside: bang, gust, a shove away from the hole, and it
+  empties in seconds. Mined into from a sealed habitat: the two pool, CO₂ and all.
+- *Silica gives experience*: the fabricator's silicon wafer recipe now gives 0.35 per wafer.
+- *Copper from stained rust stone*: recycler recipe, 48 stained rust stone to 1 raw copper.
+- *Side settings out of Jade/WTHIT*: the "Faces · …" lines shown with a wrench in hand are gone (and
+  their lang keys). The wrench's aimed-face readout still shows the face it points at.
+- *Doors always blew you back*: when a door opened, its own other half (a new air cell) counted as an
+  empty room at 0 pressure beside the doorway, so every opening looked like a full pressure difference.
+  The rest of the same opening is now ignored (`AirSpaces.opening`); only real rooms on either side count.
+- *Sealed cable*: it already joined on every face; the wrench called an open face "Input". It now says
+  "Input/Output".
+- *Capacitor bank*: placed with every face Input/Output (was: front Output, the rest Input). The wrench
+  cycle starts on Input/Output. Manual page 19 updated. Banks already placed keep their faces.
+- *Solar panel on a frame*: a panel on a solar scaffold is tilted 45° on a post, cells toward the player
+  who placed it (`FACING`, `FRAMED`); on the ground it lies flat. Putting a frame under a panel, or taking
+  it away, tilts or flattens it. Output is unchanged; the shape is four steps.
+- *Pneumatic door*: slides over 5 steps of 4 ticks (about a second) instead of snapping (`SLIDE`). Its
+  picture rides with the panel. Air gets through from the moment it starts opening until it has slid
+  fully shut.
+- *Palm reader*: a flat touch screen that no longer presses in. The hand outline is a separate, softly
+  lit overlay: red while waiting, green while it gives its signal.
+- *Air monitor*: the signal can follow "Nothing (no signal)".
+- *Airlock controller*: its face is now a gauge, a lit column as high as the airlock is full (8 steps),
+  green when the airlock's pressure is within 5 points of the air on the panel's own side of the wall,
+  red when it is not, dark with no airlock. It updates every 4 ticks while cycling. The amber
+  "cycling" light is gone. Controllers in old worlds update within a second.
+
+**Verified** (throwaway world on `runServer`, RCON, then `runClientAutoJoin`; world deleted after):
+- Datagen clean. A 5×5×5 box of trapped gas in rust stone, high in the air: `redplanet rooms` saw no
+  room; after one wall was set to air: one room, 126 blocks, 84.3 %, 95 % CO₂, LEAKING, and the gas was
+  cave air; 4 s later it was at 4.6 %.
+- Pneumatic door set open: `slide` reached 5 in about a second, upper half matching; set shut: slide 3
+  after half a second, 0 after one and a half, both halves.
+- Airlock controller against a 36-block room at 50 % with vacuum on its side: `status=unmatched,gauge=4`.
+- Client: framed panels facing north, south and east tilt the right way; a panel on the ground is flat;
+  idle palm reader red, powered one green; the gauge shows a red column half up.
+
+**Not verified:** a sealed cave found by world generation (only a hand-built one was breached); the
+door-knockback fix with a player standing in the doorway (the cause was found in the code, and pressures
+on both sides now come only from rooms); the Jade tooltip with a wrench in hand; recipes in game.

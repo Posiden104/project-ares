@@ -358,6 +358,12 @@ public final class Tuning {
      */
     public static final int SEAL_MAX_VOLUME = 32000;
 
+    /** Sealed caves' trapped gas: its pressure, between these (each cave its own), in full pressures. */
+    public static final double CAVE_GAS_MIN_PRESSURE = 0.6;
+    public static final double CAVE_GAS_MAX_PRESSURE = 1.2;
+    /** How much of a sealed cave's gas is CO2: old atmosphere, not something to breathe. */
+    public static final double CAVE_GAS_CO2_SHARE = 0.95;
+
     /**
      * O2 pressure (room air minus its CO2, as a fraction of full) at or above which a room is fully
      * breathable: lungs refill and a suit's tank is left alone. Crops and liquid water need it too.

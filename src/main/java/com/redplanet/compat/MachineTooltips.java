@@ -158,39 +158,6 @@ public final class MachineTooltips {
         });
     }
 
-    /**
-     * With a wrench in hand: the block's faces in the wrench's mode, grouped by setting ("Input: North,
-     * East"). Nothing if the wrench does nothing to this block in that mode. The client has the face
-     * settings, since machines send them along.
-     */
-    public static List<Component> wrenchFaces(net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos,
-            BlockState state, net.minecraft.world.entity.player.Player player) {
-        net.minecraft.world.item.ItemStack held = player.getMainHandItem();
-        if (!(held.getItem() instanceof com.redplanet.item.WrenchItem)) {
-            return List.of();
-        }
-        com.redplanet.power.MachineSides.Resource mode = com.redplanet.item.WrenchItem.mode(held);
-        java.util.Map<String, List<Component>> bySetting = new java.util.LinkedHashMap<>();
-        java.util.Map<String, Component> labels = new java.util.HashMap<>();
-        for (net.minecraft.core.Direction face : net.minecraft.core.Direction.values()) {
-            Component setting = com.redplanet.item.WrenchItem.faceSetting(level, pos, state, face, mode);
-            if (setting == null) {
-                return List.of();
-            }
-            String key = setting.getString();
-            labels.putIfAbsent(key, setting);
-            bySetting.computeIfAbsent(key, k -> new ArrayList<>())
-                    .add(Component.translatable("power.redplanet.face." + face.getSerializedName()));
-        }
-        List<Component> lines = new ArrayList<>(bySetting.size() + 1);
-        lines.add(Component.translatable("tooltip.redplanet.wrench.faces_title",
-                mode.label().copy().withStyle(com.redplanet.item.WrenchItem.colour(mode))).withStyle(ChatFormatting.GRAY));
-        bySetting.forEach((key, faces) -> lines.add(Component.translatable("tooltip.redplanet.wrench.faces",
-                labels.get(key), net.minecraft.network.chat.ComponentUtils.formatList(faces, Component.literal(", ")))
-                .withStyle(ChatFormatting.GRAY)));
-        return lines;
-    }
-
     /** How full a hydrogen or methane tank is, and whether its duct run mixes gases. */
     /** An ice melter, electrolyzer or algae bioreactor: what it is doing and the water it holds; the electrolyzer's gases too. */
     public static List<Component> waterMachine(@Nullable BlockEntity blockEntity) {

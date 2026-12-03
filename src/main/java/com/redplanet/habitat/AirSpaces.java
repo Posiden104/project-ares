@@ -114,8 +114,22 @@ public final class AirSpaces {
         BlockState state = level.getBlockState(pos);
         AirSpace own = data.index.get(cell);
         if (SealedRoomCheck.carriesAir(state)) {
+            // A sealed cave of trapped gas beside it becomes a room at pressure first, so what follows
+            // treats the breach as any other: a blowout to the outside, or pooling with a habitat.
+            boolean breachedCave = own == null && !touchesRoom(data, cell) && CavePockets.release(level, data, pos);
             if (own == null && touchesRoom(data, cell)) {
                 opening(level, data, pos, state, 0);
+            }
+            if (breachedCave) {
+                // Opening onto the outside makes no gust by itself (only a bang): the gas shoves out.
+                Decompression.equalise(level, pos, side -> {
+                    long next = BlockPos.offset(cell, side);
+                    AirSpace room = data.index.get(next);
+                    if (room != null) {
+                        return room.pressure();
+                    }
+                    return SealedRoomCheck.carriesAir(level.getBlockState(BlockPos.of(next))) ? 0.0 : Double.NaN;
+                }, 0.0);
             }
         } else if (own != null) {
             closing(data, own, cell);
@@ -191,7 +205,12 @@ public final class AirSpaces {
             if (room != null) {
                 return room.pressure();
             }
-            return fill.fresh.contains(next) ? 0.0 : Double.NaN;
+            if (!fill.fresh.contains(next)) {
+                return Double.NaN;
+            }
+            // The rest of the same opening (a door's other half, the next leaf of a double door) is
+            // part of the doorway, not an empty room beyond it: it must not count as a side at 0.
+            return level.getBlockState(BlockPos.of(next)).getBlock() == state.getBlock() ? Double.NaN : 0.0;
         }, after);
         merge(data, fill, air, co2);
     }

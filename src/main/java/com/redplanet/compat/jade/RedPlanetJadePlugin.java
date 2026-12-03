@@ -55,7 +55,6 @@ public class RedPlanetJadePlugin implements IWailaPlugin {
                 com.redplanet.habitat.StorageTankBlock.class);
         registration.registerBlockComponent(GasTankProvider.INSTANCE, com.redplanet.habitat.GasTankBlock.class);
         registration.registerBlockComponent(WaterProvider.INSTANCE, com.redplanet.machine.water.WaterMachineBlock.class);
-        registration.registerBlockComponent(WrenchProvider.INSTANCE, net.minecraft.world.level.block.Block.class);
     }
 
     private enum GasTankProvider implements IBlockComponentProvider {
@@ -82,24 +81,6 @@ public class RedPlanetJadePlugin implements IWailaPlugin {
         @Override
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
             MachineTooltips.waterMachine(accessor.getBlockEntity()).forEach(tooltip::add);
-        }
-
-        @Override
-        public ResourceLocation getUid() {
-            return UID;
-        }
-    }
-
-    /** With a wrench in hand, the faces in the wrench's mode. */
-    private enum WrenchProvider implements IBlockComponentProvider {
-        INSTANCE;
-
-        private static final ResourceLocation UID = RedPlanet.id("wrench_faces");
-
-        @Override
-        public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-            MachineTooltips.wrenchFaces(accessor.getLevel(), accessor.getPosition(), accessor.getBlockState(),
-                    accessor.getPlayer()).forEach(tooltip::add);
         }
 
         @Override

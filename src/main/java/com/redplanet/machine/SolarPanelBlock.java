@@ -6,6 +6,7 @@ import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.block.RedPlanetBlocks;
 import com.redplanet.power.PowerNetworks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -17,8 +18,10 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
@@ -28,13 +31,19 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.EnumMap;
+import java.util.Map;
 
 /**
  * A basic solar panel: a low, flat block that makes a little power in daylight under open sky.
@@ -44,6 +53,10 @@ import org.jetbrains.annotations.Nullable;
  * ({@link PowerNetworks}). Dust settles on a panel under open sky, faster in a storm, and each level
  * of it costs a quarter of the output; use the panel with an empty hand to wipe it clean, or a brush to
  * sweep the panels around it too.
+ *
+ * <p>Stood on a {@link RedPlanetBlocks#SOLAR_SCAFFOLD solar frame}, a panel is tilted 45° on a post, its
+ * cells facing the way the player faced when placing it ({@link #FACING}, {@link #FRAMED}). On the
+ * ground it lies flat. The tilt is the look only: output is the same either way.
  */
 public class SolarPanelBlock extends BaseEntityBlock {
     public static final MapCodec<SolarPanelBlock> CODEC = simpleCodec(SolarPanelBlock::new);
@@ -51,11 +64,37 @@ public class SolarPanelBlock extends BaseEntityBlock {
     public static final BooleanProperty GENERATING = BooleanProperty.create("generating");
     /** How dusty the cells are, 0 to 3. Drawn on the panel and read by the tooltips. */
     public static final IntegerProperty DUST = IntegerProperty.create("dust", 0, Tuning.SOLAR_DUST_MAX);
+    /** The way a tilted panel's cells face. Kept on a flat panel too, for when a frame goes in under it. */
+    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    /** Standing on a solar frame, so tilted. */
+    public static final BooleanProperty FRAMED = BooleanProperty.create("framed");
     private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 4, 16);
+    /** A tilted panel, as four steps rising away from the way it faces. */
+    private static final Map<Direction, VoxelShape> TILTED = new EnumMap<>(Direction.class);
+
+    static {
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            VoxelShape shape = Shapes.empty();
+            for (int step = 0; step < 4; step++) {
+                // Step 0 is the low edge, at the side the cells face.
+                int near = step * 4;
+                int far = near + 4;
+                int height = far;
+                shape = Shapes.or(shape, switch (facing) {
+                    case NORTH -> Block.box(0, 0, near, 16, height, far);
+                    case SOUTH -> Block.box(0, 0, 16 - far, 16, height, 16 - near);
+                    case WEST -> Block.box(near, 0, 0, far, height, 16);
+                    default -> Block.box(16 - far, 0, 0, 16 - near, height, 16);
+                });
+            }
+            TILTED.put(facing, shape);
+        }
+    }
 
     public SolarPanelBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(GENERATING, false).setValue(DUST, 0));
+        registerDefaultState(stateDefinition.any().setValue(GENERATING, false).setValue(DUST, 0)
+                .setValue(FACING, Direction.SOUTH).setValue(FRAMED, false));
     }
 
     @Override
@@ -65,12 +104,33 @@ public class SolarPanelBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(GENERATING, DUST);
+        builder.add(GENERATING, DUST, FACING, FRAMED);
+    }
+
+    /** Cells toward the player; tilted if it goes onto a frame. */
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite())
+                .setValue(FRAMED, onFrame(context.getLevel(), context.getClickedPos()));
+    }
+
+    /** A frame put in under it, or taken away, tilts it or lays it flat. */
+    @Override
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbour, LevelAccessor level,
+            BlockPos pos, BlockPos neighbourPos) {
+        if (direction == Direction.DOWN) {
+            return state.setValue(FRAMED, neighbour.is(RedPlanetBlocks.SOLAR_SCAFFOLD.get()));
+        }
+        return state;
+    }
+
+    private static boolean onFrame(BlockGetter level, BlockPos pos) {
+        return level.getBlockState(pos.below()).is(RedPlanetBlocks.SOLAR_SCAFFOLD.get());
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return state.getValue(FRAMED) ? TILTED.get(state.getValue(FACING)) : SHAPE;
     }
 
     @Override

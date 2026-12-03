@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -41,8 +42,10 @@ import org.jetbrains.annotations.Nullable;
  * (it is mounted inside the airlock itself, say), on the room it is in. Either way only a room of up to
  * {@link com.redplanet.Tuning#AIRLOCK_MAX_VOLUME} blocks: an airlock, never the whole habitat.
  *
- * <p>Its light shows the airlock: green full of air, red empty, amber while it cycles, dark when it
- * finds no airlock. A redstone pulse presses it too. See {@link AirlockControllerBlockEntity} for where
+ * <p>Its face is a pressure gauge: a column of light as high as the airlock is full of air
+ * ({@link #GAUGE}), green when that matches the air on the panel's own side of the wall (safe to open
+ * the door beside it), red when it does not, and dark when it finds no airlock. A redstone pulse
+ * presses it too. See {@link AirlockControllerBlockEntity} for where
  * the air goes.
  */
 public class AirlockControllerBlock extends BaseEntityBlock {
@@ -50,13 +53,19 @@ public class AirlockControllerBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final EnumProperty<Status> STATUS = EnumProperty.create("status", Status.class);
+    /** Steps on the gauge, from empty to full. */
+    public static final int GAUGE_STEPS = 8;
+    /** How full of air the airlock is, in gauge steps. */
+    public static final IntegerProperty GAUGE = IntegerProperty.create("gauge", 0, GAUGE_STEPS);
 
-    /** What the light shows. */
+    /** The gauge's colour. */
     public enum Status implements StringRepresentable {
+        /** No airlock found: dark. */
         NONE("none"),
-        PRESSURISED("pressurised"),
-        VACUUM("vacuum"),
-        CYCLING("cycling");
+        /** The airlock's pressure matches the panel's side: green. */
+        MATCHED("matched"),
+        /** It does not: red. */
+        UNMATCHED("unmatched");
 
         private final String name;
 
@@ -79,7 +88,7 @@ public class AirlockControllerBlock extends BaseEntityBlock {
     public AirlockControllerBlock(BlockBehaviour.Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POWERED, false)
-                .setValue(STATUS, Status.NONE));
+                .setValue(STATUS, Status.NONE).setValue(GAUGE, 0));
     }
 
     @Override
@@ -89,7 +98,7 @@ public class AirlockControllerBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, POWERED, STATUS);
+        builder.add(FACING, POWERED, STATUS, GAUGE);
     }
 
     @Override

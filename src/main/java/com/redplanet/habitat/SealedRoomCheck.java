@@ -175,6 +175,9 @@ public final class SealedRoomCheck {
      */
     private static boolean isOpenPassage(BlockState state) {
         Block block = state.getBlock();
+        if (block instanceof com.redplanet.block.PneumaticDoorBlock) {
+            return com.redplanet.block.PneumaticDoorBlock.ajar(state); // until it has slid fully shut
+        }
         boolean passage = block instanceof DoorBlock || block instanceof TrapDoorBlock || block instanceof FenceGateBlock;
         return passage
                 && state.hasProperty(BlockStateProperties.OPEN)

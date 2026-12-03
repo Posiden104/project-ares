@@ -1,0 +1,200 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#bottom"
+        },
+        "east": {
+          "texture": "#bottom",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            10.0
+          ]
+        },
+        "north": {
+          "texture": "#bottom",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            10.0
+          ]
+        },
+        "south": {
+          "texture": "#bottom",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            10.0
+          ]
+        },
+        "up": {
+          "texture": "#bottom"
+        },
+        "west": {
+          "texture": "#bottom",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            10.0
+          ]
+        }
+      },
+      "from": [
+        6,
+        0,
+        6
+      ],
+      "to": [
+        10,
+        1,
+        10
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#bottom",
+          "uv": [
+            7.0,
+            1.0,
+            9.0,
+            8.0
+          ]
+        },
+        "east": {
+          "texture": "#bottom",
+          "uv": [
+            7.0,
+            1.0,
+            9.0,
+            8.0
+          ]
+        },
+        "north": {
+          "texture": "#bottom",
+          "uv": [
+            7.0,
+            1.0,
+            9.0,
+            8.0
+          ]
+        },
+        "south": {
+          "texture": "#bottom",
+          "uv": [
+            7.0,
+            1.0,
+            9.0,
+            8.0
+          ]
+        },
+        "up": {
+          "texture": "#bottom",
+          "uv": [
+            7.0,
+            1.0,
+            9.0,
+            8.0
+          ]
+        },
+        "west": {
+          "texture": "#bottom",
+          "uv": [
+            7.0,
+            1.0,
+            9.0,
+            8.0
+          ]
+        }
+      },
+      "from": [
+        7,
+        1,
+        7
+      ],
+      "to": [
+        9,
+        8,
+        9
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#bottom"
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            0.0,
+            14.0,
+            16.0,
+            16.0
+          ]
+        },
+        "north": {
+          "texture": "#side",
+          "uv": [
+            0.0,
+            14.0,
+            16.0,
+            16.0
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            0.0,
+            14.0,
+            16.0,
+            16.0
+          ]
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0.0,
+            14.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        0,
+        8,
+        0
+      ],
+      "rotation": {
+        "angle": -45.0,
+        "axis": "x",
+        "origin": [
+          8,
+          9,
+          8
+        ]
+      },
+      "to": [
+        16,
+        10,
+        16
+      ]
+    }
+  ],
+  "textures": {
+    "bottom": "redplanet:block/supply_locker_top",
+    "particle": "redplanet:block/solar_panel_top_dust1",
+    "side": "redplanet:block/solar_panel_side",
+    "top": "redplanet:block/solar_panel_top_dust1"
+  }
+}

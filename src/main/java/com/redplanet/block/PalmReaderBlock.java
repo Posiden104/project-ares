@@ -18,8 +18,9 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * A palm reader: a hand-sized scanning plate that gives a redstone signal for a second when a hand is
- * put to it. A button underneath, the size of the wall air monitor's screen.
+ * A palm reader: a hand-sized touch scanner that gives a redstone signal for a second when a hand is
+ * put to it. A button underneath, the size of the wall air monitor's screen, but a screen does not
+ * press in: its glowing hand outline turns from red to green instead.
  */
 public class PalmReaderBlock extends ButtonBlock {
     public static final BlockSetType PALM = BlockSetType.register(new BlockSetType(

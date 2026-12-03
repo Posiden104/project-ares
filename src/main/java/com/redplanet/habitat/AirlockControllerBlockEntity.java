@@ -35,6 +35,10 @@ import org.jetbrains.annotations.Nullable;
  */
 public class AirlockControllerBlockEntity extends BlockEntity {
     private static final int STATUS_INTERVAL = 20;
+    /** While it cycles the gauge moves, so it is read more often. */
+    private static final int CYCLING_STATUS_INTERVAL = 4;
+    /** How close, in full pressures, the two sides must be to count as matched. */
+    private static final double MATCHED = 0.05;
 
     /** 0 idle; 1 pumping down; 2 filling. */
     private int cycle;
@@ -92,7 +96,6 @@ public class AirlockControllerBlockEntity extends BlockEntity {
                 ChatFormatting.AQUA);
         server.playSound(null, worldPosition, RedPlanetSounds.AIRLOCK_CYCLE.get(), SoundSource.BLOCKS, 1.0F,
                 cycle == 1 ? 0.9F : 1.1F);
-        setStatus(AirlockControllerBlock.Status.CYCLING);
         setChanged();
     }
 
@@ -106,7 +109,9 @@ public class AirlockControllerBlockEntity extends BlockEntity {
         ServerLevel server = (ServerLevel) level;
         if (controller.cycle != 0) {
             controller.tickCycle(server);
-        } else if (Math.floorMod(level.getGameTime() + pos.asLong(), STATUS_INTERVAL) == 0) {
+        }
+        int interval = controller.cycle != 0 ? CYCLING_STATUS_INTERVAL : STATUS_INTERVAL;
+        if (Math.floorMod(level.getGameTime() + pos.asLong(), interval) == 0) {
             controller.refreshStatus(server);
         }
     }
@@ -175,11 +180,24 @@ public class AirlockControllerBlockEntity extends BlockEntity {
         setChanged();
     }
 
+    /**
+     * The gauge: how full the airlock is, and whether that matches the air on the panel's side of the
+     * wall. A panel inside the airlock itself compares with the far side of the wall it is on.
+     */
     private void refreshStatus(ServerLevel level) {
         AirSpace airlock = findAirlock(level);
-        setStatus(airlock == null ? AirlockControllerBlock.Status.NONE
-                : airlock.o2Pressure() >= Tuning.BREATHABLE_O2_PRESSURE ? AirlockControllerBlock.Status.PRESSURISED
-                : AirlockControllerBlock.Status.VACUUM);
+        if (airlock == null) {
+            setStatus(AirlockControllerBlock.Status.NONE, 0);
+            return;
+        }
+        BlockPos beyond = worldPosition.relative(facing().getOpposite(), 2);
+        BlockPos otherSide = airlock == AirSpaces.roomAt(level, beyond) ? worldPosition : beyond;
+        AirReading other = AirSpaces.read(level, otherSide);
+        double otherPressure = other == null ? 0.0 : other.pressure();
+        double pressure = airlock.pressure();
+        int gauge = (int) Math.round(Math.max(0.0, Math.min(1.0, pressure)) * AirlockControllerBlock.GAUGE_STEPS);
+        setStatus(Math.abs(pressure - otherPressure) <= MATCHED
+                ? AirlockControllerBlock.Status.MATCHED : AirlockControllerBlock.Status.UNMATCHED, gauge);
     }
 
     /** Storage tanks with a face against the airlock. */
@@ -200,10 +218,14 @@ public class AirlockControllerBlockEntity extends BlockEntity {
         return found;
     }
 
-    private void setStatus(AirlockControllerBlock.Status status) {
-        if (level != null && getBlockState().getValue(AirlockControllerBlock.STATUS) != status) {
-            level.setBlock(worldPosition, getBlockState().setValue(AirlockControllerBlock.STATUS, status),
-                    Block.UPDATE_CLIENTS);
+    private void setStatus(AirlockControllerBlock.Status status, int gauge) {
+        if (level == null) {
+            return;
+        }
+        BlockState state = getBlockState();
+        BlockState next = state.setValue(AirlockControllerBlock.STATUS, status).setValue(AirlockControllerBlock.GAUGE, gauge);
+        if (next != state) {
+            level.setBlock(worldPosition, next, Block.UPDATE_CLIENTS);
         }
     }
 

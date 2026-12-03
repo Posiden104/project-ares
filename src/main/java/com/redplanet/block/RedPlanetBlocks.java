@@ -355,6 +355,16 @@ public final class RedPlanetBlocks {
                 .sound(SoundType.METAL);
     }
 
+    /**
+     * Gas trapped in a sealed cave: an air block that marks the cave as pressurised until something
+     * breaks in. No item. See {@link com.redplanet.worldgen.SealedCaveFeature} and
+     * {@code habitat.CavePockets}.
+     */
+    public static final DeferredBlock<net.minecraft.world.level.block.AirBlock> TRAPPED_GAS = BLOCKS.registerBlock(
+            "trapped_gas",
+            net.minecraft.world.level.block.AirBlock::new,
+            BlockBehaviour.Properties.of().replaceable().noCollission().noLootTable().air());
+
     // --- Interior ---
 
     /** Crew quarters: sleep here to set your respawn point. Holds two blocks, like a bed. */

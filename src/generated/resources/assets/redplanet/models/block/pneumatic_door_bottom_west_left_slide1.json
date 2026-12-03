@@ -1,0 +1,54 @@
+{
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#edge"
+        },
+        "east": {
+          "texture": "#front",
+          "uv": [
+            3.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        },
+        "north": {
+          "texture": "#edge"
+        },
+        "south": {
+          "texture": "#edge"
+        },
+        "up": {
+          "texture": "#edge"
+        },
+        "west": {
+          "texture": "#front",
+          "uv": [
+            0.0,
+            0.0,
+            13.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        13,
+        0,
+        3
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    }
+  ],
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "edge": "redplanet:block/pneumatic_door_edge",
+    "front": "redplanet:block/pneumatic_door_bottom",
+    "particle": "redplanet:block/pneumatic_door_bottom"
+  }
+}

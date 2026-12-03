@@ -33,10 +33,34 @@
         1,
         13
       ]
+    },
+    {
+      "faces": {
+        "up": {
+          "neoforge_data": {
+            "ambient_occlusion": false,
+            "block_light": 11,
+            "sky_light": 11
+          },
+          "texture": "#hand"
+        }
+      },
+      "from": [
+        3,
+        1.01,
+        3
+      ],
+      "to": [
+        13,
+        1.01,
+        13
+      ]
     }
   ],
+  "render_type": "minecraft:cutout",
   "textures": {
-    "front": "redplanet:block/palm_reader",
+    "front": "redplanet:block/palm_reader_screen",
+    "hand": "redplanet:block/palm_reader_hand",
     "particle": "redplanet:block/palm_reader",
     "side": "redplanet:block/air_monitor_side"
   }

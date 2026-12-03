@@ -29,7 +29,9 @@ public class AirMonitorBlockEntity extends BlockEntity {
     public static final int SIGNAL_TOTAL = 1;
     /** The CO2 share; the threshold is then whole percent of CO2. */
     public static final int SIGNAL_CO2 = 2;
-    public static final int SIGNAL_COUNT = 3;
+    /** No signal at all, whatever it reads: a monitor that only shows the air. */
+    public static final int SIGNAL_OFF = 3;
+    public static final int SIGNAL_COUNT = 4;
 
     /** The reading, in the units {@link com.redplanet.network.OxygenSyncPayload} uses. */
     private int pressure;
@@ -90,6 +92,9 @@ public class AirMonitorBlockEntity extends BlockEntity {
     }
 
     private boolean signalOn() {
+        if (signal == SIGNAL_OFF) {
+            return false;
+        }
         if (signal == SIGNAL_CO2) {
             // CO2 is kept in hundredths of a percent.
             return above ? co2 > threshold * 100 : co2 < threshold * 100;

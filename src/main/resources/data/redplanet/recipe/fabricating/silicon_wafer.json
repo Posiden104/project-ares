@@ -4,5 +4,6 @@
     { "item": "redplanet:silica", "count": 2 }
   ],
   "result": { "id": "redplanet:silicon_wafer" },
-  "time": 160
+  "time": 160,
+  "experience": 0.35
 }

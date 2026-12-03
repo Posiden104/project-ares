@@ -26,6 +26,9 @@ public final class RedPlanetFeatures {
     public static final DeferredHolder<Feature<?>, CopperStainFeature> COPPER_STAIN =
             FEATURES.register("copper_stain", () -> new CopperStainFeature(NoneFeatureConfiguration.CODEC));
 
+    public static final DeferredHolder<Feature<?>, SealedCaveFeature> SEALED_CAVE =
+            FEATURES.register("sealed_cave", () -> new SealedCaveFeature(NoneFeatureConfiguration.CODEC));
+
     public static void register(IEventBus modBus) {
         FEATURES.register(modBus);
     }

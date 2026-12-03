@@ -2206,41 +2206,71 @@ LIGHT_RED_ON = (240, 64, 52, 255)
 LIGHT_OFF = (44, 48, 52, 255)
 
 
-def _airlock_controller(light):
-    """The airlock panel: a bezel round a big round lamp-button, and a small two-arrow glyph under it."""
+GAUGE_GLASS = (20, 24, 28, 255)
+
+
+def airlock_controller(rng: random.Random) -> Image.Image:
+    """The airlock panel: a bezel round an upright pressure gauge, its scale ticked down the right.
+    The column of light that fills the gauge is a separate element of the model."""
+    img = new_image(HULL)
+    noise(img, rng, [HULL_SHADOW], 0.03)
+    for x in range(4, 12):
+        img.putpixel((x, 3), HULL_LIGHT)
+        img.putpixel((x, 12), HULL_DARK)
+    for y in range(3, 13):
+        img.putpixel((4, y), HULL_LIGHT)
+        img.putpixel((11, y), HULL_DARK)
+    for y in range(4, 12):
+        for x in range(6, 10):
+            img.putpixel((x, y), GAUGE_GLASS)
+    for y in (4, 7, 11):
+        img.putpixel((10, y), HULL_DARK)
+    return img
+
+
+def _gauge_fill(colour):
+    """The gauge's lit column: brighter down its middle."""
     def draw(rng: random.Random) -> Image.Image:
-        img = new_image(HULL)
-        noise(img, rng, [HULL_SHADOW], 0.03)
-        for x in range(4, 12):
-            img.putpixel((x, 3), HULL_LIGHT)
-            img.putpixel((x, 12), HULL_DARK)
-        for y in range(3, 13):
-            img.putpixel((4, y), HULL_LIGHT)
-            img.putpixel((11, y), HULL_DARK)
-        rim = tuple(max(0, c - 70) for c in light[:3]) + (255,)
-        for y in range(4, 10):
-            for x in range(5, 11):
-                dx, dy = x - 7.5, y - 6.5
-                d = dx * dx + dy * dy
-                if d <= 7.5:
-                    img.putpixel((x, y), light if d <= 3.5 else rim)
-        img.putpixel((6, 5), (255, 255, 255, 200) if light != LIGHT_OFF else HULL_SHADOW)
-        for x, y in ((6, 11), (7, 10), (7, 11), (8, 11), (8, 10), (9, 11)):
-            img.putpixel((x, y), HULL_DARK)
+        img = new_image(colour)
+        bright = tuple(min(255, c + 50) for c in colour[:3]) + (255,)
+        for y in range(16):
+            for x in (7, 8):
+                img.putpixel((x, y), bright)
         return img
     return draw
 
 
 PALM_GLASS = (24, 40, 48, 255)
-PALM_GLOW = (90, 220, 240, 255)
+PALM_RED = (236, 70, 58, 255)
+PALM_GREEN = (80, 232, 110, 255)
 
 
-def palm_reader(rng: random.Random) -> Image.Image:
-    """A scanning plate: dark glass with a glowing outline of a hand, in a steel bezel."""
+def palm_reader_screen(rng: random.Random) -> Image.Image:
+    """A touch scanner: dark glass in a steel bezel. The hand is a separate, glowing overlay."""
     img = new_image(HULL)
     for y in range(3, 13):
         for x in range(3, 13):
             img.putpixel((x, y), PALM_GLASS)
+    return img
+
+
+def _palm_hand(colour):
+    """The hand outline alone, on clear: drawn lit over the screen, red waiting, green reading."""
+    def draw(rng: random.Random) -> Image.Image:
+        img = new_image()
+        _draw_palm(img, colour)
+        return img
+    return draw
+
+
+def palm_reader(rng: random.Random) -> Image.Image:
+    """The whole scanner as it waits, red hand on the glass: the item and the break particles."""
+    img = palm_reader_screen(rng)
+    _draw_palm(img, PALM_RED)
+    return img
+
+
+def _draw_palm(img: Image.Image, colour) -> None:
     hand = [
         "..........",
         "...x.x....",
@@ -2256,8 +2286,7 @@ def palm_reader(rng: random.Random) -> Image.Image:
     for y, row in enumerate(hand):
         for x, ch in enumerate(row):
             if ch == "x":
-                img.putpixel((3 + x, 3 + y), PALM_GLOW)
-    return img
+                img.putpixel((3 + x, 3 + y), colour)
 
 
 SIGNAL = (190, 104, 58, 255)
@@ -2386,11 +2415,13 @@ TEXTURES.update({
     "pneumatic_door_bottom": (pneumatic_door_bottom, "pneumatic_door"),
     "pneumatic_viewport_top": (pneumatic_viewport_top, "pneumatic_door"),
     "pneumatic_door_edge": (pneumatic_door_edge, "pneumatic_door"),
-    "airlock_controller_none": (_airlock_controller(LIGHT_OFF), "airlock_controller"),
-    "airlock_controller_pressurised": (_airlock_controller(LIGHT_GREEN), "airlock_controller"),
-    "airlock_controller_vacuum": (_airlock_controller(LIGHT_RED_ON), "airlock_controller"),
-    "airlock_controller_cycling": (_airlock_controller(LIGHT_AMBER_ON), "airlock_controller"),
+    "airlock_controller": (airlock_controller, "airlock_controller"),
+    "airlock_gauge_matched": (_gauge_fill(LIGHT_GREEN), "airlock_controller"),
+    "airlock_gauge_unmatched": (_gauge_fill(LIGHT_RED_ON), "airlock_controller"),
     "palm_reader": (palm_reader, "palm_reader"),
+    "palm_reader_screen": (palm_reader_screen, "palm_reader"),
+    "palm_reader_hand": (_palm_hand(PALM_RED), "palm_reader"),
+    "palm_reader_hand_on": (_palm_hand(PALM_GREEN), "palm_reader"),
     "signal_wire": (_signal_wire(False), "signal_wire"),
     "signal_wire_on": (_signal_wire(True), "signal_wire"),
     "sealed_signal_wire": (_sealed_signal_wire(False), "sealed_signal_wire"),

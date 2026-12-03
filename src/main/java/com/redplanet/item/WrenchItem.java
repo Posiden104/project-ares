@@ -98,7 +98,7 @@ public class WrenchItem extends Item {
             } else {
                 boolean open = SealedCableBlock.toggle(level, pos, state, face);
                 feedback(level, pos, player, face, resource, open
-                        ? MachineSides.Mode.INPUT.label() : MachineSides.Mode.DISABLED.label(), open);
+                        ? MachineSides.Mode.INPUT_OUTPUT.label() : MachineSides.Mode.DISABLED.label(), open);
             }
             return InteractionResult.SUCCESS;
         }
@@ -189,7 +189,7 @@ public class WrenchItem extends Item {
             MachineSides.Resource resource) {
         if (state.getBlock() instanceof SealedCableBlock) {
             return resource != MachineSides.Resource.POWER ? null
-                    : SealedCableBlock.isOpen(state, face) ? MachineSides.Mode.INPUT.label() : MachineSides.Mode.DISABLED.label();
+                    : SealedCableBlock.isOpen(state, face) ? MachineSides.Mode.INPUT_OUTPUT.label() : MachineSides.Mode.DISABLED.label();
         }
         if (com.redplanet.fluid.FluidNetworks.isPipe(state)) {
             return resource != MachineSides.Resource.FLUIDS ? null
