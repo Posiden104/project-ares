@@ -49,7 +49,7 @@ import java.util.List;
  * <p>Air is never made or lost here: everything it takes from a room it keeps, and everything it lets
  * out it had.
  */
-public class StorageTankBlockEntity extends PoweredBlockEntity implements MachineSides.Holder {
+public class StorageTankBlockEntity extends PoweredBlockEntity implements MachineSides.Holder, com.redplanet.gas.GasHandler {
     /** Ticks between checks of which rooms it reaches. */
     private static final int ROOM_CHECK_INTERVAL = 40;
     /** Ticks between updates of its looks and what clients are sent. */
@@ -119,6 +119,16 @@ public class StorageTankBlockEntity extends PoweredBlockEntity implements Machin
     public static void serverTick(Level level, BlockPos pos, BlockState state, StorageTankBlockEntity tank) {
         ServerLevel server = (ServerLevel) level;
         long now = level.getGameTime();
+        // A tank from before tanks were two blocks tall grows its upper half once there is room.
+        if (Math.floorMod(now + pos.asLong(), ROOM_CHECK_INTERVAL) == 0) {
+            BlockPos above = pos.above();
+            BlockState there = level.getBlockState(above);
+            if (!(there.getBlock() instanceof StorageTankBlock) && there.canBeReplaced()
+                    && above.getY() < level.getMaxBuildHeight()) {
+                level.setBlock(above, StorageTankBlock.upper(state), Block.UPDATE_ALL);
+                tank.fedCells = null;
+            }
+        }
         if (tank.fedCells == null || tank.foundFacing != state.getValue(StorageTankBlock.FACING)
                 || Math.floorMod(now + pos.asLong(), ROOM_CHECK_INTERVAL) == 0) {
             tank.findRooms(server, pos);
@@ -270,6 +280,44 @@ public class StorageTankBlockEntity extends PoweredBlockEntity implements Machin
         return out;
     }
 
+    // --- As a gas handler: an air tank, so oxygen and CO2 only ---
+
+    @Override
+    public com.redplanet.gas.Gas kind() {
+        return com.redplanet.gas.Gas.O2;
+    }
+
+    @Override
+    public GasStack contents() {
+        return GasStack.ofAir(air, co2);
+    }
+
+    @Override
+    public double capacity() {
+        return Tuning.STORAGE_TANK_CAPACITY;
+    }
+
+    @Override
+    public double insert(GasStack stack, boolean simulate) {
+        double total = stack.total();
+        if (total <= 0.0 || !com.redplanet.gas.GasHandler.allOf(stack, com.redplanet.gas.Gas.O2)) {
+            return 0.0;
+        }
+        return simulate ? Math.min(total, space()) : store(total, stack.co2() / total);
+    }
+
+    @Override
+    public GasStack extract(double amount, boolean simulate) {
+        double share = co2Share();
+        double out = simulate ? Math.min(amount, air) : draw(amount);
+        return out <= 0.0 ? GasStack.EMPTY : GasStack.ofAir(out, out * share);
+    }
+
+    /** What a face shows of it as a gas handler, as that face's gas setting says. */
+    public @Nullable com.redplanet.gas.GasHandler gas(@Nullable Direction side) {
+        return com.redplanet.gas.GasHandler.onFace(this, sides, side);
+    }
+
     /** How much more air it can hold. */
     public double space() {
         return Math.max(0.0, Tuning.STORAGE_TANK_CAPACITY - air);
@@ -277,15 +325,25 @@ public class StorageTankBlockEntity extends PoweredBlockEntity implements Machin
 
     // --- The rooms it reaches ---
 
-    /** Finds the rooms touching its faces, making a room of any closed space nobody has fed, and its vents. */
+    /**
+     * Finds the rooms touching its faces (both halves'), making a room of any closed space nobody has
+     * fed, and its vents. A face of the upper half has the same setting as that face of the lower.
+     */
     private void findRooms(ServerLevel level, BlockPos pos) {
-        LongArrayList cells = new LongArrayList(6);
+        LongArrayList cells = new LongArrayList(10);
         vents.clear();
         inputVents.clear();
         Direction gauge = getBlockState().getValue(StorageTankBlock.FACING);
         foundFacing = gauge;
+        BlockState aboveState = level.getBlockState(pos.above());
+        boolean tall = aboveState.getBlock() instanceof StorageTankBlock && StorageTankBlock.isUpper(aboveState);
+        for (int half = 0; half < (tall ? 2 : 1); half++) {
+        BlockPos part = half == 0 ? pos : pos.above();
         for (Direction side : Direction.values()) {
-            BlockPos cell = pos.relative(side);
+            if (tall && ((half == 0 && side == Direction.UP) || (half == 1 && side == Direction.DOWN))) {
+                continue; // its own other half
+            }
+            BlockPos cell = part.relative(side);
             if (!level.hasChunkAt(cell)) {
                 continue;
             }
@@ -293,7 +351,7 @@ public class StorageTankBlockEntity extends PoweredBlockEntity implements Machin
             if (DuctNetworks.isDuct(neighbour)) {
                 // Its gas setting on that face: output lets air out down the duct, input pumps through
                 // it (on the gauge side), both does both, disconnected (or a cut duct) neither.
-                if (!DuctNetworks.joined(level, pos, side)) {
+                if (!DuctNetworks.joined(level, part, side)) {
                     continue;
                 }
                 MachineSides.Mode gas = sides.get(MachineSides.Resource.GAS, side);
@@ -308,6 +366,7 @@ public class StorageTankBlockEntity extends PoweredBlockEntity implements Machin
             } else if (SealedRoomCheck.carriesAir(neighbour) && AirSpaces.roomAt(level, cell) != null) {
                 cells.add(cell.asLong());
             }
+        }
         }
         for (BlockPos vent : vents) {
             if (level.isLoaded(vent) && level.getBlockEntity(vent) instanceof SupplyVentBlockEntity supply) {
@@ -350,6 +409,13 @@ public class StorageTankBlockEntity extends PoweredBlockEntity implements Machin
         int quarters = air <= 1.0E-6 ? 0 : Mth.clamp((int) Math.ceil(fraction() * 4.0 - 1.0E-6), 1, 4);
         if (state.getValue(StorageTankBlock.FILL) != quarters || state.getValue(StorageTankBlock.ACTION) != doing) {
             level.setBlock(worldPosition, state.setValue(StorageTankBlock.FILL, quarters)
+                    .setValue(StorageTankBlock.ACTION, doing), Block.UPDATE_CLIENTS);
+        }
+        // The light is on the upper half's top.
+        BlockState upper = level.getBlockState(worldPosition.above());
+        if (upper.getBlock() instanceof StorageTankBlock && StorageTankBlock.isUpper(upper)
+                && (upper.getValue(StorageTankBlock.ACTION) != doing || upper.getValue(StorageTankBlock.FILL) != quarters)) {
+            level.setBlock(worldPosition.above(), upper.setValue(StorageTankBlock.FILL, quarters)
                     .setValue(StorageTankBlock.ACTION, doing), Block.UPDATE_CLIENTS);
         }
         int signal = comparatorSignal();

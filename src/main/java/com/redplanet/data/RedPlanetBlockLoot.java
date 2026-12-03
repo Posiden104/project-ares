@@ -58,6 +58,7 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         keepsPower(RedPlanetBlocks.RECYCLER.get());
         keepsPower(RedPlanetBlocks.SOLAR_PANEL.get());
         dropSelf(RedPlanetBlocks.CABLE.get());
+        dropSelf(RedPlanetBlocks.COPPER_CABLE.get());
         keepsPower(RedPlanetBlocks.CHARGE_CONTROLLER.get());
         keepsPower(RedPlanetBlocks.LAMP.get());
         add(RedPlanetBlocks.SHIP_DOOR.get(), createDoorTable(RedPlanetBlocks.SHIP_DOOR.get()));
@@ -71,6 +72,7 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropSelf(RedPlanetBlocks.SOLAR_SCAFFOLD.get());
         dropSelf(RedPlanetBlocks.DENSE_ROCK.get());
         dropSelf(RedPlanetBlocks.DENSE_STONE.get());
+        dropSelf(RedPlanetBlocks.STAINED_RUST_STONE.get());
         dropSelf(RedPlanetBlocks.DENSE_REGOLITH.get());
         dropSelf(RedPlanetBlocks.LOOSE_REGOLITH.get());
         add(RedPlanetBlocks.COPPER_ORE.get(), block -> createOreDrop(block, Items.RAW_COPPER));
@@ -87,11 +89,33 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         keepsSides(RedPlanetBlocks.CO2_SCRUBBER.get());
         dropSelf(RedPlanetBlocks.DUCT.get());
         dropSelf(RedPlanetBlocks.SEALED_DUCT.get());
+        dropSelf(RedPlanetBlocks.FLUID_PIPE.get());
+        dropSelf(RedPlanetBlocks.SEALED_FLUID_PIPE.get());
+        // The water machines keep their face settings; their water stays behind.
+        keepsSides(RedPlanetBlocks.ICE_MELTER.get());
+        keepsSides(RedPlanetBlocks.ELECTROLYZER.get());
+        keepsSides(RedPlanetBlocks.ALGAE_BIOREACTOR.get());
         dropSelf(RedPlanetBlocks.SUPPLY_VENT.get());
+        // Hydrogen and methane tanks keep their gas and their face settings.
+        for (net.minecraft.world.level.block.Block tank : java.util.List.of(RedPlanetBlocks.HYDROGEN_TANK.get(), RedPlanetBlocks.METHANE_TANK.get())) {
+            add(tank, dropped -> LootTable.lootTable().withPool(applyExplosionCondition(dropped,
+                    LootPool.lootPool()
+                            .setRolls(ConstantValue.exactly(1.0F))
+                            .add(LootItem.lootTableItem(dropped)
+                                    .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                            .include(RedPlanetDataComponents.STORED_AIR.get())
+                                            .include(RedPlanetDataComponents.MACHINE_SIDES.get()))))));
+        }
         // A storage tank keeps its air as well as its power.
         add(RedPlanetBlocks.STORAGE_TANK.get(), dropped -> LootTable.lootTable().withPool(applyExplosionCondition(dropped,
                 LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
+                        // Only the lower half drops: it is the tank.
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition
+                                .hasBlockStateProperties(dropped)
+                                .setProperties(net.minecraft.advancements.critereon.StatePropertiesPredicate.Builder.properties()
+                                        .hasProperty(com.redplanet.habitat.StorageTankBlock.HALF,
+                                                net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER)))
                         .add(LootItem.lootTableItem(dropped)
                                 .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                                         .include(RedPlanetDataComponents.STORED_ENERGY.get())

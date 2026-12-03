@@ -53,6 +53,59 @@ public class RedPlanetJadePlugin implements IWailaPlugin {
                 com.redplanet.habitat.SupplyVentBlock.class);
         registration.registerBlockComponent(new Lines(RedPlanet.id("storage_tank"), MachineTooltips::storageTank),
                 com.redplanet.habitat.StorageTankBlock.class);
+        registration.registerBlockComponent(GasTankProvider.INSTANCE, com.redplanet.habitat.GasTankBlock.class);
+        registration.registerBlockComponent(WaterProvider.INSTANCE, com.redplanet.machine.water.WaterMachineBlock.class);
+        registration.registerBlockComponent(WrenchProvider.INSTANCE, net.minecraft.world.level.block.Block.class);
+    }
+
+    private enum GasTankProvider implements IBlockComponentProvider {
+        INSTANCE;
+
+        private static final ResourceLocation UID = RedPlanet.id("gas_tank");
+
+        @Override
+        public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            MachineTooltips.gasTank(accessor.getBlockState(), accessor.getBlockEntity()).forEach(tooltip::add);
+        }
+
+        @Override
+        public ResourceLocation getUid() {
+            return UID;
+        }
+    }
+
+    private enum WaterProvider implements IBlockComponentProvider {
+        INSTANCE;
+
+        private static final ResourceLocation UID = RedPlanet.id("water_machine");
+
+        @Override
+        public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            MachineTooltips.waterMachine(accessor.getBlockEntity()).forEach(tooltip::add);
+        }
+
+        @Override
+        public ResourceLocation getUid() {
+            return UID;
+        }
+    }
+
+    /** With a wrench in hand, the faces in the wrench's mode. */
+    private enum WrenchProvider implements IBlockComponentProvider {
+        INSTANCE;
+
+        private static final ResourceLocation UID = RedPlanet.id("wrench_faces");
+
+        @Override
+        public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            MachineTooltips.wrenchFaces(accessor.getLevel(), accessor.getPosition(), accessor.getBlockState(),
+                    accessor.getPlayer()).forEach(tooltip::add);
+        }
+
+        @Override
+        public ResourceLocation getUid() {
+            return UID;
+        }
     }
 
     /** Lines read from the block state alone. */

@@ -23,6 +23,9 @@ public final class RedPlanetFeatures {
     public static final DeferredHolder<Feature<?>, MoundCaveFeature> MOUND_CAVE =
             FEATURES.register("mound_cave", () -> new MoundCaveFeature(NoneFeatureConfiguration.CODEC));
 
+    public static final DeferredHolder<Feature<?>, CopperStainFeature> COPPER_STAIN =
+            FEATURES.register("copper_stain", () -> new CopperStainFeature(NoneFeatureConfiguration.CODEC));
+
     public static void register(IEventBus modBus) {
         FEATURES.register(modBus);
     }

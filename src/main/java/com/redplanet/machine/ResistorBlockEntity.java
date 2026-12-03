@@ -106,6 +106,17 @@ public class ResistorBlockEntity extends BlockEntity implements MenuProvider, Ma
         return sides;
     }
 
+    /** Clients are sent the face settings, for the wrench's aimed-face readout and the look-at tooltips. */
+    @Override
+    public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
+        return sides.updateTag();
+    }
+
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
     /** The power store on a face, or nothing on a disconnected one. */
     public @Nullable IEnergyStorage energy(@Nullable Direction side) {
         return sides.connected(side) ? energy : null;

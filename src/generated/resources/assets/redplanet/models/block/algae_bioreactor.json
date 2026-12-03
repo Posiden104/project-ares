@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "redplanet:block/algae_bioreactor_front",
+    "side": "redplanet:block/algae_bioreactor_side",
+    "top": "redplanet:block/algae_bioreactor_top"
+  }
+}

@@ -1376,6 +1376,17 @@ GAUGE_AIR_HI = (190, 235, 255, 255)
 
 
 def storage_tank_side(rng: random.Random) -> Image.Image:
+    """The lower half of the two-block air tank: shell, blue duct band, and the end ring at its foot
+    only, so it runs on into the upper half without a seam."""
+    return _tank_shell(rng, top_ring=False, bottom_ring=True)
+
+
+def storage_tank_upper_side(rng: random.Random) -> Image.Image:
+    """The upper half of the air tank: shell and band, with the end ring at its top only."""
+    return _tank_shell(random.Random("redplanet:storage_tank_upper"), top_ring=True, bottom_ring=False)
+
+
+def _tank_shell(rng: random.Random, top_ring: bool = True, bottom_ring: bool = True) -> Image.Image:
     """A pale pressure vessel: a rounded shell between dark end rings, with a blue duct band."""
     img = new_image(TANK_SHELL)
     for y in range(SIZE):
@@ -1385,14 +1396,67 @@ def storage_tank_side(rng: random.Random) -> Image.Image:
                 img.putpixel((x, y), HULL_DARK)
             elif x in (1, 2, SIZE - 3, SIZE - 2):
                 img.putpixel((x, y), TANK_SHELL_SHADE)
+    rows = ((0, 1) if top_ring else ()) + ((SIZE - 2, SIZE - 1) if bottom_ring else ())
     for x in range(SIZE):
-        for y in (0, 1, SIZE - 2, SIZE - 1):
+        for y in rows:
             img.putpixel((x, y), HULL_DARK if y in (0, SIZE - 1) else TANK_SHELL_SHADE)
         img.putpixel((x, 7), DUCT_BAND)
         img.putpixel((x, 8), DUCT_SHADE)
     for x in (3, 12):
         for y in (3, 12):
             img.putpixel((x, y), HULL_LIGHT)
+    noise(img, rng, [TANK_SHELL_SHADE, HULL_LIGHT], 0.03)
+    return img
+
+
+def _gas_tank_side(rng: random.Random, band: tuple, band_shade: tuple) -> Image.Image:
+    """A squat pressure cylinder: the storage tank's shell, with two bands in the gas's colour."""
+    img = _tank_shell(rng)
+    for x in range(SIZE):
+        for y, colour in ((4, band), (5, band_shade), (10, band), (11, band_shade)):
+            img.putpixel((x, y), colour)
+        # Over the storage tank's blue duct band: plain shell here.
+        img.putpixel((x, 7), TANK_SHELL)
+        img.putpixel((x, 8), TANK_SHELL_SHADE)
+    return img
+
+
+def hydrogen_tank_side(rng: random.Random) -> Image.Image:
+    """Hydrogen: red bands, as hydrogen cylinders are marked."""
+    return _gas_tank_side(rng, (196, 52, 46, 255), (140, 34, 30, 255))
+
+
+def methane_tank_side(rng: random.Random) -> Image.Image:
+    """Methane: yellow-orange bands."""
+    return _gas_tank_side(rng, (226, 164, 40, 255), (168, 116, 24, 255))
+
+
+def copper_cable(rng: random.Random) -> Image.Image:
+    """Copper cable: a brown sheath with a bright copper stripe, sampled like the iron cable's."""
+    img = new_image((92, 54, 40, 255))
+    noise(img, rng, [(70, 40, 30, 255), (112, 70, 52, 255)], 0.08)
+    for i in range(SIZE):
+        for j in (7, 8):
+            img.putpixel((i, j), (226, 130, 74, 255))
+            img.putpixel((j, i), (226, 130, 74, 255))
+        img.putpixel((i, 6), (112, 70, 52, 255))
+        img.putpixel((i, 9), (70, 40, 30, 255))
+    return img
+
+
+def gas_tank_top(rng: random.Random) -> Image.Image:
+    """The domed end: shell with a dark valve boss in the middle."""
+    img = new_image(TANK_SHELL)
+    for y in range(SIZE):
+        for x in range(SIZE):
+            if x in (0, SIZE - 1) or y in (0, SIZE - 1):
+                img.putpixel((x, y), HULL_DARK)
+            elif x in (1, SIZE - 2) or y in (1, SIZE - 2):
+                img.putpixel((x, y), TANK_SHELL_SHADE)
+    for y in range(6, 10):
+        for x in range(6, 10):
+            img.putpixel((x, y), HULL_DARK)
+    img.putpixel((7, 7), HULL_LIGHT)
     noise(img, rng, [TANK_SHELL_SHADE, HULL_LIGHT], 0.03)
     return img
 
@@ -1613,6 +1677,7 @@ TEXTURES = {
     "supply_vent_front_flowing": (supply_vent_front_flowing, "supply_vent"),
     "supply_vent_front_blocked": (supply_vent_front_blocked, "supply_vent"),
     "storage_tank_side": (storage_tank_side, "storage_tank"),
+    "storage_tank_upper_side": (storage_tank_upper_side, "storage_tank"),
     "storage_tank_front_0": (storage_tank_front_0, "storage_tank"),
     "storage_tank_front_1": (storage_tank_front_1, "storage_tank"),
     "storage_tank_front_2": (storage_tank_front_2, "storage_tank"),
@@ -1820,6 +1885,7 @@ WRENCH_MODE_COLOURS = {
     "items": ((84, 150, 236, 255), (44, 92, 170, 255)),
     "power": ((240, 206, 64, 255), (176, 140, 24, 255)),
     "gas": ((96, 206, 110, 255), (40, 134, 60, 255)),
+    "fluids": ((90, 220, 230, 255), (30, 140, 160, 255)),
 }
 
 
@@ -2027,6 +2093,7 @@ ITEM_TEXTURES = {
     "wrench_items": wrench_mode("items"),
     "wrench_power": wrench_mode("power"),
     "wrench_gas": wrench_mode("gas"),
+    "wrench_fluids": wrench_mode("fluids"),
 }
 
 ARMOR_OUT_DIR = OUT_DIR.parent / "models/armor"
@@ -2515,7 +2582,28 @@ def dense_regolith(rng: random.Random) -> Image.Image:
     return img
 
 
+def stained_rust_stone(rng: random.Random) -> Image.Image:
+    """Rust stone with verdigris washed down it: green streaks running from the top edge, strongest
+    at the top and thinning out, so a column of these down a cliff reads as one long stain."""
+    img = rust_stone(random.Random("redplanet:rust_stone"))
+    greens = [(84, 150, 118, 255), (104, 176, 138, 255), (66, 122, 98, 255)]
+    for x in range(SIZE):
+        if rng.random() < 0.45:
+            continue
+        # Each streak runs the full height (so stacked blocks join up) but breaks up as it goes.
+        for y in range(SIZE):
+            if rng.random() < 0.78:
+                img.putpixel((x, y), rng.choice(greens))
+    noise(img, rng, [(140, 206, 170, 255)], 0.03)
+    return img
+
+
 TEXTURES.update({
+    "hydrogen_tank_side": (hydrogen_tank_side, "hydrogen_tank_side"),
+    "methane_tank_side": (methane_tank_side, "methane_tank_side"),
+    "gas_tank_top": (gas_tank_top, "gas_tank_top"),
+    "copper_cable": (copper_cable, "copper_cable"),
+    "stained_rust_stone": (stained_rust_stone, "stained_rust_stone"),
     "dense_stone": (dense_stone, "dense_stone"),
     "dense_regolith": (dense_regolith, "dense_regolith"),
 })
@@ -2871,6 +2959,192 @@ ITEM_TEXTURES.update({
     "copper_wire": copper_wire,
     "circuit_board": circuit_board,
     "motor": motor,
+})
+
+# --- Water: pipes, the ice melter, the electrolyzer, the algae bioreactor ---
+PIPE = (150, 120, 96, 255)
+PIPE_SHADE = (104, 82, 64, 255)
+PIPE_LIGHT = (196, 168, 140, 255)
+WATER_BLUE = (60, 150, 230, 255)
+WATER_BLUE_HOT = (150, 214, 255, 255)
+ALGAE_GREEN = (70, 180, 70, 255)
+ALGAE_DARK = (34, 98, 40, 255)
+ALGAE_GLOW = (150, 255, 120, 255)
+H2_ORANGE = (236, 140, 50, 255)
+
+
+def fluid_pipe(rng: random.Random) -> Image.Image:
+    """Bronze-brown pipe with an aqua band, so it reads apart from steel ducts."""
+    img = new_image(PIPE)
+    for i in range(SIZE):
+        img.putpixel((i, 0), PIPE_LIGHT)
+        img.putpixel((i, SIZE - 1), PIPE_SHADE)
+    for y in range(SIZE):
+        for x in (6, 7):
+            img.putpixel((x, y), WATER_BLUE if x == 7 else PIPE_SHADE)
+    noise(img, rng, [PIPE_SHADE, PIPE_LIGHT], 0.05)
+    return img
+
+
+def sealed_fluid_pipe(rng: random.Random) -> Image.Image:
+    """A hull panel with a lagged pipe's mouth: smaller than a duct's, ringed in aqua."""
+    img = hull_plating(rng)
+    for y in range(SIZE):
+        for x in range(SIZE):
+            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if d <= 2.2:
+                img.putpixel((x, y), VOID)
+            elif d <= 3.4:
+                img.putpixel((x, y), PIPE)
+            elif d <= 4.3:
+                img.putpixel((x, y), WATER_BLUE)
+    return img
+
+
+def _water_side(rng: random.Random, stripe) -> Image.Image:
+    img = supply_locker_top(rng)
+    for x in range(1, SIZE - 1):
+        img.putpixel((x, 11), stripe)
+        img.putpixel((x, 12), HULL_DARK)
+    return img
+
+
+def _window_front(rng: random.Random, inside, light) -> Image.Image:
+    """A machine front with a window onto what is inside and a status light under it."""
+    img = supply_locker_top(rng)
+    for y in range(2, 11):
+        for x in range(3, 13):
+            edge = x in (3, 12) or y in (2, 10)
+            img.putpixel((x, y), HULL_DARK if edge else inside(x, y))
+    for x in range(6, 10):
+        img.putpixel((x, 13), light)
+    return img
+
+
+def ice_melter_side(rng):
+    return _water_side(rng, WATER_BLUE)
+
+
+def ice_melter_top(rng):
+    """A hopper mouth for ice."""
+    img = supply_locker_top(rng)
+    for y in range(3, 13):
+        for x in range(3, 13):
+            img.putpixel((x, y), HULL_DARK if x in (3, 12) or y in (3, 12) else VOID)
+    return img
+
+
+def ice_melter_front(rng):
+    ice = (200, 230, 250, 255)
+    return _window_front(rng, lambda x, y: ice if (x + y) % 4 else (160, 200, 230, 255), VENT_OFF)
+
+
+def ice_melter_front_on(rng):
+    """Melting: water pooling under the ice, a warm coil glowing below it."""
+    ice = (200, 230, 250, 255)
+
+    def inside(x, y):
+        if y >= 8:
+            return (255, 120, 50, 255) if y == 9 else WATER_BLUE
+        return ice if (x + y) % 4 else WATER_BLUE_HOT
+    return _window_front(rng, inside, WATER_BLUE_HOT)
+
+
+def electrolyzer_side(rng):
+    return _water_side(rng, LIGHT_BLUE)
+
+
+def electrolyzer_top(rng):
+    """Two outlets: blue for oxygen, orange for hydrogen."""
+    img = supply_locker_top(rng)
+    for cx, colour in ((5, LIGHT_BLUE), (11, H2_ORANGE)):
+        for y in range(SIZE):
+            for x in range(SIZE):
+                d = ((x - cx + 0.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+                if d <= 1.6:
+                    img.putpixel((x, y), VOID)
+                elif d <= 2.6:
+                    img.putpixel((x, y), colour)
+    return img
+
+
+def electrolyzer_front(rng):
+    return _window_front(rng, lambda x, y: WATER_BLUE if y >= 4 else VOID, VENT_OFF)
+
+
+def electrolyzer_front_on(rng):
+    """Splitting: bubbles rising off two electrodes."""
+    def inside(x, y):
+        if x in (5, 10) and y >= 4:
+            return HULL_LIGHT
+        if y >= 4 and (x * 7 + y * 3) % 5 == 0:
+            return (230, 245, 255, 255)
+        return WATER_BLUE if y >= 4 else VOID
+    return _window_front(rng, inside, LIGHT_BLUE)
+
+
+def algae_bioreactor_side(rng):
+    """Mostly glass onto the algae, so it glows from every side."""
+    img = supply_locker_top(rng)
+    for y in range(2, 14):
+        for x in range(2, 14):
+            edge = x in (2, 13) or y in (2, 13)
+            img.putpixel((x, y), HULL_DARK if edge else ALGAE_GREEN if (x * 5 + y * 3) % 7 else ALGAE_DARK)
+    return img
+
+
+def algae_bioreactor_top(rng):
+    return supply_locker_top(rng)
+
+
+def algae_bioreactor_front(rng):
+    return _window_front(rng, lambda x, y: ALGAE_DARK if (x + y) % 3 else ALGAE_GREEN, VENT_OFF)
+
+
+def algae_bioreactor_front_on(rng):
+    """Growing: bright algae and rising bubbles."""
+    def inside(x, y):
+        if (x * 7 + y * 3) % 9 == 0:
+            return (230, 255, 220, 255)
+        return ALGAE_GLOW if (x + y) % 3 else ALGAE_GREEN
+    return _window_front(rng, inside, SCRUB_GREEN)
+
+
+def algae(rng: random.Random) -> Image.Image:
+    """A dripping green clump."""
+    img = new_image()
+    for y in range(SIZE):
+        for x in range(SIZE):
+            d = ((x - 7.5) ** 2 + ((y - 8.0) * 1.2) ** 2) ** 0.5 + rng.random() * 1.2
+            if d <= 5.2:
+                img.putpixel((x, y), ALGAE_GREEN if rng.random() < 0.6 else ALGAE_DARK)
+            elif d <= 6.0:
+                img.putpixel((x, y), ALGAE_DARK)
+    for x, y in ((6, 6), (9, 7), (7, 9)):
+        img.putpixel((x, y), ALGAE_GLOW)
+    return img
+
+
+TEXTURES.update({
+    "fluid_pipe": (fluid_pipe, "fluid_pipe"),
+    "sealed_fluid_pipe": (sealed_fluid_pipe, "sealed_fluid_pipe"),
+    "ice_melter_side": (ice_melter_side, "ice_melter"),
+    "ice_melter_top": (ice_melter_top, "ice_melter"),
+    "ice_melter_front": (ice_melter_front, "ice_melter"),
+    "ice_melter_front_on": (ice_melter_front_on, "ice_melter"),
+    "electrolyzer_side": (electrolyzer_side, "electrolyzer"),
+    "electrolyzer_top": (electrolyzer_top, "electrolyzer"),
+    "electrolyzer_front": (electrolyzer_front, "electrolyzer"),
+    "electrolyzer_front_on": (electrolyzer_front_on, "electrolyzer"),
+    "algae_bioreactor_side": (algae_bioreactor_side, "algae_bioreactor"),
+    "algae_bioreactor_top": (algae_bioreactor_top, "algae_bioreactor"),
+    "algae_bioreactor_front": (algae_bioreactor_front, "algae_bioreactor"),
+    "algae_bioreactor_front_on": (algae_bioreactor_front_on, "algae_bioreactor"),
+})
+
+
+ITEM_TEXTURES.update({
+    "algae": algae,
 })
 
 def main() -> None:

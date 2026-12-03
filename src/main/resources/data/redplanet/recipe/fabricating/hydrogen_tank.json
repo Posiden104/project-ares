@@ -1,0 +1,9 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    { "tag": "c:ingots/titanium", "count": 3 },
+    { "item": "redplanet:duct" }
+  ],
+  "result": { "id": "redplanet:hydrogen_tank" },
+  "time": 200
+}

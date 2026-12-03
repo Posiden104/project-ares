@@ -191,6 +191,15 @@ public final class Tuning {
     /** The most cable blocks one network follows. Past this, the rest of the run is ignored. */
     public static final int CABLE_MAX_NETWORK = 4096;
 
+    /**
+     * The most power a network of iron cable carries in a tick, in FE: forty solar panels' peak, far
+     * more than an early base draws. A network carries as much as its weakest cable.
+     */
+    public static final int CABLE_THROUGHPUT = 400;
+
+    /** The most power a network of copper cable carries in a tick, in FE: ten times iron. */
+    public static final int COPPER_CABLE_THROUGHPUT = 4000;
+
     /** A battery's capacity when undamaged. Wear shrinks it in proportion to the health lost. */
     public static final int BATTERY_CAPACITY = 40000;
 
@@ -478,6 +487,52 @@ public final class Tuning {
 
     /** The most power a storage tank takes in a tick, in FE. */
     public static final int STORAGE_TANK_MAX_INPUT = 100;
+
+    /**
+     * Gas a hydrogen or methane tank holds, in blocks at full pressure: a quarter of an air tank. A
+     * placeholder until the electrolyzer and the Sabatier reactor set how much of these a base needs.
+     */
+    public static final double GAS_TANK_CAPACITY = 100.0;
+
+    /** The most gas a duct run moves between tanks in a tick, for every gas alike. */
+    public static final double GAS_FLOW_PER_TICK = 1.0;
+
+    /** One block of Red Planet gas, in Mekanism's millibuckets of chemical. */
+    public static final int MEKANISM_MB_PER_BLOCK = 1000;
+
+    // --- Water: pipes, the ice melter, the electrolyzer, the algae bioreactor ---
+
+    /** Fluid a whole pipe run holds in passing, in mB: one bucket, however long the run. */
+    public static final int FLUID_PIPE_BUFFER = 1000;
+
+    /** Water an ice melter holds, in mB. */
+    public static final int ICE_MELTER_TANK = 8000;
+    /** Water an ice melter makes in a tick while it has ice, in mB. */
+    public static final int ICE_MELTER_RATE = 10;
+    /** Power an ice melter uses in a tick while melting, in FE. */
+    public static final int ICE_MELTER_COST_PER_TICK = 20;
+
+    /** Water an electrolyzer holds, in mB. */
+    public static final int ELECTROLYZER_TANK = 4000;
+    /** Water an electrolyzer splits in a tick, in mB. */
+    public static final int ELECTROLYZER_RATE = 5;
+    /** Power an electrolyzer uses in a tick while splitting, in FE. */
+    public static final int ELECTROLYZER_COST_PER_TICK = 30;
+    /** Oxygen one bucket of water makes, in blocks at full pressure. Hydrogen is twice this. */
+    public static final double ELECTROLYZER_O2_PER_BUCKET = 10.0;
+    /** Oxygen an electrolyzer holds before it must stop, in blocks. Hydrogen is twice this. */
+    public static final double ELECTROLYZER_O2_BUFFER = 10.0;
+
+    /** Water an algae bioreactor holds, in mB. */
+    public static final int BIOREACTOR_TANK = 2000;
+    /** Water an algae bioreactor uses in a tick while growing, in mB. */
+    public static final int BIOREACTOR_WATER_PER_TICK = 1;
+    /** Power its grow lights use in a tick when there is no daylight, in FE. */
+    public static final int BIOREACTOR_LIGHT_COST_PER_TICK = 10;
+    /** CO2 it turns back into usable air in a tick, in blocks: about three people's breath. */
+    public static final double BIOREACTOR_CO2_PER_TICK = 3.0 * CO2_PER_TICK;
+    /** Ticks of growing for one algae: a minute. */
+    public static final int BIOREACTOR_ALGAE_TICKS = 1200;
 
     /** O2 pressure below which a storage tank set to emergency release lets its air out by itself. */
     public static final double STORAGE_TANK_EMERGENCY_PRESSURE = 0.70;

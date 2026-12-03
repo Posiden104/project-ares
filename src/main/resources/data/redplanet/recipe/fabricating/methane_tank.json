@@ -1,0 +1,9 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    { "tag": "c:ingots/iron", "count": 4 },
+    { "item": "redplanet:duct" }
+  ],
+  "result": { "id": "redplanet:methane_tank" },
+  "time": 200
+}

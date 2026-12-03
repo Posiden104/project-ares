@@ -39,18 +39,43 @@ import java.util.WeakHashMap;
 public final class DuctNetworks {
     private DuctNetworks() {}
 
-    /** A network: its ducts, the supply vents it feeds and the storage tanks it can fill. */
+    /**
+     * A network: its ducts, the supply vents it feeds, the air tanks it can fill, the hydrogen and
+     * methane tanks on it, and the kinds of gas the things it joins hold.
+     *
+     * <p>A run carries one kind of gas. One that joins two kinds (an oxygen generator and a hydrogen
+     * tank, say) carries nothing at all: it reports no vents and no tanks until it is cut apart.
+     */
     public static final class Network {
         final List<BlockPos> ducts = new ArrayList<>();
         final List<BlockPos> vents = new ArrayList<>();
         final List<BlockPos> tanks = new ArrayList<>();
+        final List<BlockPos> gasTanks = new ArrayList<>();
+        final java.util.EnumSet<com.redplanet.gas.Gas> kinds = java.util.EnumSet.noneOf(com.redplanet.gas.Gas.class);
 
+        /** The supply vents it feeds; none if it mixes gases. */
         public List<BlockPos> vents() {
-            return vents;
+            return mixed() ? List.of() : vents;
         }
 
+        /** The air storage tanks that take gas in from it; none if it mixes gases. */
         public List<BlockPos> tanks() {
-            return tanks;
+            return mixed() ? List.of() : tanks;
+        }
+
+        /** The hydrogen and methane tanks that take gas in from it; none if it mixes gases. */
+        public List<BlockPos> gasTanks() {
+            return mixed() ? List.of() : gasTanks;
+        }
+
+        /** Whether it joins more than one kind of gas, and so carries nothing. */
+        public boolean mixed() {
+            return kinds.size() > 1;
+        }
+
+        /** The kind of gas it carries ({@link com.redplanet.gas.Gas#O2} for air), or null if none yet or mixed. */
+        public @org.jetbrains.annotations.Nullable com.redplanet.gas.Gas kind() {
+            return kinds.size() == 1 ? kinds.iterator().next() : null;
         }
 
         public int size() {
@@ -80,9 +105,13 @@ public final class DuctNetworks {
         if (state.getBlock() instanceof Co2ScrubberBlock) {
             return true;
         }
-        if (state.getBlock() instanceof OxygenGeneratorBlock || state.getBlock() instanceof StorageTankBlock) {
-            // Not there yet while it is being placed: a new machine's faces are all connected.
-            return !(level.getBlockEntity(pos) instanceof MachineSides.Holder holder)
+        if (state.getBlock() instanceof OxygenGeneratorBlock || state.getBlock() instanceof StorageTankBlock
+                || state.getBlock() instanceof GasTankBlock
+                || state.getBlock() instanceof com.redplanet.machine.water.ElectrolyzerBlock) {
+            // Not there yet while it is being placed: a new machine's faces are all connected. A storage
+            // tank's upper half answers with its lower half's settings.
+            BlockPos owner = state.getBlock() instanceof StorageTankBlock ? StorageTankBlock.lowerPos(pos, state) : pos;
+            return !(level.getBlockEntity(owner) instanceof MachineSides.Holder holder)
                     || holder.sides().connected(MachineSides.Resource.GAS, face);
         }
         return false;
@@ -95,8 +124,35 @@ public final class DuctNetworks {
                 && gasFace(level, next, level.getBlockState(next), side.getOpposite());
     }
 
+    /**
+     * The kind of gas a block that joins ducts holds or uses on its {@code face}: its own gas for a gas
+     * tank, hydrogen out of an electrolyzer's back and oxygen out of its other faces, air for the rest.
+     */
+    public static @org.jetbrains.annotations.Nullable com.redplanet.gas.Gas kindOf(BlockState state, Direction face) {
+        if (state.getBlock() instanceof com.redplanet.machine.water.ElectrolyzerBlock) {
+            return com.redplanet.machine.water.ElectrolyzerBlock.gasOut(state, face);
+        }
+        return kindOf(state);
+    }
+
+    /** The kind of gas a block that joins ducts holds or uses: its own gas for a gas tank, air for the rest. */
+    public static @org.jetbrains.annotations.Nullable com.redplanet.gas.Gas kindOf(BlockState state) {
+        if (state.getBlock() instanceof GasTankBlock tank) {
+            return tank.gas().kind();
+        }
+        if (state.getBlock() instanceof SupplyVentBlock || state.getBlock() instanceof Co2ScrubberBlock
+                || state.getBlock() instanceof OxygenGeneratorBlock || state.getBlock() instanceof StorageTankBlock) {
+            return com.redplanet.gas.Gas.O2;
+        }
+        return null;
+    }
+
     /** A machine's gas setting on a face, or input/output for anything without settings. */
     public static MachineSides.Mode gasMode(BlockGetter level, BlockPos pos, Direction face) {
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof StorageTankBlock) {
+            pos = StorageTankBlock.lowerPos(pos, state);
+        }
         return level.getBlockEntity(pos) instanceof MachineSides.Holder holder
                 && holder.sides().has(MachineSides.Resource.GAS)
                 ? holder.sides().get(MachineSides.Resource.GAS, face) : MachineSides.Mode.INPUT_OUTPUT;
@@ -161,14 +217,26 @@ public final class DuctNetworks {
                 }
                 BlockState neighbour = level.getBlockState(next);
                 boolean open = gasFace(level, next, neighbour, side.getOpposite());
+                com.redplanet.gas.Gas kind = open ? kindOf(neighbour, side.getOpposite()) : null;
+                if (kind != null) {
+                    network.kinds.add(kind);
+                }
                 if (isDuct(neighbour) && open) {
                     queue.enqueue(next.asLong());
                 } else if (neighbour.getBlock() instanceof SupplyVentBlock && open) {
                     network.vents.add(next.immutable());
                 } else if (neighbour.getBlock() instanceof StorageTankBlock && open
                         && gasMode(level, next, side.getOpposite()).takesIn()) {
-                    // Only tanks that take gas in on this face: generators fill these.
-                    network.tanks.add(next.immutable());
+                    // Only tanks that take gas in on this face: generators fill these. Kept by the lower
+                    // half, which holds the air, once however many of its faces touch the run.
+                    BlockPos lower = StorageTankBlock.lowerPos(next, neighbour).immutable();
+                    if (!network.tanks.contains(lower)) {
+                        network.tanks.add(lower);
+                    }
+                } else if (neighbour.getBlock() instanceof GasTankBlock && open
+                        && gasMode(level, next, side.getOpposite()).takesIn()) {
+                    // Hydrogen and methane tanks that take gas in: the others on the run share with these.
+                    network.gasTanks.add(next.immutable());
                 } else {
                     // Seen, but not part of the network; another duct may reach it from a side that joins.
                     visited.remove(next.asLong());

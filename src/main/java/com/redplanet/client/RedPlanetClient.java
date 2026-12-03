@@ -49,12 +49,13 @@ public final class RedPlanetClient {
                 ItemProperties.register(piece.get(), RedPlanet.id("broken"),
                         (stack, level, entity, seed) -> SpaceSuitItem.isBroken(stack) ? 1.0F : 0.0F);
             }
-            // The wrench's band follows its mode: 0 items, 1 power, 2 gas.
+            // The wrench's band follows its mode: 0 items, 1 power, 2 gas, 3 fluids.
             ItemProperties.register(RedPlanetItems.WRENCH.get(), RedPlanet.id("mode"),
                     (stack, level, entity, seed) -> switch (com.redplanet.item.WrenchItem.mode(stack)) {
                         case ITEMS -> 0.0F;
                         case POWER -> 1.0F;
-                        case GAS, FLUIDS -> 2.0F;
+                        case GAS -> 2.0F;
+                        case FLUIDS -> 3.0F;
                     });
         });
     }
@@ -147,6 +148,32 @@ public final class RedPlanetClient {
                         String.format("%.1f", air.air() <= 1.0E-9 ? 0.0 : air.co2() * 100.0 / air.air()))
                         .withStyle(ChatFormatting.AQUA));
             }
+        } else if (event.getItemStack().getItem() instanceof net.minecraft.world.item.BlockItem block
+                && block.getBlock() instanceof com.redplanet.habitat.GasTankBlock tank) {
+            event.getToolTip().add(Component.translatable("tooltip.redplanet.gas_tank").withStyle(ChatFormatting.GRAY));
+            com.redplanet.gas.GasStack gas = event.getItemStack().get(RedPlanetDataComponents.STORED_AIR.get());
+            if (gas != null) {
+                event.getToolTip().add(Component.translatable("tooltip.redplanet.gas_tank.stored",
+                        Math.round(gas.get(tank.gas())), Math.round(com.redplanet.Tuning.GAS_TANK_CAPACITY),
+                        tank.gas().kindLabel()).withStyle(ChatFormatting.AQUA));
+            }
+        } else if (event.getItemStack().getItem() instanceof net.minecraft.world.item.BlockItem block
+                && block.getBlock() instanceof com.redplanet.power.CableBlock cable) {
+            event.getToolTip().add(Component.translatable("tooltip.redplanet.cable.throughput", cable.throughput())
+                    .withStyle(ChatFormatting.GRAY));
+        } else if (event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.FLUID_PIPE.asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.redplanet.fluid_pipe").withStyle(ChatFormatting.GRAY));
+        } else if (event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.SEALED_FLUID_PIPE.asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.redplanet.sealed_fluid_pipe").withStyle(ChatFormatting.GRAY));
+        } else if (event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.ICE_MELTER.asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.redplanet.ice_melter",
+                    com.redplanet.Tuning.ICE_MELTER_COST_PER_TICK).withStyle(ChatFormatting.GRAY));
+        } else if (event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.ELECTROLYZER.asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.redplanet.electrolyzer",
+                    com.redplanet.Tuning.ELECTROLYZER_COST_PER_TICK).withStyle(ChatFormatting.GRAY));
+        } else if (event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.ALGAE_BIOREACTOR.asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.redplanet.algae_bioreactor",
+                    com.redplanet.Tuning.BIOREACTOR_LIGHT_COST_PER_TICK).withStyle(ChatFormatting.GRAY));
         } else if (event.getItemStack().is(RedPlanetItems.CO2_FILTER.get())) {
             event.getToolTip().add(Component.translatable("tooltip.redplanet.co2_filter").withStyle(ChatFormatting.GRAY));
         } else {

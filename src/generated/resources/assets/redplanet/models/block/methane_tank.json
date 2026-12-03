@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "redplanet:block/gas_tank_top",
+    "side": "redplanet:block/methane_tank_side"
+  }
+}

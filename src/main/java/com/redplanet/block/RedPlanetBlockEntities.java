@@ -78,6 +78,23 @@ public final class RedPlanetBlockEntities {
             BLOCK_ENTITY_TYPES.register("supply_vent", () -> BlockEntityType.Builder.of(
                     com.redplanet.habitat.SupplyVentBlockEntity::new, RedPlanetBlocks.SUPPLY_VENT.get()).build(null));
 
+    public static final Supplier<BlockEntityType<com.redplanet.habitat.GasTankBlockEntity>> GAS_TANK =
+            BLOCK_ENTITY_TYPES.register("gas_tank", () -> BlockEntityType.Builder.of(
+                    com.redplanet.habitat.GasTankBlockEntity::new,
+                    RedPlanetBlocks.HYDROGEN_TANK.get(), RedPlanetBlocks.METHANE_TANK.get()).build(null));
+
+    public static final Supplier<BlockEntityType<com.redplanet.machine.water.IceMelterBlockEntity>> ICE_MELTER =
+            BLOCK_ENTITY_TYPES.register("ice_melter", () -> BlockEntityType.Builder.of(
+                    com.redplanet.machine.water.IceMelterBlockEntity::new, RedPlanetBlocks.ICE_MELTER.get()).build(null));
+
+    public static final Supplier<BlockEntityType<com.redplanet.machine.water.ElectrolyzerBlockEntity>> ELECTROLYZER =
+            BLOCK_ENTITY_TYPES.register("electrolyzer", () -> BlockEntityType.Builder.of(
+                    com.redplanet.machine.water.ElectrolyzerBlockEntity::new, RedPlanetBlocks.ELECTROLYZER.get()).build(null));
+
+    public static final Supplier<BlockEntityType<com.redplanet.machine.water.AlgaeBioreactorBlockEntity>> ALGAE_BIOREACTOR =
+            BLOCK_ENTITY_TYPES.register("algae_bioreactor", () -> BlockEntityType.Builder.of(
+                    com.redplanet.machine.water.AlgaeBioreactorBlockEntity::new, RedPlanetBlocks.ALGAE_BIOREACTOR.get()).build(null));
+
     public static final Supplier<BlockEntityType<com.redplanet.habitat.StorageTankBlockEntity>> STORAGE_TANK =
             BLOCK_ENTITY_TYPES.register("storage_tank", () -> BlockEntityType.Builder.of(
                     com.redplanet.habitat.StorageTankBlockEntity::new, RedPlanetBlocks.STORAGE_TANK.get()).build(null));

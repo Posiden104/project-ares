@@ -46,6 +46,17 @@ public class Co2ScrubberBlockEntity extends BlockEntity implements com.redplanet
         return sides;
     }
 
+    /** Clients are sent the face settings, for the wrench's aimed-face readout and the look-at tooltips. */
+    @Override
+    public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
+        return sides.updateTag();
+    }
+
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
     /** One filter. A hopper can only put one in when the slot is empty, and can take nothing out. */
     private final ItemStackHandler filter = new ItemStackHandler(1) {
         @Override

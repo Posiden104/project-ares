@@ -740,6 +740,7 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
         }
         tag.put("linked", stock);
         tag.putInt("lockers", linkedLockers);
+        sides.save(tag);
         return tag;
     }
 

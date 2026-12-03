@@ -18,6 +18,12 @@
       "predicate": {
         "redplanet:mode": 2.0
       }
+    },
+    {
+      "model": "redplanet:item/wrench_fluids",
+      "predicate": {
+        "redplanet:mode": 3.0
+      }
     }
   ],
   "textures": {

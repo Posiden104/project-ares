@@ -48,10 +48,14 @@ public final class RedPlanetCapabilities {
                 RedPlanetBlockEntities.CO2_SCRUBBER.get(),
                 (scrubber, side) -> scrubber.sides().items(scrubber.automation(), side));
 
-        event.registerBlockEntity(
+        // A storage tank answers on both halves, for its lower half (which holds everything).
+        event.registerBlock(
                 Capabilities.EnergyStorage.BLOCK,
-                RedPlanetBlockEntities.STORAGE_TANK.get(),
-                (tank, side) -> tank.energy(side));
+                (level, pos, state, blockEntity, side) -> {
+                    var tank = com.redplanet.habitat.StorageTankBlock.tankAt(level, pos);
+                    return tank == null ? null : tank.energy(side);
+                },
+                com.redplanet.block.RedPlanetBlocks.STORAGE_TANK.get());
 
         event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK,
@@ -98,7 +102,7 @@ public final class RedPlanetCapabilities {
         event.registerBlock(
                 Capabilities.EnergyStorage.BLOCK,
                 (level, pos, state, blockEntity, side) -> CableBlock.energy(level, pos, side),
-                com.redplanet.block.RedPlanetBlocks.CABLE.get());
+                com.redplanet.block.RedPlanetBlocks.CABLE.get(), com.redplanet.block.RedPlanetBlocks.COPPER_CABLE.get());
         event.registerBlock(
                 Capabilities.EnergyStorage.BLOCK,
                 (level, pos, state, blockEntity, side) -> SealedCableBlock.energy(level, pos, state, side),
@@ -107,5 +111,42 @@ public final class RedPlanetCapabilities {
                 Capabilities.ItemHandler.BLOCK,
                 RedPlanetBlockEntities.RECYCLER.get(),
                 (recycler, side) -> recycler.sides().items(recycler.automation(), side));
+
+        // Gas: Red Planet's own capability, so tanks can be filled and drained by face.
+        event.registerBlock(
+                com.redplanet.gas.GasHandler.BLOCK,
+                (level, pos, state, blockEntity, side) -> {
+                    var tank = com.redplanet.habitat.StorageTankBlock.tankAt(level, pos);
+                    return tank == null ? null : tank.gas(side);
+                },
+                com.redplanet.block.RedPlanetBlocks.STORAGE_TANK.get());
+        event.registerBlockEntity(
+                com.redplanet.gas.GasHandler.BLOCK,
+                RedPlanetBlockEntities.GAS_TANK.get(),
+                (tank, side) -> tank.gas(side));
+        event.registerBlockEntity(
+                com.redplanet.gas.GasHandler.BLOCK,
+                RedPlanetBlockEntities.ELECTROLYZER.get(),
+                (electrolyzer, side) -> electrolyzer.gas(side));
+
+        // Water: the machines' tanks by face, and every pipe as a view of its run's buffer. Pipe runs
+        // live on the server; clients get nothing rather than a second copy of the run.
+        for (var type : java.util.List.of(RedPlanetBlockEntities.ICE_MELTER.get(), RedPlanetBlockEntities.ELECTROLYZER.get(),
+                RedPlanetBlockEntities.ALGAE_BIOREACTOR.get())) {
+            event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, type, (machine, side) -> machine.energy(side));
+            event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, type, (machine, side) -> machine.fluids(side));
+            event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, type, (machine, side) -> machine.items(side));
+        }
+        event.registerBlock(
+                Capabilities.FluidHandler.BLOCK,
+                (level, pos, state, blockEntity, side) -> level.isClientSide || (side != null
+                        && com.redplanet.habitat.DuctBlock.isCut(state, side))
+                        ? null : com.redplanet.fluid.FluidNetworks.handler(level, pos),
+                com.redplanet.block.RedPlanetBlocks.FLUID_PIPE.get(), com.redplanet.block.RedPlanetBlocks.SEALED_FLUID_PIPE.get());
+
+        // Mekanism's chemical tubes and machines: oxygen and hydrogen cross; only when it is installed.
+        if (net.neoforged.fml.ModList.get().isLoaded("mekanism")) {
+            com.redplanet.compat.mekanism.MekanismGas.register(event);
+        }
     }
 }

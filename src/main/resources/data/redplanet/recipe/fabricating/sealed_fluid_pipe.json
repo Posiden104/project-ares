@@ -1,0 +1,9 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    { "item": "redplanet:fluid_pipe" },
+    { "item": "redplanet:hull_plating" }
+  ],
+  "result": { "id": "redplanet:sealed_fluid_pipe" },
+  "time": 60
+}

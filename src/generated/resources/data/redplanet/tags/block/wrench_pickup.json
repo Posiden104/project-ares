@@ -6,6 +6,7 @@
     "redplanet:recycler",
     "redplanet:solar_panel",
     "redplanet:cable",
+    "redplanet:copper_cable",
     "redplanet:sealed_cable",
     "redplanet:battery",
     "redplanet:charge_controller",
@@ -17,6 +18,12 @@
     "redplanet:duct",
     "redplanet:sealed_duct",
     "redplanet:supply_vent",
-    "redplanet:storage_tank"
+    "redplanet:storage_tank",
+    "redplanet:hydrogen_tank",
+    "redplanet:methane_tank",
+    "redplanet:sealed_fluid_pipe",
+    "redplanet:ice_melter",
+    "redplanet:electrolyzer",
+    "redplanet:algae_bioreactor"
   ]
 }

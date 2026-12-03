@@ -73,7 +73,8 @@ public class WrenchItem extends Item {
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
-        boolean duct = DuctNetworks.isDuct(state);
+        boolean pipe = com.redplanet.fluid.FluidNetworks.isPipe(state);
+        boolean duct = DuctNetworks.isDuct(state) || pipe;
         if (player == null || !(duct || state.is(RedPlanetTags.WRENCH_PICKUP))) {
             return InteractionResult.PASS;
         }
@@ -101,6 +102,19 @@ public class WrenchItem extends Item {
             }
             return InteractionResult.SUCCESS;
         }
+        if (pipe) {
+            if (resource != MachineSides.Resource.FLUIDS) {
+                hasNone(player, state, resource);
+            } else {
+                if (state.getBlock() instanceof com.redplanet.fluid.FluidPipeBlock) {
+                    face = DuctBlock.armAt(context.getClickLocation().subtract(pos.getX(), pos.getY(), pos.getZ()), face, 5.0 / 16.0);
+                }
+                boolean open = com.redplanet.fluid.FluidPipeBlock.toggle(level, pos, state, face);
+                feedback(level, pos, player, face, resource, open
+                        ? Component.translatable("wrench.redplanet.joined") : MachineSides.Mode.DISABLED.label(), open);
+            }
+            return InteractionResult.SUCCESS;
+        }
         if (duct) {
             if (resource != MachineSides.Resource.GAS) {
                 hasNone(player, state, resource);
@@ -115,12 +129,17 @@ public class WrenchItem extends Item {
             }
             return InteractionResult.SUCCESS;
         }
-        if (level.getBlockEntity(pos) instanceof MachineSides.Holder holder) {
+        BlockPos owner = state.getBlock() instanceof com.redplanet.habitat.StorageTankBlock
+                ? com.redplanet.habitat.StorageTankBlock.lowerPos(pos, state) : pos;
+        if (level.getBlockEntity(owner) instanceof MachineSides.Holder holder) {
             if (!holder.sides().has(resource)) {
                 hasNone(player, state, resource);
             } else {
                 MachineSides.Mode mode = holder.sides().cycle(resource, face);
-                refreshFace(level, pos, face);
+                refreshFace(level, owner, face);
+                if (!owner.equals(pos)) {
+                    refreshFace(level, pos, face);
+                }
                 feedback(level, pos, player, face, resource, mode.label(), mode != MachineSides.Mode.DISABLED);
             }
             return InteractionResult.SUCCESS;
@@ -160,6 +179,41 @@ public class WrenchItem extends Item {
         };
     }
 
+    /**
+     * What a wrench in {@code resource} mode would show for this face, read from what the level has
+     * (so it works on the client too, where machines are sent their face settings). Null if the wrench
+     * does nothing there in that mode. Used by the aimed-face readout and the look-at tooltips.
+     */
+    public static @org.jetbrains.annotations.Nullable Component faceSetting(
+            net.minecraft.world.level.BlockGetter level, BlockPos pos, BlockState state, Direction face,
+            MachineSides.Resource resource) {
+        if (state.getBlock() instanceof SealedCableBlock) {
+            return resource != MachineSides.Resource.POWER ? null
+                    : SealedCableBlock.isOpen(state, face) ? MachineSides.Mode.INPUT.label() : MachineSides.Mode.DISABLED.label();
+        }
+        if (com.redplanet.fluid.FluidNetworks.isPipe(state)) {
+            return resource != MachineSides.Resource.FLUIDS ? null
+                    : DuctBlock.isCut(state, face) ? MachineSides.Mode.DISABLED.label() : Component.translatable("wrench.redplanet.joined");
+        }
+        if (DuctNetworks.isDuct(state)) {
+            return resource != MachineSides.Resource.GAS ? null
+                    : DuctBlock.isCut(state, face) ? MachineSides.Mode.DISABLED.label() : Component.translatable("wrench.redplanet.joined");
+        }
+        BlockPos owner = state.getBlock() instanceof com.redplanet.habitat.StorageTankBlock
+                ? com.redplanet.habitat.StorageTankBlock.lowerPos(pos, state) : pos;
+        if (level.getBlockEntity(owner) instanceof MachineSides.Holder holder && holder.sides().has(resource)) {
+            return holder.sides().get(resource, face).label();
+        }
+        return null;
+    }
+
+    /** "North face · Gas: Input", as the click feedback and the aimed-face readout say it. */
+    public static Component faceLine(Direction face, MachineSides.Resource resource, Component setting) {
+        return Component.translatable("message.redplanet.wrench.face",
+                Component.translatable("power.redplanet.face." + face.getSerializedName()),
+                resource.label().copy().withStyle(colour(resource)), setting);
+    }
+
     /** "Recycler has no gas connection", and nothing changes. */
     private static void hasNone(Player player, BlockState state, MachineSides.Resource resource) {
         player.displayClientMessage(Component.translatable("message.redplanet.wrench.none",
@@ -188,9 +242,7 @@ public class WrenchItem extends Item {
             MachineSides.Resource resource, Component mode, boolean on) {
         level.playSound(null, pos, on ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE,
                 SoundSource.BLOCKS, 0.5F, 1.4F);
-        player.displayClientMessage(Component.translatable("message.redplanet.wrench.face",
-                Component.translatable("power.redplanet.face." + face.getSerializedName()),
-                resource.label().copy().withStyle(colour(resource)), mode), true);
+        player.displayClientMessage(faceLine(face, resource, mode), true);
     }
 
     /**
@@ -199,6 +251,14 @@ public class WrenchItem extends Item {
      * spill as they would if it were mined.
      */
     private static void pickUp(ServerLevel level, BlockPos pos, BlockState state, ServerPlayer player, ItemStack wrench) {
+        if (state.getBlock() instanceof com.redplanet.habitat.StorageTankBlock && com.redplanet.habitat.StorageTankBlock.isUpper(state)) {
+            // The lower half is the tank; the upper half goes with it.
+            pos = pos.below();
+            state = level.getBlockState(pos);
+            if (!(state.getBlock() instanceof com.redplanet.habitat.StorageTankBlock)) {
+                return;
+            }
+        }
         BlockEntity blockEntity = level.getBlockEntity(pos);
         List<ItemStack> drops = Block.getDrops(state, level, pos, blockEntity, player, wrench);
         // Removing the block runs its onRemove, which empties any inventory into the world.

@@ -51,7 +51,7 @@ public class RedPlanetItemTags extends ItemTagsProvider {
         tag(Tags.Items.TOOLS).add(RedPlanetItems.KNIFE.get(), RedPlanetItems.TITANIUM_KNIFE.get(),
                 RedPlanetItems.FLASHLIGHT.get());
         tag(net.minecraft.tags.ItemTags.HEAD_ARMOR).add(RedPlanetItems.FLASHLIGHT_HELMET.get());
-        tag(Tags.Items.FOODS).add(RedPlanetItems.NUTRIENT_BAR.get());
+        tag(Tags.Items.FOODS).add(RedPlanetItems.NUTRIENT_BAR.get(), RedPlanetItems.ALGAE.get());
         tag(net.minecraft.tags.ItemTags.DURABILITY_ENCHANTABLE).add(RedPlanetItems.KNIFE.get(),
                 RedPlanetItems.TITANIUM_KNIFE.get());
     }

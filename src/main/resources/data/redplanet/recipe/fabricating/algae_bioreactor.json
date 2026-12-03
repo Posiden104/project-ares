@@ -1,0 +1,11 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    { "item": "redplanet:machine_block" },
+    { "item": "minecraft:glass", "count": 2 },
+    { "item": "redplanet:fluid_pipe" },
+    { "item": "redplanet:copper_wire" }
+  ],
+  "result": { "id": "redplanet:algae_bioreactor" },
+  "time": 300
+}

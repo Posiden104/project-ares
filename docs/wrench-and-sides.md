@@ -1,6 +1,6 @@
 # Wrench modes and machine sides (design notes)
 
-**Built 2026-12-02** ([MODLOG.md:2459](../MODLOG.md#L2459)), except the aimed-face outline and Jade readouts. Written 2026-12-01 from this request:
+**Built 2026-12-02** ([MODLOG.md:2459](../MODLOG.md#L2459)); the aimed-face outline and the Jade and WTHIT readouts followed ([MODLOG.md:2538](../MODLOG.md#L2538)); the fluids mode is live since the water machines ([MODLOG.md:2604](../MODLOG.md#L2604)). Written 2026-12-01 from this request:
 
 ## Decisions (2026-12-02)
 

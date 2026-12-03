@@ -109,6 +109,11 @@ public class CableBlock extends Block {
         return CODEC;
     }
 
+    /** The most power a network of this cable carries in a tick, in FE. Iron; copper carries more. */
+    public int throughput() {
+        return com.redplanet.Tuning.CABLE_THROUGHPUT;
+    }
+
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(NORTH, EAST, SOUTH, WEST, UP, DOWN);

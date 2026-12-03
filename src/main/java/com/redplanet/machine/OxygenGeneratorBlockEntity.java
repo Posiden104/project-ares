@@ -188,6 +188,17 @@ public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements Me
         return sides;
     }
 
+    /** Clients are sent the face settings, for the wrench's aimed-face readout and the look-at tooltips. */
+    @Override
+    public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
+        return sides.updateTag();
+    }
+
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
     /** The power store on a face, or nothing on a disconnected one. */
     public @Nullable IEnergyStorage energy(@Nullable Direction side) {
         return sides.connected(side) ? energy : null;
@@ -334,7 +345,7 @@ public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements Me
     /** Whether any storage tank it reaches has room for more air. */
     private boolean storageWants(ServerLevel level) {
         for (BlockPos pos : storage) {
-            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof StorageTankBlockEntity tank && tank.space() > 1.0E-6) {
+            if (level.isLoaded(pos) && com.redplanet.habitat.StorageTankBlock.tankAt(level, pos) instanceof StorageTankBlockEntity tank && tank.space() > 1.0E-6) {
                 return true;
             }
         }
@@ -345,7 +356,7 @@ public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements Me
     private void fillStorage(ServerLevel level) {
         List<StorageTankBlockEntity> wanting = new ArrayList<>(storage.size());
         for (BlockPos pos : storage) {
-            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof StorageTankBlockEntity tank && tank.space() > 1.0E-6) {
+            if (level.isLoaded(pos) && com.redplanet.habitat.StorageTankBlock.tankAt(level, pos) instanceof StorageTankBlockEntity tank && tank.space() > 1.0E-6) {
                 wanting.add(tank);
             }
         }
@@ -391,8 +402,11 @@ public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements Me
             }
             if (neighbour.getBlock() instanceof StorageTankBlock) {
                 if (DuctNetworks.joined(level, pos, side)
-                        && DuctNetworks.gasMode(level, cell, side.getOpposite()).takesIn() && !storage.contains(cell)) {
-                    storage.add(cell);
+                        && DuctNetworks.gasMode(level, cell, side.getOpposite()).takesIn()) {
+                    BlockPos lower = com.redplanet.habitat.StorageTankBlock.lowerPos(cell, neighbour);
+                    if (!storage.contains(lower)) {
+                        storage.add(lower);
+                    }
                 }
                 continue;
             }

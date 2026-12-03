@@ -286,6 +286,75 @@ public final class RedPlanetBlocks {
                     .lightLevel(state -> state.getValue(com.redplanet.habitat.StorageTankBlock.ACTION)
                             == com.redplanet.habitat.StorageTankBlock.Action.IDLE ? 0 : 3));
 
+    /** A one-block pressure tank for hydrogen, and nothing else. See {@link com.redplanet.habitat.GasTankBlock}. */
+    public static final DeferredBlock<com.redplanet.habitat.GasTankBlock> HYDROGEN_TANK = registerBlock(
+            "hydrogen_tank",
+            properties -> new com.redplanet.habitat.GasTankBlock(com.redplanet.gas.Gas.H2, properties),
+            gasTank());
+
+    /** A one-block pressure tank for methane, and nothing else. */
+    public static final DeferredBlock<com.redplanet.habitat.GasTankBlock> METHANE_TANK = registerBlock(
+            "methane_tank",
+            properties -> new com.redplanet.habitat.GasTankBlock(com.redplanet.gas.Gas.CH4, properties),
+            gasTank());
+
+    // --- Water ---
+
+    /** Carries water between tanks and machines. Its water boils away where it runs outside a pressurised room. */
+    public static final DeferredBlock<com.redplanet.fluid.FluidPipeBlock> FLUID_PIPE = registerBlock(
+            "fluid_pipe",
+            com.redplanet.fluid.FluidPipeBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(1.5F, 6.0F)
+                    .noOcclusion()
+                    .sound(SoundType.COPPER));
+
+    /** A full block of lagged wall with a fluid pipe through it: its water never boils. */
+    public static final DeferredBlock<com.redplanet.fluid.SealedFluidPipeBlock> SEALED_FLUID_PIPE = registerBlock(
+            "sealed_fluid_pipe",
+            com.redplanet.fluid.SealedFluidPipeBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL));
+
+    /** Melts ice, snow and permafrost into water. */
+    public static final DeferredBlock<com.redplanet.machine.water.IceMelterBlock> ICE_MELTER = registerBlock(
+            "ice_melter",
+            com.redplanet.machine.water.IceMelterBlock::new,
+            waterMachine(3));
+
+    /** Splits water into oxygen and hydrogen. */
+    public static final DeferredBlock<com.redplanet.machine.water.ElectrolyzerBlock> ELECTROLYZER = registerBlock(
+            "electrolyzer",
+            com.redplanet.machine.water.ElectrolyzerBlock::new,
+            waterMachine(5));
+
+    /** A glowing tank of algae: eats a room's CO2, gives back air, grows food. */
+    public static final DeferredBlock<com.redplanet.machine.water.AlgaeBioreactorBlock> ALGAE_BIOREACTOR = registerBlock(
+            "algae_bioreactor",
+            com.redplanet.machine.water.AlgaeBioreactorBlock::new,
+            waterMachine(7));
+
+    private static BlockBehaviour.Properties waterMachine(int light) {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                .strength(3.0F, 6.0F)
+                .requiresCorrectToolForDrops()
+                .sound(SoundType.METAL)
+                .lightLevel(state -> state.getValue(com.redplanet.machine.water.WaterMachineBlock.WORKING) ? light : 0);
+    }
+
+    private static BlockBehaviour.Properties gasTank() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                .strength(3.0F, 6.0F)
+                .requiresCorrectToolForDrops()
+                .sound(SoundType.METAL);
+    }
+
     // --- Interior ---
 
     /** Crew quarters: sleep here to set your respawn point. Holds two blocks, like a bed. */
@@ -406,6 +475,16 @@ public final class RedPlanetBlocks {
                     .mapColor(MapColor.COLOR_GRAY)
                     .strength(0.5F, 1.0F)
                     .sound(SoundType.METAL)
+                    .noOcclusion());
+
+    /** Carries ten times what iron cable does. Joins iron cable; a network carries what its weakest cable does. */
+    public static final DeferredBlock<com.redplanet.power.CopperCableBlock> COPPER_CABLE = registerBlock(
+            "copper_cable",
+            com.redplanet.power.CopperCableBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE)
+                    .strength(0.5F, 1.0F)
+                    .sound(SoundType.COPPER)
                     .noOcclusion());
 
     /** A full block of cable: airtight, carries power through its sides, each side switchable with a wrench. */
@@ -626,6 +705,19 @@ public final class RedPlanetBlocks {
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.TERRACOTTA_RED)
                     .strength(3.0F, 3.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.STONE));
+
+    /**
+     * Rust stone streaked green where copper in the rock has weathered and washed down a cliff face.
+     * Found only on mesa cliffs, with a vein of copper ore a few blocks in behind it.
+     */
+    public static final DeferredBlock<Block> STAINED_RUST_STONE = registerBlock(
+            "stained_rust_stone",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WARPED_STEM)
+                    .strength(1.5F, 6.0F)
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.STONE));
 

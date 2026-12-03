@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "redplanet:block/electrolyzer_front_on",
+    "side": "redplanet:block/electrolyzer_side",
+    "top": "redplanet:block/electrolyzer_top"
+  }
+}

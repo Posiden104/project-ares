@@ -83,6 +83,10 @@ public final class RedPlanetItems {
     public static final DeferredItem<Item> NUTRIENT_BAR = ITEMS.registerItem("nutrient_bar", props -> new Item(props
             .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(5).saturationModifier(2.0F).build())));
 
+    /** Algae, grown in an algae bioreactor: a little food, eaten fast. Compostable. */
+    public static final DeferredItem<Item> ALGAE = ITEMS.registerItem("algae", props -> new Item(props
+            .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(2).saturationModifier(0.3F).fast().build())));
+
     // --- Tools ---
 
     /**

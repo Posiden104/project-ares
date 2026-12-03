@@ -184,6 +184,18 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         duct();
         simpleBlockWithItem(RedPlanetBlocks.SEALED_DUCT.get(), models().cubeAll("sealed_duct", modBlock("sealed_duct")));
 
+        // Water: a thinner pipe, its sealed block, and the three water machines (lit when working).
+        pipe("fluid_pipe", RedPlanetBlocks.FLUID_PIPE.get(), 5);
+        simpleBlockWithItem(RedPlanetBlocks.SEALED_FLUID_PIPE.get(),
+                models().cubeAll("sealed_fluid_pipe", modBlock("sealed_fluid_pipe")));
+        for (var machine : java.util.List.of(RedPlanetBlocks.ICE_MELTER, RedPlanetBlocks.ELECTROLYZER, RedPlanetBlocks.ALGAE_BIOREACTOR)) {
+            String name = machine.getId().getPath();
+            ModelFile idle = models().orientable(name, modBlock(name + "_side"), modBlock(name + "_front"), modBlock(name + "_top"));
+            ModelFile on = models().orientable(name + "_on", modBlock(name + "_side"), modBlock(name + "_front_on"), modBlock(name + "_top"));
+            horizontalBlock(machine.get(), state -> state.getValue(com.redplanet.machine.water.WaterMachineBlock.WORKING) ? on : idle);
+            itemFromBlockModel(machine.get());
+        }
+
         // A grille facing out, its light dark when idle, cyan while air flows, red when it faces no
         // closed room.
         java.util.Map<com.redplanet.habitat.SupplyVentBlock.Status, ModelFile> supply = new java.util.EnumMap<>(
@@ -209,9 +221,19 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                         modBlock("storage_tank_front_" + fill), modBlock("storage_tank_top" + light)));
             }
         }
+        // The upper half: plain shell all round, the light on its top.
+        for (com.redplanet.habitat.StorageTankBlock.Action action : com.redplanet.habitat.StorageTankBlock.Action.values()) {
+            String light = action == com.redplanet.habitat.StorageTankBlock.Action.IDLE ? "" : "_" + action.getSerializedName();
+            tank.put("upper" + light, models().orientableWithBottom("storage_tank_upper" + light,
+                    modBlock("storage_tank_upper_side"), modBlock("storage_tank_upper_side"),
+                    modBlock("storage_tank_upper_side"), modBlock("storage_tank_top" + light)));
+        }
         horizontalBlock(RedPlanetBlocks.STORAGE_TANK.get(), state -> {
             com.redplanet.habitat.StorageTankBlock.Action action = state.getValue(com.redplanet.habitat.StorageTankBlock.ACTION);
             String light = action == com.redplanet.habitat.StorageTankBlock.Action.IDLE ? "" : "_" + action.getSerializedName();
+            if (com.redplanet.habitat.StorageTankBlock.isUpper(state)) {
+                return tank.get("upper" + light);
+            }
             return tank.get(state.getValue(com.redplanet.habitat.StorageTankBlock.FILL) + light);
         });
         simpleBlockItem(RedPlanetBlocks.STORAGE_TANK.get(), tank.get("0"));
@@ -297,9 +319,15 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         itemModels().basicItem(RedPlanetItems.MOTOR.get());
         solidCube(RedPlanetBlocks.DENSE_ROCK);
         solidCube(RedPlanetBlocks.DENSE_STONE);
+        solidCube(RedPlanetBlocks.STAINED_RUST_STONE);
+        for (var gasTank : java.util.List.of(RedPlanetBlocks.HYDROGEN_TANK, RedPlanetBlocks.METHANE_TANK)) {
+            String name = gasTank.getId().getPath();
+            simpleBlockWithItem(gasTank.get(), models().cubeColumn(name, modBlock(name + "_side"), modBlock("gas_tank_top")));
+        }
         solidCube(RedPlanetBlocks.DENSE_REGOLITH);
         solidCube(RedPlanetBlocks.LOOSE_REGOLITH);
         itemModels().basicItem(RedPlanetItems.NUTRIENT_BAR.get());
+        itemModels().basicItem(RedPlanetItems.ALGAE.get());
         itemModels().basicItem(RedPlanetItems.FLASHLIGHT.get());
         handheld(RedPlanetItems.TITANIUM_PICKAXE.get());
         handheld(RedPlanetItems.TITANIUM_SHOVEL.get());
@@ -362,7 +390,7 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         // every wrench starts) switches to one per mode. Later overrides win, so the higher one shows.
         var wrench = itemModels().withExistingParent("wrench", mcLoc("item/generated")).texture("layer0", modLoc("item/wrench"));
         float value = 0.0F;
-        for (String mode : new String[] {"items", "power", "gas"}) {
+        for (String mode : new String[] {"items", "power", "gas", "fluids"}) {
             ModelFile model = itemModels().withExistingParent("wrench_" + mode, mcLoc("item/generated"))
                     .texture("layer0", modLoc("item/wrench_" + mode));
             wrench.override().predicate(RedPlanet.id("mode"), value).model(model).end();
@@ -399,14 +427,19 @@ public class RedPlanetBlockStates extends BlockStateProvider {
      * and rotated for the rest — y for the sides, x for up and down (x=270 turns north to up).
      */
     private void cable() {
-        ResourceLocation texture = modBlock("cable");
-        ModelFile core = beams("cable_core", texture, new float[] {6, 6, 6, 10, 10, 10});
-        ModelFile arm = beams("cable_arm", texture, new float[] {6, 6, 0, 10, 10, 6});
+        cable("cable", RedPlanetBlocks.CABLE.get());
+        cable("copper_cable", RedPlanetBlocks.COPPER_CABLE.get());
+    }
+
+    private void cable(String name, CableBlock block) {
+        ResourceLocation texture = modBlock(name);
+        ModelFile core = beams(name + "_core", texture, new float[] {6, 6, 6, 10, 10, 10});
+        ModelFile arm = beams(name + "_arm", texture, new float[] {6, 6, 0, 10, 10, 6});
         // Toward a solar panel alongside: down from the core, then out along the ground at the panel's
         // own height, so the cable plugs into its edge instead of hanging over it.
-        ModelFile lowArm = beams("cable_arm_panel", texture,
+        ModelFile lowArm = beams(name + "_arm_panel", texture,
                 new float[] {6, 0, 6, 10, 6, 10}, new float[] {6, 0, 0, 10, 4, 6});
-        var builder = getMultipartBuilder(RedPlanetBlocks.CABLE.get());
+        var builder = getMultipartBuilder(block);
         builder.part().modelFile(core).addModel().end();
         int[] turns = {0, 90, 180, 270};
         net.minecraft.world.level.block.state.properties.EnumProperty<CableBlock.Link>[] sides =
@@ -421,7 +454,7 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         builder.part().modelFile(arm).rotationX(90).addModel().condition(CableBlock.DOWN, CableBlock.Link.CABLE).end();
 
         // In the hand: a short straight run.
-        itemModels().getBuilder("cable")
+        itemModels().getBuilder(name)
                 .parent(models().getExistingFile(mcLoc("block/block")))
                 .texture("metal", texture)
                 .texture("particle", texture)
@@ -430,10 +463,16 @@ public class RedPlanetBlockStates extends BlockStateProvider {
 
     /** Duct: an 8-pixel core, plus an arm toward each connected side, turned like the cable's. */
     private void duct() {
-        ResourceLocation texture = modBlock("duct");
-        ModelFile core = beams("duct_core", texture, new float[] {4, 4, 4, 12, 12, 12});
-        ModelFile arm = beams("duct_arm", texture, new float[] {4, 4, 0, 12, 12, 4});
-        var builder = getMultipartBuilder(RedPlanetBlocks.DUCT.get());
+        pipe("duct", RedPlanetBlocks.DUCT.get(), 4);
+    }
+
+    /** A pipe-like block: a core {@code inset} pixels in from each face, plus an arm toward each connected side. */
+    private void pipe(String name, Block block, float inset) {
+        float far = 16 - inset;
+        ResourceLocation texture = modBlock(name);
+        ModelFile core = beams(name + "_core", texture, new float[] {inset, inset, inset, far, far, far});
+        ModelFile arm = beams(name + "_arm", texture, new float[] {inset, inset, 0, far, far, inset});
+        var builder = getMultipartBuilder(block);
         builder.part().modelFile(core).addModel().end();
         builder.part().modelFile(arm).addModel().condition(net.minecraft.world.level.block.state.properties.BlockStateProperties.NORTH, true).end();
         builder.part().modelFile(arm).rotationY(90).addModel().condition(net.minecraft.world.level.block.state.properties.BlockStateProperties.EAST, true).end();
@@ -441,11 +480,11 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         builder.part().modelFile(arm).rotationY(270).addModel().condition(net.minecraft.world.level.block.state.properties.BlockStateProperties.WEST, true).end();
         builder.part().modelFile(arm).rotationX(270).addModel().condition(net.minecraft.world.level.block.state.properties.BlockStateProperties.UP, true).end();
         builder.part().modelFile(arm).rotationX(90).addModel().condition(net.minecraft.world.level.block.state.properties.BlockStateProperties.DOWN, true).end();
-        itemModels().getBuilder("duct")
+        itemModels().getBuilder(name)
                 .parent(models().getExistingFile(mcLoc("block/block")))
                 .texture("metal", texture)
                 .texture("particle", texture)
-                .element().from(4, 4, 0).to(12, 12, 16).allFaces((face, f) -> f.texture("#metal")).end();
+                .element().from(inset, inset, 0).to(far, far, 16).allFaces((face, f) -> f.texture("#metal")).end();
     }
 
     /**

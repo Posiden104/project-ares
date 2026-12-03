@@ -1,0 +1,11 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    { "item": "redplanet:machine_block" },
+    { "tag": "c:ingots/titanium", "count": 2 },
+    { "item": "redplanet:copper_wire", "count": 2 },
+    { "item": "redplanet:circuit_board" }
+  ],
+  "result": { "id": "redplanet:electrolyzer" },
+  "time": 400
+}

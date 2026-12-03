@@ -31,6 +31,19 @@ public enum Gas implements StringRepresentable {
         return name;
     }
 
+    /**
+     * What a duct run or tank of this gas counts as: air (written {@link #O2}) for oxygen and CO2, which
+     * always travel together, or the gas itself.
+     */
+    public Gas kind() {
+        return this == CO2 ? O2 : this;
+    }
+
+    /** Its name for players: "Air" for oxygen and CO2 as a kind, otherwise the gas. */
+    public net.minecraft.network.chat.Component kindLabel() {
+        return net.minecraft.network.chat.Component.translatable("gas.redplanet." + (kind() == O2 ? "air" : name));
+    }
+
     /** Whether this gas is part of air, the oxygen and CO2 mixture rooms breathe. */
     public boolean isAir() {
         return this == O2 || this == CO2;

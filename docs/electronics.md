@@ -61,7 +61,7 @@ raw iron and raw titanium do.
 
 Chalcopyrite also **stains mesa cliffs green** where a vein reaches the surface (a patch of
 oxidised copper), so a careful player can spot it from far off. That is a texture variant plus a
-small surface feature, and can wait for a second pass.
+small surface feature, and can wait for a second pass. — **Built** ([MODLOG.md:2538](../MODLOG.md#L2538))
 
 ## World generation (rough)
 
@@ -190,6 +190,7 @@ For whoever builds it:
 
 1. Should wire also appear as a placeable block (a copper cable tier that carries more power than
    iron cable)? Cable has no throughput limit today, so this would first need a design for one.
+   — **Built** ([MODLOG.md:2604](../MODLOG.md#L2604)): Copper Cable, 4000 FE/t against iron's new 400 FE/t limit.
 2. Machine Block recipe time and look: 80 ticks and a bolted casing are my guesses.
 
 Answered (see Decisions): names, gating, copper, first circuit board, battery cells in the battery,

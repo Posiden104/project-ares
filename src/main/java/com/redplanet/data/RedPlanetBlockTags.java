@@ -36,6 +36,7 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         // A cable is a thin strip of conduit, not a wall: running one through a hole leaves the
                         // hole. The sealed cable is the one that goes through a wall.
                         RedPlanetBlocks.CABLE.get(),
+                        RedPlanetBlocks.COPPER_CABLE.get(),
                         // Signal wire is a strip like the cable; the panels and the scaffold are no
                         // walls either.
                         RedPlanetBlocks.SIGNAL_WIRE.get(),
@@ -85,6 +86,7 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.RECYCLER.get(),
                         RedPlanetBlocks.SOLAR_PANEL.get(),
                         RedPlanetBlocks.CABLE.get(),
+                        RedPlanetBlocks.COPPER_CABLE.get(),
                         RedPlanetBlocks.SEALED_CABLE.get(),
                         RedPlanetBlocks.BATTERY.get(),
                         RedPlanetBlocks.CHARGE_CONTROLLER.get(),
@@ -96,10 +98,20 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.DUCT.get(),
                         RedPlanetBlocks.SEALED_DUCT.get(),
                         RedPlanetBlocks.SUPPLY_VENT.get(),
-                        RedPlanetBlocks.STORAGE_TANK.get());
+                        RedPlanetBlocks.STORAGE_TANK.get(),
+                        RedPlanetBlocks.HYDROGEN_TANK.get(),
+                        RedPlanetBlocks.METHANE_TANK.get(),
+                        RedPlanetBlocks.SEALED_FLUID_PIPE.get(),
+                        RedPlanetBlocks.ICE_MELTER.get(),
+                        RedPlanetBlocks.ELECTROLYZER.get(),
+                        RedPlanetBlocks.ALGAE_BIOREACTOR.get());
 
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
-                .add(RedPlanetBlocks.VENT.get(), RedPlanetBlocks.AIR_MONITOR.get(), RedPlanetBlocks.CO2_SCRUBBER.get(), RedPlanetBlocks.DUCT.get(), RedPlanetBlocks.SEALED_DUCT.get(), RedPlanetBlocks.SUPPLY_VENT.get(), RedPlanetBlocks.STORAGE_TANK.get(), RedPlanetBlocks.BROKEN_RTG.get(), RedPlanetBlocks.RESISTOR.get(),
+                .add(RedPlanetBlocks.FLUID_PIPE.get(), RedPlanetBlocks.SEALED_FLUID_PIPE.get(), RedPlanetBlocks.ICE_MELTER.get(),
+                        RedPlanetBlocks.ELECTROLYZER.get(), RedPlanetBlocks.ALGAE_BIOREACTOR.get());
+
+        tag(BlockTags.MINEABLE_WITH_PICKAXE)
+                .add(RedPlanetBlocks.VENT.get(), RedPlanetBlocks.AIR_MONITOR.get(), RedPlanetBlocks.CO2_SCRUBBER.get(), RedPlanetBlocks.DUCT.get(), RedPlanetBlocks.SEALED_DUCT.get(), RedPlanetBlocks.SUPPLY_VENT.get(), RedPlanetBlocks.STORAGE_TANK.get(), RedPlanetBlocks.HYDROGEN_TANK.get(), RedPlanetBlocks.METHANE_TANK.get(), RedPlanetBlocks.BROKEN_RTG.get(), RedPlanetBlocks.RESISTOR.get(),
                         RedPlanetBlocks.SEALED_CABLE.get());
 
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(pickaxeBlocks());
@@ -118,7 +130,7 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
         // Meteor rock: an iron pickaxe or better, and slow even then.
         tag(BlockTags.NEEDS_IRON_TOOL).add(RedPlanetBlocks.DENSE_ROCK.get());
         // Deep stone: what diamond tools can mine, which on this planet means titanium.
-        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(RedPlanetBlocks.DENSE_STONE.get());
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(RedPlanetBlocks.DENSE_STONE.get(), RedPlanetBlocks.STAINED_RUST_STONE.get());
         tag(BlockTags.NEEDS_DIAMOND_TOOL).add(RedPlanetBlocks.DENSE_STONE.get());
         tag(BlockTags.MINEABLE_WITH_SHOVEL).add(RedPlanetBlocks.DENSE_REGOLITH.get());
         tag(Tags.Blocks.ORES).add(RedPlanetBlocks.COPPER_ORE.get());
@@ -151,6 +163,7 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.HEMATITE_ORE.get(),
                         RedPlanetBlocks.ILMENITE_ORE.get(),
                         RedPlanetBlocks.COPPER_ORE.get(),
+                        RedPlanetBlocks.STAINED_RUST_STONE.get(),
                         RedPlanetBlocks.SILICA_DEPOSIT.get(),
                         RedPlanetBlocks.LOOSE_REGOLITH.get(),
                         RedPlanetBlocks.DENSE_STONE.get(),
@@ -161,7 +174,7 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                 .add(RedPlanetBlocks.RUST_STONE.get(), RedPlanetBlocks.RUST_COBBLESTONE.get())
                 .add(RedPlanetBlocks.CRYO_BUNK.get(), RedPlanetBlocks.SUPPLY_LOCKER.get())
                 .add(RedPlanetBlocks.RTG.get(), RedPlanetBlocks.OXYGEN_GENERATOR.get(), RedPlanetBlocks.FABRICATOR.get(), RedPlanetBlocks.RECYCLER.get(), RedPlanetBlocks.SOLAR_PANEL.get())
-                .add(RedPlanetBlocks.CABLE.get(), RedPlanetBlocks.BATTERY.get(), RedPlanetBlocks.CHARGE_CONTROLLER.get(), RedPlanetBlocks.LAMP.get());
+                .add(RedPlanetBlocks.CABLE.get(), RedPlanetBlocks.COPPER_CABLE.get(), RedPlanetBlocks.BATTERY.get(), RedPlanetBlocks.CHARGE_CONTROLLER.get(), RedPlanetBlocks.LAMP.get());
 
         // Without this, walls do not connect to each other. WallBlock.connectsTo only joins to a
         // neighbour that is in this tag or presents a sturdy face, and a wall's own side is a thin

@@ -123,8 +123,13 @@ public class DuctBlock extends Block {
      * the face clicked if it landed on the core.
      */
     public static Direction armAt(net.minecraft.world.phys.Vec3 local, Direction clicked) {
-        double low = 0.25 - 1.0E-4;
-        double high = 0.75 + 1.0E-4;
+        return armAt(local, clicked, 0.25);
+    }
+
+    /** As {@link #armAt(net.minecraft.world.phys.Vec3, Direction)}, for a core that starts {@code core} in from each face. */
+    public static Direction armAt(net.minecraft.world.phys.Vec3 local, Direction clicked, double core) {
+        double low = core - 1.0E-4;
+        double high = 1.0 - core + 1.0E-4;
         if (local.x < low) return Direction.WEST;
         if (local.x > high) return Direction.EAST;
         if (local.y < low) return Direction.DOWN;

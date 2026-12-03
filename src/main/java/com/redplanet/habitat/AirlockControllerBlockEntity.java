@@ -190,9 +190,9 @@ public class AirlockControllerBlockEntity extends BlockEntity {
         for (long cell : airlock.cells) {
             for (Direction side : Direction.values()) {
                 cursor.set(cell).move(side);
-                if (level.isLoaded(cursor) && level.getBlockEntity(cursor) instanceof StorageTankBlockEntity tank
-                        && !seen.contains(cursor)) {
-                    seen.add(cursor.immutable());
+                if (level.isLoaded(cursor) && StorageTankBlock.tankAt(level, cursor) instanceof StorageTankBlockEntity tank
+                        && !seen.contains(tank.getBlockPos())) {
+                    seen.add(tank.getBlockPos());
                     found.add(tank);
                 }
             }

@@ -39,7 +39,7 @@ Rule of thumb: an ore only goes in if at least two things need it.
 
 | Code | Block | Where it forms | Gives | Used for |
 |---|---|---|---|---|
-| O1 | **Chalcopyrite Ore** (green-gold flecks) | rust stone, middle depths; green stains on mesa cliffs as a clue | vanilla raw copper (so other mods accept it) | wire, motors, circuits, redstone — **Built** ([MODLOG.md:2325](MODLOG.md#L2325)) |
+| O1 | **Chalcopyrite Ore** (green-gold flecks) | rust stone, middle depths; green stains on mesa cliffs as a clue | vanilla raw copper (so other mods accept it) | wire, motors, circuits, redstone — **Built** ([MODLOG.md:2325](MODLOG.md#L2325)); cliff stains **Built** ([MODLOG.md:2538](MODLOG.md#L2538)) |
 | O2 | **Silica Deposit** (pale bands) | near the surface and in canyon walls | silica | silicon wafers, strong glass, advanced solar — **Built** ([MODLOG.md:2325](MODLOG.md#L2325)) |
 | O3 | **Perchlorate Crust** (white salt patches) | flat open ground, one block deep | perchlorate salts | oxygen candles, rocket oxidizer |
 | O4 | **Sulfur Vent Rock** (yellow crust) | cave floors and walls, in clusters | sulfur | batteries, fertilizer, chemistry |
@@ -87,10 +87,10 @@ Rule of thumb: an ore only goes in if at least two things need it.
 
 | Code | Machine | What it does | Needs |
 |---|---|---|---|
-| M1 | **Ice Melter** | turns permafrost or ice into stored water, anywhere, even outside | iron, titanium |
-| M2 | **Fluid Pipe** (+ sealed version) | moves water between machines, like ducts and cables do | iron, R7 |
-| M3 | **Electrolyzer** | water to oxygen and hydrogen; a second way to make air | R4, M1 |
-| M4 | **Algae Bioreactor** (glowing green tank) | eats a room's CO₂, returns a little O₂, grows algae; needs water and light or power | glass, M1 |
+| M1 | **Ice Melter** | turns permafrost or ice into stored water, anywhere, even outside | iron, titanium — **Implemented** ([MODLOG.md:2604](MODLOG.md#L2604)) |
+| M2 | **Fluid Pipe** (+ sealed version) | moves water between machines, like ducts and cables do | iron, R7 — **Implemented** ([MODLOG.md:2604](MODLOG.md#L2604)) |
+| M3 | **Electrolyzer** | water to oxygen and hydrogen; a second way to make air | R4, M1 — **Implemented** ([MODLOG.md:2604](MODLOG.md#L2604)) |
+| M4 | **Algae Bioreactor** (glowing green tank) | eats a room's CO₂, returns a little O₂, grows algae; needs water and light or power | glass, M1 — **Implemented** ([MODLOG.md:2604](MODLOG.md#L2604)) |
 
 ### Resources
 

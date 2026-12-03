@@ -792,6 +792,20 @@ public final class AirSpaces {
         return removed;
     }
 
+    /**
+     * Plants or algae turn up to {@code amount} of the room's CO2 back into usable air. Total pressure
+     * stays the same: the reverse of {@link #breathe}. Returns how much it turned.
+     */
+    public static double photosynthesise(ServerLevel level, AirSpace room, double amount) {
+        if (room.dead || amount <= 0.0 || room.co2 <= 0.0) {
+            return 0.0;
+        }
+        double turned = Math.min(amount, room.co2);
+        room.co2 -= turned;
+        AirData.get(level).setDirty();
+        return turned;
+    }
+
     /** Sets a room's CO2 share outright, keeping its total air. For commands and tests. */
     public static void setCo2(ServerLevel level, AirSpace room, double share) {
         room.co2 = room.air * Math.max(0.0, Math.min(1.0, share));

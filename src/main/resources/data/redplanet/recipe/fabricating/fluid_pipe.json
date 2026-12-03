@@ -1,0 +1,8 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    { "tag": "c:ingots/iron", "count": 2 }
+  ],
+  "result": { "id": "redplanet:fluid_pipe", "count": 4 },
+  "time": 60
+}

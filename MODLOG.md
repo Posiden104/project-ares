@@ -2534,3 +2534,161 @@ items after two cycles, which did not happen again in three repeat runs.
   hydrogen or methane source in the game these would do nothing yet; they come with the electrolyzer.
   **Conflict to settle:** decision 5 makes air tanks 2 blocks tall, decision 6 says existing worlds see
   no change; the storage tank is 1 block today.
+
+### 2026-12-02 — Gas tanks and typed duct runs; wrench readouts; copper stains
+
+Owner: "Commit everything uncommitted. Keep going on the rest of the gas system, wrench extras, and
+green stains". Committed the earlier work as 5cf85dd, then built the next parts of
+[docs/gas-system.md](docs/gas-system.md), the rest of [docs/wrench-and-sides.md](docs/wrench-and-sides.md)
+and the green stains from [docs/electronics.md](docs/electronics.md).
+
+**Hydrogen and methane tanks** (decisions 2, 4 and 5 of the gas design). `habitat/GasTankBlock` and
+`GasTankBlockEntity`: one block tall, hold `Tuning.GAS_TANK_CAPACITY` (100, placeholder) of their own gas
+and nothing else. Gas faces like the storage tank (both by default, in, out, off). Every 10 ticks a tank
+fills, through each face that gives out to a duct, every tank of its gas on that run that takes in and
+is emptier: half the difference, at most `Tuning.GAS_FLOW_PER_TICK` (1.0, one limit for every gas) a
+tick, so tanks on a run end up equally full. They keep their gas and face settings when mined or picked
+up (`redplanet:stored_air` now holds any gas). Comparator output by fill. Fabricator recipes: hydrogen
+tank from 3 titanium and a duct, methane tank from 4 iron and a duct. Textures: the storage tank's shell
+with red bands (hydrogen) or yellow-orange bands (methane), and a valve top. Nothing makes these gases
+yet, so for now they only matter once the electrolyzer and the Sabatier reactor exist.
+
+**Typed duct runs.** `DuctNetworks.Network` records the kind of gas each thing it joins holds
+(`kindOf`: air for vents, scrubbers, generators and storage tanks; its own gas for a gas tank). A run
+that joins two kinds carries nothing at all: it reports no vents, air tanks or gas tanks, so generators,
+storage tanks and scrubbers on it stop too, until the run is cut apart with the wrench. A gas tank on
+such a run says so (block state `blocked`, a red line in Jade and WTHIT). Air-only runs are unchanged
+(decision 6).
+
+**Gas capability.** `gas/GasHandler`, registered as `redplanet:gas` (sided) for storage tanks and gas
+tanks, each face as its gas setting says (`GasHandler.onFace`). Insert takes a gas stack and refuses any
+gas of another kind; extract gives the tank's mixture. Nothing in Red Planet calls it yet; it is there
+for the electrolyzer and Sabatier, and for any mod that looks for it.
+
+**Wrench readouts.** Holding a wrench, the face you aim at is outlined in the mode's colour and its
+setting is written under the crosshair, "North face · Gas: Input" (`client/WrenchOverlay`), on any block
+the wrench does something to in that mode (machines, ducts in gas mode, sealed cables in power mode).
+Jade and WTHIT add the block's faces grouped by setting ("Faces · Gas", "Input/Output: Bottom, Top…").
+To make this work on the client, every machine with face settings now sends them to clients
+(`MachineSides.updateTag`, and a block update whenever a face changes); before, most machines sent
+nothing.
+
+**Copper stains** (electronics design, "second pass"). `Copper-Stained Rust Stone`, rust stone with
+green streaks running down it. `worldgen/CopperStainFeature`, in every other chunk of the planet: looks
+at up to 64 surface columns for a cliff edge (a drop of 4 or more to one side), streaks the exposed face
+below it green, 1 to 3 wide, and buries a vein of 6 to 12 chalcopyrite ore 3 to 6 blocks into the cliff
+behind and below the stain. The stain also covers exposed regolith on the face: on this planet's
+slopes the surface rule caps the top 2 to 3 blocks of every cliff with regolith, and a stain on rust
+stone alone almost never had anything to land on. Drops itself; pickaxe.
+
+**Verified** (throwaway world, deleted after; `runServer`, RCON, `runClientAutoJoin`):
+- Two hydrogen tanks on a duct, 80 and 0: 40 and 40 within a share.
+- An air storage tank added to that duct: 90 and 10 stayed put, tank `blocked=true`. Removed: 50 and
+  50, `blocked=false`. A methane tank under the duct: blocked again, both tanks unchanged.
+- A methane tank holding 50, mined by `/loot`: the item carries `{gases:{ch4:50.0}}`.
+- Stains: 256 × 256 blocks of fresh planet terrain had 13 cliff edges found, 7 stained (1 to 5 blocks
+  each), with copper ore behind them. The first two tries found none: the feature then needed a drop of
+  5 under one random column, and only stained rust stone.
+- Client, wrench in gas mode at a hydrogen tank: green outline on the aimed face, "North face · Gas:
+  Input/Output" under the crosshair, Jade listing the faces, the fill and the mixed-run line. After a
+  wrench click, both showed "Input" for the north face at once.
+
+**Not verified:** WTHIT (built against, not run; the dev client runs Jade); the gas capability from
+outside (nothing calls it yet); the outline on duct arms and sealed cables; tanks set to output only
+refusing gas from the run; how stains look from a distance in normal play (they are small on gentle
+slopes). The Survival Manual does not mention the new tanks yet.
+
+**Not built:** air tanks 2 blocks tall (decision 5 conflicts with decision 6, waiting on the owner);
+fluids (reserved; nothing uses water from pipes yet); a Mekanism chemical bridge.
+
+### 2026-12-02 — Water: pipes, ice melter, electrolyzer, algae bioreactor; 2-tall air tanks; copper cable; Mekanism bridge
+
+Owner: "Break existing worlds, air tanks should be 2 tall. Finish gas, including the mechanism bridge.
+Do the copper cable. And start working on m1-m4". That settles the decision 5 / 6 conflict in
+[docs/gas-system.md](docs/gas-system.md) in favour of 5, finishes that design (fluids, the Mekanism
+bridge), answers open question 1 of [docs/electronics.md](docs/electronics.md), and builds M1 to M4 of
+[content-ideas.md](content-ideas.md). The water decisions are in
+[docs/water-and-air.md](docs/water-and-air.md).
+
+**Air storage tanks are 2 blocks tall** (breaks existing worlds on purpose). `StorageTankBlock` has a
+`half` (lower, upper), like a door: placing it needs room above and puts the upper half there; breaking
+or picking up either half takes the whole tank, which drops once (from the lower half, which holds the
+air, power and faces). An old 1-block tank grows its upper half by itself when there is room above it,
+so a loaded old world keeps its tanks; one with something on top stays 1 tall until that is moved. Both
+halves work with rooms, ducts, cables, comparators and the wrench, all for the lower half. New textures:
+the shell has its bottom band on the lower half and its top band on the upper.
+
+**Copper cable.** A second cable tier, `Copper Cable`, from 2 copper wire and a silica (4 at a time).
+Cables now have a throughput: iron 400 FE/t (`Tuning.CABLE_THROUGHPUT`), copper 4000 FE/t
+(`Tuning.COPPER_CABLE_THROUGHPUT`). A network carries in a tick what its weakest cable carries, shared by
+everything it delivers to that tick (`PowerNetworks.Network.limit`); sealed cables count as iron. Before
+this, cable had no limit, so existing iron-cable bases above 400 FE/t now need copper. The item tooltip
+gives the number.
+
+**Fluid pipes** (M2, gas decision 3). `fluid/FluidPipeBlock` (thin, 6 px) and `SealedFluidPipeBlock`
+(a full block of lagged wall), one `FluidNetworks` network per touching run. A run holds one bucket
+(`Tuning.FLUID_PIPE_BUFFER`, 1000 mB) of one fluid, whatever its length; anything pushing into a pipe
+fills that, and each tick it is shared out evenly to the run's endpoints that take fluid in (NeoForge's
+fluid capability, so other mods' tanks and pipes join too). **Water boils:** on the planet, a run with
+any open pipe outside a pressurised room (`SealedRoomCheck.water`) is exposed, checked every 2 seconds
+over up to 64 of its pipes; water put into an exposed run boils off at once, with a hiss and steam.
+Sealed pipes never boil. The wrench has a **fluids mode** now (aqua band; items → power → gas → fluids):
+it cuts and joins pipe faces as gas mode does ducts, and steps machines' fluid faces. Recipes: 4 pipes
+from 2 iron; sealed pipe from a pipe and hull plating.
+
+**Ice melter** (M1). Melts ice into water at 10 mB/t for 20 FE/t into an 8000 mB tank: ice 1000 mB,
+packed ice 9000, blue ice 81000, snow block 500, snowball 125, permafrost 1000. Pushes water out of its
+fluid faces (output by default). Use it with ice to load it (hoppers too), with an empty bucket to take
+water. Its own tank is heated, so it works outside; open pipes from it outside will not. Machine block,
+titanium, 2 iron, a pipe.
+
+**Electrolyzer** (M3). Splits 5 mB of water a tick for 30 FE/t. A bucket makes 10 blocks of oxygen and 20
+of hydrogen. Water comes in through its fluid faces or a bucket. **Hydrogen goes out of its back, oxygen
+out of every other face** (`gas/GasPorts.offer`): into a duct (oxygen feeds the run's rooms through
+supply vents first, then its air tanks; hydrogen fills the run's hydrogen tanks), into anything with our
+gas capability, or into Mekanism. A duct on its back carries hydrogen and one elsewhere carries air
+(`DuctNetworks.kindOf(state, face)`), so the two never meet in one run. It holds 10 blocks of oxygen and
+20 of hydrogen, and stops ("Nowhere to put its gas") when either is full. Machine block, 2 titanium, 2
+copper wire, a circuit board.
+
+**Algae bioreactor** (M4). A glowing green tank (light 7 while growing) that must touch a room. It turns
+the room's CO₂ back into usable air at about three people's breath (`Tuning.BIOREACTOR_CO2_PER_TICK`,
+via the new `AirSpaces.photosynthesise`; pressure stays the same), uses 1 mB of water a tick from a
+2000 mB tank, and needs light: daylight on its top, or 10 FE/t for grow lights. Grows one **Algae** a
+minute (food 2, eaten fast, compostable 50%), taken by using it empty-handed or by a hopper. Machine
+block, 2 glass, a pipe, copper wire.
+
+All three water machines: face settings for power, items, fluids (and gas on the electrolyzer) that ride
+on the item; a status and the water held in Jade, WTHIT and when used empty-handed; comparator output by
+water held.
+
+**Mekanism bridge.** `compat/mekanism/MekanismGas`, loaded only with Mekanism present: our storage
+tanks, hydrogen tanks and the electrolyzer answer Mekanism's chemical capability (oxygen and hydrogen;
+Mekanism has no methane or CO₂), and our machines push into Mekanism's tanks and tubes. 1 block of our
+gas is 1000 mB of chemical (`Tuning.MEKANISM_MB_PER_BLOCK`). Mekanism drawing from an air tank gets the
+oxygen and leaves the CO₂ behind. Built against Mekanism's API only (`compileOnly`); run it in dev with
+`-PwithMekanism=true`.
+
+**Verified** (throwaway world on `runServer`, RCON, then `runClientAutoJoin`; world deleted after):
+- Ice melter with 16 ice and an RTG → 2 sealed pipes (outside, in vacuum) → electrolyzer with an RTG:
+  the electrolyzer filled to 2150 mB within 20 s; a hydrogen tank on its back held 21.3 and an air
+  tank on its side 10.65, exactly 2:1.
+- One sealed pipe swapped for an open pipe, still outside: no more water arrived; the electrolyzer's
+  tank fell from 3410 to 2540 mB as it used what it had, and the melter's tank stayed empty.
+- A sealed hull room at 100 % pressure and 10 % CO₂, with a melter → open pipe → bioreactor inside:
+  the pipe carried water (bioreactor full at 2000 mB), and the room's CO₂ fell from 7.00 to 6.74 blocks
+  in 25 s, as tuned.
+- With Mekanism 10.7.19 loaded: hydrogen from the electrolyzer went into a Mekanism basic chemical tank
+  (27 000 mB); set to eject, that tank emptied 59 000 mB into our hydrogen tank (59 blocks).
+- 2-tall tank: a `setblock` lower half grew its upper half by itself; removing either half removed the
+  other; sneak-wrench on the upper half (survival) gave one tank item carrying its 50 blocks of air.
+- Client: the five new blocks and the algae item render; the electrolyzer's top shows its blue and
+  orange outlets. Wrench in fluids mode at a pipe: aqua outline, "South face · Fluids: Joined", then
+  "Disconnected" after a click, and Jade's face list updated.
+
+**Not verified:** copper cable throughput in game (compiled; no load big enough was set up); placing a
+storage tank by hand where the space above is blocked; WTHIT; the grow lights' power path and daylight
+on the bioreactor separately (it ran, with an RTG on top and no sky); boiling of a long run (more than
+64 open pipes) where only some pipes are outside; Mekanism's own tubes (only its tank was tried; a
+Mekanism tank placed by command has every side off until set). The Survival Manual and README block
+tables do not mention the new blocks yet.

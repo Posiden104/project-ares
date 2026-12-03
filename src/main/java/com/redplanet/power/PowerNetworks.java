@@ -57,9 +57,19 @@ public final class PowerNetworks {
         final List<BlockPos> nodes = new ArrayList<>();
         final List<BlockPos> panels = new ArrayList<>();
         final Map<BlockPos, List<Direction>> endpoints = new LinkedHashMap<>();
+        /** The most it carries in a tick: its weakest cable's {@link CableBlock#throughput()}. */
+        int limit = Integer.MAX_VALUE;
+        /** The tick {@link #used} counts for, and how much it has carried in it. */
+        long tick = Long.MIN_VALUE;
+        int used;
 
         public List<BlockPos> panels() {
             return panels;
+        }
+
+        /** The most it carries in a tick, in FE. */
+        public int limit() {
+            return limit;
         }
 
         public int size() {
@@ -90,6 +100,20 @@ public final class PowerNetworks {
             return SealedCableBlock.isOpen(state, face);
         }
         return true;
+    }
+
+    /**
+     * How much a conduit lets a network carry in a tick: its tier for a cable, iron's for a sealed
+     * cable, no limit for a solar panel (a field of panels is wired together inside).
+     */
+    public static int throughputOf(BlockState state) {
+        if (state.getBlock() instanceof CableBlock cable) {
+            return cable.throughput();
+        }
+        if (state.getBlock() instanceof SealedCableBlock) {
+            return Tuning.CABLE_THROUGHPUT;
+        }
+        return Integer.MAX_VALUE;
     }
 
     /** The network the conduit at {@code pos} belongs to, building it if needed. */
@@ -144,6 +168,7 @@ public final class PowerNetworks {
                 continue;
             }
             network.nodes.add(pos);
+            network.limit = Math.min(network.limit, throughputOf(state));
             if (state.getBlock() instanceof SolarPanelBlock) {
                 network.panels.add(pos);
             }
@@ -181,6 +206,16 @@ public final class PowerNetworks {
     public static int deliver(Level level, Network network, int amount, @Nullable BlockPos exclude,
             boolean unregulated, boolean simulate) {
         if (amount <= 0 || delivering || network.endpoints.isEmpty()) {
+            return 0;
+        }
+        // No more than the weakest cable carries in a tick, all pushes into the network together.
+        long now = level.getGameTime();
+        if (network.tick != now) {
+            network.tick = now;
+            network.used = 0;
+        }
+        amount = Math.min(amount, Math.max(0, network.limit - network.used));
+        if (amount <= 0) {
             return 0;
         }
         delivering = true;
@@ -235,6 +270,9 @@ public final class PowerNetworks {
                     break; // nobody took anything more (a simulation cannot see what a real round would leave)
                 }
                 open = stillTaking;
+            }
+            if (!simulate) {
+                network.used += amount - remaining;
             }
             return amount - remaining;
         } finally {

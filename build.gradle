@@ -118,6 +118,18 @@ repositories {
             includeGroup 'net.mezzdev.config' // JEI's own config library, same Maven
         }
     }
+    // Mekanism's own Maven (ModMaven), the host Mekanism's README points to.
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'ModMaven'
+                url = 'https://modmaven.dev'
+            }
+        }
+        filter {
+            includeGroup 'mekanism'
+        }
+    }
 }
 
 base {
@@ -246,6 +258,13 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     if (project.withJei == 'true') {
         localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    }
+
+    // Mekanism: compiled against its API only, so com.redplanet.compat.mekanism builds. The full mod runs
+    // in dev only with -PwithMekanism=true (it is large), and is never a published dependency.
+    compileOnly "mekanism:Mekanism:${mekanism_version}:api"
+    if (project.withMekanism == 'true') {
+        localRuntime "mekanism:Mekanism:${mekanism_version}"
     }
 
     // Inventory mods, present in dev runs only.

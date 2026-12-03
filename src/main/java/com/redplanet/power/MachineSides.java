@@ -6,6 +6,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
@@ -26,7 +28,7 @@ import java.util.Map;
  * items and gas under {@code item_sides} and {@code gas_sides}. A missing tag means the defaults.
  */
 public final class MachineSides {
-    /** What a wrench mode sets. Fluids is reserved: saved, but skipped by the wrench until fluids exist. */
+    /** What a wrench mode sets. */
     public enum Resource implements StringRepresentable {
         ITEMS("items", "item_sides"),
         POWER("power", "sides"),
@@ -50,12 +52,13 @@ public final class MachineSides {
             return Component.translatable("wrench.redplanet.mode." + name);
         }
 
-        /** The next mode a wrench steps to: items, power, gas, and round again. Fluids is skipped. */
+        /** The next mode a wrench steps to: items, power, gas, fluids, and round again. */
         public Resource next() {
             return switch (this) {
                 case ITEMS -> POWER;
                 case POWER -> GAS;
-                case GAS, FLUIDS -> ITEMS;
+                case GAS -> FLUIDS;
+                case FLUIDS -> ITEMS;
             };
         }
 
@@ -131,6 +134,10 @@ public final class MachineSides {
         return with(Resource.GAS, cycle);
     }
 
+    public MachineSides fluids(List<Mode> cycle) {
+        return with(Resource.FLUIDS, cycle);
+    }
+
     private MachineSides with(Resource resource, List<Mode> cycle) {
         if (cycle.isEmpty()) {
             cycles.remove(resource);
@@ -196,6 +203,12 @@ public final class MachineSides {
         if (faces != null && faces[side.get3DDataValue()] != mode) {
             faces[side.get3DDataValue()] = mode;
             owner.setChanged();
+            // Clients show the settings (the wrench's aimed-face readout, Jade), so send them along.
+            net.minecraft.world.level.Level level = owner.getLevel();
+            if (level != null && !level.isClientSide) {
+                level.sendBlockUpdated(owner.getBlockPos(), owner.getBlockState(), owner.getBlockState(),
+                        net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+            }
         }
     }
 
@@ -275,6 +288,61 @@ public final class MachineSides {
         }
     }
 
+    // --- Fluids ---
+
+    /**
+     * What pipes see of a fluid {@code handler} on a face: all of it, only filling, only draining, or
+     * nothing. A null side (an internal query) sees all of it.
+     */
+    public @Nullable IFluidHandler fluids(IFluidHandler handler, @Nullable Direction side) {
+        if (side == null || !has(Resource.FLUIDS)) {
+            return handler;
+        }
+        Mode mode = get(Resource.FLUIDS, side);
+        if (mode == Mode.DISABLED) {
+            return null;
+        }
+        return mode == Mode.INPUT_OUTPUT ? handler : new RestrictedFluids(handler, mode == Mode.INPUT);
+    }
+
+    /** A fluid handler that only fills, or only drains. */
+    private record RestrictedFluids(IFluidHandler handler, boolean in) implements IFluidHandler {
+        @Override
+        public int getTanks() {
+            return handler.getTanks();
+        }
+
+        @Override
+        public FluidStack getFluidInTank(int tank) {
+            return handler.getFluidInTank(tank);
+        }
+
+        @Override
+        public int getTankCapacity(int tank) {
+            return handler.getTankCapacity(tank);
+        }
+
+        @Override
+        public boolean isFluidValid(int tank, FluidStack stack) {
+            return in && handler.isFluidValid(tank, stack);
+        }
+
+        @Override
+        public int fill(FluidStack resource, FluidAction action) {
+            return in ? handler.fill(resource, action) : 0;
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, FluidAction action) {
+            return in ? FluidStack.EMPTY : handler.drain(resource, action);
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            return in ? FluidStack.EMPTY : handler.drain(maxDrain, action);
+        }
+    }
+
     // --- Saving, and riding on the item ---
 
     public void save(CompoundTag tag) {
@@ -304,6 +372,13 @@ public final class MachineSides {
                 faces[i] = cycle.contains(mode) ? mode : cycle.get(0);
             }
         }
+    }
+
+    /** What clients are sent of the faces: put it in the machine's update tag. */
+    public CompoundTag updateTag() {
+        CompoundTag tag = new CompoundTag();
+        save(tag);
+        return tag;
     }
 
     /** Whether every face is as on a new machine. */

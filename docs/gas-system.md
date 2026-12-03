@@ -1,6 +1,6 @@
 # Gas system and fluids (design notes)
 
-**Partly built 2026-12-02** ([MODLOG.md:2459](../MODLOG.md#L2459)): gas faces on ducts and machines, and gas stacks (decision 1). Typed networks, one gas per tank, the hydrogen and methane tanks, tank heights and fluids are not built. Written 2026-12-02.
+**Partly built 2026-12-02** ([MODLOG.md:2459](../MODLOG.md#L2459)): gas faces on ducts and machines, and gas stacks (decision 1). **Then** ([MODLOG.md:2538](../MODLOG.md#L2538)): typed duct runs (a run joining two kinds carries nothing), one gas per tank, 1-block hydrogen and methane tanks, and the `redplanet:gas` capability. **Then** ([MODLOG.md:2604](../MODLOG.md#L2604)): air tanks 2 blocks tall (the owner chose decision 5 and broke existing worlds), fluids (pipes, one bucket a run, water boiling outside), and the Mekanism bridge. The design is built. Written 2026-12-02.
 
 ## Decisions (2026-12-02)
 

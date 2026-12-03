@@ -45,6 +45,38 @@ public class RedPlanetWthitPlugin implements IWailaClientPlugin {
         registrar.body(new Lines(MachineTooltips::co2Scrubber), com.redplanet.habitat.Co2ScrubberBlock.class);
         registrar.body(new Lines(MachineTooltips::supplyVent), com.redplanet.habitat.SupplyVentBlock.class);
         registrar.body(new Lines(MachineTooltips::storageTank), com.redplanet.habitat.StorageTankBlock.class);
+        registrar.body(GasTankProvider.INSTANCE, com.redplanet.habitat.GasTankBlock.class);
+        registrar.body(WaterProvider.INSTANCE, com.redplanet.machine.water.WaterMachineBlock.class);
+        registrar.body(WrenchProvider.INSTANCE, net.minecraft.world.level.block.Block.class);
+    }
+
+    private enum GasTankProvider implements IBlockComponentProvider {
+        INSTANCE;
+
+        @Override
+        public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
+            MachineTooltips.gasTank(accessor.getBlockState(), accessor.getBlockEntity()).forEach(tooltip::addLine);
+        }
+    }
+
+    private enum WaterProvider implements IBlockComponentProvider {
+        INSTANCE;
+
+        @Override
+        public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
+            MachineTooltips.waterMachine(accessor.getBlockEntity()).forEach(tooltip::addLine);
+        }
+    }
+
+    /** With a wrench in hand, the faces in the wrench's mode. */
+    private enum WrenchProvider implements IBlockComponentProvider {
+        INSTANCE;
+
+        @Override
+        public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
+            MachineTooltips.wrenchFaces(accessor.getWorld(), accessor.getPosition(), accessor.getBlockState(),
+                    accessor.getPlayer()).forEach(tooltip::addLine);
+        }
     }
 
     /** Lines read from the block state alone. */

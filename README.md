@@ -183,7 +183,7 @@ Optional integrations, each inert when the mod is absent:
 
 | Mod | What it adds |
 |---|---|
-| Mekanism | Chemical/gas interop and ore processing recipes, beyond the power that already works |
+| Mekanism | Oxygen and hydrogen cross into and out of Mekanism's chemical tanks and tubes, on top of the power that already works |
 | [CTMLib](https://modrinth.com/mod/ctmlib) | Connected textures: hull borders trace the outside of a group instead of boxing in every block |
 | JEI | Recipe pages for Red Planet machines |
 | Jade | Look at a machine: whether it is running, what it outputs. Power bars come from Jade itself |

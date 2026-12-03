@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "bottom": "redplanet:block/storage_tank_upper_side",
+    "front": "redplanet:block/storage_tank_upper_side",
+    "side": "redplanet:block/storage_tank_upper_side",
+    "top": "redplanet:block/storage_tank_top_releasing"
+  }
+}

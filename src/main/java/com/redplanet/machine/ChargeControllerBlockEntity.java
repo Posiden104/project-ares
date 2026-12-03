@@ -131,6 +131,17 @@ public class ChargeControllerBlockEntity extends PoweredBlockEntity implements M
         return sides;
     }
 
+    /** Clients are sent the face settings, for the wrench's aimed-face readout and the look-at tooltips. */
+    @Override
+    public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
+        return sides.updateTag();
+    }
+
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
     public @Nullable IEnergyStorage energy(@Nullable Direction side) {
         if (side == null) {
             return energy;
