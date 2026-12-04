@@ -2837,3 +2837,70 @@ and the moon mixin applies with no errors.
 
 **Not verified in game:** the look of any of it (low cables, posts, trim panel, moons, HUD bar, fabricator
 window), power actually flowing through a post, filling and emptying a panel by hand, the JEI hiding.
+
+### 2026-12-04 — Playtest list: cables on the ground, solar junctions, crash pieces, signal beacon, solar tracker
+
+Everything on issues.md and ideas.md at the time.
+
+- *Trimmed habitat panel turns with a wrench* (`TrimPanelBlock.FACING`, new `Wrenchable`): the `half` property
+  is now `facing`, the edge the band runs along. Placed as before (bottom, or top when placed high or against a
+  ceiling); a wrench steps it bottom → top → upright on the north, east, south and west edges. Old trimmed
+  panels reset to the bottom band. `Wrenchable` is a small interface the wrench checks first on a plain use, for
+  blocks with a setting of their own.
+- *Consoles look like consoles*: a cabinet, a keyboard deck along the front, and a screen housing behind with
+  the screen set into it. The flickering console's screen is animated (`console_screen`, 12 frames); the dead
+  one is scorched with a cracked dark screen. Hitbox 0,0,2 to 16,16,16.
+- *"Took out the air"*: taking a conduit out of a sealed access panel read the item's name after it went into
+  the inventory, which empties the stack. The name is read first now.
+- *Cables always lie on the ground* (`CableBlock`): every cable has its core and arms on the floor of the block
+  (`low=0`). An arm rises to mid height only toward a machine. A cable with anything joined above it is a
+  vertical run (`low=7`) and stands at mid height, dropping to the ground to meet the cables beside it. The
+  old count from a panel is gone; cables saved with 1 to 6 still draw as low and settle to 0 on the next update.
+- *Cables plug into the solar post* (`SolarScaffoldBlock` `north/east/south/west`): the post now stands on a
+  junction box (`solar_junction` texture), and a cable on the ground beside a mounted stand plugs into the
+  box through a short sleeve on that side. The cable meets it with a ground arm. Same for the solar tracker.
+- *Sparking wire hurts*: 2 damage (was 1) and `redplanet:electric_shock` bypasses armour, so the suit no
+  longer soaks it. A sting sound and a burst of sparks on each shock.
+- *Wrecked seat*: a pedestal, a cushioned seat (`seat_cushion`), one armrest, and a backrest knocked askew.
+- *Crash debris on walls and ceilings* (`FloorDebrisBlock.FACING`): oxygen leak, cable bundle, sparking wire and
+  ship debris go flat against whatever face they are put on. The leak's gas and the wire's sparks come off that
+  face.
+- *Emergency light* (`EmergencyLightBlock`): goes on a wall, floor or ceiling, as a casing with a lens. A wrench
+  steps it through white, red, slow pulse white and slow pulse red (the pulses are 2-frame interpolated
+  textures, 3 seconds a cycle). It gives light level 5 in every mode.
+- *Salvage panel*: its own texture, and a tooltip saying what it is for: break it for 1 to 3 scrap metal and a
+  1-in-4 chance of circuit scrap.
+- *Scrap metal and circuit scrap* get uses and tooltips: 3 scrap metal → 2 hull plating, and 3 circuit scrap +
+  copper wire → circuit board in the fabricator; in the recycler, 1 scrap metal → 3 iron nuggets and
+  2 circuit scrap → copper wire. Scrap metal still patches a jammed airlock door. Both items have their own
+  textures (they borrowed silica's).
+- *Reinforced bulkhead recipe*: 4 hull plating + a titanium ingot → 4, in the fabricator.
+- *Signal beacon* (`beacon/SignalBeaconBlock`, `SignalBeacons`, `BeaconMarkersPayload`, `client/BeaconHud`;
+  idea): stack 3 or more hull frames straight up on it as a mast, and it shows on the HUD of anyone within 128
+  blocks (8 chunks). Cap the mast with an *antenna dish* (`AntennaDishBlock`) and it reaches 1024 (64 chunks).
+  The marker is an amber diamond along the top of the screen at the beacon's bearing, with the distance under
+  it; a beacon behind you is an arrow at the edge you should turn toward. Beacons are saved per dimension so
+  they show from far away, where their chunks are unloaded. Each loaded beacon re-reads its mast every 2 seconds
+  while players are in the dimension. Use it with an empty hand to read its state. Recipes (fabricator): beacon =
+  2 circuit boards + 2 copper wire + 2 hull plating; dish = 3 hull plating + 2 copper wire + a circuit board.
+  Network protocol 12.
+- *Solar tracker* (`SolarTrackerBlock`; idea): solar scaffold + motor + glass in the fabricator. Put it directly
+  under a panel, on the ground or on top of a scaffold tower (the stands under it become post). The panel turns
+  through the day: cells east in the morning third, flat at midday, west in the afternoon, and east again
+  overnight, waiting for the sunrise. It makes +2 FE/t whenever it is making any power, and nothing extra in
+  the dark. It is a conduit with cable sleeves like the solar post.
+
+New textures from `tools/gen_textures_extra.py`.
+
+**Verified** (throwaway world on `runServer` via RCON, deleted after): compile and datagen clean, server starts.
+Two cables on stone are `low=0` with `panel` arms; a cable placed on top makes the lower one `low=7, up=cable`
+and the top one `low=0, down=cable`. A stand under a panel with a cable to the north is
+`mounted=true, north=true`, the cable `south=panel`, the panel `framed`. Scaffold → tracker → panel: the stand
+and tracker are both mounted, and the tracker takes a sleeve to the cable beside it. At time 1000 the panel is
+`framed, facing=east`; at 6000 it is flat and generating; at 9500 it is `framed, facing=west`. The beacon,
+mast and dish place, and the beacon's record is saved in the dimension's data. The trim panel, emergency light
+and wall debris states place.
+
+**Not verified in game:** the look of any of the new models (consoles, seat, light, junction, tracker, dish,
+wall debris, trim turns), the HUD marker and its bearing, the +2 FE/t in a reading, the wrench cycling by hand,
+the shock damage through the suit, and power flowing through a sleeve.

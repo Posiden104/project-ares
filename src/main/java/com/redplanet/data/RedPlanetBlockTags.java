@@ -43,6 +43,8 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.PALM_READER.get(),
                         RedPlanetBlocks.AIRLOCK_CONTROLLER.get(),
                         RedPlanetBlocks.SOLAR_SCAFFOLD.get(),
+                        RedPlanetBlocks.SOLAR_TRACKER.get(),
+                        RedPlanetBlocks.ANTENNA_DISH.get(),
                         RedPlanetBlocks.LOOSE_REGOLITH.get(),
                         // Loose dust and stacked rubble: full of gaps.
                         RedPlanetBlocks.REGOLITH.get(),
@@ -129,7 +131,8 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                 RedPlanetBlocks.PNEUMATIC_DOOR.get(), RedPlanetBlocks.PNEUMATIC_VIEWPORT.get(),
                 RedPlanetBlocks.AIRLOCK_CONTROLLER.get(), RedPlanetBlocks.PALM_READER.get(),
                 RedPlanetBlocks.SIGNAL_WIRE.get(), RedPlanetBlocks.SEALED_SIGNAL_WIRE.get(),
-                RedPlanetBlocks.SOLAR_SCAFFOLD.get(), RedPlanetBlocks.COPPER_ORE.get(), RedPlanetBlocks.DENSE_ROCK.get(),
+                RedPlanetBlocks.SOLAR_SCAFFOLD.get(), RedPlanetBlocks.SOLAR_TRACKER.get(),
+                RedPlanetBlocks.SIGNAL_BEACON.get(), RedPlanetBlocks.ANTENNA_DISH.get(), RedPlanetBlocks.COPPER_ORE.get(), RedPlanetBlocks.DENSE_ROCK.get(),
                 RedPlanetBlocks.SILICA_DEPOSIT.get(), RedPlanetBlocks.MACHINE_BLOCK.get());
         tag(Tags.Blocks.ORES).add(RedPlanetBlocks.SILICA_DEPOSIT.get());
         tag(RedPlanetTags.ORES_SILICA_BLOCK).add(RedPlanetBlocks.SILICA_DEPOSIT.get());

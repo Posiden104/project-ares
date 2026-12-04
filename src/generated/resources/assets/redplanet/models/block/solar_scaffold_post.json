@@ -9,7 +9,7 @@
             6.0,
             0.0,
             10.0,
-            16.0
+            11.0
           ]
         },
         "east": {
@@ -27,7 +27,7 @@
             6.0,
             0.0,
             10.0,
-            16.0
+            11.0
           ]
         },
         "west": {
@@ -36,7 +36,7 @@
       },
       "from": [
         6,
-        0,
+        5,
         6
       ],
       "to": [
@@ -48,46 +48,22 @@
     {
       "faces": {
         "down": {
-          "texture": "#foot"
+          "texture": "#box"
         },
         "east": {
-          "texture": "#foot",
-          "uv": [
-            4.0,
-            4.0,
-            12.0,
-            12.0
-          ]
+          "texture": "#box"
         },
         "north": {
-          "texture": "#foot",
-          "uv": [
-            4.0,
-            4.0,
-            12.0,
-            12.0
-          ]
+          "texture": "#box"
         },
         "south": {
-          "texture": "#foot",
-          "uv": [
-            4.0,
-            4.0,
-            12.0,
-            12.0
-          ]
+          "texture": "#box"
         },
         "up": {
-          "texture": "#foot"
+          "texture": "#box"
         },
         "west": {
-          "texture": "#foot",
-          "uv": [
-            4.0,
-            4.0,
-            12.0,
-            12.0
-          ]
+          "texture": "#box"
         }
       },
       "from": [
@@ -97,13 +73,13 @@
       ],
       "to": [
         12,
-        1,
+        5,
         12
       ]
     }
   ],
   "textures": {
-    "foot": "redplanet:block/supply_locker_top",
+    "box": "redplanet:block/solar_junction",
     "particle": "redplanet:block/solar_scaffold_side",
     "post": "redplanet:block/supply_locker_top"
   }

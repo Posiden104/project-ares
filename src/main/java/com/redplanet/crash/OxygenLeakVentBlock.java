@@ -27,8 +27,11 @@ public class OxygenLeakVentBlock extends FloorDebrisBlock {
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (random.nextInt(3) == 0) {
-            level.addParticle(ParticleTypes.CLOUD, pos.getX() + 0.5 + random.nextGaussian() * 0.1,
-                    pos.getY() + 0.2, pos.getZ() + 0.5 + random.nextGaussian() * 0.1, 0.0, 0.05, 0.0);
+            // Out of the face it lies on: up from a floor, sideways out of a wall.
+            net.minecraft.core.Direction facing = state.getValue(FACING);
+            net.minecraft.world.phys.Vec3 at = onLayer(state, pos, random, 0.12);
+            level.addParticle(ParticleTypes.CLOUD, at.x, at.y, at.z,
+                    facing.getStepX() * 0.05, facing.getStepY() * 0.05, facing.getStepZ() * 0.05);
         }
     }
 }

@@ -4,38 +4,121 @@
     {
       "faces": {
         "down": {
-          "texture": "#all"
+          "texture": "#casing"
         },
         "east": {
-          "texture": "#all"
+          "texture": "#casing"
         },
         "north": {
-          "texture": "#all"
+          "texture": "#casing"
         },
         "south": {
-          "texture": "#all"
+          "texture": "#casing"
         },
         "up": {
-          "texture": "#all"
+          "texture": "#casing"
         },
         "west": {
-          "texture": "#all"
+          "texture": "#casing"
         }
       },
       "from": [
         0,
         0,
-        0
+        2
       ],
       "to": [
         16,
-        10,
+        8,
         16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#casing"
+        },
+        "east": {
+          "texture": "#casing"
+        },
+        "north": {
+          "texture": "#casing"
+        },
+        "south": {
+          "texture": "#casing"
+        },
+        "up": {
+          "texture": "#keys"
+        },
+        "west": {
+          "texture": "#casing"
+        }
+      },
+      "from": [
+        1,
+        8,
+        2
+      ],
+      "to": [
+        15,
+        9,
+        9
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#casing"
+        },
+        "east": {
+          "texture": "#casing"
+        },
+        "north": {
+          "texture": "#casing"
+        },
+        "south": {
+          "texture": "#casing"
+        },
+        "up": {
+          "texture": "#casing"
+        },
+        "west": {
+          "texture": "#casing"
+        }
+      },
+      "from": [
+        0,
+        8,
+        9
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#screen"
+        }
+      },
+      "from": [
+        1,
+        9,
+        8.5
+      ],
+      "to": [
+        15,
+        15,
+        9
       ]
     }
   ],
   "textures": {
-    "all": "redplanet:block/hull_plating",
-    "particle": "redplanet:block/hull_plating"
+    "casing": "redplanet:block/console_casing",
+    "keys": "redplanet:block/console_keys",
+    "particle": "redplanet:block/console_casing",
+    "screen": "redplanet:block/console_screen"
   }
 }

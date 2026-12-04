@@ -3,6 +3,7 @@
   "values": [
     "redplanet:oxygen_deprivation",
     "redplanet:co2_poisoning",
-    "redplanet:meteor_strike"
+    "redplanet:meteor_strike",
+    "redplanet:electric_shock"
   ]
 }

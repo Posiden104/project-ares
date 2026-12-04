@@ -569,6 +569,47 @@ public final class RedPlanetBlocks {
                     .isViewBlocking(RedPlanetBlocks::never)
                     .isSuffocating(RedPlanetBlocks::never));
 
+    /**
+     * A motor housing that goes under a solar panel and turns it to follow the sun, for a little more
+     * power whenever it makes any.
+     */
+    public static final DeferredBlock<com.redplanet.machine.SolarTrackerBlock> SOLAR_TRACKER = registerBlock(
+            "solar_tracker",
+            com.redplanet.machine.SolarTrackerBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(2.0F, 4.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .isViewBlocking(RedPlanetBlocks::never)
+                    .isSuffocating(RedPlanetBlocks::never));
+
+    /**
+     * Marks where it stands on the HUD of everyone in range, once it has a mast of hull frames; an
+     * antenna dish on the mast reaches much further.
+     */
+    public static final DeferredBlock<com.redplanet.beacon.SignalBeaconBlock> SIGNAL_BEACON = registerBlock(
+            "signal_beacon",
+            com.redplanet.beacon.SignalBeaconBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .lightLevel(state -> 4)
+                    .sound(SoundType.METAL));
+
+    /** Caps a signal beacon's mast. */
+    public static final DeferredBlock<com.redplanet.beacon.AntennaDishBlock> ANTENNA_DISH = registerBlock(
+            "antenna_dish",
+            com.redplanet.beacon.AntennaDishBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(2.0F, 4.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion());
+
     /** A load bank for testing: burns as many FE per tick as it is set to. */
     public static final DeferredBlock<ResistorBlock> RESISTOR = registerBlock(
             "resistor",
@@ -950,7 +991,7 @@ public final class RedPlanetBlocks {
 
     public static final DeferredBlock<CrashDecorBlock> DEAD_CONSOLE = registerBlock(
             "dead_console",
-            p -> new CrashDecorBlock(p, 0, 0, 0, 16, 10, 16),
+            p -> new CrashDecorBlock(p, 0, 0, 2, 16, 16, 16),
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_GRAY)
                     .strength(3.0F, 6.0F)
@@ -960,7 +1001,7 @@ public final class RedPlanetBlocks {
 
     public static final DeferredBlock<CrashDecorBlock> FLICKERING_CONSOLE = registerBlock(
             "flickering_console",
-            p -> new CrashDecorBlock(p, 0, 0, 0, 16, 10, 16),
+            p -> new CrashDecorBlock(p, 0, 0, 2, 16, 16, 16),
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_GRAY)
                     .strength(3.0F, 6.0F)
@@ -980,9 +1021,10 @@ public final class RedPlanetBlocks {
                     .noOcclusion()
                     .replaceable());
 
-    public static final DeferredBlock<CrashDecorBlock> EMERGENCY_LIGHT = registerBlock(
+    /** On a wall, floor or ceiling; the wrench steps it through white, red and the two slow pulses. */
+    public static final DeferredBlock<com.redplanet.crash.EmergencyLightBlock> EMERGENCY_LIGHT = registerBlock(
             "emergency_light",
-            p -> new CrashDecorBlock(p, 4, 4, 15, 12, 12, 16),
+            com.redplanet.crash.EmergencyLightBlock::new,
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_RED)
                     .strength(0.5F, 0.5F)
@@ -992,7 +1034,7 @@ public final class RedPlanetBlocks {
 
     public static final DeferredBlock<CrashDecorBlock> WRECKED_SEAT = registerBlock(
             "wrecked_seat",
-            p -> new CrashDecorBlock(p, 2, 0, 2, 14, 7, 14),
+            p -> new CrashDecorBlock(p, 2, 0, 2, 14, 15, 14),
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_GRAY)
                     .strength(2.0F, 2.0F)

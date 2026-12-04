@@ -35,13 +35,12 @@ import java.util.Map;
  * reaches is worked out from the blocks around it, so a connection that has not been drawn yet still
  * carries power.
  *
- * <p>A solar panel is only four pixels tall, so an arm at the cable's own height would float above it.
- * A cable beside a panel lies on the ground instead, at the panel's height, and so does a run of cable
- * leading away from one: {@link #LOW} is how many cables along the ground it is from a panel, as leaves
- * count their distance from a log, and {@link #HIGH} means it is not low. A low cable runs its arms
- * along the ground ({@link Link#PANEL}); only toward a machine or a solar post does it rise to the usual
- * height. A cable with anything joined above it stands up as usual, and where a raised cable meets a
- * low one it drops to the ground to meet it. A panel's top is its cells and never takes a cable.
+ * <p>Cable lies on the ground: its core and its arms to other cables, panels and solar posts run along
+ * the floor of the block ({@link Link#PANEL}), and only toward a machine does an arm rise to the usual
+ * mid height to meet it. {@link #LOW} is below {@link #HIGH} for such a cable. A cable with anything
+ * joined above it is a vertical run and stands at mid height as usual ({@link #HIGH}); where it meets a
+ * cable on the ground beside it, it drops to the ground to meet it. A panel's top is its cells and never
+ * takes a cable.
  */
 public class CableBlock extends Block {
     public static final MapCodec<CableBlock> CODEC = simpleCodec(CableBlock::new);
@@ -77,7 +76,10 @@ public class CableBlock extends Block {
 
     /** Not low: the usual cable at mid height. */
     public static final int HIGH = 7;
-    /** How far along the ground from a solar panel, in cables; {@link #HIGH} for a raised cable. */
+    /**
+     * 0 for a cable on the ground, {@link #HIGH} for a vertical run. An integer only because worlds saved
+     * by 0.2.5 hold the old distances (1 to 6); those read as on the ground too, and settle to 0.
+     */
     public static final IntegerProperty LOW = IntegerProperty.create("low", 0, HIGH);
 
     public static final Map<Direction, EnumProperty<Link>> PROPERTY_BY_DIRECTION = new EnumMap<>(Map.of(
@@ -186,27 +188,13 @@ public class CableBlock extends Block {
         return state;
     }
 
-    /**
-     * How many cables along the ground this one is from a solar panel: 0 beside one, one more than its
-     * lowest cable neighbour otherwise, {@link #HIGH} if that would be {@link #HIGH} or more. Anything
-     * joined above it makes it a raised cable whatever is around it.
-     */
+    /** On the ground (0), unless anything is joined above it: then it is a vertical run ({@link #HIGH}). */
     private static int lowness(LevelAccessor level, BlockPos pos) {
         BlockPos above = pos.above();
         if (link(level, above, level.getBlockState(above), Direction.UP, false).connected()) {
             return HIGH;
         }
-        int best = HIGH;
-        for (Direction side : Direction.Plane.HORIZONTAL) {
-            BlockState neighbour = level.getBlockState(pos.relative(side));
-            if (isGroundPanel(neighbour) && PowerNetworks.opens(neighbour, side.getOpposite())) {
-                return 0;
-            }
-            if (neighbour.getBlock() instanceof CableBlock) {
-                best = Math.min(best, neighbour.getValue(LOW) + 1);
-            }
-        }
-        return best;
+        return 0;
     }
 
     /** A panel lying on the ground, four pixels tall; a tilted one on a post is not. */
@@ -216,8 +204,8 @@ public class CableBlock extends Block {
 
     /**
      * What a cable joins on its {@code side}: a conduit, or anything with power on that face. Toward a
-     * panel on the ground, or toward a cable when either of the two lies low, the join is along the
-     * ground.
+     * panel on the ground, a solar post or tracker (into its junction box), or a cable when either of
+     * the two lies low, the join is along the ground.
      */
     private static Link link(LevelAccessor level, BlockPos neighbourPos, BlockState neighbour, Direction side,
             boolean low) {
@@ -230,7 +218,7 @@ public class CableBlock extends Block {
             if (!side.getAxis().isHorizontal()) {
                 return Link.CABLE;
             }
-            if (isGroundPanel(neighbour)) {
+            if (isGroundPanel(neighbour) || neighbour.getBlock() instanceof com.redplanet.machine.SolarScaffoldBlock) {
                 return Link.PANEL;
             }
             if (neighbour.getBlock() instanceof CableBlock && (low || neighbour.getValue(LOW) < HIGH)) {

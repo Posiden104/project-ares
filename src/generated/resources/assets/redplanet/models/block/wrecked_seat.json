@@ -4,27 +4,91 @@
     {
       "faces": {
         "down": {
-          "texture": "#all"
+          "texture": "#metal"
         },
         "east": {
-          "texture": "#all"
+          "texture": "#metal"
         },
         "north": {
-          "texture": "#all"
+          "texture": "#metal"
         },
         "south": {
-          "texture": "#all"
+          "texture": "#metal"
         },
         "up": {
-          "texture": "#all"
+          "texture": "#metal"
         },
         "west": {
-          "texture": "#all"
+          "texture": "#metal"
+        }
+      },
+      "from": [
+        6,
+        0,
+        6
+      ],
+      "to": [
+        10,
+        4,
+        10
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        },
+        "north": {
+          "texture": "#metal"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal"
+        }
+      },
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        1,
+        12
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        },
+        "north": {
+          "texture": "#metal"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#cushion"
+        },
+        "west": {
+          "texture": "#metal"
         }
       },
       "from": [
         2,
-        0,
+        4,
         2
       ],
       "to": [
@@ -32,10 +96,84 @@
         7,
         14
       ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        },
+        "north": {
+          "texture": "#metal"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal"
+        }
+      },
+      "from": [
+        12,
+        7,
+        3
+      ],
+      "to": [
+        14,
+        10,
+        12
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        },
+        "north": {
+          "texture": "#cushion"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal"
+        }
+      },
+      "from": [
+        3,
+        7,
+        12
+      ],
+      "rotation": {
+        "angle": 22.5,
+        "axis": "z",
+        "origin": [
+          8,
+          7,
+          13
+        ]
+      },
+      "to": [
+        13,
+        18,
+        14
+      ]
     }
   ],
   "textures": {
-    "all": "redplanet:block/hull_plating",
-    "particle": "redplanet:block/hull_plating"
+    "cushion": "redplanet:block/seat_cushion",
+    "metal": "redplanet:block/console_casing",
+    "particle": "redplanet:block/seat_cushion"
   }
 }

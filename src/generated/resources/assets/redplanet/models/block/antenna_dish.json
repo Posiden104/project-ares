@@ -1,0 +1,246 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            10.0
+          ]
+        },
+        "north": {
+          "texture": "#metal",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            10.0
+          ]
+        },
+        "south": {
+          "texture": "#metal",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            10.0
+          ]
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            10.0
+          ]
+        }
+      },
+      "from": [
+        6,
+        0,
+        6
+      ],
+      "to": [
+        10,
+        4,
+        10
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#dish"
+        },
+        "east": {
+          "texture": "#dish",
+          "uv": [
+            1.0,
+            14.0,
+            15.0,
+            16.0
+          ]
+        },
+        "north": {
+          "texture": "#dish",
+          "uv": [
+            1.0,
+            14.0,
+            15.0,
+            16.0
+          ]
+        },
+        "south": {
+          "texture": "#dish",
+          "uv": [
+            1.0,
+            14.0,
+            15.0,
+            16.0
+          ]
+        },
+        "up": {
+          "texture": "#dish"
+        },
+        "west": {
+          "texture": "#dish",
+          "uv": [
+            1.0,
+            14.0,
+            15.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        1,
+        4,
+        1
+      ],
+      "to": [
+        15,
+        6,
+        15
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#dish"
+        },
+        "east": {
+          "texture": "#dish",
+          "uv": [
+            3.0,
+            0.0,
+            13.0,
+            1.0
+          ]
+        },
+        "north": {
+          "texture": "#dish",
+          "uv": [
+            3.0,
+            0.0,
+            13.0,
+            1.0
+          ]
+        },
+        "south": {
+          "texture": "#dish",
+          "uv": [
+            3.0,
+            0.0,
+            13.0,
+            1.0
+          ]
+        },
+        "up": {
+          "texture": "#dish"
+        },
+        "west": {
+          "texture": "#dish",
+          "uv": [
+            3.0,
+            0.0,
+            13.0,
+            1.0
+          ]
+        }
+      },
+      "from": [
+        3,
+        6,
+        3
+      ],
+      "to": [
+        13,
+        7,
+        13
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#metal",
+          "uv": [
+            7.0,
+            0.0,
+            9.0,
+            6.0
+          ]
+        },
+        "east": {
+          "texture": "#metal",
+          "uv": [
+            7.0,
+            0.0,
+            9.0,
+            6.0
+          ]
+        },
+        "north": {
+          "texture": "#metal",
+          "uv": [
+            7.0,
+            0.0,
+            9.0,
+            6.0
+          ]
+        },
+        "south": {
+          "texture": "#metal",
+          "uv": [
+            7.0,
+            0.0,
+            9.0,
+            6.0
+          ]
+        },
+        "up": {
+          "texture": "#metal",
+          "uv": [
+            7.0,
+            0.0,
+            9.0,
+            6.0
+          ]
+        },
+        "west": {
+          "texture": "#metal",
+          "uv": [
+            7.0,
+            0.0,
+            9.0,
+            6.0
+          ]
+        }
+      },
+      "from": [
+        7,
+        7,
+        7
+      ],
+      "to": [
+        9,
+        13,
+        9
+      ]
+    }
+  ],
+  "textures": {
+    "dish": "redplanet:block/antenna_dish",
+    "metal": "redplanet:block/supply_locker_top",
+    "particle": "redplanet:block/antenna_dish"
+  }
+}

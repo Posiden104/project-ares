@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "redplanet:block/signal_beacon_top",
+    "side": "redplanet:block/signal_beacon_side",
+    "top": "redplanet:block/signal_beacon_top"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:hull_plating",
+      "count": 3
+    },
+    {
+      "item": "redplanet:copper_wire",
+      "count": 2
+    },
+    {
+      "item": "redplanet:circuit_board"
+    }
+  ],
+  "result": {
+    "id": "redplanet:antenna_dish",
+    "count": 1
+  },
+  "time": 160
+}

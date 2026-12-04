@@ -1,18 +1,95 @@
 {
   "variants": {
-    "facing=east": {
-      "model": "redplanet:block/emergency_light",
+    "facing=down,mode=pulse_red": {
+      "model": "redplanet:block/emergency_light_red_pulse",
+      "x": 90
+    },
+    "facing=down,mode=pulse_white": {
+      "model": "redplanet:block/emergency_light_white_pulse",
+      "x": 90
+    },
+    "facing=down,mode=red": {
+      "model": "redplanet:block/emergency_light_red",
+      "x": 90
+    },
+    "facing=down,mode=white": {
+      "model": "redplanet:block/emergency_light_white",
+      "x": 90
+    },
+    "facing=east,mode=pulse_red": {
+      "model": "redplanet:block/emergency_light_red_pulse",
       "y": 90
     },
-    "facing=north": {
-      "model": "redplanet:block/emergency_light"
+    "facing=east,mode=pulse_white": {
+      "model": "redplanet:block/emergency_light_white_pulse",
+      "y": 90
     },
-    "facing=south": {
-      "model": "redplanet:block/emergency_light",
+    "facing=east,mode=red": {
+      "model": "redplanet:block/emergency_light_red",
+      "y": 90
+    },
+    "facing=east,mode=white": {
+      "model": "redplanet:block/emergency_light_white",
+      "y": 90
+    },
+    "facing=north,mode=pulse_red": {
+      "model": "redplanet:block/emergency_light_red_pulse"
+    },
+    "facing=north,mode=pulse_white": {
+      "model": "redplanet:block/emergency_light_white_pulse"
+    },
+    "facing=north,mode=red": {
+      "model": "redplanet:block/emergency_light_red"
+    },
+    "facing=north,mode=white": {
+      "model": "redplanet:block/emergency_light_white"
+    },
+    "facing=south,mode=pulse_red": {
+      "model": "redplanet:block/emergency_light_red_pulse",
       "y": 180
     },
-    "facing=west": {
-      "model": "redplanet:block/emergency_light",
+    "facing=south,mode=pulse_white": {
+      "model": "redplanet:block/emergency_light_white_pulse",
+      "y": 180
+    },
+    "facing=south,mode=red": {
+      "model": "redplanet:block/emergency_light_red",
+      "y": 180
+    },
+    "facing=south,mode=white": {
+      "model": "redplanet:block/emergency_light_white",
+      "y": 180
+    },
+    "facing=up,mode=pulse_red": {
+      "model": "redplanet:block/emergency_light_red_pulse",
+      "x": 270
+    },
+    "facing=up,mode=pulse_white": {
+      "model": "redplanet:block/emergency_light_white_pulse",
+      "x": 270
+    },
+    "facing=up,mode=red": {
+      "model": "redplanet:block/emergency_light_red",
+      "x": 270
+    },
+    "facing=up,mode=white": {
+      "model": "redplanet:block/emergency_light_white",
+      "x": 270
+    },
+    "facing=west,mode=pulse_red": {
+      "model": "redplanet:block/emergency_light_red_pulse",
+      "y": 270
+    },
+    "facing=west,mode=pulse_white": {
+      "model": "redplanet:block/emergency_light_white_pulse",
+      "y": 270
+    },
+    "facing=west,mode=red": {
+      "model": "redplanet:block/emergency_light_red",
+      "y": 270
+    },
+    "facing=west,mode=white": {
+      "model": "redplanet:block/emergency_light_white",
       "y": 270
     }
   }

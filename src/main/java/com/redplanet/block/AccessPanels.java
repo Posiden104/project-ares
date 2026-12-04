@@ -92,11 +92,12 @@ public final class AccessPanels {
         if (!level.isClientSide) {
             level.setBlock(pos, RedPlanetBlocks.SEALED_ACCESS_PANEL.get().defaultBlockState(), Block.UPDATE_ALL);
             level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.8F, 1.1F);
+            // The name first: adding the stack to the inventory empties it, and an empty stack is "Air".
+            Component name = held.getHoverName();
             if (!player.getInventory().add(held)) {
                 player.drop(held, false);
             }
-            player.displayClientMessage(Component.translatable("message.redplanet.access_panel.removed",
-                    held.getHoverName()), true);
+            player.displayClientMessage(Component.translatable("message.redplanet.access_panel.removed", name), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

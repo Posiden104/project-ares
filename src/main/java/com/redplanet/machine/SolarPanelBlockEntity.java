@@ -114,8 +114,15 @@ public class SolarPanelBlockEntity extends PoweredBlockEntity {
             }
             panel.sheltered = sheltered;
             panel.exposed = open || underGlass(level, pos) && !sheltered;
+            boolean tracked = SolarTrackerBlock.under(level, pos);
+            if (tracked) {
+                state = track(level, pos, state);
+            }
             float clean = outputAt(level, pos);
             int output = Math.round(clean * (1.0F - Tuning.SOLAR_DUST_PENALTY * dust));
+            if (tracked && output > 0) {
+                output += SolarTrackerBlock.BONUS;
+            }
             int sun = Math.round(clean * 100.0F / Tuning.SOLAR_PEAK_PER_TICK);
             boolean changed = output != panel.output || sun != panel.sunPercent;
             panel.output = output;
@@ -150,6 +157,22 @@ public class SolarPanelBlockEntity extends PoweredBlockEntity {
             panel.energy.generate(panel.output);
         }
         PowerNetworks.pushSolar(level, pos, PowerNetworks.get(level, pos));
+    }
+
+    /**
+     * Turns a panel on a tracker to the sun: tilted east or west, or lying flat at midday. Returns the
+     * state as it now is.
+     */
+    private static BlockState track(Level level, BlockPos pos, BlockState state) {
+        net.minecraft.core.Direction aim = SolarTrackerBlock.aim(level);
+        BlockState turned = aim == null
+                ? state.setValue(SolarPanelBlock.FRAMED, false)
+                : state.setValue(SolarPanelBlock.FRAMED, true).setValue(SolarPanelBlock.FACING, aim);
+        if (turned != state) {
+            // Neighbours too: a cable beside it meets a flat panel differently from a tilted one.
+            level.setBlock(pos, turned, Block.UPDATE_ALL);
+        }
+        return turned;
     }
 
     /**

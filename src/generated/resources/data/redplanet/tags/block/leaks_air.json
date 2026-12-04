@@ -9,6 +9,8 @@
     "redplanet:palm_reader",
     "redplanet:airlock_controller",
     "redplanet:solar_scaffold",
+    "redplanet:solar_tracker",
+    "redplanet:antenna_dish",
     "redplanet:loose_regolith",
     "redplanet:regolith",
     "redplanet:scorched_regolith",

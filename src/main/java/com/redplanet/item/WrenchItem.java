@@ -61,6 +61,14 @@ public class WrenchItem extends Item {
         BlockState state = level.getBlockState(pos);
         Player player = context.getPlayer();
         if (player != null && !player.isSecondaryUseActive()
+                && state.getBlock() instanceof com.redplanet.block.Wrenchable wrenchable) {
+            // A block with settings of its own: the trim panel's band, the emergency light's mode.
+            if (!level.isClientSide) {
+                wrenchable.wrench(level, pos, state, player, context.getClickedFace());
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (player != null && !player.isSecondaryUseActive()
                 && state.getBlock() instanceof com.redplanet.block.SupplyLockerBlock) {
             // A locker: step what it does for the machines beside it.
             if (!level.isClientSide) {

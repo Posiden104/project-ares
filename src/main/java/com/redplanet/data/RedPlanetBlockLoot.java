@@ -70,6 +70,9 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropSelf(RedPlanetBlocks.SIGNAL_WIRE.get());
         filledPanel(RedPlanetBlocks.SEALED_SIGNAL_WIRE.get(), RedPlanetBlocks.SIGNAL_WIRE.asItem());
         dropSelf(RedPlanetBlocks.SOLAR_SCAFFOLD.get());
+        dropSelf(RedPlanetBlocks.SOLAR_TRACKER.get());
+        dropSelf(RedPlanetBlocks.SIGNAL_BEACON.get());
+        dropSelf(RedPlanetBlocks.ANTENNA_DISH.get());
         dropSelf(RedPlanetBlocks.DENSE_ROCK.get());
         dropSelf(RedPlanetBlocks.DENSE_STONE.get());
         dropSelf(RedPlanetBlocks.STAINED_RUST_STONE.get());

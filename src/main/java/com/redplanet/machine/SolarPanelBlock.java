@@ -56,7 +56,9 @@ import java.util.Map;
  *
  * <p>Stood on a {@link RedPlanetBlocks#SOLAR_SCAFFOLD solar frame}, a panel is tilted 45° on a post, its
  * cells facing the way the player faced when placing it ({@link #FACING}, {@link #FRAMED}). On the
- * ground it lies flat. The tilt is the look only: output is the same either way.
+ * ground it lies flat. The tilt is the look only: output is the same either way. On a
+ * {@link SolarTrackerBlock solar tracker} it is turned through the day to follow the sun, and makes a
+ * little more.
  */
 public class SolarPanelBlock extends BaseEntityBlock {
     public static final MapCodec<SolarPanelBlock> CODEC = simpleCodec(SolarPanelBlock::new);
@@ -119,13 +121,17 @@ public class SolarPanelBlock extends BaseEntityBlock {
     protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbour, LevelAccessor level,
             BlockPos pos, BlockPos neighbourPos) {
         if (direction == Direction.DOWN) {
-            return state.setValue(FRAMED, neighbour.is(RedPlanetBlocks.SOLAR_SCAFFOLD.get()));
+            if (neighbour.getBlock() instanceof SolarTrackerBlock) {
+                // On a tracker the panel's tilt is the tracker's to set, as the sun moves.
+                return state;
+            }
+            return state.setValue(FRAMED, neighbour.getBlock() instanceof SolarScaffoldBlock);
         }
         return state;
     }
 
     private static boolean onFrame(BlockGetter level, BlockPos pos) {
-        return level.getBlockState(pos.below()).is(RedPlanetBlocks.SOLAR_SCAFFOLD.get());
+        return level.getBlockState(pos.below()).getBlock() instanceof SolarScaffoldBlock;
     }
 
     @Override

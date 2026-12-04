@@ -1,0 +1,10 @@
+{
+  "type": "redplanet:recycling",
+  "ingredient": {
+    "item": "redplanet:circuit_scrap"
+  },
+  "count": 2,
+  "result": {
+    "id": "redplanet:copper_wire"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:scrap_metal",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "redplanet:hull_plating",
+    "count": 2
+  },
+  "time": 60
+}

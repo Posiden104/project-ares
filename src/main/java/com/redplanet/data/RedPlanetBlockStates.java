@@ -319,6 +319,8 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         palmReader();
         signalWire();
         solarScaffold();
+        solarTracker();
+        signalBeacon();
         solidCube(RedPlanetBlocks.COPPER_ORE);
         solidCube(RedPlanetBlocks.SILICA_DEPOSIT);
         solidCube(RedPlanetBlocks.MACHINE_BLOCK);
@@ -821,54 +823,232 @@ public class RedPlanetBlockStates extends BlockStateProvider {
     private void solarScaffold() {
         ModelFile frame = models().cubeBottomTop("solar_scaffold", modBlock("solar_scaffold_side"),
                 modBlock("solar_scaffold_top"), modBlock("solar_scaffold_top")).renderType("cutout");
-        // Under a panel: the panel's post, cable-thick so cable arms meet it flush, on a foot plate.
+        // Under a panel: the panel's post, cable-thick, standing on a junction box.
         ModelFile post = models().getBuilder("solar_scaffold_post")
                 .parent(models().getExistingFile(mcLoc("block/block")))
                 .texture("post", modBlock("supply_locker_top"))
-                .texture("foot", modBlock("supply_locker_top"))
+                .texture("box", modBlock("solar_junction"))
                 .texture("particle", modBlock("solar_scaffold_side"))
-                .element().from(6, 0, 6).to(10, 16, 10)
-                .allFaces((face, f) -> f.texture("#post").uvs(6, 0, 10, 16)).end()
-                .element().from(4, 0, 4).to(12, 1, 12)
-                .allFaces((face, f) -> f.texture("#foot").uvs(4, 4, 12, 12)).end();
-        getVariantBuilder(RedPlanetBlocks.SOLAR_SCAFFOLD.get()).forAllStates(state -> ConfiguredModel.builder()
-                .modelFile(state.getValue(com.redplanet.machine.SolarScaffoldBlock.MOUNTED) ? post : frame).build());
+                .element().from(6, 5, 6).to(10, 16, 10)
+                .allFaces((face, f) -> f.texture("#post").uvs(6, 0, 10, 11)).end()
+                .element().from(4, 0, 4).to(12, 5, 12)
+                .allFaces((face, f) -> f.texture("#box").uvs(4, face.getAxis().isVertical() ? 4 : 11, 12,
+                        face.getAxis().isVertical() ? 12 : 16)).end();
+        ModelFile sleeve = sleeve("solar_scaffold_sleeve", 4);
+        var builder = getMultipartBuilder(RedPlanetBlocks.SOLAR_SCAFFOLD.get());
+        builder.part().modelFile(frame).addModel().condition(com.redplanet.machine.SolarScaffoldBlock.MOUNTED, false).end();
+        builder.part().modelFile(post).addModel().condition(com.redplanet.machine.SolarScaffoldBlock.MOUNTED, true).end();
+        sleeves(builder, sleeve);
         simpleBlockItem(RedPlanetBlocks.SOLAR_SCAFFOLD.get(), frame);
     }
 
     /**
-     * The crashed ship's pieces. Placeholder art: each borrows an existing texture until its own is drawn,
-     * and the shapes are plain boxes.
+     * The solar tracker: a motor housing with a turntable and the shaft the panel sits on, and sleeves
+     * out to cables on the ground like the solar post's.
+     */
+    private void solarTracker() {
+        ModelFile body = models().getBuilder("solar_tracker")
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("side", modBlock("solar_tracker_side"))
+                .texture("top", modBlock("solar_tracker_top"))
+                .texture("shaft", modBlock("supply_locker_top"))
+                .texture("particle", modBlock("solar_tracker_side"))
+                .element().from(3, 0, 3).to(13, 10, 13)
+                .allFaces((face, f) -> f.texture(face.getAxis().isVertical() ? "#top" : "#side")
+                        .uvs(3, face.getAxis().isVertical() ? 3 : 6, 13, face.getAxis().isVertical() ? 13 : 16)).end()
+                .element().from(4, 10, 4).to(12, 11, 12)
+                .allFaces((face, f) -> f.texture("#top").uvs(4, 4, 12, face.getAxis().isVertical() ? 12 : 5)).end()
+                .element().from(6, 11, 6).to(10, 16, 10)
+                .allFaces((face, f) -> f.texture("#shaft").uvs(6, 0, 10, 5)).end();
+        ModelFile sleeve = sleeve("solar_tracker_sleeve", 3);
+        var builder = getMultipartBuilder(RedPlanetBlocks.SOLAR_TRACKER.get());
+        builder.part().modelFile(body).addModel().end();
+        sleeves(builder, sleeve);
+        simpleBlockItem(RedPlanetBlocks.SOLAR_TRACKER.get(), body);
+    }
+
+    /** The sleeve from a junction box {@code reach} pixels in from the north edge out to a cable there. */
+    private ModelFile sleeve(String name, float reach) {
+        return models().getBuilder(name)
+                .texture("box", modBlock("solar_junction"))
+                .texture("particle", modBlock("solar_junction"))
+                .element().from(6, 0, 0).to(10, 4, reach)
+                .allFaces((face, f) -> f.texture("#box").uvs(0, 0, 4, 4)).end();
+    }
+
+    /** A sleeve on each side a cable is plugged into, turned from north. */
+    private void sleeves(net.neoforged.neoforge.client.model.generators.MultiPartBlockStateBuilder builder, ModelFile sleeve) {
+        int[] turns = {0, 90, 180, 270};
+        net.minecraft.world.level.block.state.properties.BooleanProperty[] sides = {
+                com.redplanet.machine.SolarScaffoldBlock.NORTH, com.redplanet.machine.SolarScaffoldBlock.EAST,
+                com.redplanet.machine.SolarScaffoldBlock.SOUTH, com.redplanet.machine.SolarScaffoldBlock.WEST};
+        for (int i = 0; i < 4; i++) {
+            builder.part().modelFile(sleeve).rotationY(turns[i]).addModel().condition(sides[i], true).end();
+        }
+    }
+
+    /**
+     * The signal beacon: a transmitter cabinet with a socket on top for the mast. The antenna dish: a
+     * mount, a shallow dish and a feed horn.
+     */
+    private void signalBeacon() {
+        simpleBlockWithItem(RedPlanetBlocks.SIGNAL_BEACON.get(), models().cubeBottomTop("signal_beacon",
+                modBlock("signal_beacon_side"), modBlock("signal_beacon_top"), modBlock("signal_beacon_top")));
+        ModelFile dish = models().getBuilder("antenna_dish")
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("dish", modBlock("antenna_dish"))
+                .texture("metal", modBlock("supply_locker_top"))
+                .texture("particle", modBlock("antenna_dish"))
+                .element().from(6, 0, 6).to(10, 4, 10)
+                .allFaces((face, f) -> f.texture("#metal").uvs(6, 6, 10, 10)).end()
+                .element().from(1, 4, 1).to(15, 6, 15)
+                .allFaces((face, f) -> f.texture("#dish").uvs(1, face.getAxis().isVertical() ? 1 : 14, 15,
+                        face.getAxis().isVertical() ? 15 : 16)).end()
+                .element().from(3, 6, 3).to(13, 7, 13)
+                .allFaces((face, f) -> f.texture("#dish").uvs(3, face.getAxis().isVertical() ? 3 : 0, 13,
+                        face.getAxis().isVertical() ? 13 : 1)).end()
+                .element().from(7, 7, 7).to(9, 13, 9)
+                .allFaces((face, f) -> f.texture("#metal").uvs(7, 0, 9, 6)).end();
+        simpleBlockWithItem(RedPlanetBlocks.ANTENNA_DISH.get(), dish);
+    }
+
+    /**
+     * The crashed ship's pieces. Consoles, the seat and the emergency light are modelled; the black box
+     * is still a plain box.
      */
     private void crashShipBlocks() {
-        horizontalBlock(RedPlanetBlocks.DEAD_CONSOLE.get(), boxModel("dead_console", 0, 0, 0, 16, 10, 16, "scorched_hull_plating"));
-        horizontalBlock(RedPlanetBlocks.FLICKERING_CONSOLE.get(), boxModel("flickering_console", 0, 0, 0, 16, 10, 16, "hull_plating"));
-        horizontalBlock(RedPlanetBlocks.EMERGENCY_LIGHT.get(), boxModel("emergency_light", 4, 4, 15, 12, 12, 16, "lamp_on"));
-        horizontalBlock(RedPlanetBlocks.WRECKED_SEAT.get(), boxModel("wrecked_seat", 2, 0, 2, 14, 7, 14, "hull_plating"));
+        horizontalBlock(RedPlanetBlocks.DEAD_CONSOLE.get(), console("dead_console", "console_screen_dead", "scorched_hull_plating"));
+        horizontalBlock(RedPlanetBlocks.FLICKERING_CONSOLE.get(), console("flickering_console", "console_screen", "console_casing"));
+        horizontalBlock(RedPlanetBlocks.WRECKED_SEAT.get(), wreckedSeat());
         horizontalBlock(RedPlanetBlocks.BLACK_BOX_RECORDER.get(), boxModel("black_box_recorder", 3, 0, 3, 13, 8, 13, "air_monitor_side"));
-        // horizontalBlock makes no item model; without these the five showed the missing texture in hand.
+        // horizontalBlock makes no item model; without these they showed the missing texture in hand.
         itemFromBlockModel(RedPlanetBlocks.DEAD_CONSOLE.get());
         itemFromBlockModel(RedPlanetBlocks.FLICKERING_CONSOLE.get());
-        itemFromBlockModel(RedPlanetBlocks.EMERGENCY_LIGHT.get());
         itemFromBlockModel(RedPlanetBlocks.WRECKED_SEAT.get());
         itemFromBlockModel(RedPlanetBlocks.BLACK_BOX_RECORDER.get());
-        // Ground pieces: thin layers on the floor, with the item showing the same flat slab.
-        simpleBlock(RedPlanetBlocks.CABLE_BUNDLE.get(), boxModel("cable_bundle", 0, 0, 0, 16, 1, 16, "cable"));
-        itemFromBlockModel(RedPlanetBlocks.CABLE_BUNDLE.get());
-        simpleBlock(RedPlanetBlocks.SPARKING_WIRE.get(), boxModel("sparking_wire", 0, 0, 0, 16, 1, 16, "signal_wire_on"));
-        itemFromBlockModel(RedPlanetBlocks.SPARKING_WIRE.get());
-        simpleBlock(RedPlanetBlocks.SHIP_DEBRIS.get(), boxModel("ship_debris", 0, 0, 0, 16, 1, 16, "scorched_regolith"));
-        itemFromBlockModel(RedPlanetBlocks.SHIP_DEBRIS.get());
-        simpleBlock(RedPlanetBlocks.OXYGEN_LEAK_VENT.get(), boxModel("oxygen_leak_vent", 0, 0, 0, 16, 1, 16, "vent_closed"));
-        itemFromBlockModel(RedPlanetBlocks.OXYGEN_LEAK_VENT.get());
+        emergencyLight();
+        // Thin layers on whatever face they were put against: floor, wall or ceiling. The item shows the
+        // flat floor piece.
+        layer(RedPlanetBlocks.CABLE_BUNDLE.get(), boxModel("cable_bundle", 0, 0, 0, 16, 1, 16, "cable"));
+        layer(RedPlanetBlocks.SPARKING_WIRE.get(), boxModel("sparking_wire", 0, 0, 0, 16, 1, 16, "signal_wire_on"));
+        layer(RedPlanetBlocks.SHIP_DEBRIS.get(), boxModel("ship_debris", 0, 0, 0, 16, 1, 16, "scorched_regolith"));
+        layer(RedPlanetBlocks.OXYGEN_LEAK_VENT.get(), boxModel("oxygen_leak_vent", 0, 0, 0, 16, 1, 16, "vent_closed"));
         simpleBlockWithItem(RedPlanetBlocks.EMERGENCY_OXYGEN_TANK.get(),
                 models().cubeAll("emergency_oxygen_tank", modBlock("gas_tank_top")));
-        simpleBlockWithItem(RedPlanetBlocks.SALVAGE_PANEL.get(), models().cubeAll("salvage_panel", modBlock("hull_plating")));
+        simpleBlockWithItem(RedPlanetBlocks.SALVAGE_PANEL.get(), models().cubeAll("salvage_panel", modBlock("salvage_panel")));
         doorBlockWithRenderType(RedPlanetBlocks.DAMAGED_AIRLOCK_DOOR.get(), modBlock("ship_door_bottom"),
                 modBlock("bulkhead_door_top"), "cutout");
         itemModels().singleTexture("damaged_airlock_door", mcLoc("item/generated"), "layer0", modLoc("item/ship_door"));
-        itemModels().singleTexture("scrap_metal", mcLoc("item/generated"), "layer0", modLoc("item/silica"));
-        itemModels().singleTexture("circuit_scrap", mcLoc("item/generated"), "layer0", modLoc("item/silica"));
+        itemModels().singleTexture("scrap_metal", mcLoc("item/generated"), "layer0", modLoc("item/scrap_metal"));
+        itemModels().singleTexture("circuit_scrap", mcLoc("item/generated"), "layer0", modLoc("item/circuit_scrap"));
+    }
+
+    /**
+     * A ship's console, facing north (toward whoever stands at it): a cabinet, a keyboard deck along its
+     * front, and a screen housing rising behind with the screen set into its front.
+     */
+    private ModelFile console(String name, String screen, String casing) {
+        return models().getBuilder(name)
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("casing", modBlock(casing))
+                .texture("keys", modBlock("console_keys"))
+                .texture("screen", modBlock(screen))
+                .texture("particle", modBlock(casing))
+                .element().from(0, 0, 2).to(16, 8, 16)
+                .allFaces((face, f) -> f.texture("#casing")).end()
+                .element().from(1, 8, 2).to(15, 9, 9)
+                .allFaces((face, f) -> f.texture(face == Direction.UP ? "#keys" : "#casing")).end()
+                .element().from(0, 8, 9).to(16, 16, 16)
+                .allFaces((face, f) -> f.texture("#casing")).end()
+                .element().from(1, 9, 8.5F).to(15, 15, 9)
+                .face(Direction.NORTH).texture("#screen").uvs(1, 1, 15, 7).end()
+                .end();
+    }
+
+    /**
+     * The wrecked seat, facing north: a pedestal, a cushioned seat, one armrest left, and a backrest
+     * knocked askew.
+     */
+    private ModelFile wreckedSeat() {
+        return models().getBuilder("wrecked_seat")
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("metal", modBlock("console_casing"))
+                .texture("cushion", modBlock("seat_cushion"))
+                .texture("particle", modBlock("seat_cushion"))
+                .element().from(6, 0, 6).to(10, 4, 10)
+                .allFaces((face, f) -> f.texture("#metal")).end()
+                .element().from(4, 0, 4).to(12, 1, 12)
+                .allFaces((face, f) -> f.texture("#metal")).end()
+                .element().from(2, 4, 2).to(14, 7, 14)
+                .allFaces((face, f) -> f.texture(face == Direction.UP ? "#cushion" : "#metal")).end()
+                .element().from(12, 7, 3).to(14, 10, 12)
+                .allFaces((face, f) -> f.texture("#metal")).end()
+                .element().from(3, 7, 12).to(13, 18, 14)
+                .rotation().angle(22.5F).axis(Direction.Axis.Z).origin(8, 7, 13).end()
+                .allFaces((face, f) -> f.texture(face == Direction.NORTH ? "#cushion" : "#metal")).end();
+    }
+
+    /**
+     * The emergency light: a casing and a lens, one model per mode, on whichever face it was put
+     * against. Modelled on a south wall facing north, turned like a piston for the others.
+     */
+    private void emergencyLight() {
+        Block block = RedPlanetBlocks.EMERGENCY_LIGHT.get();
+        java.util.Map<com.redplanet.crash.EmergencyLightBlock.Mode, ModelFile> models =
+                new java.util.EnumMap<>(com.redplanet.crash.EmergencyLightBlock.Mode.class);
+        for (var mode : com.redplanet.crash.EmergencyLightBlock.Mode.values()) {
+            String lens = "emergency_light_" + switch (mode) {
+                case WHITE -> "white";
+                case RED -> "red";
+                case PULSE_WHITE -> "white_pulse";
+                case PULSE_RED -> "red_pulse";
+            };
+            models.put(mode, models().getBuilder(lens)
+                    .parent(models().getExistingFile(mcLoc("block/block")))
+                    .texture("case", modBlock("console_casing"))
+                    .texture("lens", modBlock(lens))
+                    .texture("particle", modBlock(lens))
+                    .element().from(4, 4, 14).to(12, 12, 16)
+                    .allFaces((face, f) -> f.texture("#case")).end()
+                    .element().from(5, 5, 13).to(11, 11, 14)
+                    .allFaces((face, f) -> f.texture("#lens").uvs(5, 5, 11, face.getAxis() == Direction.Axis.Z ? 11 : 6)).end()
+                    .element().from(4.5F, 7.5F, 12.5F).to(11.5F, 8.5F, 14)
+                    .allFaces((face, f) -> f.texture("#case")).end());
+        }
+        getVariantBuilder(block).forAllStates(state -> {
+            Direction facing = state.getValue(com.redplanet.crash.EmergencyLightBlock.FACING);
+            int x = facing == Direction.UP ? 270 : facing == Direction.DOWN ? 90 : 0;
+            int y = switch (facing) {
+                case SOUTH -> 180;
+                case EAST -> 90;
+                case WEST -> 270;
+                default -> 0;
+            };
+            return ConfiguredModel.builder()
+                    .modelFile(models.get(state.getValue(com.redplanet.crash.EmergencyLightBlock.MODE)))
+                    .rotationX(x).rotationY(y).build();
+        });
+        itemModels().withExistingParent(name(block), modLoc("block/emergency_light_red"));
+    }
+
+    /** A floor layer turned onto the face it was put against: up is the floor, down the ceiling. */
+    private void layer(Block block, ModelFile model) {
+        getVariantBuilder(block).forAllStates(state -> {
+            Direction facing = state.getValue(com.redplanet.crash.FloorDebrisBlock.FACING);
+            int x = switch (facing) {
+                case UP -> 0;
+                case DOWN -> 180;
+                default -> 90;
+            };
+            int y = switch (facing) {
+                case SOUTH -> 180;
+                case EAST -> 90;
+                case WEST -> 270;
+                default -> 0;
+            };
+            return ConfiguredModel.builder().modelFile(model).rotationX(x).rotationY(y).build();
+        });
+        itemFromBlockModel(block);
     }
 
     /** One box, all six faces the same texture, from the given pixels. */
@@ -881,19 +1061,30 @@ public class RedPlanetBlockStates extends BlockStateProvider {
     }
 
     /**
-     * The trimmed panel: banded sides, plain top and bottom. Flipped end over end for the ceiling
-     * line, which turns the band upside down and brings it to the top edge.
+     * The trimmed panel: banded sides, plain top and bottom, with the band along the bottom edge. The
+     * blockstate turns it so the band runs along whichever edge {@code facing} names: flipped end over
+     * end for the ceiling line, tipped onto its side for an upright trim.
      */
     private void trimPanel() {
         Block block = RedPlanetBlocks.HABITAT_WALL_PANEL_TRIM.get();
         ResourceLocation side = modBlock("habitat_wall_panel_trim");
         ResourceLocation end = modBlock("habitat_wall_panel");
         ModelFile model = models().cube(name(block), end, end, side, side, side, side).texture("particle", side);
-        getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
-                .modelFile(model)
-                .rotationX(state.getValue(com.redplanet.block.TrimPanelBlock.HALF)
-                        == net.minecraft.world.level.block.state.properties.Half.TOP ? 180 : 0)
-                .build());
+        getVariantBuilder(block).forAllStates(state -> {
+            Direction band = state.getValue(com.redplanet.block.TrimPanelBlock.FACING);
+            int x = switch (band) {
+                case DOWN -> 0;
+                case UP -> 180;
+                default -> 90;
+            };
+            int y = switch (band) {
+                case NORTH -> 180;
+                case WEST -> 90;
+                case EAST -> 270;
+                default -> 0;
+            };
+            return ConfiguredModel.builder().modelFile(model).rotationX(x).rotationY(y).build();
+        });
         itemFromBlockModel(block);
     }
 

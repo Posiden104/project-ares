@@ -1,10 +1,55 @@
 {
-  "variants": {
-    "mounted=false": {
-      "model": "redplanet:block/solar_scaffold"
+  "multipart": [
+    {
+      "apply": {
+        "model": "redplanet:block/solar_scaffold"
+      },
+      "when": {
+        "mounted": "false"
+      }
     },
-    "mounted=true": {
-      "model": "redplanet:block/solar_scaffold_post"
+    {
+      "apply": {
+        "model": "redplanet:block/solar_scaffold_post"
+      },
+      "when": {
+        "mounted": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/solar_scaffold_sleeve"
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/solar_scaffold_sleeve",
+        "y": 90
+      },
+      "when": {
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/solar_scaffold_sleeve",
+        "y": 180
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/solar_scaffold_sleeve",
+        "y": 270
+      },
+      "when": {
+        "west": "true"
+      }
     }
-  }
+  ]
 }

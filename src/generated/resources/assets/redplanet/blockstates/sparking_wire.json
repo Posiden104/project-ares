@@ -1,7 +1,30 @@
 {
   "variants": {
-    "": {
+    "facing=down": {
+      "model": "redplanet:block/sparking_wire",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "redplanet:block/sparking_wire",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "redplanet:block/sparking_wire",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "redplanet:block/sparking_wire",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
       "model": "redplanet:block/sparking_wire"
+    },
+    "facing=west": {
+      "model": "redplanet:block/sparking_wire",
+      "x": 90,
+      "y": 270
     }
   }
 }

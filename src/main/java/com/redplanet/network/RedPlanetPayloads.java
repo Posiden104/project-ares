@@ -26,7 +26,8 @@ public final class RedPlanetPayloads {
     // 9: decompression pull.
     // 10: storage tank settings.
     // 11: player actions (the light key, opening a fabricator's locker).
-    private static final String PROTOCOL_VERSION = "11";
+    // 12: signal beacon markers.
+    private static final String PROTOCOL_VERSION = "12";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -48,6 +49,12 @@ public final class RedPlanetPayloads {
                 DecompressionPayload.TYPE, DecompressionPayload.STREAM_CODEC, RedPlanetPayloads::receiveDecompressionOnClient);
         registrar.playToClient(
                 StormSyncPayload.TYPE, StormSyncPayload.STREAM_CODEC, RedPlanetPayloads::receiveStormOnClient);
+        registrar.playToClient(
+                BeaconMarkersPayload.TYPE, BeaconMarkersPayload.STREAM_CODEC, RedPlanetPayloads::receiveBeaconsOnClient);
+    }
+
+    private static void receiveBeaconsOnClient(BeaconMarkersPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.redplanet.client.BeaconHud.accept(payload));
     }
 
     /** Only acts on a loaded monitor within reach of the sender. */

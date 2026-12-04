@@ -1,0 +1,44 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "redplanet:block/solar_tracker"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/solar_tracker_sleeve"
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/solar_tracker_sleeve",
+        "y": 90
+      },
+      "when": {
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/solar_tracker_sleeve",
+        "y": 180
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/solar_tracker_sleeve",
+        "y": 270
+      },
+      "when": {
+        "west": "true"
+      }
+    }
+  ]
+}

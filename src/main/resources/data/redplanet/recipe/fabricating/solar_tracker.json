@@ -1,0 +1,19 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:solar_scaffold"
+    },
+    {
+      "item": "redplanet:motor"
+    },
+    {
+      "item": "minecraft:glass"
+    }
+  ],
+  "result": {
+    "id": "redplanet:solar_tracker",
+    "count": 1
+  },
+  "time": 120
+}

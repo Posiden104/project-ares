@@ -106,6 +106,7 @@ public final class RedPlanetClient {
     @SubscribeEvent
     public static void registerGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.AIR_LEVEL, RedPlanet.id("oxygen_gauge"), OxygenHud::render);
+        event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, RedPlanet.id("beacon_markers"), BeaconHud::render);
     }
 
     /** One-line hints for blocks whose use is not obvious from the name. */
@@ -120,6 +121,14 @@ public final class RedPlanetClient {
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.SEALED_SIGNAL_WIRE.asItem(), "tooltip.redplanet.sealed_signal_wire");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.SEALED_ACCESS_PANEL.asItem(), "tooltip.redplanet.sealed_access_panel");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.SOLAR_SCAFFOLD.asItem(), "tooltip.redplanet.solar_scaffold");
+            BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.SOLAR_TRACKER.asItem(), "tooltip.redplanet.solar_tracker");
+            BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.SIGNAL_BEACON.asItem(), "tooltip.redplanet.signal_beacon");
+            BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.ANTENNA_DISH.asItem(), "tooltip.redplanet.antenna_dish");
+            BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.SALVAGE_PANEL.asItem(), "tooltip.redplanet.salvage_panel");
+            BLOCK_HINTS.put(com.redplanet.item.RedPlanetItems.SCRAP_METAL.get(), "tooltip.redplanet.scrap_metal");
+            BLOCK_HINTS.put(com.redplanet.item.RedPlanetItems.CIRCUIT_SCRAP.get(), "tooltip.redplanet.circuit_scrap");
+            BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.EMERGENCY_LIGHT.asItem(), "tooltip.redplanet.emergency_light");
+            BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.HABITAT_WALL_PANEL_TRIM.asItem(), "tooltip.redplanet.habitat_wall_panel_trim");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.PNEUMATIC_DOOR.asItem(), "tooltip.redplanet.pneumatic_door");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.PNEUMATIC_VIEWPORT.asItem(), "tooltip.redplanet.pneumatic_door");
         });
