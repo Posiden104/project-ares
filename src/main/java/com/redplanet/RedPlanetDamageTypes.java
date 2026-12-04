@@ -23,6 +23,10 @@ public final class RedPlanetDamageTypes {
             ResourceKey.create(Registries.DAMAGE_TYPE, RedPlanet.id("co2_poisoning"));
 
     /** Caught near a landing meteor. An explosion in every way. */
+    /** A spark from live wire in a wrecked ship. */
+    public static final ResourceKey<DamageType> ELECTRIC_SHOCK =
+            ResourceKey.create(Registries.DAMAGE_TYPE, RedPlanet.id("electric_shock"));
+
     public static final ResourceKey<DamageType> METEOR_BLAST =
             ResourceKey.create(Registries.DAMAGE_TYPE, RedPlanet.id("meteor_blast"));
 

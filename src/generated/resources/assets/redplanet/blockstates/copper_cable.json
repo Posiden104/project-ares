@@ -3,6 +3,17 @@
     {
       "apply": {
         "model": "redplanet:block/copper_cable_core"
+      },
+      "when": {
+        "low": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/copper_cable_core_low"
+      },
+      "when": {
+        "low": "0|1|2|3|4|5|6"
       }
     },
     {
@@ -10,6 +21,7 @@
         "model": "redplanet:block/copper_cable_arm"
       },
       "when": {
+        "low": "7",
         "north": "cable"
       }
     },
@@ -18,6 +30,25 @@
         "model": "redplanet:block/copper_cable_arm_panel"
       },
       "when": {
+        "low": "7",
+        "north": "panel"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/copper_cable_arm_rise"
+      },
+      "when": {
+        "low": "0|1|2|3|4|5|6",
+        "north": "cable"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/copper_cable_arm_low"
+      },
+      "when": {
+        "low": "0|1|2|3|4|5|6",
         "north": "panel"
       }
     },
@@ -27,7 +58,8 @@
         "y": 90
       },
       "when": {
-        "east": "cable"
+        "east": "cable",
+        "low": "7"
       }
     },
     {
@@ -36,7 +68,28 @@
         "y": 90
       },
       "when": {
-        "east": "panel"
+        "east": "panel",
+        "low": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/copper_cable_arm_rise",
+        "y": 90
+      },
+      "when": {
+        "east": "cable",
+        "low": "0|1|2|3|4|5|6"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/copper_cable_arm_low",
+        "y": 90
+      },
+      "when": {
+        "east": "panel",
+        "low": "0|1|2|3|4|5|6"
       }
     },
     {
@@ -45,6 +98,7 @@
         "y": 180
       },
       "when": {
+        "low": "7",
         "south": "cable"
       }
     },
@@ -54,6 +108,27 @@
         "y": 180
       },
       "when": {
+        "low": "7",
+        "south": "panel"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/copper_cable_arm_rise",
+        "y": 180
+      },
+      "when": {
+        "low": "0|1|2|3|4|5|6",
+        "south": "cable"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/copper_cable_arm_low",
+        "y": 180
+      },
+      "when": {
+        "low": "0|1|2|3|4|5|6",
         "south": "panel"
       }
     },
@@ -63,6 +138,7 @@
         "y": 270
       },
       "when": {
+        "low": "7",
         "west": "cable"
       }
     },
@@ -72,6 +148,27 @@
         "y": 270
       },
       "when": {
+        "low": "7",
+        "west": "panel"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/copper_cable_arm_rise",
+        "y": 270
+      },
+      "when": {
+        "low": "0|1|2|3|4|5|6",
+        "west": "cable"
+      }
+    },
+    {
+      "apply": {
+        "model": "redplanet:block/copper_cable_arm_low",
+        "y": 270
+      },
+      "when": {
+        "low": "0|1|2|3|4|5|6",
         "west": "panel"
       }
     },
@@ -81,6 +178,7 @@
         "x": 270
       },
       "when": {
+        "low": "7",
         "up": "cable|panel"
       }
     },
@@ -90,7 +188,8 @@
         "x": 90
       },
       "when": {
-        "down": "cable"
+        "down": "cable",
+        "low": "7"
       }
     }
   ]

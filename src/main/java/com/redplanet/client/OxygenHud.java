@@ -17,6 +17,9 @@ import net.minecraft.client.gui.GuiGraphics;
  * Both turn amber, then red, as they run low. There are no numbers, and nothing about the room: the
  * air monitors are for that.
  *
+ * <p>A third bar, right of those, is the flashlight helmet's charge, shown while one is worn: pale
+ * yellow while the light is on, grey while it is off, amber then red as it runs low, with a bulb above.
+ *
  * <p>Each bar has a small icon above it, a gas cylinder for the tank and a pair of lungs for your own
  * air, in the bar's colour.
  *
@@ -61,6 +64,20 @@ public final class OxygenHud {
             "###.###",
             "###.###",
             ".##.##."};
+    /** A light bulb on its screw base, 5 wide. */
+    private static final String[] BULB_ICON = {
+            ".###.",
+            "#####",
+            "#####",
+            "#####",
+            ".###.",
+            "..#..",
+            ".###.",
+            ".###."};
+    private static final int LIGHT_WIDTH = 4;
+    private static final int COLOUR_LIGHT = 0xFFFFF59D;
+    private static final int COLOUR_LIGHT_OFF = 0xFF8A8F96;
+
     /** Gap between an icon's bottom and the bar's frame. */
     private static final int ICON_GAP = 2;
 
@@ -69,13 +86,14 @@ public final class OxygenHud {
         if (minecraft.player == null || minecraft.options.hideGui) {
             return;
         }
+        int top = (graphics.guiHeight() - HEIGHT) / 2;
+        renderLight(graphics, minecraft, top);
         // Creative and spectator players are exempt server-side; hiding the gauge here keeps a last
         // reading from lingering after a gamemode change.
         if (minecraft.player.isCreative() || minecraft.player.isSpectator() || !ClientOxygenState.hasState()) {
             return;
         }
 
-        int top = (graphics.guiHeight() - HEIGHT) / 2;
         int tankLeft = LEFT;
         int lungLeft = LEFT + TANK_WIDTH + GAP;
 
@@ -95,6 +113,26 @@ public final class OxygenHud {
             bar(graphics, lungLeft, top, LUNG_WIDTH, lungs, colour);
             icon(graphics, LUNG_ICON, lungLeft + LUNG_WIDTH / 2 + 1, top, colour);
         }
+    }
+
+    /**
+     * The flashlight helmet's charge, in its own column right of the oxygen bars so it never moves
+     * when the lung bar comes and goes. Shown in any game mode: the light drains in creative too.
+     */
+    private static void renderLight(GuiGraphics graphics, Minecraft minecraft, int top) {
+        if (minecraft.player.isSpectator()) {
+            return;
+        }
+        net.minecraft.world.item.ItemStack helmet =
+                minecraft.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+        if (!(helmet.getItem() instanceof com.redplanet.item.FlashlightHelmetItem)) {
+            return;
+        }
+        float charge = (float) com.redplanet.item.Flashlights.charge(helmet) / com.redplanet.Tuning.FLASHLIGHT_CHARGE;
+        int colour = com.redplanet.item.Flashlights.isOn(helmet) ? colourFor(charge, COLOUR_LIGHT) : COLOUR_LIGHT_OFF;
+        int left = LEFT + TANK_WIDTH + GAP + LUNG_WIDTH + GAP + 8;
+        bar(graphics, left, top, LIGHT_WIDTH, charge, colour);
+        icon(graphics, BULB_ICON, left + LIGHT_WIDTH / 2 - 2, top, colour);
     }
 
     /** A framed vertical bar filled from the bottom. */

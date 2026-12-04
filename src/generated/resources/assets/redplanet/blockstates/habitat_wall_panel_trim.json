@@ -1,7 +1,11 @@
 {
   "variants": {
-    "": {
+    "half=bottom": {
       "model": "redplanet:block/habitat_wall_panel_trim"
+    },
+    "half=top": {
+      "model": "redplanet:block/habitat_wall_panel_trim",
+      "x": 180
     }
   }
 }

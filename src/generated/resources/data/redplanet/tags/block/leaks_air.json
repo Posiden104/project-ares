@@ -29,6 +29,10 @@
       "id": "#c:cobblestones",
       "required": false
     },
+    "redplanet:cable_bundle",
+    "redplanet:sparking_wire",
+    "redplanet:ship_debris",
+    "redplanet:oxygen_leak_vent",
     "redplanet:rust_cobblestone_stairs",
     "redplanet:rust_cobblestone_slab",
     "redplanet:rust_cobblestone_wall"

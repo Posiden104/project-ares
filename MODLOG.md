@@ -2750,3 +2750,90 @@ The batch from `issues.md`:
 **Not verified:** a sealed cave found by world generation (only a hand-built one was breached); the
 door-knockback fix with a player standing in the doorway (the cause was found in the code, and pressures
 on both sides now come only from rooms); the Jade tooltip with a wrench in hand; recipes in game.
+
+### 2026-12-03 — Crashed ship: the remaining blocks (built without an in-game check)
+
+The unbuilt rows of [docs/crashed-ship-blocks.md](docs/crashed-ship-blocks.md), built to its spec with the
+deviations below. Compiles and datagen runs clean; **not run in game** (the owner asked not to).
+
+- *Dead console, flickering console* (`CrashDecorBlock`): a facing box, 10/16 high. The flickering one gives
+  light 6. Not the angled screen, and no flicker animation yet.
+- *Cable bundle, sparking wire, ship debris, oxygen leak vent* (`FloorDebrisBlock`): thin floor layers, no
+  collision, on the leak list. The bundle is plain, not multiface. Sparking wire shocks whatever is in it
+  once a second (`redplanet:electric_shock`, 1 damage; cooldown is per world second, not per entity).
+  The vent is replaceable, and puffs steam. Ship debris drops 1–3 scrap metal and is one layer, not 1–3.
+- *Emergency light* (`CrashDecorBlock`): wall-mounted, light 5.
+- *Wrecked seat*: a box. No tilt, no sitting.
+- *Emergency oxygen tank* (`EmergencyOxygenTankBlock`): every second, if an adjacent room is short of air it
+  tops it up to full and spends one second of its 24000-tick store (about 20 minutes). Not refillable. No
+  gauge yet, and no oxygen-source API (none exists).
+- *Damaged airlock door* (`DamagedAirlockDoorBlock`, a ship door): starts jammed. Neither hand nor redstone
+  opens it. Right-click with 4 scrap metal (held in hand) repairs both halves. Otherwise it says it is jammed.
+- *Salvage panel*: 1–3 scrap metal, and a 25% chance of 1 circuit scrap.
+- *Black box recorder*: first use grants `redplanet:crash_log` (an advancement with an impossible trigger, so
+  it only remembers that it was read) and prints three lines of log in chat. The lore book is not made.
+- *Items*: `scrap_metal`, `circuit_scrap` (placeholder art: silica's texture).
+
+Deviation worth knowing: the spec says consoles, the seat, the light and the black box are "Airtight: No". I
+made them seal the room instead (they are solid boxes, not thin layers), and only the thin pieces are on
+the leak list.
+
+Placeholder textures: every new block borrows an existing texture (hull plating, scorched hull plating, lamp,
+gas tank, vent, cable, signal wire). The black-box log lines are placeholder text, written for the mod.
+
+Fix (same day): the damaged airlock door had no item, so the creative tab added an empty stack and crashed
+the game the first time the tabs were built (Inventory Tweaks' sort button triggers that). It now has a
+two-tall door item like the ship door. Also added the three missing Jade config names (water machine,
+storage tank, gas tank).
+### 2026-12-03 — Playtest list: solar stands, low cables, access panels, two moons
+
+Everything on issues.md and ideas.md at the time.
+
+- *Trimmed habitat panel* (`TrimPanelBlock`): named "Trimmed Habitat Panel". The band is on the four sides
+  only; top and bottom are plain panel, so no stripe shows on a floor or ceiling. Placed like a slab
+  (`half`): against a ceiling, or high on a block's side, the panel is flipped and the band runs along the top.
+- *Pneumatic door*: 2 ticks a step instead of 4, about half a second from shut to open.
+- *Resistor bank*: no recipe, and hidden in JEI. Still in the creative tab for testing.
+- *Cables beside solar panels lie on the ground* (`CableBlock.LOW`): a cable next to a ground panel has its
+  core and arms on the ground at the panel's height, and so does a run of cable away from it (`low` counts
+  cables from the panel, like leaves count from a log; 7 is a normal cable). A cable rises only toward a
+  machine or a solar post, or when anything joins it from above (then it is a normal cable, dropping to the
+  ground to meet its low neighbours). Cables in old worlds keep their look until something next to them changes.
+- *Solar stand becomes the panel's post* (`SolarScaffoldBlock.MOUNTED`): with a panel on top (or a mounted
+  stand), the stand is drawn as a cable-thick post on a foot plate and is a power conduit open on every face,
+  so cables plug into it at their usual height. The tilted panel's own post was widened to match. Stacked
+  stands under a panel all become post.
+- *Broken textures on the crashed-ship blocks*: the dead console, flickering console, emergency light, wrecked
+  seat and black box recorder had no item models (horizontalBlock makes none), so they were the missing
+  texture in the hand and the inventory. Added.
+- *Fabricator side window*: the first input supply locker touching the fabricator is shown as a window to the
+  right of the screen (3 × 9 slots, real slots: take, put, shift-click). Shift-click from the inventory fills the
+  inputs first, then the locker. The window follows the locker live (`LinkedLockerView` looks it up on every
+  access) and hides when there is none. With more than one input locker it shows the first and is titled
+  "Locker 1". JEI keeps clear of it. The "Locker" button is gone.
+- *Flashlight helmet charge bar*: a third bar right of the oxygen bars, with a bulb, while a flashlight helmet is
+  worn: pale yellow on, grey off, amber then red when low.
+- *Phobos and Deimos* (`client/Moons`, `mixin/LevelRendererMixin`, `tools/gen_moons.py`): vanilla's moon is
+  drawn with a blank texture in the Red Planet's sky only. Phobos, a dark lump with a big crater, crosses
+  backwards (west to east) about 2.2 times a day; Deimos, small and pale, drifts the normal way, one lap in
+  about five days. Both on slightly tilted paths, additive like vanilla's moon, hidden by rain and storms.
+  No phases.
+- *Starter chest*: 6 potatoes.
+- *Nutrient bar from potatoes and wheat*: 2 potatoes + 2 wheat in the fabricator (`nutrient_bar_from_potato`).
+- *Sealed access panel* (`SealedAccessPanelBlock`, `AccessPanels`): an airtight block (iron + hull plating →
+  2). Use a cable, copper cable, duct, fluid pipe or signal wire on it and it takes one and becomes the sealed
+  block for it; sneak-use with an empty hand takes it back out. Broken or wrenched up, a filled panel drops
+  the panel and the conduit. The four sealed blocks still exist (old worlds keep theirs) but are only made
+  this way: their recipes are gone, they are out of the creative tab and hidden in JEI, and they are named
+  "Sealed Access Panel (Cable)" and so on. Pick-block gives the panel. Copper cable in a panel carries
+  copper's throughput (`SealedCableBlock.COPPER`). Manual pages on ducts and water updated.
+
+**Verified** (throwaway world on `runServer` via RCON, deleted after): datagen clean, 1406 recipes load. Cables
+beside a panel: low 0, 1, 2 along the run, `panel` arms; a cable placed above the middle one makes it low 7
+with an `up` arm, and removing it brings low 1 back; removing the panel decays the whole run to 7. A stand under
+a panel is `mounted`, a cable beside it joins with a normal arm, the panel is `framed`; taking the panel off
+unmounts the stand and the cable lets go. Copper sealed cable and the flipped trim panel place. Client: starts
+and the moon mixin applies with no errors.
+
+**Not verified in game:** the look of any of it (low cables, posts, trim panel, moons, HUD bar, fabricator
+window), power actually flowing through a post, filling and emptying a panel by hand, the JEI hiding.

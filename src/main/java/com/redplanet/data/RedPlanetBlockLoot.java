@@ -68,7 +68,7 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropSelf(RedPlanetBlocks.AIRLOCK_CONTROLLER.get());
         dropSelf(RedPlanetBlocks.PALM_READER.get());
         dropSelf(RedPlanetBlocks.SIGNAL_WIRE.get());
-        dropSelf(RedPlanetBlocks.SEALED_SIGNAL_WIRE.get());
+        filledPanel(RedPlanetBlocks.SEALED_SIGNAL_WIRE.get(), RedPlanetBlocks.SIGNAL_WIRE.asItem());
         dropSelf(RedPlanetBlocks.SOLAR_SCAFFOLD.get());
         dropSelf(RedPlanetBlocks.DENSE_ROCK.get());
         dropSelf(RedPlanetBlocks.DENSE_STONE.get());
@@ -88,9 +88,9 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         // No power to keep, but its face settings ride on the item like every machine's.
         keepsSides(RedPlanetBlocks.CO2_SCRUBBER.get());
         dropSelf(RedPlanetBlocks.DUCT.get());
-        dropSelf(RedPlanetBlocks.SEALED_DUCT.get());
+        filledPanel(RedPlanetBlocks.SEALED_DUCT.get(), RedPlanetBlocks.DUCT.asItem());
         dropSelf(RedPlanetBlocks.FLUID_PIPE.get());
-        dropSelf(RedPlanetBlocks.SEALED_FLUID_PIPE.get());
+        filledPanel(RedPlanetBlocks.SEALED_FLUID_PIPE.get(), RedPlanetBlocks.FLUID_PIPE.asItem());
         // The water machines keep their face settings; their water stays behind.
         keepsSides(RedPlanetBlocks.ICE_MELTER.get());
         keepsSides(RedPlanetBlocks.ELECTROLYZER.get());
@@ -123,7 +123,20 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
                                         .include(RedPlanetDataComponents.MACHINE_SIDES.get()))))));
         dropSelf(RedPlanetBlocks.BROKEN_RTG.get());
         keepsSides(RedPlanetBlocks.RESISTOR.get());
-        dropSelf(RedPlanetBlocks.SEALED_CABLE.get());
+        dropSelf(RedPlanetBlocks.SEALED_ACCESS_PANEL.get());
+        // A filled panel gives back the panel and what was in it; copper cable if the cable was copper.
+        add(RedPlanetBlocks.SEALED_CABLE.get(), LootTable.lootTable()
+                .withPool(applyExplosionCondition(RedPlanetBlocks.SEALED_CABLE.get(), LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(RedPlanetBlocks.SEALED_ACCESS_PANEL.get()))))
+                .withPool(applyExplosionCondition(RedPlanetBlocks.SEALED_CABLE.get(), LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(RedPlanetBlocks.COPPER_CABLE.get())
+                                .when(net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition
+                                        .hasBlockStateProperties(RedPlanetBlocks.SEALED_CABLE.get())
+                                        .setProperties(net.minecraft.advancements.critereon.StatePropertiesPredicate.Builder
+                                                .properties().hasProperty(com.redplanet.power.SealedCableBlock.COPPER, true)))
+                                .otherwise(LootItem.lootTableItem(RedPlanetBlocks.CABLE.get()))))));
         // The wall glow stick drops like the standing one (dropsLike), so it shares this table.
         dropSelf(RedPlanetBlocks.GLOW_STICK.get());
         // A battery keeps its charge and its wear: breaking one must not be a free repair.
@@ -143,6 +156,29 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         add(RedPlanetBlocks.RUST_STONE.get(),
                 block -> createSingleItemTableWithSilkTouch(block, RedPlanetBlocks.RUST_COBBLESTONE.get()));
         dropSelf(RedPlanetBlocks.IMPACT_SLAG.get());
+        // The crashed ship. Breaking the vent leaves nothing; the debris and the salvage panel are the
+        // scrap sources; the jammed door drops like any ship door.
+        dropSelf(RedPlanetBlocks.DEAD_CONSOLE.get());
+        dropSelf(RedPlanetBlocks.FLICKERING_CONSOLE.get());
+        dropSelf(RedPlanetBlocks.CABLE_BUNDLE.get());
+        dropSelf(RedPlanetBlocks.EMERGENCY_LIGHT.get());
+        dropSelf(RedPlanetBlocks.WRECKED_SEAT.get());
+        dropSelf(RedPlanetBlocks.SPARKING_WIRE.get());
+        dropSelf(RedPlanetBlocks.EMERGENCY_OXYGEN_TANK.get());
+        dropSelf(RedPlanetBlocks.BLACK_BOX_RECORDER.get());
+        add(RedPlanetBlocks.OXYGEN_LEAK_VENT.get(), LootTable.lootTable());
+        add(RedPlanetBlocks.SHIP_DEBRIS.get(), LootTable.lootTable().withPool(LootPool.lootPool()
+                .setRolls(ConstantValue.exactly(1.0F))
+                .add(LootItem.lootTableItem(RedPlanetItems.SCRAP_METAL.get())
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))));
+        add(RedPlanetBlocks.SALVAGE_PANEL.get(), LootTable.lootTable()
+                .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(RedPlanetItems.SCRAP_METAL.get())
+                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F)))))
+                .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.25F))
+                        .add(LootItem.lootTableItem(RedPlanetItems.CIRCUIT_SCRAP.get()))));
+        add(RedPlanetBlocks.DAMAGED_AIRLOCK_DOOR.get(), createDoorTable(RedPlanetBlocks.DAMAGED_AIRLOCK_DOOR.get()));
 
         // A double slab has to drop two, which the plain self-drop table does not know to do.
         add(RedPlanetBlocks.HULL_PLATING_SLAB.get(), this::createSlabItemTable);
@@ -179,6 +215,15 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
      * Drops itself with its stored power and its face settings on the item (see
      * {@code PoweredBlockEntity}).
      */
+    /** A sealed block made by filling an access panel: drops the panel and the conduit it holds. */
+    private void filledPanel(Block block, net.minecraft.world.item.Item conduit) {
+        add(block, LootTable.lootTable()
+                .withPool(applyExplosionCondition(block, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(RedPlanetBlocks.SEALED_ACCESS_PANEL.get()))))
+                .withPool(applyExplosionCondition(block, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(conduit)))));
+    }
+
     private void keepsPower(Block block) {
         add(block, dropped -> LootTable.lootTable().withPool(applyExplosionCondition(dropped,
                 LootPool.lootPool()

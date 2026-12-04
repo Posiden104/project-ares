@@ -2,15 +2,15 @@
   "type": "redplanet:fabricating",
   "ingredients": [
     {
-      "item": "redplanet:signal_wire"
+      "tag": "c:ingots/iron"
     },
     {
       "item": "redplanet:hull_plating"
     }
   ],
   "result": {
-    "id": "redplanet:sealed_signal_wire",
+    "id": "redplanet:sealed_access_panel",
     "count": 2
   },
-  "time": 80
+  "time": 60
 }

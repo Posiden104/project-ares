@@ -1,6 +1,12 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube",
   "textures": {
-    "all": "redplanet:block/habitat_wall_panel_trim"
+    "down": "redplanet:block/habitat_wall_panel",
+    "east": "redplanet:block/habitat_wall_panel_trim",
+    "north": "redplanet:block/habitat_wall_panel_trim",
+    "particle": "redplanet:block/habitat_wall_panel_trim",
+    "south": "redplanet:block/habitat_wall_panel_trim",
+    "up": "redplanet:block/habitat_wall_panel",
+    "west": "redplanet:block/habitat_wall_panel_trim"
   }
 }

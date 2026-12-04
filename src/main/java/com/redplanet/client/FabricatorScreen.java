@@ -77,21 +77,9 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
         inventoryLabelY = FabricatorMenu.INVENTORY_Y - 11;
     }
 
-    /** Opens the supply locker linked as this fabricator's input; shown only while there is one. */
-    private net.minecraft.client.gui.components.Button lockerButton;
-
     @Override
     protected void init() {
         super.init();
-        lockerButton = addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
-                        Component.translatable("gui.redplanet.fabricator.locker"),
-                        button -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(
-                                new com.redplanet.network.PlayerActionPayload(
-                                        com.redplanet.network.PlayerActionPayload.OPEN_LINKED_LOCKER, menu.containerId)))
-                .bounds(leftPos + imageWidth - 8 - 44, topPos + FabricatorMenu.INVENTORY_Y - 14, 44, 12)
-                .tooltip(net.minecraft.client.gui.components.Tooltip.create(
-                        Component.translatable("gui.redplanet.fabricator.locker.tooltip")))
-                .build());
         refreshOptions();
     }
 
@@ -99,9 +87,6 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
     protected void containerTick() {
         super.containerTick();
         refreshOptions();
-        if (lockerButton != null) {
-            lockerButton.visible = menu.linkedLockers() > 0;
-        }
     }
 
     /** Recomputes the list from the materials and the queue; cheap enough to run every tick. */
@@ -318,8 +303,13 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
         graphics.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, PANEL_EDGE_DARK);
         graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, PANEL_EDGE_DARK);
 
+        if (menu.hasLocker()) {
+            renderLockerWindow(graphics);
+        }
         for (Slot slot : menu.slots) {
-            slotWell(graphics, x + slot.x - 1, y + slot.y - 1, SLOT);
+            if (slot.isActive()) {
+                slotWell(graphics, x + slot.x - 1, y + slot.y - 1, SLOT);
+            }
         }
 
         renderRecipeGrid(graphics, mouseX, mouseY);
@@ -403,6 +393,38 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
         }
     }
 
+    // The side window onto the input locker, right of the panel.
+    private static final int LOCKER_WINDOW_X = FabricatorMenu.WIDTH + 4;
+    private static final int LOCKER_WINDOW_W = FabricatorMenu.LOCKER_COLS * CELL + 14;
+    private static final int LOCKER_WINDOW_H =
+            FabricatorMenu.LOCKER_Y + (FabricatorMenu.LOCKER_SLOTS / FabricatorMenu.LOCKER_COLS) * CELL + 7;
+
+    /** The side window's frame, in screen coordinates: x, y, width, height. For JEI to keep clear of it. */
+    public int[] lockerWindowArea() {
+        return new int[] {leftPos + LOCKER_WINDOW_X, topPos, LOCKER_WINDOW_W, LOCKER_WINDOW_H};
+    }
+
+    private void renderLockerWindow(GuiGraphics graphics) {
+        int x = leftPos + LOCKER_WINDOW_X, y = topPos;
+        graphics.fill(x, y, x + LOCKER_WINDOW_W, y + LOCKER_WINDOW_H, PANEL);
+        graphics.fill(x, y, x + LOCKER_WINDOW_W, y + 1, PANEL_EDGE_LIGHT);
+        graphics.fill(x, y, x + 1, y + LOCKER_WINDOW_H, PANEL_EDGE_LIGHT);
+        graphics.fill(x, y + LOCKER_WINDOW_H - 1, x + LOCKER_WINDOW_W, y + LOCKER_WINDOW_H, PANEL_EDGE_DARK);
+        graphics.fill(x + LOCKER_WINDOW_W - 1, y, x + LOCKER_WINDOW_W, y + LOCKER_WINDOW_H, PANEL_EDGE_DARK);
+    }
+
+    /** Clicks on the side window are not clicks outside the screen (which would drop the held stack). */
+    @Override
+    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top, int button) {
+        if (menu.hasLocker()) {
+            int[] area = lockerWindowArea();
+            if (mouseX >= area[0] && mouseX < area[0] + area[2] && mouseY >= area[1] && mouseY < area[1] + area[3]) {
+                return false;
+            }
+        }
+        return super.hasClickedOutside(mouseX, mouseY, left, top, button);
+    }
+
     /** An 18x18 recessed well, its 16x16 face filled with {@code face}. */
     private static void slotWell(GuiGraphics graphics, int wx, int wy, int face) {
         graphics.fill(wx, wy, wx + CELL, wy + CELL, PANEL_EDGE_DARK);
@@ -416,5 +438,10 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, LABEL, false);
         Component status = statusText();
         graphics.drawString(font, status, imageWidth - 8 - font.width(status), titleLabelY, statusColor(), false);
+        if (menu.hasLocker()) {
+            Component locker = Component.translatable(menu.linkedLockers() > 1
+                    ? "gui.redplanet.fabricator.locker_first" : "gui.redplanet.fabricator.locker");
+            graphics.drawString(font, locker, LOCKER_WINDOW_X + 7, titleLabelY, LABEL, false);
+        }
     }
 }

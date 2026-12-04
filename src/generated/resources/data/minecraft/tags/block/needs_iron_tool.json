@@ -1,5 +1,7 @@
 {
   "values": [
+    "redplanet:damaged_airlock_door",
+    "redplanet:black_box_recorder",
     "redplanet:dense_rock",
     "redplanet:reinforced_bulkhead",
     "redplanet:ilmenite_ore"

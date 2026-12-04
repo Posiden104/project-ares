@@ -9,11 +9,11 @@ Namespace settled: the mod id **is** `redplanet`, so the placeholder ids in this
 | Step | Status |
 |---|---|
 | 1. Hull set (plating, scorched, torn) with stairs, slabs, walls | **done** — plus `hull_frame`, `reinforced_bulkhead`, `cracked_viewport`, `scorched_regolith`, `impact_slag` |
-| 2. `cryo_bunk`, `supply_locker`, `dead_console` | **bunk and locker done**; `dead_console` not started |
-| 3. `oxygen_leak_vent`, `emergency_oxygen_tank` | not started — the opening currently uses the oxygen generator and a salvaged RTG from the locker instead |
+| 2. `cryo_bunk`, `supply_locker`, `dead_console` | **done** (`dead_console` and `flickering_console` built as boxes) |
+| 3. `oxygen_leak_vent`, `emergency_oxygen_tank` | **built** (2026-12-03, unverified in game). The tank has no gauge and does not yet use an oxygen-source API; see [MODLOG](../MODLOG.md) |
 | Crash-site structure | **done** — built in code at first arrival, one locker per crew member |
-| 4. `damaged_airlock_door`, `salvage_panel`, items | not started |
-| 5. Remaining decoration, `sparking_wire`, `black_box_recorder` | not started |
+| 4. `damaged_airlock_door`, `salvage_panel`, items | **built** (2026-12-03, unverified in game); `scrap_metal`, `circuit_scrap` |
+| 5. Remaining decoration, `sparking_wire`, `black_box_recorder` | **built** (2026-12-03, unverified in game). Placeholder art and simple shapes; see [MODLOG](../MODLOG.md) |
 
 Already settled elsewhere, from the open questions at the end of this document:
 

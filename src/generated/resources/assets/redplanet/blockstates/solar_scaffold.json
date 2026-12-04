@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "mounted=false": {
       "model": "redplanet:block/solar_scaffold"
+    },
+    "mounted=true": {
+      "model": "redplanet:block/solar_scaffold_post"
     }
   }
 }

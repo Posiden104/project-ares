@@ -1,6 +1,13 @@
 package com.redplanet.block;
 
 import com.redplanet.RedPlanet;
+import com.redplanet.crash.BlackBoxRecorderBlock;
+import com.redplanet.crash.CrashDecorBlock;
+import com.redplanet.crash.DamagedAirlockDoorBlock;
+import com.redplanet.crash.EmergencyOxygenTankBlock;
+import com.redplanet.crash.FloorDebrisBlock;
+import com.redplanet.crash.OxygenLeakVentBlock;
+import com.redplanet.crash.SparkingWireBlock;
 import com.redplanet.habitat.VentBlock;
 import com.redplanet.machine.BrokenRtgBlock;
 import com.redplanet.machine.ChargeControllerBlock;
@@ -497,7 +504,23 @@ public final class RedPlanetBlocks {
                     .sound(SoundType.COPPER)
                     .noOcclusion());
 
-    /** A full block of cable: airtight, carries power through its sides, each side switchable with a wrench. */
+    /**
+     * The sealed access panel: an airtight block with a socket through it. A cable, duct, fluid pipe or
+     * signal wire used on it goes in, and the panel becomes the sealed block that carries it.
+     */
+    public static final DeferredBlock<SealedAccessPanelBlock> SEALED_ACCESS_PANEL = registerBlock(
+            "sealed_access_panel",
+            SealedAccessPanelBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL));
+
+    /**
+     * A sealed access panel with cable in it: airtight, carries power through its sides, each side
+     * switchable with a wrench. Like the other sealed blocks it is only made by filling a panel.
+     */
     public static final DeferredBlock<com.redplanet.power.SealedCableBlock> SEALED_CABLE = registerBlock(
             "sealed_cable",
             com.redplanet.power.SealedCableBlock::new,
@@ -531,11 +554,12 @@ public final class RedPlanetBlocks {
 
     /**
      * A frame to stand solar panels on, a block off the ground. A panel straight on regolith gathers
-     * dust twice as fast; one on a scaffold does not.
+     * dust twice as fast; one on a scaffold does not. Under a panel it becomes the panel's post and
+     * carries its power.
      */
-    public static final DeferredBlock<Block> SOLAR_SCAFFOLD = registerBlock(
+    public static final DeferredBlock<com.redplanet.machine.SolarScaffoldBlock> SOLAR_SCAFFOLD = registerBlock(
             "solar_scaffold",
-            Block::new,
+            com.redplanet.machine.SolarScaffoldBlock::new,
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_LIGHT_GRAY)
                     .strength(2.0F, 4.0F)
@@ -899,7 +923,8 @@ public final class RedPlanetBlocks {
     /** White interior panels: plain, with a seam, and with a trim band along the bottom. */
     public static final DeferredBlock<Block> HABITAT_WALL_PANEL = registerBlock("habitat_wall_panel", Block::new, panel());
     public static final DeferredBlock<Block> HABITAT_WALL_PANEL_SEAM = registerBlock("habitat_wall_panel_seam", Block::new, panel());
-    public static final DeferredBlock<Block> HABITAT_WALL_PANEL_TRIM = registerBlock("habitat_wall_panel_trim", Block::new, panel());
+    public static final DeferredBlock<TrimPanelBlock> HABITAT_WALL_PANEL_TRIM =
+            registerBlock("habitat_wall_panel_trim", TrimPanelBlock::new, panel());
 
     private static BlockBehaviour.Properties rustStone() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).strength(1.5F, 6.0F)
@@ -920,6 +945,136 @@ public final class RedPlanetBlocks {
         return BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(2.0F, 6.0F)
                 .requiresCorrectToolForDrops().sound(SoundType.METAL);
     }
+
+    // --- Crashed ship (docs/crashed-ship-blocks.md) ---
+
+    public static final DeferredBlock<CrashDecorBlock> DEAD_CONSOLE = registerBlock(
+            "dead_console",
+            p -> new CrashDecorBlock(p, 0, 0, 0, 16, 10, 16),
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion());
+
+    public static final DeferredBlock<CrashDecorBlock> FLICKERING_CONSOLE = registerBlock(
+            "flickering_console",
+            p -> new CrashDecorBlock(p, 0, 0, 0, 16, 10, 16),
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .lightLevel(state -> 6)
+                    .sound(SoundType.METAL)
+                    .noOcclusion());
+
+    public static final DeferredBlock<FloorDebrisBlock> CABLE_BUNDLE = registerBlock(
+            "cable_bundle",
+            FloorDebrisBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(0.2F, 0.2F)
+                    .sound(SoundType.METAL)
+                    .noCollission()
+                    .noOcclusion()
+                    .replaceable());
+
+    public static final DeferredBlock<CrashDecorBlock> EMERGENCY_LIGHT = registerBlock(
+            "emergency_light",
+            p -> new CrashDecorBlock(p, 4, 4, 15, 12, 12, 16),
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_RED)
+                    .strength(0.5F, 0.5F)
+                    .lightLevel(state -> 5)
+                    .sound(SoundType.METAL)
+                    .noOcclusion());
+
+    public static final DeferredBlock<CrashDecorBlock> WRECKED_SEAT = registerBlock(
+            "wrecked_seat",
+            p -> new CrashDecorBlock(p, 2, 0, 2, 14, 7, 14),
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(2.0F, 2.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion());
+
+    public static final DeferredBlock<SparkingWireBlock> SPARKING_WIRE = registerBlock(
+            "sparking_wire",
+            SparkingWireBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE)
+                    .strength(0.2F, 0.2F)
+                    .sound(SoundType.METAL)
+                    .noCollission()
+                    .noOcclusion());
+
+    public static final DeferredBlock<FloorDebrisBlock> SHIP_DEBRIS = registerBlock(
+            "ship_debris",
+            FloorDebrisBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(0.5F, 0.5F)
+                    .sound(SoundType.METAL)
+                    .noCollission()
+                    .noOcclusion()
+                    .replaceable());
+
+    public static final DeferredBlock<OxygenLeakVentBlock> OXYGEN_LEAK_VENT = registerBlock(
+            "oxygen_leak_vent",
+            OxygenLeakVentBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(0.0F, 0.0F)
+                    .sound(SoundType.METAL)
+                    .noCollission()
+                    .noOcclusion()
+                    .replaceable());
+
+    public static final DeferredBlock<EmergencyOxygenTankBlock> EMERGENCY_OXYGEN_TANK = registerBlock(
+            "emergency_oxygen_tank",
+            EmergencyOxygenTankBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL));
+
+    public static final DeferredBlock<DamagedAirlockDoorBlock> DAMAGED_AIRLOCK_DOOR = BLOCKS.registerBlock(
+            "damaged_airlock_door",
+            DamagedAirlockDoorBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(5.0F, 12.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.DESTROY));
+
+    static {
+        ITEMS.register("damaged_airlock_door", () -> new net.minecraft.world.item.DoubleHighBlockItem(
+                DAMAGED_AIRLOCK_DOOR.get(), new Item.Properties()));
+    }
+
+    public static final DeferredBlock<Block> SALVAGE_PANEL = registerBlock(
+            "salvage_panel",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(2.0F, 3.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL));
+
+    public static final DeferredBlock<BlackBoxRecorderBlock> BLACK_BOX_RECORDER = registerBlock(
+            "black_box_recorder",
+            p -> new BlackBoxRecorderBlock(p, 3, 0, 3, 13, 8, 13),
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(6.0F, 1200.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion());
 
     // --- Plumbing ---
 

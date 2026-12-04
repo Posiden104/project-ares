@@ -9,13 +9,18 @@ import com.redplanet.machine.fabricator.FabricatingRecipe;
 import com.redplanet.machine.recycler.RecyclingRecipe;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.VanillaTypes;
+import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 import java.util.List;
@@ -71,6 +76,17 @@ public class RedPlanetJeiPlugin implements IModPlugin {
 
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        // Keep JEI's item list off the fabricator's locker side window.
+        registration.addGuiContainerHandler(FabricatorScreen.class, new IGuiContainerHandler<FabricatorScreen>() {
+            @Override
+            public List<Rect2i> getGuiExtraAreas(FabricatorScreen screen) {
+                if (!screen.getMenu().hasLocker()) {
+                    return List.of();
+                }
+                int[] area = screen.lockerWindowArea();
+                return List.of(new Rect2i(area[0], area[1], area[2], area[3]));
+            }
+        });
         registration.addRecipeClickArea(FabricatorScreen.class,
                 FabricatorScreen.PROGRESS_X, FabricatorScreen.PROGRESS_Y - 1,
                 FabricatorScreen.PROGRESS_W, FabricatorScreen.PROGRESS_H + 2,
@@ -79,5 +95,20 @@ public class RedPlanetJeiPlugin implements IModPlugin {
                 RecyclerScreen.ARROW_X, RecyclerScreen.ARROW_Y - 4,
                 RecyclerScreen.ARROW_W, RecyclerScreen.ARROW_H + 8,
                 RECYCLING);
+    }
+
+    /**
+     * Takes the resistor bank out of JEI's list (a test load for power networks: no recipe, creative
+     * tab only), and the four sealed blocks, which are now only made by filling a sealed access panel.
+     */
+    @Override
+    public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
+        jeiRuntime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK,
+                List.of(new ItemStack(RedPlanetBlocks.RESISTOR.get()),
+                        // The sealed blocks are made by filling a sealed access panel, not on their own.
+                        new ItemStack(RedPlanetBlocks.SEALED_CABLE.get()),
+                        new ItemStack(RedPlanetBlocks.SEALED_DUCT.get()),
+                        new ItemStack(RedPlanetBlocks.SEALED_FLUID_PIPE.get()),
+                        new ItemStack(RedPlanetBlocks.SEALED_SIGNAL_WIRE.get())));
     }
 }

@@ -61,4 +61,17 @@ public class SealedDuctBlock extends Block {
         super.neighborChanged(state, level, pos, neighbourBlock, neighbourPos, movedByPiston);
         DuctNetworks.invalidate(level, pos);
     }
+
+    /** A sealed access panel holding this: shift-use with an empty hand takes it out. See {@link com.redplanet.block.AccessPanels}. */
+    @Override
+    protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+            net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+        return com.redplanet.block.AccessPanels.remove(state, level, pos, player);
+    }
+
+    @Override
+    public net.minecraft.world.item.ItemStack getCloneItemStack(net.minecraft.world.level.LevelReader level, BlockPos pos,
+            BlockState state) {
+        return com.redplanet.block.AccessPanels.pick();
+    }
 }

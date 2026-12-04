@@ -118,6 +118,7 @@ public final class RedPlanetClient {
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.PALM_READER.asItem(), "tooltip.redplanet.palm_reader");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.SIGNAL_WIRE.asItem(), "tooltip.redplanet.signal_wire");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.SEALED_SIGNAL_WIRE.asItem(), "tooltip.redplanet.sealed_signal_wire");
+            BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.SEALED_ACCESS_PANEL.asItem(), "tooltip.redplanet.sealed_access_panel");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.SOLAR_SCAFFOLD.asItem(), "tooltip.redplanet.solar_scaffold");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.PNEUMATIC_DOOR.asItem(), "tooltip.redplanet.pneumatic_door");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.PNEUMATIC_VIEWPORT.asItem(), "tooltip.redplanet.pneumatic_door");

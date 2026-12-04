@@ -1,9 +1,0 @@
-{
-  "type": "redplanet:fabricating",
-  "ingredients": [
-    { "item": "redplanet:machine_block" },
-    { "item": "redplanet:cable", "count": 2 }
-  ],
-  "result": { "id": "redplanet:resistor" },
-  "time": 120
-}

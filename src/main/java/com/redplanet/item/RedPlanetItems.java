@@ -39,6 +39,12 @@ public final class RedPlanetItems {
     /** Wire wound on iron, with a titanium shaft. For the machines to come that move. */
     public static final DeferredItem<Item> MOTOR = ITEMS.registerSimpleItem("motor");
 
+    /** Salvaged from the wreck and ship debris. The repair material for the damaged airlock door. */
+    public static final DeferredItem<Item> SCRAP_METAL = ITEMS.registerSimpleItem("scrap_metal");
+
+    /** Rare salvage: an early-crafting part from the wreck. */
+    public static final DeferredItem<Item> CIRCUIT_SCRAP = ITEMS.registerSimpleItem("circuit_scrap");
+
     // --- Space suit ---
 
     public static final DeferredItem<SpaceSuitItem> SPACE_SUIT_HELMET = ITEMS.registerItem(

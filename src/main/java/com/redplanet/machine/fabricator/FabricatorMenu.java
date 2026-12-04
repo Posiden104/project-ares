@@ -6,6 +6,8 @@ import com.redplanet.machine.fabricator.FabricatorPlanner.QueueEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -38,17 +40,24 @@ public class FabricatorMenu extends AbstractContainerMenu {
     public static final int INPUT_X = 8, INPUT_Y = 18;
     public static final int OUTPUT_X = 136, OUTPUT_Y = 18;
     public static final int INVENTORY_Y = 116;
+    /** The side window showing the input locker, to the right of the panel: 3 columns, 9 rows. */
+    public static final int LOCKER_X = WIDTH + 4 + 7, LOCKER_Y = 18, LOCKER_COLS = 3;
+    public static final int LOCKER_SLOTS = com.redplanet.block.SupplyLockerBlockEntity.SIZE;
 
     private static final int PLAYER_SLOTS = 36;
+    /** Index of the first locker slot: after the machine's and the player's. */
+    public static final int FIRST_LOCKER = FabricatorBlockEntity.TOTAL_SLOTS + PLAYER_SLOTS;
 
     private final ContainerData data;
     private final ContainerLevelAccess access;
     private final @Nullable FabricatorBlockEntity machine;
+    private final Container lockerView;
 
     /** Server side: the real machine. */
     public FabricatorMenu(int id, Inventory inventory, FabricatorBlockEntity fabricator) {
         this(id, inventory, fabricator.items(), fabricator.data(),
-                ContainerLevelAccess.create(fabricator.getLevel(), fabricator.getBlockPos()), fabricator);
+                ContainerLevelAccess.create(fabricator.getLevel(), fabricator.getBlockPos()), fabricator,
+                new LinkedLockerView(fabricator.getLevel(), fabricator.getBlockPos()));
     }
 
     /** Client side, from the open-menu packet. The client's own copy of the machine supplies the queue. */
@@ -57,15 +66,17 @@ public class FabricatorMenu extends AbstractContainerMenu {
         FabricatorBlockEntity machine =
                 inventory.player.level().getBlockEntity(pos) instanceof FabricatorBlockEntity f ? f : null;
         return new FabricatorMenu(id, inventory, new ItemStackHandler(FabricatorBlockEntity.TOTAL_SLOTS),
-                new SimpleContainerData(FabricatorBlockEntity.DATA_COUNT), ContainerLevelAccess.NULL, machine);
+                new SimpleContainerData(FabricatorBlockEntity.DATA_COUNT), ContainerLevelAccess.NULL, machine,
+                new SimpleContainer(LOCKER_SLOTS));
     }
 
     private FabricatorMenu(int id, Inventory inventory, IItemHandler items, ContainerData data,
-            ContainerLevelAccess access, @Nullable FabricatorBlockEntity machine) {
+            ContainerLevelAccess access, @Nullable FabricatorBlockEntity machine, Container locker) {
         super(RedPlanetMenus.FABRICATOR.get(), id);
         this.data = data;
         this.access = access;
         this.machine = machine;
+        this.lockerView = locker;
 
         // Inputs: two columns, three rows.
         for (int i = 0; i < FabricatorBlockEntity.INPUT_SLOTS; i++) {
@@ -97,6 +108,27 @@ public class FabricatorMenu extends AbstractContainerMenu {
         }
         for (int col = 0; col < 9; col++) {
             addSlot(new Slot(inventory, col, 8 + col * 18, INVENTORY_Y + 58));
+        }
+
+        // The input locker's contents, in the side window. Always added, so both sides agree on the
+        // slot count; inactive (hidden, untouchable) while no input locker touches the machine.
+        for (int i = 0; i < LOCKER_SLOTS; i++) {
+            addSlot(new Slot(locker, i, LOCKER_X + (i % LOCKER_COLS) * 18, LOCKER_Y + (i / LOCKER_COLS) * 18) {
+                @Override
+                public boolean isActive() {
+                    return hasLocker();
+                }
+
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return hasLocker();
+                }
+
+                @Override
+                public boolean mayPickup(Player player) {
+                    return hasLocker();
+                }
+            });
         }
 
         addDataSlots(data);
@@ -145,6 +177,17 @@ public class FabricatorMenu extends AbstractContainerMenu {
         return machine == null ? 0 : machine.linkedLockers();
     }
 
+    /**
+     * Whether an input locker touches the machine, so the side window shows. The server asks the
+     * world; the client goes by its copy of the machine.
+     */
+    public boolean hasLocker() {
+        if (lockerView instanceof LinkedLockerView view) {
+            return view.locker() != null;
+        }
+        return linkedLockers() > 0;
+    }
+
     /** The machine, for opening one of its lockers from the screen (server side). */
     public @Nullable FabricatorBlockEntity machine() {
         return machine;
@@ -175,11 +218,14 @@ public class FabricatorMenu extends AbstractContainerMenu {
         ItemStack original = stack.copy();
         int machineSlots = FabricatorBlockEntity.TOTAL_SLOTS;
 
-        if (index < machineSlots) {
+        if (index < machineSlots || index >= FIRST_LOCKER) {
+            // Machine or locker to the player.
             if (!moveItemStackTo(stack, machineSlots, machineSlots + PLAYER_SLOTS, true)) {
                 return ItemStack.EMPTY;
             }
-        } else if (!moveItemStackTo(stack, 0, FabricatorBlockEntity.INPUT_SLOTS, false)) {
+        } else if (!moveItemStackTo(stack, 0, FabricatorBlockEntity.INPUT_SLOTS, false)
+                && !(hasLocker() && moveItemStackTo(stack, FIRST_LOCKER, FIRST_LOCKER + LOCKER_SLOTS, false))) {
+            // The player's items: into the inputs, then, when those are full, into the locker.
             return ItemStack.EMPTY;
         }
 

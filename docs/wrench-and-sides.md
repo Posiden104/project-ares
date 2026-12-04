@@ -107,7 +107,7 @@ Settings must not change how existing worlds and machines behave.
 - **Gas:** new, so a new machine decides. The generator's output starts on all faces so a duct
   touching it works, as a duct touching it does now.
 
-## What would change in the code (when it is built)
+## What would change in the code (done)
 
 - `PowerSides` becomes a general **face configuration** with three arrays of modes. It keeps the
   `sides` tag for power and adds `item_sides` and `gas_sides`. A missing tag means "defaults", so old
@@ -126,7 +126,9 @@ Settings must not change how existing worlds and machines behave.
   network cache, the neighbouring cable or duct arm).
 - Client: the face tint, the tooltip, and new `en_us.json` text for the modes.
 
-## Gas: the big missing piece
+## Gas: built (2026-12-02)
+
+Built; see [gas-system.md](gas-system.md). The text below is the design-time reasoning.
 
 The gas mode only means something once there is a gas to move. Nothing in the mod carries a typed
 gas today. Needed first:

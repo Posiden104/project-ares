@@ -88,6 +88,8 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.CABLE.get(),
                         RedPlanetBlocks.COPPER_CABLE.get(),
                         RedPlanetBlocks.SEALED_CABLE.get(),
+                        RedPlanetBlocks.SEALED_ACCESS_PANEL.get(),
+                        RedPlanetBlocks.SEALED_SIGNAL_WIRE.get(),
                         RedPlanetBlocks.BATTERY.get(),
                         RedPlanetBlocks.CHARGE_CONTROLLER.get(),
                         RedPlanetBlocks.LAMP.get(),
@@ -112,9 +114,17 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
 
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(RedPlanetBlocks.VENT.get(), RedPlanetBlocks.AIR_MONITOR.get(), RedPlanetBlocks.CO2_SCRUBBER.get(), RedPlanetBlocks.DUCT.get(), RedPlanetBlocks.SEALED_DUCT.get(), RedPlanetBlocks.SUPPLY_VENT.get(), RedPlanetBlocks.STORAGE_TANK.get(), RedPlanetBlocks.HYDROGEN_TANK.get(), RedPlanetBlocks.METHANE_TANK.get(), RedPlanetBlocks.BROKEN_RTG.get(), RedPlanetBlocks.RESISTOR.get(),
-                        RedPlanetBlocks.SEALED_CABLE.get());
+                        RedPlanetBlocks.SEALED_CABLE.get(), RedPlanetBlocks.SEALED_ACCESS_PANEL.get());
 
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(pickaxeBlocks());
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(RedPlanetBlocks.DEAD_CONSOLE.get(), RedPlanetBlocks.FLICKERING_CONSOLE.get(),
+                RedPlanetBlocks.WRECKED_SEAT.get(), RedPlanetBlocks.EMERGENCY_OXYGEN_TANK.get(),
+                RedPlanetBlocks.DAMAGED_AIRLOCK_DOOR.get(), RedPlanetBlocks.SALVAGE_PANEL.get(),
+                RedPlanetBlocks.BLACK_BOX_RECORDER.get());
+        tag(BlockTags.NEEDS_IRON_TOOL).add(RedPlanetBlocks.DAMAGED_AIRLOCK_DOOR.get(), RedPlanetBlocks.BLACK_BOX_RECORDER.get());
+        // Thin ground pieces with no seal: a room with one on its floor leaks through that cell.
+        tag(RedPlanetTags.LEAKS_AIR).add(RedPlanetBlocks.CABLE_BUNDLE.get(), RedPlanetBlocks.SPARKING_WIRE.get(),
+                RedPlanetBlocks.SHIP_DEBRIS.get(), RedPlanetBlocks.OXYGEN_LEAK_VENT.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(RedPlanetBlocks.SHIP_DOOR.get(), RedPlanetBlocks.BULKHEAD_VIEWPORT.get(),
                 RedPlanetBlocks.PNEUMATIC_DOOR.get(), RedPlanetBlocks.PNEUMATIC_VIEWPORT.get(),
                 RedPlanetBlocks.AIRLOCK_CONTROLLER.get(), RedPlanetBlocks.PALM_READER.get(),

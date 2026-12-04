@@ -1,0 +1,17 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "minecraft:potato",
+      "count": 2
+    },
+    {
+      "item": "minecraft:wheat",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:nutrient_bar"
+  },
+  "time": 60
+}

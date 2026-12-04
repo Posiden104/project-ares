@@ -1018,6 +1018,27 @@ def sealed_cable(rng: random.Random) -> Image.Image:
     return img
 
 
+def sealed_access_panel(rng: random.Random) -> Image.Image:
+    """The empty sealed access panel: the sealed casing with its hazard edge, and an open square
+    socket in the middle of each face, bolted at the corners, waiting for a cable, duct, pipe or wire."""
+    img = supply_locker_top(random.Random("redplanet:supply_locker_top"))
+    for i in range(SIZE):
+        if (i // 2) % 2 == 0:
+            for edge in (1, SIZE - 2):
+                img.putpixel((i, edge), HAZARD)
+                img.putpixel((edge, i), HAZARD)
+    for y in range(4, 12):
+        for x in range(4, 12):
+            ring = x in (4, 11) or y in (4, 11)
+            img.putpixel((x, y), HULL_LIGHT if ring else HULL_DARK)
+    for y in range(6, 10):
+        for x in range(6, 10):
+            img.putpixel((x, y), HULL_SHADOW if (x + y) % 3 else HULL_DARK)
+    for x, y in ((4, 4), (11, 4), (4, 11), (11, 11)):
+        img.putpixel((x, y), HULL_SHADOW)
+    return img
+
+
 def sealed_cable_port(rng: random.Random) -> Image.Image:
     """Drawn over a connected face: the cap gone, copper contacts showing. Transparent elsewhere."""
     img = new_image()
@@ -2968,6 +2989,10 @@ def habitat_wall_panel_trim(rng: random.Random) -> Image.Image:
         img.putpixel((x, 14), PANEL_TRIM_DARK)
     return img
 
+
+TEXTURES.update({
+    "sealed_access_panel": (sealed_access_panel, "sealed_access_panel"),
+})
 
 TEXTURES.update({
     "rust_stone_bricks": (rust_stone_bricks, "rust_stone_bricks"),

@@ -4,46 +4,34 @@
     {
       "faces": {
         "down": {
-          "texture": "#bottom"
+          "texture": "#post",
+          "uv": [
+            6.0,
+            8.0,
+            10.0,
+            16.0
+          ]
         },
         "east": {
-          "texture": "#bottom",
-          "uv": [
-            6.0,
-            6.0,
-            10.0,
-            10.0
-          ]
+          "texture": "#post"
         },
         "north": {
-          "texture": "#bottom",
-          "uv": [
-            6.0,
-            6.0,
-            10.0,
-            10.0
-          ]
+          "texture": "#post"
         },
         "south": {
-          "texture": "#bottom",
-          "uv": [
-            6.0,
-            6.0,
-            10.0,
-            10.0
-          ]
+          "texture": "#post"
         },
         "up": {
-          "texture": "#bottom"
-        },
-        "west": {
-          "texture": "#bottom",
+          "texture": "#post",
           "uv": [
             6.0,
-            6.0,
+            8.0,
             10.0,
-            10.0
+            16.0
           ]
+        },
+        "west": {
+          "texture": "#post"
         }
       },
       "from": [
@@ -53,76 +41,8 @@
       ],
       "to": [
         10,
-        1,
-        10
-      ]
-    },
-    {
-      "faces": {
-        "down": {
-          "texture": "#bottom",
-          "uv": [
-            7.0,
-            1.0,
-            9.0,
-            8.0
-          ]
-        },
-        "east": {
-          "texture": "#bottom",
-          "uv": [
-            7.0,
-            1.0,
-            9.0,
-            8.0
-          ]
-        },
-        "north": {
-          "texture": "#bottom",
-          "uv": [
-            7.0,
-            1.0,
-            9.0,
-            8.0
-          ]
-        },
-        "south": {
-          "texture": "#bottom",
-          "uv": [
-            7.0,
-            1.0,
-            9.0,
-            8.0
-          ]
-        },
-        "up": {
-          "texture": "#bottom",
-          "uv": [
-            7.0,
-            1.0,
-            9.0,
-            8.0
-          ]
-        },
-        "west": {
-          "texture": "#bottom",
-          "uv": [
-            7.0,
-            1.0,
-            9.0,
-            8.0
-          ]
-        }
-      },
-      "from": [
-        7,
-        1,
-        7
-      ],
-      "to": [
-        9,
         8,
-        9
+        10
       ]
     },
     {
@@ -194,6 +114,7 @@
   "textures": {
     "bottom": "redplanet:block/supply_locker_top",
     "particle": "redplanet:block/solar_panel_top_dust1",
+    "post": "redplanet:block/supply_locker_top",
     "side": "redplanet:block/solar_panel_side",
     "top": "redplanet:block/solar_panel_top_dust1"
   }

@@ -17,8 +17,9 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * A sealed cable: a full block of conduit, airtight like any wall, that carries power through its
- * sides. Build it into a habitat wall to bring power in without leaving a hole.
+ * A sealed cable: a sealed access panel with a cable in it (see {@link com.redplanet.block.AccessPanels}),
+ * airtight like any wall, that carries power through its sides. Build it into a habitat wall to bring
+ * power in without leaving a hole. With copper cable in it ({@link #COPPER}) it carries copper's share.
  *
  * <p>Every face starts connected. A wrench used on a face disconnects it (and connects it again), so
  * a run can pass beside a machine or another cable without joining it. Otherwise it is a
@@ -34,13 +35,16 @@ public class SealedCableBlock extends Block {
             Direction.SOUTH, BlockStateProperties.SOUTH, Direction.WEST, BlockStateProperties.WEST,
             Direction.UP, BlockStateProperties.UP, Direction.DOWN, BlockStateProperties.DOWN));
 
+    /** Copper cable inside, so it carries copper's throughput and gives copper cable back. */
+    public static final BooleanProperty COPPER = BooleanProperty.create("copper");
+
     public SealedCableBlock(BlockBehaviour.Properties properties) {
         super(properties);
         BlockState state = stateDefinition.any();
         for (BooleanProperty property : OPEN_BY_DIRECTION.values()) {
             state = state.setValue(property, true);
         }
-        registerDefaultState(state);
+        registerDefaultState(state.setValue(COPPER, false));
     }
 
     @Override
@@ -51,7 +55,7 @@ public class SealedCableBlock extends Block {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(BlockStateProperties.NORTH, BlockStateProperties.EAST, BlockStateProperties.SOUTH,
-                BlockStateProperties.WEST, BlockStateProperties.UP, BlockStateProperties.DOWN);
+                BlockStateProperties.WEST, BlockStateProperties.UP, BlockStateProperties.DOWN, COPPER);
     }
 
     public static boolean isOpen(BlockState state, Direction face) {
@@ -96,5 +100,18 @@ public class SealedCableBlock extends Block {
             return null;
         }
         return CableBlock.energy(level, pos, side);
+    }
+
+    /** A sealed access panel holding this: shift-use with an empty hand takes it out. See {@link com.redplanet.block.AccessPanels}. */
+    @Override
+    protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+            net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+        return com.redplanet.block.AccessPanels.remove(state, level, pos, player);
+    }
+
+    @Override
+    public net.minecraft.world.item.ItemStack getCloneItemStack(net.minecraft.world.level.LevelReader level, BlockPos pos,
+            BlockState state) {
+        return com.redplanet.block.AccessPanels.pick();
     }
 }

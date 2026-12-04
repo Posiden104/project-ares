@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "redplanet:block/black_box_recorder",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "redplanet:block/black_box_recorder"
+    },
+    "facing=south": {
+      "model": "redplanet:block/black_box_recorder",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "redplanet:block/black_box_recorder",
+      "y": 270
+    }
+  }
+}

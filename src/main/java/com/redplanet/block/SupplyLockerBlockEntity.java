@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * {@code LootTable} tag is kept unrolled until a player first opens the locker.
  */
 public class SupplyLockerBlockEntity extends RandomizableContainerBlockEntity {
-    private static final int SIZE = 27;
+    public static final int SIZE = 27;
 
     private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
 

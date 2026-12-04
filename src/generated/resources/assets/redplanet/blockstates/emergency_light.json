@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "redplanet:block/emergency_light",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "redplanet:block/emergency_light"
+    },
+    "facing=south": {
+      "model": "redplanet:block/emergency_light",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "redplanet:block/emergency_light",
+      "y": 270
+    }
+  }
+}

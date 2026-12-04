@@ -11,7 +11,40 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "redplanet:sealed_cable"
+          "name": "redplanet:sealed_access_panel"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "block": "redplanet:sealed_cable",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "copper": "true"
+                  }
+                }
+              ],
+              "name": "redplanet:copper_cable"
+            },
+            {
+              "type": "minecraft:item",
+              "name": "redplanet:cable"
+            }
+          ]
         }
       ],
       "rolls": 1.0

@@ -8,6 +8,8 @@
     "redplanet:cable",
     "redplanet:copper_cable",
     "redplanet:sealed_cable",
+    "redplanet:sealed_access_panel",
+    "redplanet:sealed_signal_wire",
     "redplanet:battery",
     "redplanet:charge_controller",
     "redplanet:lamp",

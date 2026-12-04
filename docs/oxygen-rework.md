@@ -1,7 +1,8 @@
 # Oxygen rework
 
 **Status:** stage 1 (pressure) is built and in testing — see [MODLOG.md:1591](../MODLOG.md#L1591),
-including the choices made while building it. Stages 2–5 are not started.
+including the choices made while building it. Stages 2–5 are built too, each noted under its stage
+(stage 2 CO₂, stage 3 decompression, stage 4 ducts, stage 5 storage tanks). The design is built.
 
 **Goal:** make life support more realistic. Rooms hold real air that takes time to build up, so
 breaches and sloppy airlock use have consequences, and a well laid out base is worth building.

@@ -57,8 +57,8 @@ public class PneumaticDoorBlock extends DoorBlock {
 
     /** Steps from shut to open. */
     public static final int SLIDE_STEPS = 5;
-    /** Ticks per step: about a second from shut to fully open. */
-    public static final int TICKS_PER_STEP = 4;
+    /** Ticks per step: about half a second from shut to fully open. */
+    public static final int TICKS_PER_STEP = 2;
     /** How far the panel has slid: 0 shut, {@link #SLIDE_STEPS} open. */
     public static final IntegerProperty SLIDE = IntegerProperty.create("slide", 0, SLIDE_STEPS);
 

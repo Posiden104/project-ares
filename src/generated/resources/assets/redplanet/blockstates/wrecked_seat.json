@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "redplanet:block/wrecked_seat",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "redplanet:block/wrecked_seat"
+    },
+    "facing=south": {
+      "model": "redplanet:block/wrecked_seat",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "redplanet:block/wrecked_seat",
+      "y": 270
+    }
+  }
+}

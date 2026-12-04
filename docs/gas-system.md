@@ -146,9 +146,9 @@ same way, held in tanks. It is not built, and only the mode is reserved now.
 - **Fluid types** start with `water` only. Brine and other fluids are for later.
 - The wrench's fluids mode changes the same join rules as gas, on a separate network.
 
-## What would change in the code (when built)
+## What would change in the code (done)
 
-Notes only, not a plan:
+Notes from design time; all of it is built:
 
 - `DuctNetworks` becomes a per-gas network keyed by gas type, with `build` taking the gas. The
   existing air network is one instance of it.

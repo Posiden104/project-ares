@@ -80,7 +80,7 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 RedPlanetBlocks.RIVETED_HULL_PLATING_SLAB, RedPlanetBlocks.RIVETED_HULL_PLATING_WALL, "riveted_hull_plating");
         solidCube(RedPlanetBlocks.HABITAT_WALL_PANEL);
         solidCube(RedPlanetBlocks.HABITAT_WALL_PANEL_SEAM);
-        solidCube(RedPlanetBlocks.HABITAT_WALL_PANEL_TRIM);
+        trimPanel();
 
         solidCube(RedPlanetBlocks.REINFORCED_BULKHEAD);
         solidCube(RedPlanetBlocks.REGOLITH);
@@ -183,6 +183,7 @@ public class RedPlanetBlockStates extends BlockStateProvider {
 
         duct();
         simpleBlockWithItem(RedPlanetBlocks.SEALED_DUCT.get(), models().cubeAll("sealed_duct", modBlock("sealed_duct")));
+        solidCube(RedPlanetBlocks.SEALED_ACCESS_PANEL);
 
         // Water: a thinner pipe, its sealed block, and the three water machines (lit when working).
         pipe("fluid_pipe", RedPlanetBlocks.FLUID_PIPE.get(), 5);
@@ -329,6 +330,7 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         solidCube(RedPlanetBlocks.DENSE_ROCK);
         solidCube(RedPlanetBlocks.DENSE_STONE);
         solidCube(RedPlanetBlocks.STAINED_RUST_STONE);
+        crashShipBlocks();
         // Trapped gas is an air block, never drawn: an empty model keeps the loader quiet.
         simpleBlock(RedPlanetBlocks.TRAPPED_GAS.get(), models().getBuilder("trapped_gas")
                 .texture("particle", modBlock("rust_stone")));
@@ -445,11 +447,10 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 .texture("top", top)
                 .texture("side", modBlock("solar_panel_side"))
                 .texture("bottom", modBlock("supply_locker_top"))
-                // The post and its foot.
-                .element().from(6, 0, 6).to(10, 1, 10)
-                .allFaces((face, f) -> f.texture("#bottom").uvs(6, 6, 10, 10)).end()
-                .element().from(7, 1, 7).to(9, 8, 9)
-                .allFaces((face, f) -> f.texture("#bottom").uvs(7, 1, 9, 8)).end()
+                .texture("post", modBlock("supply_locker_top"))
+                // The top of the post, carrying on from the solar stand below (see solarScaffold).
+                .element().from(6, 0, 6).to(10, 8, 10)
+                .allFaces((face, f) -> f.texture("#post").uvs(6, 8, 10, 16)).end()
                 // The panel, laid level through the block's middle and then tilted about its centre.
                 .element().from(0, 8, 0).to(16, 10, 16)
                 .rotation().origin(8, 9, 8).axis(Direction.Axis.X).angle(-45).rescale(false).end()
@@ -479,19 +480,40 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         // own height, so the cable plugs into its edge instead of hanging over it.
         ModelFile lowArm = beams(name + "_arm_panel", texture,
                 new float[] {6, 0, 6, 10, 6, 10}, new float[] {6, 0, 0, 10, 4, 6});
+        // A cable lying low beside a panel: a core on the ground, arms along the ground, and a rise to
+        // the usual height toward a machine or a solar post.
+        ModelFile groundCore = beams(name + "_core_low", texture, new float[] {6, 0, 6, 10, 4, 10});
+        ModelFile groundArm = beams(name + "_arm_low", texture, new float[] {6, 0, 0, 10, 4, 6});
+        ModelFile riseArm = beams(name + "_arm_rise", texture,
+                new float[] {6, 4, 6, 10, 10, 10}, new float[] {6, 6, 0, 10, 10, 6});
+        Integer[] lowValues = new Integer[CableBlock.HIGH];
+        for (int i = 0; i < CableBlock.HIGH; i++) {
+            lowValues[i] = i;
+        }
         var builder = getMultipartBuilder(block);
-        builder.part().modelFile(core).addModel().end();
+        builder.part().modelFile(core).addModel().condition(CableBlock.LOW, CableBlock.HIGH).end();
+        builder.part().modelFile(groundCore).addModel().condition(CableBlock.LOW, lowValues).end();
         int[] turns = {0, 90, 180, 270};
         net.minecraft.world.level.block.state.properties.EnumProperty<CableBlock.Link>[] sides =
                 new net.minecraft.world.level.block.state.properties.EnumProperty[] {
                         CableBlock.NORTH, CableBlock.EAST, CableBlock.SOUTH, CableBlock.WEST};
         for (int i = 0; i < 4; i++) {
-            builder.part().modelFile(arm).rotationY(turns[i]).addModel().condition(sides[i], CableBlock.Link.CABLE).end();
-            builder.part().modelFile(lowArm).rotationY(turns[i]).addModel().condition(sides[i], CableBlock.Link.PANEL).end();
+            builder.part().modelFile(arm).rotationY(turns[i]).addModel()
+                    .condition(sides[i], CableBlock.Link.CABLE).condition(CableBlock.LOW, CableBlock.HIGH).end();
+            builder.part().modelFile(lowArm).rotationY(turns[i]).addModel()
+                    .condition(sides[i], CableBlock.Link.PANEL).condition(CableBlock.LOW, CableBlock.HIGH).end();
+            builder.part().modelFile(riseArm).rotationY(turns[i]).addModel()
+                    .condition(sides[i], CableBlock.Link.CABLE).condition(CableBlock.LOW, lowValues).end();
+            builder.part().modelFile(groundArm).rotationY(turns[i]).addModel()
+                    .condition(sides[i], CableBlock.Link.PANEL).condition(CableBlock.LOW, lowValues).end();
         }
+        // Up and down only on a raised cable: a low one has nothing above it, and its core is already on
+        // the floor of the block, touching whatever is below.
         builder.part().modelFile(arm).rotationX(270).addModel()
-                .condition(CableBlock.UP, CableBlock.Link.CABLE, CableBlock.Link.PANEL).end();
-        builder.part().modelFile(arm).rotationX(90).addModel().condition(CableBlock.DOWN, CableBlock.Link.CABLE).end();
+                .condition(CableBlock.UP, CableBlock.Link.CABLE, CableBlock.Link.PANEL)
+                .condition(CableBlock.LOW, CableBlock.HIGH).end();
+        builder.part().modelFile(arm).rotationX(90).addModel()
+                .condition(CableBlock.DOWN, CableBlock.Link.CABLE).condition(CableBlock.LOW, CableBlock.HIGH).end();
 
         // In the hand: a short straight run.
         itemModels().getBuilder(name)
@@ -797,9 +819,82 @@ public class RedPlanetBlockStates extends BlockStateProvider {
 
     /** The solar scaffold: open truss sides you can see through, and a grating deck. */
     private void solarScaffold() {
-        ModelFile model = models().cubeBottomTop("solar_scaffold", modBlock("solar_scaffold_side"),
+        ModelFile frame = models().cubeBottomTop("solar_scaffold", modBlock("solar_scaffold_side"),
                 modBlock("solar_scaffold_top"), modBlock("solar_scaffold_top")).renderType("cutout");
-        simpleBlockWithItem(RedPlanetBlocks.SOLAR_SCAFFOLD.get(), model);
+        // Under a panel: the panel's post, cable-thick so cable arms meet it flush, on a foot plate.
+        ModelFile post = models().getBuilder("solar_scaffold_post")
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("post", modBlock("supply_locker_top"))
+                .texture("foot", modBlock("supply_locker_top"))
+                .texture("particle", modBlock("solar_scaffold_side"))
+                .element().from(6, 0, 6).to(10, 16, 10)
+                .allFaces((face, f) -> f.texture("#post").uvs(6, 0, 10, 16)).end()
+                .element().from(4, 0, 4).to(12, 1, 12)
+                .allFaces((face, f) -> f.texture("#foot").uvs(4, 4, 12, 12)).end();
+        getVariantBuilder(RedPlanetBlocks.SOLAR_SCAFFOLD.get()).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(com.redplanet.machine.SolarScaffoldBlock.MOUNTED) ? post : frame).build());
+        simpleBlockItem(RedPlanetBlocks.SOLAR_SCAFFOLD.get(), frame);
+    }
+
+    /**
+     * The crashed ship's pieces. Placeholder art: each borrows an existing texture until its own is drawn,
+     * and the shapes are plain boxes.
+     */
+    private void crashShipBlocks() {
+        horizontalBlock(RedPlanetBlocks.DEAD_CONSOLE.get(), boxModel("dead_console", 0, 0, 0, 16, 10, 16, "scorched_hull_plating"));
+        horizontalBlock(RedPlanetBlocks.FLICKERING_CONSOLE.get(), boxModel("flickering_console", 0, 0, 0, 16, 10, 16, "hull_plating"));
+        horizontalBlock(RedPlanetBlocks.EMERGENCY_LIGHT.get(), boxModel("emergency_light", 4, 4, 15, 12, 12, 16, "lamp_on"));
+        horizontalBlock(RedPlanetBlocks.WRECKED_SEAT.get(), boxModel("wrecked_seat", 2, 0, 2, 14, 7, 14, "hull_plating"));
+        horizontalBlock(RedPlanetBlocks.BLACK_BOX_RECORDER.get(), boxModel("black_box_recorder", 3, 0, 3, 13, 8, 13, "air_monitor_side"));
+        // horizontalBlock makes no item model; without these the five showed the missing texture in hand.
+        itemFromBlockModel(RedPlanetBlocks.DEAD_CONSOLE.get());
+        itemFromBlockModel(RedPlanetBlocks.FLICKERING_CONSOLE.get());
+        itemFromBlockModel(RedPlanetBlocks.EMERGENCY_LIGHT.get());
+        itemFromBlockModel(RedPlanetBlocks.WRECKED_SEAT.get());
+        itemFromBlockModel(RedPlanetBlocks.BLACK_BOX_RECORDER.get());
+        // Ground pieces: thin layers on the floor, with the item showing the same flat slab.
+        simpleBlock(RedPlanetBlocks.CABLE_BUNDLE.get(), boxModel("cable_bundle", 0, 0, 0, 16, 1, 16, "cable"));
+        itemFromBlockModel(RedPlanetBlocks.CABLE_BUNDLE.get());
+        simpleBlock(RedPlanetBlocks.SPARKING_WIRE.get(), boxModel("sparking_wire", 0, 0, 0, 16, 1, 16, "signal_wire_on"));
+        itemFromBlockModel(RedPlanetBlocks.SPARKING_WIRE.get());
+        simpleBlock(RedPlanetBlocks.SHIP_DEBRIS.get(), boxModel("ship_debris", 0, 0, 0, 16, 1, 16, "scorched_regolith"));
+        itemFromBlockModel(RedPlanetBlocks.SHIP_DEBRIS.get());
+        simpleBlock(RedPlanetBlocks.OXYGEN_LEAK_VENT.get(), boxModel("oxygen_leak_vent", 0, 0, 0, 16, 1, 16, "vent_closed"));
+        itemFromBlockModel(RedPlanetBlocks.OXYGEN_LEAK_VENT.get());
+        simpleBlockWithItem(RedPlanetBlocks.EMERGENCY_OXYGEN_TANK.get(),
+                models().cubeAll("emergency_oxygen_tank", modBlock("gas_tank_top")));
+        simpleBlockWithItem(RedPlanetBlocks.SALVAGE_PANEL.get(), models().cubeAll("salvage_panel", modBlock("hull_plating")));
+        doorBlockWithRenderType(RedPlanetBlocks.DAMAGED_AIRLOCK_DOOR.get(), modBlock("ship_door_bottom"),
+                modBlock("bulkhead_door_top"), "cutout");
+        itemModels().singleTexture("damaged_airlock_door", mcLoc("item/generated"), "layer0", modLoc("item/ship_door"));
+        itemModels().singleTexture("scrap_metal", mcLoc("item/generated"), "layer0", modLoc("item/silica"));
+        itemModels().singleTexture("circuit_scrap", mcLoc("item/generated"), "layer0", modLoc("item/silica"));
+    }
+
+    /** One box, all six faces the same texture, from the given pixels. */
+    private ModelFile boxModel(String name, double x1, double y1, double z1, double x2, double y2, double z2, String texture) {
+        return models().withExistingParent(name, mcLoc("block/block"))
+                .texture("particle", modBlock(texture))
+                .texture("all", modBlock(texture))
+                .element().from((float) x1, (float) y1, (float) z1).to((float) x2, (float) y2, (float) z2)
+                .allFaces((face, f) -> f.texture("#all")).end();
+    }
+
+    /**
+     * The trimmed panel: banded sides, plain top and bottom. Flipped end over end for the ceiling
+     * line, which turns the band upside down and brings it to the top edge.
+     */
+    private void trimPanel() {
+        Block block = RedPlanetBlocks.HABITAT_WALL_PANEL_TRIM.get();
+        ResourceLocation side = modBlock("habitat_wall_panel_trim");
+        ResourceLocation end = modBlock("habitat_wall_panel");
+        ModelFile model = models().cube(name(block), end, end, side, side, side, side).texture("particle", side);
+        getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(model)
+                .rotationX(state.getValue(com.redplanet.block.TrimPanelBlock.HALF)
+                        == net.minecraft.world.level.block.state.properties.Half.TOP ? 180 : 0)
+                .build());
+        itemFromBlockModel(block);
     }
 
     private void solidCube(DeferredBlock<? extends Block> block) {

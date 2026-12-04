@@ -38,6 +38,9 @@ import java.util.WeakHashMap;
  * generator) is handed straight on to the endpoints, minus whoever pushed it. That keeps a cable
  * network free of buffers that could slosh power back and forth.
  *
+ * <p>A solar stand under a panel is that panel's post, and a conduit open on every face, so cables
+ * plug into the post's foot.
+ *
  * <p>Solar panels are conduits too, which is how a field of panels feeds a machine that touches only
  * one of them. Their power goes out once per tick per network, pooled (see {@link #pushSolar}), and it
  * is <b>unregulated</b>: a battery that is full when the sun keeps pushing takes damage
@@ -85,7 +88,9 @@ public final class PowerNetworks {
     /** Whether this block passes power along to its neighbours of the same kind. */
     public static boolean isConduit(BlockState state) {
         return state.getBlock() instanceof CableBlock || state.getBlock() instanceof SolarPanelBlock
-                || state.getBlock() instanceof SealedCableBlock;
+                || state.getBlock() instanceof SealedCableBlock
+                || (state.getBlock() instanceof com.redplanet.machine.SolarScaffoldBlock
+                        && state.getValue(com.redplanet.machine.SolarScaffoldBlock.MOUNTED));
     }
 
     /**
@@ -111,7 +116,7 @@ public final class PowerNetworks {
             return cable.throughput();
         }
         if (state.getBlock() instanceof SealedCableBlock) {
-            return Tuning.CABLE_THROUGHPUT;
+            return state.getValue(SealedCableBlock.COPPER) ? Tuning.COPPER_CABLE_THROUGHPUT : Tuning.CABLE_THROUGHPUT;
         }
         return Integer.MAX_VALUE;
     }

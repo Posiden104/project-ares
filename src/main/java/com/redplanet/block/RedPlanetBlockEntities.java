@@ -103,6 +103,10 @@ public final class RedPlanetBlockEntities {
             BLOCK_ENTITY_TYPES.register("airlock_controller", () -> BlockEntityType.Builder.of(
                     com.redplanet.habitat.AirlockControllerBlockEntity::new, RedPlanetBlocks.AIRLOCK_CONTROLLER.get()).build(null));
 
+    public static final Supplier<BlockEntityType<com.redplanet.crash.EmergencyOxygenTankBlockEntity>> EMERGENCY_OXYGEN_TANK =
+            BLOCK_ENTITY_TYPES.register("emergency_oxygen_tank", () -> BlockEntityType.Builder.of(
+                    com.redplanet.crash.EmergencyOxygenTankBlockEntity::new, RedPlanetBlocks.EMERGENCY_OXYGEN_TANK.get()).build(null));
+
     public static void register(IEventBus modBus) {
         BLOCK_ENTITY_TYPES.register(modBus);
     }

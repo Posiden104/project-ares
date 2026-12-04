@@ -14,9 +14,9 @@ tune in playtesting, in the same spirit as
 4. **The first circuit board is a craft,** not a find.
 5. **New: the Machine Block.** Every machine is built around one (see [below](#the-machine-block)).
 
-## Already in the mod (found 2026-12-02, uncommitted)
+## Built (2026-12-02)
 
-Another session built some of this while it was being designed. Checked in the code and MODLOG:
+The whole tier is built ([MODLOG.md:2325](../MODLOG.md#L2325)), including the gated recipes and the starting copper in the locker. What was already in the mod when this was designed:
 
 - **Copper Ore** exists (`copper_ore`): rust stone, 16 veins of 8 a chunk, y -16 to 96, drops vanilla
   raw copper, and the fabricator smelts it. Keep it; only its display name changes to
@@ -26,7 +26,7 @@ Another session built some of this while it was being designed. Checked in the c
 - The battery is now called **Capacitor Bank** and its repair item the **Capacitor Cell** (ids
   `battery`, `battery_cell` unchanged). The battery recipe below uses capacitor cells.
 
-Still to build: silica, wafer, copper wire, circuit board, motor, redstone recipe, Machine Block,
+Since built: silica, wafer, copper wire, circuit board, motor, redstone recipe, Machine Block,
 the gated recipes, locker copper.
 
 ## Why
@@ -169,9 +169,9 @@ promise, or a bad world (or a drained area) could stop all progress.
   be common enough to rely on, and the supply locker holds a small starting stock: about **4 copper
   ingots**, enough for a few circuit boards while the player finds a vein.
 
-## Things to change in code later (not now)
+## Things to change in code (done)
 
-For whoever builds it:
+These were the notes for building it. All done:
 
 - `Meteor.isNatural` lists the planet's own blocks that a crater may dig into. The two new ore
   blocks must be added or craters will refuse any site that has one under it.
