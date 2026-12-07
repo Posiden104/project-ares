@@ -1,0 +1,20 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:flashlight",
+      "count": 2
+    },
+    {
+      "item": "redplanet:copper_wire"
+    },
+    {
+      "tag": "c:ingots/iron"
+    }
+  ],
+  "result": {
+    "id": "redplanet:suit_upgrade_helmet_lights"
+  },
+  "time": 160,
+  "tier": 2
+}

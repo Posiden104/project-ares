@@ -118,12 +118,12 @@ public class SolarPanelBlockEntity extends PoweredBlockEntity {
             if (tracked) {
                 state = track(level, pos, state);
             }
-            float clean = outputAt(level, pos);
+            float clean = outputAt(level, pos) * peak(state) / Tuning.SOLAR_PEAK_PER_TICK;
             int output = Math.round(clean * (1.0F - Tuning.SOLAR_DUST_PENALTY * dust));
             if (tracked && output > 0) {
                 output += SolarTrackerBlock.BONUS;
             }
-            int sun = Math.round(clean * 100.0F / Tuning.SOLAR_PEAK_PER_TICK);
+            int sun = Math.round(clean * 100.0F / peak(state));
             boolean changed = output != panel.output || sun != panel.sunPercent;
             panel.output = output;
             panel.sunPercent = sun;
@@ -144,6 +144,11 @@ public class SolarPanelBlockEntity extends PoweredBlockEntity {
             if (onGround(level, pos)) {
                 settling *= Tuning.SOLAR_DUST_GROUND_MULTIPLIER;
             }
+            // A panel with a dust shield turns most of it away; the share left settles in whole ticks.
+            float rate = state.getBlock() instanceof SolarPanelBlock block ? block.dustRate() : 1.0F;
+            if (rate < 1.0F) {
+                settling = Math.round(settling * rate) + (level.random.nextFloat() < (settling * rate) % 1.0F ? 1 : 0);
+            }
             panel.dustProgress += settling;
             if (panel.dustProgress >= Tuning.SOLAR_DUST_TICKS_PER_LEVEL) {
                 panel.dustProgress = 0;
@@ -157,6 +162,11 @@ public class SolarPanelBlockEntity extends PoweredBlockEntity {
             panel.energy.generate(panel.output);
         }
         PowerNetworks.pushSolar(level, pos, PowerNetworks.get(level, pos));
+    }
+
+    /** The panel's clear-midday output, from its block: a basic panel's or a multi-junction panel's. */
+    private static int peak(BlockState state) {
+        return state.getBlock() instanceof SolarPanelBlock block ? block.peak() : Tuning.SOLAR_PEAK_PER_TICK;
     }
 
     /**

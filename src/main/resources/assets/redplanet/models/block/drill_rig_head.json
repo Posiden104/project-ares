@@ -1,0 +1,304 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "frame": "redplanet:block/t2_frame",
+    "rust": "redplanet:block/t2_rust",
+    "hazard": "redplanet:block/t2_hazard",
+    "pipe": "redplanet:block/t2_pipe",
+    "console": "redplanet:block/t2_console",
+    "drill": "redplanet:block/t2_drill",
+    "particle": "redplanet:block/t2_rust"
+  },
+  "elements": [
+    {
+      "from": [
+        5.4,
+        16.5,
+        5.4
+      ],
+      "to": [
+        10.6,
+        21.5,
+        10.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.4,
+            10.5,
+            10.6,
+            15.5
+          ],
+          "texture": "#frame"
+        },
+        "south": {
+          "uv": [
+            5.4,
+            10.5,
+            10.6,
+            15.5
+          ],
+          "texture": "#frame"
+        },
+        "east": {
+          "uv": [
+            5.4,
+            10.5,
+            10.6,
+            15.5
+          ],
+          "texture": "#frame"
+        },
+        "west": {
+          "uv": [
+            5.4,
+            10.5,
+            10.6,
+            15.5
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            5.4,
+            5.4,
+            10.6,
+            10.6
+          ],
+          "texture": "#hazard"
+        },
+        "down": {
+          "uv": [
+            5.4,
+            5.4,
+            10.6,
+            10.6
+          ],
+          "texture": "#hazard"
+        }
+      }
+    },
+    {
+      "from": [
+        5.4,
+        16.5,
+        5.4
+      ],
+      "to": [
+        10.6,
+        21.5,
+        10.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.4,
+            10.5,
+            10.6,
+            15.5
+          ],
+          "texture": "#frame"
+        },
+        "south": {
+          "uv": [
+            5.4,
+            10.5,
+            10.6,
+            15.5
+          ],
+          "texture": "#frame"
+        },
+        "east": {
+          "uv": [
+            5.4,
+            10.5,
+            10.6,
+            15.5
+          ],
+          "texture": "#frame"
+        },
+        "west": {
+          "uv": [
+            5.4,
+            10.5,
+            10.6,
+            15.5
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            5.4,
+            5.4,
+            10.6,
+            10.6
+          ],
+          "texture": "#hazard"
+        },
+        "down": {
+          "uv": [
+            5.4,
+            5.4,
+            10.6,
+            10.6
+          ],
+          "texture": "#hazard"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          19,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        6.8,
+        5,
+        6.8
+      ],
+      "to": [
+        9.2,
+        19,
+        9.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.800000000000001,
+            2,
+            9.2,
+            16
+          ],
+          "texture": "#drill"
+        },
+        "south": {
+          "uv": [
+            6.8,
+            2,
+            9.2,
+            16
+          ],
+          "texture": "#drill"
+        },
+        "east": {
+          "uv": [
+            6.800000000000001,
+            2,
+            9.2,
+            16
+          ],
+          "texture": "#drill"
+        },
+        "west": {
+          "uv": [
+            6.8,
+            2,
+            9.2,
+            16
+          ],
+          "texture": "#drill"
+        },
+        "up": {
+          "uv": [
+            6.8,
+            6.8,
+            9.2,
+            9.2
+          ],
+          "texture": "#drill"
+        },
+        "down": {
+          "uv": [
+            6.8,
+            6.8,
+            9.2,
+            9.2
+          ],
+          "texture": "#drill"
+        }
+      }
+    },
+    {
+      "from": [
+        6.8,
+        5,
+        6.8
+      ],
+      "to": [
+        9.2,
+        19,
+        9.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.800000000000001,
+            2,
+            9.2,
+            16
+          ],
+          "texture": "#drill"
+        },
+        "south": {
+          "uv": [
+            6.8,
+            2,
+            9.2,
+            16
+          ],
+          "texture": "#drill"
+        },
+        "east": {
+          "uv": [
+            6.800000000000001,
+            2,
+            9.2,
+            16
+          ],
+          "texture": "#drill"
+        },
+        "west": {
+          "uv": [
+            6.8,
+            2,
+            9.2,
+            16
+          ],
+          "texture": "#drill"
+        },
+        "up": {
+          "uv": [
+            6.8,
+            6.8,
+            9.2,
+            9.2
+          ],
+          "texture": "#drill"
+        },
+        "down": {
+          "uv": [
+            6.8,
+            6.8,
+            9.2,
+            9.2
+          ],
+          "texture": "#drill"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          12,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    }
+  ]
+}

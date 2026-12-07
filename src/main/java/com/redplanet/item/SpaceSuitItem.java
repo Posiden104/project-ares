@@ -14,6 +14,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -55,10 +57,59 @@ public class SpaceSuitItem extends ArmorItem {
         return Math.max(0, Math.min(amount, headroom));
     }
 
-    /** A broken piece protects nothing. */
+    /**
+     * A broken piece protects nothing, and its upgrades do nothing. Otherwise the piece's own armor, plus
+     * what its upgrades add: servo joints, shock absorbers and armor plating are attributes.
+     */
     @Override
     public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
-        return isBroken(stack) ? ItemAttributeModifiers.EMPTY : super.getDefaultAttributeModifiers(stack);
+        if (isBroken(stack)) {
+            return ItemAttributeModifiers.EMPTY;
+        }
+        ItemAttributeModifiers modifiers = super.getDefaultAttributeModifiers(stack);
+        java.util.List<SuitUpgrade> upgrades = SuitUpgrade.on(stack);
+        if (upgrades.isEmpty()) {
+            return modifiers;
+        }
+        net.minecraft.world.entity.EquipmentSlotGroup group =
+                net.minecraft.world.entity.EquipmentSlotGroup.bySlot(getEquipmentSlot());
+        String piece = getType().getName();
+        for (SuitUpgrade upgrade : upgrades) {
+            switch (upgrade) {
+                case SERVO_JOINTS -> {
+                    modifiers = modifiers.withModifierAdded(Attributes.MOVEMENT_SPEED, new AttributeModifier(
+                            com.redplanet.RedPlanet.id("suit_servo_speed"), Tuning.SUIT_SERVO_SPEED,
+                            AttributeModifier.Operation.ADD_MULTIPLIED_BASE), group);
+                    modifiers = modifiers.withModifierAdded(Attributes.STEP_HEIGHT, new AttributeModifier(
+                            com.redplanet.RedPlanet.id("suit_servo_step"), Tuning.SUIT_SERVO_STEP,
+                            AttributeModifier.Operation.ADD_VALUE), group);
+                }
+                case SHOCK_ABSORBERS -> modifiers = modifiers.withModifierAdded(Attributes.FALL_DAMAGE_MULTIPLIER,
+                        new AttributeModifier(com.redplanet.RedPlanet.id("suit_shock_absorbers"),
+                                -Tuning.SUIT_SHOCK_ABSORPTION, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL), group);
+                case ARMOR_PLATING -> {
+                    modifiers = modifiers.withModifierAdded(Attributes.ARMOR, new AttributeModifier(
+                            com.redplanet.RedPlanet.id("suit_plating_armor_" + piece), Tuning.SUIT_PLATING_ARMOR,
+                            AttributeModifier.Operation.ADD_VALUE), group);
+                    modifiers = modifiers.withModifierAdded(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(
+                            com.redplanet.RedPlanet.id("suit_plating_toughness_" + piece), Tuning.SUIT_PLATING_TOUGHNESS,
+                            AttributeModifier.Operation.ADD_VALUE), group);
+                }
+                default -> {}
+            }
+        }
+        return modifiers;
+    }
+
+    /** A helmet with lamps fitted runs them down while worn, as the flashlight helmet does. */
+    @Override
+    public void inventoryTick(ItemStack stack, net.minecraft.world.level.Level level,
+            net.minecraft.world.entity.Entity entity, int slot, boolean selected) {
+        if (getType() == Type.HELMET && entity instanceof Player player
+                && player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD) == stack
+                && SuitUpgrade.has(stack, SuitUpgrade.HELMET_LIGHTS)) {
+            Flashlights.drain(stack, player);
+        }
     }
 
     @Override
@@ -72,6 +123,20 @@ public class SpaceSuitItem extends ArmorItem {
                     ? Component.translatable("tooltip.redplanet.space_suit.no_tank").withStyle(ChatFormatting.GRAY)
                     : Component.translatable("tooltip.redplanet.space_suit.tank", percent(tank))
                             .withStyle(ChatFormatting.AQUA));
+            if (SuitUpgrade.has(stack, SuitUpgrade.TWIN_TANKS)) {
+                Integer spare = stack.get(RedPlanetDataComponents.SPARE_TANK);
+                tooltip.add(spare == null
+                        ? Component.translatable("tooltip.redplanet.space_suit.no_spare").withStyle(ChatFormatting.GRAY)
+                        : Component.translatable("tooltip.redplanet.space_suit.spare", percent(spare))
+                                .withStyle(ChatFormatting.AQUA));
+            }
+        }
+        if (getType() == Type.HELMET && SuitUpgrade.has(stack, SuitUpgrade.HELMET_LIGHTS)
+                && !(this instanceof FlashlightHelmetItem)) {
+            tooltip.add(Flashlights.status(stack));
+        }
+        for (SuitUpgrade upgrade : SuitUpgrade.on(stack)) {
+            tooltip.add(Component.literal(" + ").append(upgrade.item().getDescription()).withStyle(ChatFormatting.GREEN));
         }
         super.appendHoverText(stack, context, tooltip, flag);
     }

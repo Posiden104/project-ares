@@ -1,0 +1,21 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/titanium",
+      "count": 2
+    },
+    {
+      "item": "redplanet:duct",
+      "count": 2
+    },
+    {
+      "item": "redplanet:copper_wire"
+    }
+  ],
+  "result": {
+    "id": "redplanet:suit_upgrade_twin_tanks"
+  },
+  "time": 240,
+  "tier": 2
+}

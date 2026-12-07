@@ -104,6 +104,16 @@ public class SolarPanelBlock extends BaseEntityBlock {
         return CODEC;
     }
 
+    /** Its output at clear midday, before dust, in FE a tick. */
+    public int peak() {
+        return Tuning.SOLAR_PEAK_PER_TICK;
+    }
+
+    /** How fast dust settles on it, against a basic panel's 1. */
+    public float dustRate() {
+        return 1.0F;
+    }
+
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(GENERATING, DUST, FACING, FRAMED);

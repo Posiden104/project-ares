@@ -1,0 +1,18 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/titanium",
+      "count": 4
+    },
+    {
+      "item": "redplanet:hull_plating",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:suit_upgrade_armor_plating"
+  },
+  "time": 240,
+  "tier": 2
+}

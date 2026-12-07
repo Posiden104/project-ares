@@ -29,6 +29,13 @@ public final class RedPlanetMenus {
     public static final Supplier<MenuType<ResistorMenu>> RESISTOR =
             MENUS.register("resistor", () -> IMenuTypeExtension.create(ResistorMenu::fromNetwork));
 
+    public static final Supplier<MenuType<com.redplanet.machine.workbench.SuitWorkbenchMenu>> SUIT_WORKBENCH =
+            MENUS.register("suit_workbench", () -> IMenuTypeExtension.create(
+                    com.redplanet.machine.workbench.SuitWorkbenchMenu::fromNetwork));
+
+    public static final Supplier<MenuType<com.redplanet.machine.drill.DrillRigMenu>> DRILL_RIG =
+            MENUS.register("drill_rig", () -> IMenuTypeExtension.create(com.redplanet.machine.drill.DrillRigMenu::fromNetwork));
+
     public static void register(IEventBus modBus) {
         MENUS.register(modBus);
     }

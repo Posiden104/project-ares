@@ -1,0 +1,17 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:silica",
+      "count": 4
+    },
+    {
+      "tag": "c:ingots/iron"
+    }
+  ],
+  "result": {
+    "id": "redplanet:suit_upgrade_grit_seals"
+  },
+  "time": 160,
+  "tier": 2
+}

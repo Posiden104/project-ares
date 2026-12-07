@@ -36,6 +36,12 @@ public final class RedPlanetTags {
      */
     public static final TagKey<Block> WRENCH_PICKUP = tag("wrench_pickup");
 
+    /** What a drill rig keeps besides ore ({@code c:ores}) when set to keep ore only: ice, stained rock, slag. */
+    public static final TagKey<Block> DRILL_KEEPS = tag("drill_keeps");
+
+    /** What a drill rig passes over without digging, on top of anything unbreakable or with a block entity. */
+    public static final TagKey<Block> DRILL_CANNOT_DIG = tag("drill_cannot_dig");
+
     /** The planet's natural rock and dust: what cave and canyon carvers may cut through. */
     public static final TagKey<Block> CARVER_REPLACEABLES = tag("carver_replaceables");
 

@@ -78,5 +78,10 @@ final class FabricatingCategory implements IRecipeCategory<RecipeHolder<Fabricat
                         seconds, time * Tuning.FABRICATOR_COST_PER_TICK), WIDTH - 40, 10)
                 .setPosition(40, 44)
                 .setColor(0xFF808080);
+        if (holder.value().tier() >= 2) {
+            builder.addText(Component.translatable("jei.redplanet.fabricating.assembler_only"), WIDTH - 40, 10)
+                    .setPosition(40, 2)
+                    .setColor(0xFFB06020);
+        }
     }
 }

@@ -1,0 +1,27 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:machine_block"
+    },
+    {
+      "item": "redplanet:hull_plating",
+      "count": 2
+    },
+    {
+      "item": "redplanet:motor"
+    },
+    {
+      "item": "redplanet:microprocessor"
+    },
+    {
+      "tag": "c:ingots/titanium",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:suit_workbench"
+  },
+  "time": 600,
+  "tier": 2
+}

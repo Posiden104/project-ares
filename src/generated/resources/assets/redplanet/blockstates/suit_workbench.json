@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=east,part=head": {
+      "model": "redplanet:block/suit_workbench_head",
+      "y": 90
+    },
+    "facing=east,part=tail": {
+      "model": "redplanet:block/suit_workbench_tail",
+      "y": 90
+    },
+    "facing=north,part=head": {
+      "model": "redplanet:block/suit_workbench_head"
+    },
+    "facing=north,part=tail": {
+      "model": "redplanet:block/suit_workbench_tail"
+    },
+    "facing=south,part=head": {
+      "model": "redplanet:block/suit_workbench_head",
+      "y": 180
+    },
+    "facing=south,part=tail": {
+      "model": "redplanet:block/suit_workbench_tail",
+      "y": 180
+    },
+    "facing=west,part=head": {
+      "model": "redplanet:block/suit_workbench_head",
+      "y": 270
+    },
+    "facing=west,part=tail": {
+      "model": "redplanet:block/suit_workbench_tail",
+      "y": 270
+    }
+  }
+}

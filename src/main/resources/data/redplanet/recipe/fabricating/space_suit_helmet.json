@@ -3,11 +3,14 @@
   "ingredients": [
     {
       "tag": "c:ingots/iron",
-      "count": 5
+      "count": 4
     },
     {
       "item": "minecraft:glass",
       "count": 2
+    },
+    {
+      "item": "redplanet:copper_wire"
     }
   ],
   "result": {

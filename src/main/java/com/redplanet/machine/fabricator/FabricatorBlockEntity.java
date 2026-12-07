@@ -84,7 +84,8 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
     /** Progress a working tick makes, and the FE it costs: the screen's time and power figures. */
     public static final int DATA_SPEED = 5;
     public static final int DATA_COST = 6;
-    public static final int DATA_COUNT = 7;
+    public static final int DATA_TIER = 7;
+    public static final int DATA_COUNT = 8;
 
     /** Values of {@link #DATA_STATUS}: what the head of the queue is doing. */
     public static final int STATUS_IDLE = 0;
@@ -147,6 +148,7 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
                 case DATA_STATUS -> status;
                 case DATA_SPEED -> speed();
                 case DATA_COST -> costPerTick();
+                case DATA_TIER -> tier();
                 default -> 0;
             };
         }
@@ -177,6 +179,14 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
 
     /** Progress made on each tick it works. */
     public int speed() {
+        return 1;
+    }
+
+    /**
+     * The highest recipe tier it can make ({@link FabricatingRecipe#tier()}): 1 here, 2 on the precision
+     * assembler.
+     */
+    public int tier() {
         return 1;
     }
 
@@ -292,7 +302,7 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
      */
     private void queueAutomatic(Level level) {
         for (var holder : level.getRecipeManager().getAllRecipesFor(RedPlanetRecipes.FABRICATING.get())) {
-            if (holder.value().automatic()
+            if (holder.value().automatic() && holder.value().tier() <= tier()
                     && FabricatorPlanner.maxCrafts(inputs(), holder.value(), MAX_PER_ENTRY) > 0) {
                 enqueue(holder.id(), 0);
             }
@@ -305,7 +315,7 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
      */
     public void enqueue(ResourceLocation id, int amount) {
         FabricatingRecipe recipe = lookup(id);
-        if (recipe == null) {
+        if (recipe == null || recipe.tier() > tier()) {
             return;
         }
         List<ItemStack> pool = new ArrayList<>(inputs());

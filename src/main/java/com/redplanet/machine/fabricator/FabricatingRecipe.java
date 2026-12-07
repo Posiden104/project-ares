@@ -35,6 +35,7 @@ import java.util.List;
  * }</pre>
  *
  * <p>{@code experience} is optional, for the recipes that are smelting by another name.
+ * {@code tier} (optional, default 1): 2 makes it on the precision assembler only.
  * {@code automatic} (optional, default false) marks a recipe the fabricator queues by itself whenever
  * its materials are in the inputs: smelting ores, so raw ore dropped in (by hand or hopper) comes out
  * as ingots with no clicking.
@@ -51,14 +52,29 @@ public class FabricatingRecipe implements Recipe<FabricatorInput> {
     private final int time;
     private final float experience;
     private final boolean automatic;
+    private final int tier;
 
     public FabricatingRecipe(List<SizedIngredient> ingredients, ItemStack result, int time, float experience,
             boolean automatic) {
+        this(ingredients, result, time, experience, automatic, 1);
+    }
+
+    public FabricatingRecipe(List<SizedIngredient> ingredients, ItemStack result, int time, float experience,
+            boolean automatic, int tier) {
         this.ingredients = List.copyOf(ingredients);
         this.result = result;
         this.time = time;
         this.experience = experience;
         this.automatic = automatic;
+        this.tier = tier;
+    }
+
+    /**
+     * The machine tier it needs: 1 (the default) makes it on a fabricator or a precision assembler, 2 on
+     * a precision assembler only. For the precise work: electronics, suit upgrades, tier 2 machines.
+     */
+    public int tier() {
+        return tier;
     }
 
     /** Whether the fabricator queues this by itself when the inputs can pay for it (ore smelting). */
@@ -134,7 +150,8 @@ public class FabricatingRecipe implements Recipe<FabricatorInput> {
                         ItemStack.STRICT_CODEC.fieldOf("result").forGetter(FabricatingRecipe::result),
                         Codec.intRange(1, 72000).optionalFieldOf("time", DEFAULT_TIME).forGetter(FabricatingRecipe::time),
                         Codec.floatRange(0.0F, 1000.0F).optionalFieldOf("experience", 0.0F).forGetter(FabricatingRecipe::experience),
-                        Codec.BOOL.optionalFieldOf("automatic", false).forGetter(FabricatingRecipe::automatic))
+                        Codec.BOOL.optionalFieldOf("automatic", false).forGetter(FabricatingRecipe::automatic),
+                        Codec.intRange(1, 2).optionalFieldOf("tier", 1).forGetter(FabricatingRecipe::tier))
                 .apply(instance, FabricatingRecipe::new));
 
         private static final StreamCodec<RegistryFriendlyByteBuf, FabricatingRecipe> STREAM_CODEC = StreamCodec.composite(
@@ -143,6 +160,7 @@ public class FabricatingRecipe implements Recipe<FabricatorInput> {
                 ByteBufCodecs.VAR_INT, FabricatingRecipe::time,
                 ByteBufCodecs.FLOAT, FabricatingRecipe::experience,
                 ByteBufCodecs.BOOL, FabricatingRecipe::automatic,
+                ByteBufCodecs.VAR_INT, FabricatingRecipe::tier,
                 FabricatingRecipe::new);
 
         @Override

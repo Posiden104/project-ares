@@ -90,6 +90,20 @@ public final class RedPlanetDataComponents {
                     .networkSynchronized(ByteBufCodecs.idMapper(
                             i -> com.redplanet.power.MachineSides.Resource.values()[i], Enum::ordinal)));
 
+    /** The suit upgrades fitted to a space suit piece, in slot order ({@link SuitUpgrade}). Absent is none. */
+    public static final Supplier<DataComponentType<java.util.List<SuitUpgrade>>> SUIT_UPGRADES =
+            COMPONENTS.registerComponentType("suit_upgrades", builder -> builder
+                    .persistent(SuitUpgrade.CODEC.listOf(0, SuitUpgrade.SLOTS))
+                    .networkSynchronized(SuitUpgrade.STREAM_CODEC.apply(ByteBufCodecs.list(SuitUpgrade.SLOTS))));
+
+    /**
+     * The spare O2 tank in a chest piece with {@link SuitUpgrade#TWIN_TANKS}, as the oxygen it holds.
+     * Absent means the spare slot is empty. See {@link SuitTanks}.
+     */
+    public static final Supplier<DataComponentType<Integer>> SPARE_TANK = COMPONENTS.registerComponentType(
+            "spare_tank",
+            builder -> builder.persistent(Codec.intRange(0, Integer.MAX_VALUE)).networkSynchronized(ByteBufCodecs.VAR_INT));
+
     public static void register(IEventBus modBus) {
         COMPONENTS.register(modBus);
     }

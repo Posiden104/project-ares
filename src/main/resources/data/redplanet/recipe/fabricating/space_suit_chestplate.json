@@ -3,7 +3,13 @@
   "ingredients": [
     {
       "tag": "c:ingots/iron",
-      "count": 8
+      "count": 6
+    },
+    {
+      "item": "redplanet:duct"
+    },
+    {
+      "item": "redplanet:circuit_board"
     }
   ],
   "result": {

@@ -18,6 +18,7 @@ import com.redplanet.habitat.SealedRoomCheck;
 import com.redplanet.network.RedPlanetPayloads;
 import com.redplanet.item.RedPlanetDataComponents;
 import com.redplanet.item.SpaceSuit;
+import com.redplanet.item.SuitUpgrade;
 import com.redplanet.rover.RoverEntity;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -56,6 +57,7 @@ public final class OxygenSystem {
         // Creative and spectator players are not the audience for a survival hazard.
         boolean exempt = player.isCreative() || player.isSpectator();
 
+        switchToSpare(player, oxygen);
         ItemStack chest = SpaceSuit.tankedChest(player);
         boolean complete = SpaceSuit.isComplete(player);
         boolean breached = complete && SpaceSuit.isBreached(player);
@@ -104,6 +106,12 @@ public final class OxygenSystem {
             cost = oxygen.tickThin() ? Tuning.OXYGEN_DRAIN_PER_TICK : 0;
         } else {
             cost = Tuning.OXYGEN_DRAIN_PER_TICK + (!sheltered && inStorm(player) ? 1 : 0);
+        }
+
+        // A rebreather scrubs and reuses some of the suit's air: one tick in so many costs nothing.
+        if (complete && player.tickCount % Tuning.SUIT_REBREATHER_FREE_EVERY == 0
+                && SuitUpgrade.worn(player, SuitUpgrade.REBREATHER)) {
+            cost = 0;
         }
 
         if (!sheltered && player.tickCount % Tuning.STORM_SUIT_WEAR_INTERVAL == 0 && exposedToStorm(player)) {
@@ -198,11 +206,21 @@ public final class OxygenSystem {
     /** Tells the client its state, when something worth telling it has changed. */
     private static void sync(ServerPlayer player, PlayerOxygen oxygen, ItemStack chest, boolean complete,
             boolean breached, AirReading air) {
+        // With a spare tank rack, the HUD's tank bar is both tanks together.
         int shownTank = tankLevel(oxygen, chest);
+        int shownCapacity = Tuning.SUIT_TANK_CAPACITY;
+        ItemStack worn = player.getItemBySlot(EquipmentSlot.CHEST);
+        if (SuitUpgrade.has(worn, SuitUpgrade.TWIN_TANKS)) {
+            Integer spare = worn.get(RedPlanetDataComponents.SPARE_TANK);
+            shownCapacity *= 2;
+            if (spare != null) {
+                shownTank = Math.max(0, shownTank) + spare;
+            }
+        }
         int suitFlags = (complete ? OxygenSyncPayload.SUIT_COMPLETE : 0) | (breached ? OxygenSyncPayload.SUIT_BREACHED : 0)
                 | (oxygen.co2Takeover() ? OxygenSyncPayload.SUIT_CO2 : 0);
         OxygenSyncPayload payload = OxygenSyncPayload.of(oxygen.getOxygen(), Tuning.PLAYER_MAX_OXYGEN, shownTank,
-                Tuning.SUIT_TANK_CAPACITY, suitFlags, air);
+                shownCapacity, suitFlags, air);
         // Pressure and CO2 to the nearest tenth of a percent, packed with the flags; the low bit is
         // whether the player is indoors.
         long packed = ((long) payload.pressure() << 40) | ((long) payload.o2() << 20) | ((long) payload.co2() << 4)
@@ -259,7 +277,8 @@ public final class OxygenSystem {
         boolean worn = false;
         for (EquipmentSlot slot : SpaceSuit.SLOTS) {
             ItemStack piece = player.getItemBySlot(slot);
-            if (piece.getItem() instanceof com.redplanet.item.SpaceSuitItem && !com.redplanet.item.SpaceSuitItem.isBroken(piece)) {
+            if (piece.getItem() instanceof com.redplanet.item.SpaceSuitItem && !com.redplanet.item.SpaceSuitItem.isBroken(piece)
+                    && !SuitUpgrade.has(piece, SuitUpgrade.GRIT_SEALS)) {
                 piece.hurtAndBreak(1, player, slot);
                 worn = true;
             }
@@ -269,6 +288,32 @@ public final class OxygenSystem {
             player.playNotifySound(RedPlanetSounds.SUIT_GRIT.get(), SoundSource.PLAYERS,
                     0.55F, 0.9F + player.getRandom().nextFloat() * 0.2F);
         }
+    }
+
+    /**
+     * Twin tanks: when the worn tank is empty (or gone) and the spare has air, the two swap places, so
+     * the suit breathes from the spare and the empty tank waits in the spare slot to be swapped out.
+     */
+    private static void switchToSpare(ServerPlayer player, PlayerOxygen oxygen) {
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        Integer spare = chest.get(RedPlanetDataComponents.SPARE_TANK);
+        if (spare == null || spare <= 0 || !SuitUpgrade.has(chest, SuitUpgrade.TWIN_TANKS)) {
+            return;
+        }
+        Integer main = chest.get(RedPlanetDataComponents.INSTALLED_TANK);
+        if (main != null && main - oxygen.tankDebt() > 0) {
+            return;
+        }
+        flushTank(oxygen, chest, true);
+        main = chest.get(RedPlanetDataComponents.INSTALLED_TANK);
+        chest.set(RedPlanetDataComponents.INSTALLED_TANK, spare);
+        if (main == null) {
+            chest.remove(RedPlanetDataComponents.SPARE_TANK);
+        } else {
+            chest.set(RedPlanetDataComponents.SPARE_TANK, main);
+        }
+        player.level().playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.PISTON_EXTEND,
+                SoundSource.PLAYERS, 0.4F, 1.8F);
     }
 
     /**

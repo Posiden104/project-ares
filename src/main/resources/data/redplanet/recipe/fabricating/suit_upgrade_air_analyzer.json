@@ -1,0 +1,19 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:handheld_air_monitor"
+    },
+    {
+      "item": "minecraft:glass"
+    },
+    {
+      "item": "redplanet:microprocessor"
+    }
+  ],
+  "result": {
+    "id": "redplanet:suit_upgrade_air_analyzer"
+  },
+  "time": 240,
+  "tier": 2
+}

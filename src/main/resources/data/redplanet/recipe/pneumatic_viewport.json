@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "redplanet:hull_frame"
+    },
+    {
+      "item": "redplanet:hull_frame"
+    },
+    {
+      "item": "redplanet:cable"
+    },
+    {
+      "item": "minecraft:glass"
+    }
+  ],
+  "result": {
+    "id": "redplanet:pneumatic_viewport",
+    "count": 1
+  }
+}

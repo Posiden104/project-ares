@@ -6,6 +6,9 @@
     },
     {
       "tag": "c:ingots/iron"
+    },
+    {
+      "item": "redplanet:silica"
     }
   ],
   "result": {

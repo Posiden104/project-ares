@@ -39,7 +39,10 @@ public class OxygenGeneratorMenu extends AbstractContainerMenu {
     public static final int MACHINE_SLOTS = OxygenGeneratorBlockEntity.TANK_SLOTS;
     public static final int FIRST_ARMOR = MACHINE_SLOTS;
     public static final int SUIT_TANK = FIRST_ARMOR + 4;
-    public static final int FIRST_PLAYER = SUIT_TANK + 1;
+    /** The spare tank slot, shown only while the worn chest piece has twin tanks. */
+    public static final int SPARE_TANK = SUIT_TANK + 1;
+    public static final int SPARE_TANK_Y = SUIT_TANK_Y + 20;
+    public static final int FIRST_PLAYER = SPARE_TANK + 1;
     private static final int PLAYER_SLOTS = 36;
 
     private static final EquipmentSlot[] ARMOR = {
@@ -86,24 +89,8 @@ public class OxygenGeneratorMenu extends AbstractContainerMenu {
         for (int i = 0; i < ARMOR.length; i++) {
             addSlot(new ArmorSlot(inventory, player, ARMOR[i], EMPTY_ARMOR[i], ARMOR_X, ARMOR_Y + i * 18));
         }
-        SuitTankContainer suitTank = new SuitTankContainer(player);
-        addSlot(new Slot(suitTank, 0, SUIT_TANK_X, SUIT_TANK_Y) {
-            @Override
-            public boolean mayPlace(ItemStack stack) {
-                return suitTank.available() && stack.is(RedPlanetItems.OXYGEN_TANK.get()) && stack.getCount() == 1;
-            }
-
-            @Override
-            public int getMaxStackSize() {
-                return 1;
-            }
-
-            /** Hidden when no suit chest piece is worn: there is nowhere for a tank to go. */
-            @Override
-            public boolean isActive() {
-                return suitTank.available();
-            }
-        });
+        addSlot(suitTankSlot(new SuitTankContainer(player), SUIT_TANK_Y));
+        addSlot(suitTankSlot(new SuitTankContainer(player, true), SPARE_TANK_Y));
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
@@ -115,6 +102,26 @@ public class OxygenGeneratorMenu extends AbstractContainerMenu {
         }
 
         addDataSlots(data);
+    }
+
+    private static Slot suitTankSlot(SuitTankContainer suitTank, int y) {
+        return new Slot(suitTank, 0, SUIT_TANK_X, y) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return suitTank.available() && stack.is(RedPlanetItems.OXYGEN_TANK.get()) && stack.getCount() == 1;
+            }
+
+            @Override
+            public int getMaxStackSize() {
+                return 1;
+            }
+
+            /** Hidden when no suit chest piece (or for the spare, no twin tanks) is worn. */
+            @Override
+            public boolean isActive() {
+                return suitTank.available();
+            }
+        };
     }
 
     public int energy() {
@@ -150,16 +157,16 @@ public class OxygenGeneratorMenu extends AbstractContainerMenu {
 
         boolean moved;
         if (index < MACHINE_SLOTS) {
-            moved = moveItemStackTo(stack, SUIT_TANK, SUIT_TANK + 1, false)
+            moved = moveItemStackTo(stack, SUIT_TANK, SPARE_TANK + 1, false)
                     || moveItemStackTo(stack, FIRST_PLAYER, playerEnd, true);
-        } else if (index == SUIT_TANK) {
+        } else if (index == SUIT_TANK || index == SPARE_TANK) {
             moved = moveItemStackTo(stack, 0, MACHINE_SLOTS, false)
                     || moveItemStackTo(stack, FIRST_PLAYER, playerEnd, true);
         } else if (index < SUIT_TANK) {
             moved = moveItemStackTo(stack, FIRST_PLAYER, playerEnd, false);
         } else if (stack.is(RedPlanetItems.OXYGEN_TANK.get())) {
             moved = moveItemStackTo(stack, 0, MACHINE_SLOTS, false)
-                    || moveItemStackTo(stack, SUIT_TANK, SUIT_TANK + 1, false);
+                    || moveItemStackTo(stack, SUIT_TANK, SPARE_TANK + 1, false);
         } else {
             moved = moveItemStackTo(stack, FIRST_ARMOR, SUIT_TANK, false);
         }

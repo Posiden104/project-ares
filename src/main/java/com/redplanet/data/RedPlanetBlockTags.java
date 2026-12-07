@@ -88,7 +88,10 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.RECYCLER.get(),
                         RedPlanetBlocks.ASSEMBLER.get(),
                         RedPlanetBlocks.RECLAMATION_MILL.get(),
+                        RedPlanetBlocks.SUIT_WORKBENCH.get(),
+                        RedPlanetBlocks.DRILL_RIG.get(),
                         RedPlanetBlocks.SOLAR_PANEL.get(),
+                        RedPlanetBlocks.ADVANCED_SOLAR_PANEL.get(),
                         RedPlanetBlocks.CABLE.get(),
                         RedPlanetBlocks.COPPER_CABLE.get(),
                         RedPlanetBlocks.SEALED_CABLE.get(),
@@ -190,10 +193,17 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(RedPlanetBlocks.RUST_STONE.get(), RedPlanetBlocks.RUST_COBBLESTONE.get())
                 .add(RedPlanetBlocks.CRYO_BUNK.get(), RedPlanetBlocks.SUPPLY_LOCKER.get())
-                .add(RedPlanetBlocks.RTG.get(), RedPlanetBlocks.OXYGEN_GENERATOR.get(), RedPlanetBlocks.FABRICATOR.get(), RedPlanetBlocks.RECYCLER.get(), RedPlanetBlocks.SOLAR_PANEL.get())
+                .add(RedPlanetBlocks.RTG.get(), RedPlanetBlocks.OXYGEN_GENERATOR.get(), RedPlanetBlocks.FABRICATOR.get(), RedPlanetBlocks.RECYCLER.get(), RedPlanetBlocks.SOLAR_PANEL.get(), RedPlanetBlocks.ADVANCED_SOLAR_PANEL.get())
                 .add(RedPlanetBlocks.CABLE.get(), RedPlanetBlocks.COPPER_CABLE.get(), RedPlanetBlocks.BATTERY.get(), RedPlanetBlocks.CHARGE_CONTROLLER.get(), RedPlanetBlocks.LAMP.get(),
                         RedPlanetBlocks.CHARGING_PAD.get(), RedPlanetBlocks.PREFAB_KIT.get())
-                .add(RedPlanetBlocks.ASSEMBLER.get(), RedPlanetBlocks.RECLAMATION_MILL.get());
+                .add(RedPlanetBlocks.ASSEMBLER.get(), RedPlanetBlocks.RECLAMATION_MILL.get(), RedPlanetBlocks.SUIT_WORKBENCH.get(),
+                        RedPlanetBlocks.DRILL_RIG.get());
+
+        // What a drill rig keeps on "ore only", besides c:ores: ice for water, copper-stained rock and
+        // impact slag for the recycler.
+        tag(RedPlanetTags.DRILL_KEEPS).add(RedPlanetBlocks.PERMAFROST.get(), RedPlanetBlocks.STAINED_RUST_STONE.get(),
+                RedPlanetBlocks.IMPACT_SLAG.get());
+        tag(RedPlanetTags.DRILL_CANNOT_DIG);
 
         // Without this, walls do not connect to each other. WallBlock.connectsTo only joins to a
         // neighbour that is in this tag or presents a sturdy face, and a wall's own side is a thin

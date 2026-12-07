@@ -159,6 +159,11 @@ public class FabricatorMenu extends AbstractContainerMenu {
         return Math.max(1, data.get(FabricatorBlockEntity.DATA_SPEED));
     }
 
+    /** The highest recipe tier this machine makes: 1 for the fabricator, 2 for the precision assembler. */
+    public int tier() {
+        return Math.max(1, data.get(FabricatorBlockEntity.DATA_TIER));
+    }
+
     /** FE a working tick costs. */
     public int cost() {
         return data.get(FabricatorBlockEntity.DATA_COST);

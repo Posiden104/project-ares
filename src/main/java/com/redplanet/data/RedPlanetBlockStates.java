@@ -273,26 +273,15 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         // models are hand-built too, showing both halves.
         longMachine(RedPlanetBlocks.ASSEMBLER.get(), "assembler");
         longMachine(RedPlanetBlocks.RECLAMATION_MILL.get(), "reclamation_mill");
+        longMachine(RedPlanetBlocks.SUIT_WORKBENCH.get(), "suit_workbench");
+        // The drill rig's derrick (tools/gen_tier2.py); its drive head and drill string are drawn by
+        // DrillRigRenderer. Its item model is hand-built too.
+        ModelFile drill = models().getExistingFile(modLoc("block/drill_rig"));
+        horizontalBlock(RedPlanetBlocks.DRILL_RIG.get(), state -> drill);
 
         // A 4-pixel slab of cells on a casing. Generating or not looks the same; dust shows on the cells.
-        ModelFile[] solar = new ModelFile[Tuning.SOLAR_DUST_MAX + 1];
-        ModelFile[] tilted = new ModelFile[Tuning.SOLAR_DUST_MAX + 1];
-        for (int dust = 0; dust <= Tuning.SOLAR_DUST_MAX; dust++) {
-            String suffix = dust == 0 ? "" : "_dust" + dust;
-            solar[dust] = solarPanelModel("solar_panel" + suffix, modBlock("solar_panel_top" + suffix));
-            tilted[dust] = tiltedSolarPanelModel("solar_panel_tilted" + suffix, modBlock("solar_panel_top" + suffix));
-        }
-        // Flat on the ground, whichever way it faces; on a solar frame, tilted toward its facing. The
-        // tilted model faces north and is turned for the rest.
-        getVariantBuilder(RedPlanetBlocks.SOLAR_PANEL.get()).forAllStatesExcept(state -> {
-            int dust = state.getValue(SolarPanelBlock.DUST);
-            if (!state.getValue(SolarPanelBlock.FRAMED)) {
-                return ConfiguredModel.builder().modelFile(solar[dust]).build();
-            }
-            int y = ((int) state.getValue(SolarPanelBlock.FACING).toYRot() + 180) % 360;
-            return ConfiguredModel.builder().modelFile(tilted[dust]).rotationY(y).build();
-        }, SolarPanelBlock.GENERATING);
-        itemFromBlockModel(RedPlanetBlocks.SOLAR_PANEL.get());
+        solarPanel(RedPlanetBlocks.SOLAR_PANEL.get(), "solar_panel");
+        solarPanel(RedPlanetBlocks.ADVANCED_SOLAR_PANEL.get(), "advanced_solar_panel");
 
         cable();
         battery();
@@ -373,6 +362,16 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         itemModels().basicItem(RedPlanetItems.COPPER_WIRE.get());
         itemModels().basicItem(RedPlanetItems.CIRCUIT_BOARD.get());
         itemModels().basicItem(RedPlanetItems.MOTOR.get());
+        itemModels().basicItem(RedPlanetItems.MICROPROCESSOR.get());
+        itemModels().basicItem(RedPlanetItems.UPGRADE_HELMET_LIGHTS.get());
+        itemModels().basicItem(RedPlanetItems.UPGRADE_AIR_ANALYZER.get());
+        itemModels().basicItem(RedPlanetItems.UPGRADE_TWIN_TANKS.get());
+        itemModels().basicItem(RedPlanetItems.UPGRADE_REBREATHER.get());
+        itemModels().basicItem(RedPlanetItems.UPGRADE_SERVO_JOINTS.get());
+        itemModels().basicItem(RedPlanetItems.UPGRADE_GRAVITY_BOOTS.get());
+        itemModels().basicItem(RedPlanetItems.UPGRADE_SHOCK_ABSORBERS.get());
+        itemModels().basicItem(RedPlanetItems.UPGRADE_ARMOR_PLATING.get());
+        itemModels().basicItem(RedPlanetItems.UPGRADE_GRIT_SEALS.get());
         solidCube(RedPlanetBlocks.DENSE_ROCK);
         solidCube(RedPlanetBlocks.DENSE_STONE);
         solidCube(RedPlanetBlocks.STAINED_RUST_STONE);
@@ -465,6 +464,28 @@ public class RedPlanetBlockStates extends BlockStateProvider {
     }
 
     /** One dust level's solar panel model. */
+    /** A solar panel's models, one flat and one tilted per dust level, from {@code <name>_top[_dustN]}. */
+    private void solarPanel(net.minecraft.world.level.block.Block block, String name) {
+        ModelFile[] solar = new ModelFile[Tuning.SOLAR_DUST_MAX + 1];
+        ModelFile[] tilted = new ModelFile[Tuning.SOLAR_DUST_MAX + 1];
+        for (int dust = 0; dust <= Tuning.SOLAR_DUST_MAX; dust++) {
+            String suffix = dust == 0 ? "" : "_dust" + dust;
+            solar[dust] = solarPanelModel(name + suffix, modBlock(name + "_top" + suffix));
+            tilted[dust] = tiltedSolarPanelModel(name + "_tilted" + suffix, modBlock(name + "_top" + suffix));
+        }
+        // Flat on the ground, whichever way it faces; on a solar frame, tilted toward its facing. The
+        // tilted model faces north and is turned for the rest.
+        getVariantBuilder(block).forAllStatesExcept(state -> {
+            int dust = state.getValue(SolarPanelBlock.DUST);
+            if (!state.getValue(SolarPanelBlock.FRAMED)) {
+                return ConfiguredModel.builder().modelFile(solar[dust]).build();
+            }
+            int y = ((int) state.getValue(SolarPanelBlock.FACING).toYRot() + 180) % 360;
+            return ConfiguredModel.builder().modelFile(tilted[dust]).rotationY(y).build();
+        }, SolarPanelBlock.GENERATING);
+        itemFromBlockModel(block);
+    }
+
     private ModelFile solarPanelModel(String name, ResourceLocation top) {
         return models().getBuilder(name)
                 .parent(models().getExistingFile(mcLoc("block/block")))

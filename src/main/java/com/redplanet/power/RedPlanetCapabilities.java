@@ -98,15 +98,26 @@ public final class RedPlanetCapabilities {
                 RedPlanetBlockEntities.LAMP.get(),
                 (lamp, side) -> lamp.energy(side));
 
+        event.registerBlockEntity(
+                Capabilities.EnergyStorage.BLOCK,
+                RedPlanetBlockEntities.DRILL_RIG.get(),
+                (drill, side) -> drill.energy(side));
+        event.registerBlockEntity(
+                Capabilities.ItemHandler.BLOCK,
+                RedPlanetBlockEntities.DRILL_RIG.get(),
+                (drill, side) -> drill.automation());
+
         // Tier 2 machines: both blocks answer for the head, which holds everything.
         event.registerBlock(
                 Capabilities.EnergyStorage.BLOCK,
                 (level, pos, state, blockEntity, side) -> switch (com.redplanet.machine.tier2.LongMachineBlock.headEntity(level, pos)) {
                     case com.redplanet.machine.tier2.AssemblerBlockEntity assembler -> assembler.energy(side);
                     case com.redplanet.machine.tier2.MillBlockEntity mill -> mill.energy(side);
+                    case com.redplanet.machine.workbench.SuitWorkbenchBlockEntity bench -> bench.energy(side);
                     case null, default -> null;
                 },
-                com.redplanet.block.RedPlanetBlocks.ASSEMBLER.get(), com.redplanet.block.RedPlanetBlocks.RECLAMATION_MILL.get());
+                com.redplanet.block.RedPlanetBlocks.ASSEMBLER.get(), com.redplanet.block.RedPlanetBlocks.RECLAMATION_MILL.get(),
+                com.redplanet.block.RedPlanetBlocks.SUIT_WORKBENCH.get());
         event.registerBlock(
                 Capabilities.ItemHandler.BLOCK,
                 (level, pos, state, blockEntity, side) -> switch (com.redplanet.machine.tier2.LongMachineBlock.headEntity(level, pos)) {

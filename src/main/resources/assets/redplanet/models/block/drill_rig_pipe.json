@@ -1,0 +1,159 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "frame": "redplanet:block/t2_frame",
+    "rust": "redplanet:block/t2_rust",
+    "hazard": "redplanet:block/t2_hazard",
+    "pipe": "redplanet:block/t2_pipe",
+    "console": "redplanet:block/t2_console",
+    "drill": "redplanet:block/t2_drill",
+    "particle": "redplanet:block/t2_rust"
+  },
+  "elements": [
+    {
+      "from": [
+        6.7,
+        0,
+        6.7
+      ],
+      "to": [
+        9.3,
+        16,
+        9.3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.699999999999999,
+            0.0,
+            9.3,
+            16.0
+          ],
+          "texture": "#drill"
+        },
+        "south": {
+          "uv": [
+            6.7,
+            0.0,
+            9.3,
+            16.0
+          ],
+          "texture": "#drill"
+        },
+        "east": {
+          "uv": [
+            6.699999999999999,
+            0.0,
+            9.3,
+            16.0
+          ],
+          "texture": "#drill"
+        },
+        "west": {
+          "uv": [
+            6.7,
+            0.0,
+            9.3,
+            16.0
+          ],
+          "texture": "#drill"
+        },
+        "up": {
+          "uv": [
+            6.7,
+            6.7,
+            9.3,
+            9.3
+          ],
+          "texture": "#drill"
+        },
+        "down": {
+          "uv": [
+            6.7,
+            6.7,
+            9.3,
+            9.3
+          ],
+          "texture": "#drill"
+        }
+      }
+    },
+    {
+      "from": [
+        6.7,
+        0,
+        6.7
+      ],
+      "to": [
+        9.3,
+        16,
+        9.3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.699999999999999,
+            0.0,
+            9.3,
+            16.0
+          ],
+          "texture": "#drill"
+        },
+        "south": {
+          "uv": [
+            6.7,
+            0.0,
+            9.3,
+            16.0
+          ],
+          "texture": "#drill"
+        },
+        "east": {
+          "uv": [
+            6.699999999999999,
+            0.0,
+            9.3,
+            16.0
+          ],
+          "texture": "#drill"
+        },
+        "west": {
+          "uv": [
+            6.7,
+            0.0,
+            9.3,
+            16.0
+          ],
+          "texture": "#drill"
+        },
+        "up": {
+          "uv": [
+            6.7,
+            6.7,
+            9.3,
+            9.3
+          ],
+          "texture": "#drill"
+        },
+        "down": {
+          "uv": [
+            6.7,
+            6.7,
+            9.3,
+            9.3
+          ],
+          "texture": "#drill"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    }
+  ]
+}

@@ -16,6 +16,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 public record SuitTankSlotPayload(int containerId, boolean quickMove, int fromSlot) implements CustomPacketPayload {
     /** {@link #fromSlot} for a click on the tank slot itself. */
     public static final int TANK_SLOT = -1;
+    /** {@link #fromSlot} for a click on the spare tank slot (twin tanks). */
+    public static final int SPARE_SLOT = -2;
 
 
     public static final CustomPacketPayload.Type<SuitTankSlotPayload> TYPE =

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "c:ingots/iron"
+    },
+    {
+      "item": "redplanet:hull_plating"
+    },
+    {
+      "item": "redplanet:hull_plating"
+    }
+  ],
+  "result": {
+    "id": "redplanet:suit_repair_kit",
+    "count": 1
+  }
+}

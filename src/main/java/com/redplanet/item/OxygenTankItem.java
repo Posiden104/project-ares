@@ -58,8 +58,15 @@ public class OxygenTankItem extends Item {
         }
         // Settle the fitted tank's running use first, so the fill that comes out is the real one.
         OxygenSystem.flushTankNow((ServerPlayer) player);
-        Integer fitted = chest.get(RedPlanetDataComponents.INSTALLED_TANK.get());
-        chest.set(RedPlanetDataComponents.INSTALLED_TANK.get(), oxygen(held));
+        // Into the first empty slot; with both full (twin tanks), in place of the emptier tank.
+        boolean spare = false;
+        if (SuitTankSlot.hasSpare(chest) && chest.has(RedPlanetDataComponents.INSTALLED_TANK.get())) {
+            Integer spareFill = chest.get(RedPlanetDataComponents.SPARE_TANK.get());
+            spare = spareFill == null || spareFill < chest.get(RedPlanetDataComponents.INSTALLED_TANK.get());
+        }
+        var component = SuitTankSlot.component(spare);
+        Integer fitted = chest.get(component);
+        chest.set(component, oxygen(held));
         ItemStack out = fitted == null ? ItemStack.EMPTY : withOxygen(new ItemStack(this), fitted);
         player.setItemInHand(hand, out);
         level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 0.8F, 1.2F);

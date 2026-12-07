@@ -11,7 +11,7 @@ This is just a list of issues that I've noted as I'm playtesting. If you happen 
 
 ## Items
 
-- the more advanced crafts need to be only the precision assembler, for example fixing broken circuit boards
+- gravity boots need a keybind to enable/disable them
 
 ## Tooltips
 
@@ -26,6 +26,7 @@ This is just a list of issues that I've noted as I'm playtesting. If you happen 
 - right clicking on an air monitor (or right clicking with a portable monitor) should have a little light fly to where the leak is, if there is no seal
 - airlocks should be able to fill/empty if there is an airvent connected to a storage tank through air ducts
 - airlock monitor be able to be connected to a door with the wrench in a new "config" mode. right click on monitor, right click on door. when the airlock is finished cycling, if the pressure on either side of the connected door is the same, the door opens. when its connected, and i'm holding the wrench in config mode, it should show a line between all connected doors and airlock monitors
+- t2 solar panel should be bigger: 2x2
 
 ## Machines
 
@@ -44,6 +45,9 @@ This is just a list of issues that I've noted as I'm playtesting. If you happen 
 - electrolizer needs a ui for mekanism style "dump all", "dump excess", and "keep all" (or whatever this is called) for its created gas
 - electrolizer needs internal buffers for water, oxygen, and hydrogen
 - config mode on the wrench should switch electrolizer's sides between oxygen, hydrogen, and none for the gas output
+- rover should start charged
+- power connection to drill needs to look better
+- power connection to suit bench needs to look better
 
 
 ## Visuals
@@ -52,6 +56,7 @@ This is just a list of issues that I've noted as I'm playtesting. If you happen 
 - z clipping issues on the rover's rollcage and front grill
 - holding the charging pad in the hand, it doesnt come up very far in the view, you cant really see it
 - the top of the signal beacon should kinda look like solar panels
+- when the chestpiece has the 2x o2 tank upgrade, have 2 o2 tank bars on the ui
 
 ## Tuning
 

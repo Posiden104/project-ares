@@ -100,6 +100,9 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
         free.addAll(FabricatorPlanner.copy(menu.linked()));
         List<Option> next = new ArrayList<>();
         for (RecipeHolder<FabricatingRecipe> holder : FabricatorPlanner.all(recipes)) {
+            if (holder.value().tier() > menu.tier()) {
+                continue; // a precision assembler recipe, on a fabricator
+            }
             int n = FabricatorPlanner.maxCrafts(free, holder.value(), FabricatorBlockEntity.MAX_PER_ENTRY);
             if (n > 0) {
                 next.add(new Option(holder, n));

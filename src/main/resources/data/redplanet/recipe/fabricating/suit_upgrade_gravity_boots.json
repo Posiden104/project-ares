@@ -1,0 +1,25 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:copper_wire",
+      "count": 6
+    },
+    {
+      "tag": "c:ingots/iron",
+      "count": 2
+    },
+    {
+      "item": "redplanet:battery_cell",
+      "count": 2
+    },
+    {
+      "item": "redplanet:microprocessor"
+    }
+  ],
+  "result": {
+    "id": "redplanet:suit_upgrade_gravity_boots"
+  },
+  "time": 300,
+  "tier": 2
+}

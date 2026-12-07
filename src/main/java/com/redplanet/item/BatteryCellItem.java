@@ -27,7 +27,7 @@ public class BatteryCellItem extends Item {
             net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
         ItemStack cell = player.getItemInHand(hand);
         ItemStack helmet = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
-        if (!(helmet.getItem() instanceof FlashlightHelmetItem)) {
+        if (!Flashlights.isHelmetLight(helmet)) {
             return net.minecraft.world.InteractionResultHolder.pass(cell);
         }
         if (!level.isClientSide) {

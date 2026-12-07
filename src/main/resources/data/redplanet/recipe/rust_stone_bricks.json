@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "redplanet:rust_stone"
+    }
+  },
+  "result": {
+    "id": "redplanet:rust_stone_bricks",
+    "count": 4
+  }
+}

@@ -113,6 +113,32 @@ public final class OxygenHud {
             bar(graphics, lungLeft, top, LUNG_WIDTH, lungs, colour);
             icon(graphics, LUNG_ICON, lungLeft + LUNG_WIDTH / 2 + 1, top, colour);
         }
+        renderAnalyzer(graphics, minecraft, top + HEIGHT + 6);
+    }
+
+    /**
+     * A helmet with an air analyzer reads out the air where its wearer stands, under the bars: total
+     * pressure, O2 pressure and CO2, coloured as the air monitors colour them.
+     */
+    private static void renderAnalyzer(GuiGraphics graphics, Minecraft minecraft, int top) {
+        net.minecraft.world.item.ItemStack helmet =
+                minecraft.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+        if (!com.redplanet.item.SuitUpgrade.has(helmet, com.redplanet.item.SuitUpgrade.AIR_ANALYZER)) {
+            return;
+        }
+        float pressure = ClientOxygenState.pressure();
+        float o2 = ClientOxygenState.o2Pressure();
+        float co2 = ClientOxygenState.co2Fraction();
+        int o2Colour = o2 >= 0.7F ? COLOUR_OK : o2 >= 0.4F ? COLOUR_LOW : COLOUR_CRITICAL;
+        int co2Colour = co2 >= com.redplanet.Tuning.CO2_HARMFUL ? COLOUR_CRITICAL
+                : co2 >= com.redplanet.Tuning.CO2_NAUSEA ? COLOUR_LOW : COLOUR_OK;
+        var font = minecraft.font;
+        graphics.drawString(font, net.minecraft.network.chat.Component.translatable("hud.redplanet.analyzer.pressure",
+                Math.round(pressure * 100)), LEFT - 2, top, o2Colour == COLOUR_OK ? 0xFFE0E0E0 : o2Colour, true);
+        graphics.drawString(font, net.minecraft.network.chat.Component.translatable("hud.redplanet.analyzer.o2",
+                Math.round(o2 * 100)), LEFT - 2, top + 10, o2Colour, true);
+        graphics.drawString(font, net.minecraft.network.chat.Component.translatable("hud.redplanet.analyzer.co2",
+                String.format(java.util.Locale.ROOT, "%.1f", co2 * 100)), LEFT - 2, top + 20, co2Colour, true);
     }
 
     /**
@@ -125,7 +151,7 @@ public final class OxygenHud {
         }
         net.minecraft.world.item.ItemStack helmet =
                 minecraft.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
-        if (!(helmet.getItem() instanceof com.redplanet.item.FlashlightHelmetItem)) {
+        if (!com.redplanet.item.Flashlights.isHelmetLight(helmet)) {
             return;
         }
         float charge = (float) com.redplanet.item.Flashlights.charge(helmet) / com.redplanet.Tuning.FLASHLIGHT_CHARGE;

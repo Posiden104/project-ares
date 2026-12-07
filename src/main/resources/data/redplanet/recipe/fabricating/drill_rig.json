@@ -1,0 +1,28 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:machine_block"
+    },
+    {
+      "item": "redplanet:motor",
+      "count": 2
+    },
+    {
+      "item": "redplanet:microprocessor"
+    },
+    {
+      "item": "redplanet:hull_frame",
+      "count": 4
+    },
+    {
+      "tag": "c:ingots/titanium",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "redplanet:drill_rig"
+  },
+  "time": 800,
+  "tier": 2
+}

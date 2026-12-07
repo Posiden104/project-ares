@@ -72,6 +72,7 @@ public final class RedPlanetClient {
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.AIR_MONITOR.get(), AirMonitorRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.PREFAB_KIT.get(), PrefabGhostRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.ASSEMBLER.get(), Tier2MachineRenderer.Assembler::new);
+        event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.DRILL_RIG.get(), DrillRigRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.RECLAMATION_MILL.get(), Tier2MachineRenderer.Mill::new);
     }
 
@@ -100,6 +101,9 @@ public final class RedPlanetClient {
         event.register(Tier2MachineRenderer.BEAM);
         event.register(Tier2MachineRenderer.ROLLER);
         event.register(Tier2MachineRenderer.FLYWHEEL);
+        event.register(DrillRigRenderer.PIPE);
+        event.register(DrillRigRenderer.BIT);
+        event.register(DrillRigRenderer.HEAD);
     }
 
     /** The O2 tank's segmented gauge in inventory slots. */
@@ -114,6 +118,8 @@ public final class RedPlanetClient {
         event.register(RedPlanetMenus.RECYCLER.get(), RecyclerScreen::new);
         event.register(RedPlanetMenus.OXYGEN_GENERATOR.get(), OxygenGeneratorScreen::new);
         event.register(RedPlanetMenus.RESISTOR.get(), ResistorScreen::new);
+        event.register(RedPlanetMenus.SUIT_WORKBENCH.get(), SuitWorkbenchScreen::new);
+        event.register(RedPlanetMenus.DRILL_RIG.get(), DrillRigScreen::new);
     }
 
     @SubscribeEvent

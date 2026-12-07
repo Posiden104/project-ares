@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "redplanet:regolith"
+    },
+    {
+      "item": "redplanet:regolith"
+    },
+    {
+      "item": "minecraft:ice"
+    }
+  ],
+  "result": {
+    "id": "redplanet:habitat_soil",
+    "count": 2
+  }
+}

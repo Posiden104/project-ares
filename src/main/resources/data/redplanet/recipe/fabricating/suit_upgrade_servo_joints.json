@@ -1,0 +1,21 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:motor",
+      "count": 2
+    },
+    {
+      "item": "redplanet:microprocessor"
+    },
+    {
+      "tag": "c:ingots/titanium",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:suit_upgrade_servo_joints"
+  },
+  "time": 300,
+  "tier": 2
+}

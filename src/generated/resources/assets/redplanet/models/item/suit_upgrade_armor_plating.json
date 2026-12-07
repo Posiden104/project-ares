@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "redplanet:item/suit_upgrade_armor_plating"
+  }
+}

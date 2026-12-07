@@ -1,0 +1,22 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:co2_filter"
+    },
+    {
+      "item": "redplanet:duct"
+    },
+    {
+      "item": "redplanet:motor"
+    },
+    {
+      "item": "redplanet:circuit_board"
+    }
+  ],
+  "result": {
+    "id": "redplanet:suit_upgrade_rebreather"
+  },
+  "time": 240,
+  "tier": 2
+}

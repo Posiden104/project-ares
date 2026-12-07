@@ -9,6 +9,9 @@
     },
     {
       "item": "redplanet:cable"
+    },
+    {
+      "item": "redplanet:circuit_board"
     }
   ],
   "result": {

@@ -34,7 +34,12 @@ public final class Flashlights {
     static final int DRAIN_INTERVAL = 20;
 
     public static boolean isLight(ItemStack stack) {
-        return stack.getItem() instanceof FlashlightItem || stack.getItem() instanceof FlashlightHelmetItem;
+        return stack.getItem() instanceof FlashlightItem || isHelmetLight(stack);
+    }
+
+    /** A flashlight helmet, or a suit helmet with lamps fitted ({@link SuitUpgrade#HELMET_LIGHTS}). */
+    public static boolean isHelmetLight(ItemStack stack) {
+        return SuitUpgrade.has(stack, SuitUpgrade.HELMET_LIGHTS);
     }
 
     public static int charge(ItemStack stack) {
@@ -57,7 +62,7 @@ public final class Flashlights {
     }
 
     /** Runs a shining light's charge down. Called from the item's inventory tick, wherever it is. */
-    static void drain(ItemStack stack, Player player) {
+    public static void drain(ItemStack stack, Player player) {
         if (player.level().isClientSide || !shining(stack) || player.tickCount % DRAIN_INTERVAL != 0) {
             return;
         }
@@ -123,7 +128,7 @@ public final class Flashlights {
             return;
         }
         ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
-        if (helmet.getItem() instanceof FlashlightHelmetItem) {
+        if (isHelmetLight(helmet)) {
             toggle(helmet, player);
             return;
         }
@@ -142,7 +147,7 @@ public final class Flashlights {
      */
     public static void beam(ServerPlayer player, BiConsumer<BlockPos, Integer> light) {
         ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
-        if (helmet.getItem() instanceof FlashlightHelmetItem && shining(helmet)) {
+        if (isHelmetLight(helmet) && shining(helmet)) {
             cast(player, Tuning.HELMET_BEAM, light);
         }
         for (InteractionHand hand : InteractionHand.values()) {
@@ -185,7 +190,7 @@ public final class Flashlights {
     }
 
     /** "Light: 7 min left (on)", for the tooltips. */
-    static Component status(ItemStack stack) {
+    public static Component status(ItemStack stack) {
         int seconds = charge(stack) / 20;
         Component left = seconds <= 0
                 ? Component.translatable("tooltip.redplanet.light.dead").withStyle(ChatFormatting.RED)

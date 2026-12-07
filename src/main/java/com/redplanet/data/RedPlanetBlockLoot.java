@@ -57,6 +57,8 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         keepsPower(RedPlanetBlocks.FABRICATOR.get());
         keepsPower(RedPlanetBlocks.RECYCLER.get());
         keepsPower(RedPlanetBlocks.SOLAR_PANEL.get());
+        keepsPower(RedPlanetBlocks.ADVANCED_SOLAR_PANEL.get());
+        keepsPower(RedPlanetBlocks.DRILL_RIG.get());
         dropSelf(RedPlanetBlocks.CABLE.get());
         dropSelf(RedPlanetBlocks.COPPER_CABLE.get());
         keepsPower(RedPlanetBlocks.CHARGE_CONTROLLER.get());
@@ -77,6 +79,7 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         // Only the head of a tier 2 machine drops it; the tail goes with it.
         headKeepsPower(RedPlanetBlocks.ASSEMBLER.get());
         headKeepsPower(RedPlanetBlocks.RECLAMATION_MILL.get());
+        headKeepsPower(RedPlanetBlocks.SUIT_WORKBENCH.get());
         // The kit keeps its blueprint; what was loaded into it spills out.
         add(RedPlanetBlocks.PREFAB_KIT.get(), dropped -> LootTable.lootTable().withPool(applyExplosionCondition(dropped,
                 LootPool.lootPool()

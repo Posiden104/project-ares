@@ -130,7 +130,9 @@ public final class RedPlanetPayloads {
                     && player.containerMenu == player.inventoryMenu
                     && player.inventoryMenu.containerId == payload.containerId()) {
                 if (payload.fromSlot() == SuitTankSlotPayload.TANK_SLOT) {
-                    SuitTankSlot.click(player, payload.quickMove());
+                    SuitTankSlot.click(player, payload.quickMove(), false);
+                } else if (payload.fromSlot() == SuitTankSlotPayload.SPARE_SLOT) {
+                    SuitTankSlot.click(player, payload.quickMove(), true);
                 } else {
                     SuitTankSlot.fitFrom(player, payload.fromSlot());
                 }

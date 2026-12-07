@@ -447,6 +447,29 @@ public final class RedPlanetBlocks {
                     .sound(SoundType.METAL)
                     .noOcclusion());
 
+    /** Bores a 3x3 shaft straight down under itself and keeps the ore. */
+    public static final DeferredBlock<com.redplanet.machine.drill.DrillRigBlock> DRILL_RIG = registerBlock(
+            "drill_rig",
+            com.redplanet.machine.drill.DrillRigBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE)
+                    .strength(3.5F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .lightLevel(state -> state.getValue(com.redplanet.machine.drill.DrillRigBlock.ACTIVE) ? 6 : 2));
+
+    /** The tier 2 solar panel: three times the output, and a dust shield. */
+    public static final DeferredBlock<com.redplanet.machine.AdvancedSolarPanelBlock> ADVANCED_SOLAR_PANEL = registerBlock(
+            "advanced_solar_panel",
+            com.redplanet.machine.AdvancedSolarPanelBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(1.5F, 3.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion());
+
     /** Smelts, presses and assembles on FE: the crafting table and furnace of a world with no wood. */
     public static final DeferredBlock<FabricatorBlock> FABRICATOR = registerBlock(
             "fabricator",
@@ -483,6 +506,18 @@ public final class RedPlanetBlocks {
                     .sound(SoundType.METAL)
                     .noOcclusion()
                     .lightLevel(state -> state.getValue(com.redplanet.machine.tier2.AssemblerBlock.ACTIVE) ? 7 : 2));
+
+    /** A two-block bench where suit upgrades are fitted into space suit pieces. Needs power only. */
+    public static final DeferredBlock<com.redplanet.machine.workbench.SuitWorkbenchBlock> SUIT_WORKBENCH = registerBlock(
+            "suit_workbench",
+            com.redplanet.machine.workbench.SuitWorkbenchBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(3.5F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .lightLevel(state -> 3));
 
     /** The recycler's tier 2: two blocks long, faster, and gets more metal out. */
     public static final DeferredBlock<com.redplanet.machine.tier2.MillBlock> RECLAMATION_MILL = registerBlock(

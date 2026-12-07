@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "c:ingots/iron"
+    },
+    {
+      "item": "minecraft:glass"
+    },
+    {
+      "item": "redplanet:glow_stick"
+    },
+    {
+      "item": "redplanet:glow_stick"
+    }
+  ],
+  "result": {
+    "id": "redplanet:lamp",
+    "count": 1
+  }
+}

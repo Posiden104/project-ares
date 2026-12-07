@@ -54,9 +54,18 @@ public final class RedPlanetBlockEntities {
             BLOCK_ENTITY_TYPES.register("reclamation_mill", () -> BlockEntityType.Builder.of(
                     com.redplanet.machine.tier2.MillBlockEntity::new, RedPlanetBlocks.RECLAMATION_MILL.get()).build(null));
 
+    public static final Supplier<BlockEntityType<com.redplanet.machine.workbench.SuitWorkbenchBlockEntity>> SUIT_WORKBENCH =
+            BLOCK_ENTITY_TYPES.register("suit_workbench", () -> BlockEntityType.Builder.of(
+                    com.redplanet.machine.workbench.SuitWorkbenchBlockEntity::new, RedPlanetBlocks.SUIT_WORKBENCH.get()).build(null));
+
+    public static final Supplier<BlockEntityType<com.redplanet.machine.drill.DrillRigBlockEntity>> DRILL_RIG =
+            BLOCK_ENTITY_TYPES.register("drill_rig", () -> BlockEntityType.Builder.of(
+                    com.redplanet.machine.drill.DrillRigBlockEntity::new, RedPlanetBlocks.DRILL_RIG.get()).build(null));
+
     public static final Supplier<BlockEntityType<SolarPanelBlockEntity>> SOLAR_PANEL = BLOCK_ENTITY_TYPES.register(
             "solar_panel",
-            () -> BlockEntityType.Builder.of(SolarPanelBlockEntity::new, RedPlanetBlocks.SOLAR_PANEL.get()).build(null));
+            () -> BlockEntityType.Builder.of(SolarPanelBlockEntity::new, RedPlanetBlocks.SOLAR_PANEL.get(),
+                    RedPlanetBlocks.ADVANCED_SOLAR_PANEL.get()).build(null));
 
     public static final Supplier<BlockEntityType<BatteryBlockEntity>> BATTERY = BLOCK_ENTITY_TYPES.register(
             "battery",

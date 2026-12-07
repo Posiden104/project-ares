@@ -3247,3 +3247,64 @@ pointed at it and put back). Compile and datagen were clean. Screenshots `t2_*.p
 **Not verified:** the wrench on either block (face settings, sneak pickup), WTHIT, the JEI catalyst
 icons, a blocked placement (no room for the tail), placing facing east or west, and a bucket on the
 machine.
+
+### 2026-12-07 — Suit upgrades and the suit workbench, recipes by tier, multi-junction solar, drill rig · v0.2.8
+
+From the owner's ideas list: the suit rework, the recipe rework, a tier 2 solar panel and a drill rig.
+
+**Suit upgrades** (`SuitUpgrade`, `SuitUpgradeItem`, component `redplanet:suit_upgrades`): each suit piece holds up to 3 upgrades. They do nothing while the piece is broken.
+- Helmet:
+  - *Helmet Lamps*: the old flashlight helmet's light, on any helmet. It uses the same light key and capacitor cell. The flashlight helmet item stays for old saves but is out of the creative tab, and its recipe is gone.
+  - *Air Analyzer Visor*: reads out air pressure, O₂ and CO₂ under the oxygen bars, from the same air model the monitors use. Out in the open that model reads 0%.
+- Chest:
+  - *Twin Tank Harness*: a second tank slot (component `redplanet:spare_tank`). When the main tank runs out, the spare swaps in. The oxygen generator and the inventory tank tab both show a second slot. Using a tank fills the first empty slot; if both are full, it swaps with the emptier one.
+  - *Rebreather*: with the whole suit on, every 4th tick of breathing costs no air (about 25% longer per tank).
+- Legs: *Servo Joints* give +20% walking speed and +0.5 step height.
+- Boots:
+  - *Gravity Boots*: normal gravity (`PlanetGravity`), so the player walks and jumps as on Earth.
+  - *Shock Absorbers*: 75% less fall damage.
+- Any piece:
+  - *Armor Plating*: +2 armor and +1 toughness.
+  - *Grit Seals*: the piece no longer wears from dust.
+
+**Suit workbench** (`machine/workbench/`, tier 2, two blocks long like the assembler): needs power only, with no air and no coolant. Put a suit piece on the rack, then put upgrades in the three slots. Each fitting costs 4,000 FE; taking an upgrade out is free. Removing Twin Tanks gives back the spare tank. Buffer 20,000 FE, 200 FE/t in. Hovering an empty slot lists what fits that piece.
+
+**Recipes by tier** (`FabricatingRecipe` has an optional `"tier"`, 1 or 2). The fabricator hides tier 2 recipes and refuses to queue them, even through automation. The precision assembler shows them all. JEI labels them "Precision Assembler only".
+- *By hand* (2x2 grid, no crafting table needed): supply locker, solar scaffold, pneumatic door and viewport, suit repair kit, lamp, nutrient bars, habitat soil, rust stone bricks and pillar, airlock controller, solar tracker.
+- *Changed in the fabricator*:
+  - The solar panel takes a silica.
+  - The flashlight takes a copper wire.
+  - The fabricator and the palm reader each take a circuit board.
+  - The suit pieces take parts by what each piece does: wire for the helmet, a duct and a circuit board for the chest, a duct for the legs, plain iron for the boots.
+  - Capacitor cells are titanium, iron and silica, making 4.
+- *Assembler only*: fixing scrap circuit boards, the new *Microprocessor* (circuit board, 2 wafers, 2 copper wire), the workbench, the drill rig, the multi-junction panel and all nine upgrades. The motor and circuit board stay tier 1 because the assembler's own recipe needs them. The microprocessor is the one new component, used by the workbench, the drill, servo joints, gravity boots and the analyzer.
+
+**Multi-junction solar panel** (`AdvancedSolarPanelBlock`, `redplanet:advanced_solar_panel`): 24 FE/t at peak against 8, and dust settles at 35% of the rate. Recipe: solar panel, 2 silicon wafers, a copper wire, a titanium ingot. It uses the solar panel's block entity, trackers and wiring.
+
+**Drill rig** (`machine/drill/`, tier 2): digs a 3x3 shaft below itself, one layer at a time, middle first.
+- Each block takes 6 ticks per point of hardness (at least 4) at 40 FE/t. Drops are what a titanium pickaxe would get.
+- By default it keeps ores (`c:ores`) and the `redplanet:drill_keeps` tag (permafrost, stained rust stone, impact slag) and destroys the rest. A button switches it to keep everything.
+- It passes over air, fluids, unbreakable blocks, blocks with a block entity, and `redplanet:drill_cannot_dig`.
+- It has nine output slots, which it pushes into containers on any side except below. Automation can only take out.
+- The screen shows depth, blocks dug and status ("Drilling", "No power", "Output full", "Bottom reached").
+- A drill string spins down the shaft, drawn to 96 blocks.
+- Buffer 40,000 FE, 400 FE/t in.
+- No air or coolant needed. The shaft is left open.
+
+Art is in `tools/gen_t2_more.py` (workbench, drill and pipe/bit models, advanced panel top and dust, nine upgrade icons). The Survival Manual has new pages for hand crafting, tier 2 recipes, suit upgrades, the advanced panel and the drill, and pages 3, 12 and 17 are updated.
+
+**Verified** in a throwaway world (`claude_test`; `run/server.properties` pointed at it, then put back). Compile and datagen were clean, and no recipe errors appeared in the log. Screenshots are `wb_*`, `hud_analyzer`, `drill_*`, `fab_t1` and `asm_t2` in `run-client-autojoin/screenshots/`.
+- Workbench: the model draws. A helmet on the rack took Helmet Lamps and the Air Analyzer through the GUI. The helmet saved `suit_upgrades: [helmet_lights, air_analyzer]` and energy went 20,000 → 12,000.
+- Worn upgrades (attribute readings one tick after equipping):
+  - Gravity boots: gravity 0.08, against 0.0303 without them.
+  - Servo joints: speed 0.12 and step height 1.1.
+  - Shock absorbers: fall multiplier 0.25.
+  - Plating: armor 15.
+- Twin tanks: a chest piece with 3 in the main tank and 1,200 in the spare had swapped to the spare 6 seconds later.
+- The analyzer readout draws under the bars. The lamp key without a cell said "No capacitor cell to put in".
+- Drill: it dug through the platform and air down to the ground. It kept one ore and 6 permafrost, and stopped with "No power" after 91 blocks when its 40,000 FE ran out. The drill string draws.
+- Solar, side by side for 10 seconds into batteries: the multi-junction panel put out 2.99× the basic one. Its dust counter stood at 46 against the basic panel's 148.
+- Tiers: with circuit boards, wafers, wire and iron loaded, the fabricator's list had no microprocessor, and the assembler's had it.
+- Found and fixed in the test: the drill screen's text ran under its output grid (grid moved to x 96). Workbench and drill status lines were too long for their panels, so they were shortened. These two fixes are compiled but not seen in game.
+
+**Not verified:** the rebreather's saving, servo speed and gravity boots felt in play, grit seals, removing upgrades (and getting the spare tank back), the spare-tank slots in the generator and inventory tab, lamps with a cell, the drill's ejecting and keep-all button, the hand recipes in the 2x2 grid, the JEI label, the manual pages, and placing the new blocks by hand.

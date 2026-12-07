@@ -8,27 +8,34 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The worn suit's O2 tank as a one-slot container, so a menu can show it as an ordinary slot.
+ * One of the worn suit's O2 tank slots as a one-slot container, so a menu can show it as an ordinary
+ * slot: the main tank, or the spare that {@link SuitUpgrade#TWIN_TANKS} adds.
  *
- * <p>The tank lives on the chest piece as a component ({@link RedPlanetDataComponents#INSTALLED_TANK}),
- * not in an inventory. This reads it as an O2 tank item and writes back whatever is put in. The running
- * tank use is settled first ({@link OxygenSystem#flushTankNow}) whenever the tank is taken or replaced,
- * so no air is lost or counted twice.
+ * <p>The tank lives on the chest piece as a component ({@link SuitTankSlot#component}), not in an
+ * inventory. This reads it as an O2 tank item and writes back whatever is put in. The running tank use
+ * is settled first ({@link OxygenSystem#flushTankNow}) whenever the tank is taken or replaced, so no air
+ * is lost or counted twice.
  */
 public final class SuitTankContainer implements Container {
     private final Player player;
+    private final boolean spare;
 
     public SuitTankContainer(Player player) {
+        this(player, false);
+    }
+
+    public SuitTankContainer(Player player, boolean spare) {
         this.player = player;
+        this.spare = spare;
     }
 
     private ItemStack chest() {
         return player.getItemBySlot(EquipmentSlot.CHEST);
     }
 
-    /** Whether there is a chest piece with a tank slot to hold one. */
+    /** Whether there is a chest piece with this slot to hold one. */
     public boolean available() {
-        return SuitTankSlot.hasSlot(chest());
+        return spare ? SuitTankSlot.hasSpare(chest()) : SuitTankSlot.hasSlot(chest());
     }
 
     private void settle() {
@@ -49,10 +56,8 @@ public final class SuitTankContainer implements Container {
 
     @Override
     public ItemStack getItem(int slot) {
-        ItemStack chest = chest();
-        Integer fitted = available() ? chest.get(RedPlanetDataComponents.INSTALLED_TANK.get()) : null;
-        return fitted == null ? ItemStack.EMPTY
-                : OxygenTankItem.withOxygen(new ItemStack(RedPlanetItems.OXYGEN_TANK.get()), fitted);
+        Integer fitted = available() ? chest().get(SuitTankSlot.component(spare)) : null;
+        return fitted == null ? ItemStack.EMPTY : SuitTankSlot.tank(fitted);
     }
 
     @Override
@@ -63,7 +68,7 @@ public final class SuitTankContainer implements Container {
         settle();
         ItemStack tank = getItem(0);
         if (!tank.isEmpty()) {
-            chest().remove(RedPlanetDataComponents.INSTALLED_TANK.get());
+            chest().remove(SuitTankSlot.component(spare));
         }
         return tank;
     }
@@ -80,9 +85,9 @@ public final class SuitTankContainer implements Container {
         }
         settle();
         if (stack.is(RedPlanetItems.OXYGEN_TANK.get())) {
-            chest().set(RedPlanetDataComponents.INSTALLED_TANK.get(), OxygenTankItem.oxygen(stack));
+            chest().set(SuitTankSlot.component(spare), OxygenTankItem.oxygen(stack));
         } else {
-            chest().remove(RedPlanetDataComponents.INSTALLED_TANK.get());
+            chest().remove(SuitTankSlot.component(spare));
         }
     }
 

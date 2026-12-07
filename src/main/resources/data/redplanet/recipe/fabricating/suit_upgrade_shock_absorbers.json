@@ -1,0 +1,21 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/titanium",
+      "count": 2
+    },
+    {
+      "tag": "c:ingots/iron",
+      "count": 2
+    },
+    {
+      "item": "redplanet:fluid_pipe"
+    }
+  ],
+  "result": {
+    "id": "redplanet:suit_upgrade_shock_absorbers"
+  },
+  "time": 200,
+  "tier": 2
+}

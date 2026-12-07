@@ -43,7 +43,11 @@ public final class PlanetGravity {
      * — safe to call every tick.
      */
     public static void refresh(LivingEntity player) {
-        boolean lowGravity = RedPlanetDimensions.hasLowGravity(player.level().dimension());
+        // Gravity boots hold their wearer down to full gravity, fall damage and all.
+        boolean lowGravity = RedPlanetDimensions.hasLowGravity(player.level().dimension())
+                && !com.redplanet.item.SuitUpgrade.has(
+                        player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET),
+                        com.redplanet.item.SuitUpgrade.GRAVITY_BOOTS);
 
         set(player, Attributes.GRAVITY, GRAVITY_ID,
                 Tuning.GRAVITY_FACTOR - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, lowGravity);

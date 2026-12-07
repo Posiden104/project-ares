@@ -48,6 +48,11 @@ public class AssemblerBlockEntity extends FabricatorBlockEntity implements Tier2
     }
 
     @Override
+    public int tier() {
+        return 2;
+    }
+
+    @Override
     public int costPerTick() {
         return Tuning.ASSEMBLER_COST_PER_TICK;
     }

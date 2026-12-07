@@ -9,13 +9,13 @@
     },
     {
       "item": "redplanet:battery_cell"
+    },
+    {
+      "item": "redplanet:copper_wire"
     }
   ],
   "result": {
-    "id": "redplanet:flashlight",
-    "components": {
-      "redplanet:light_charge": 12000
-    }
+    "id": "redplanet:flashlight"
   },
   "time": 80
 }

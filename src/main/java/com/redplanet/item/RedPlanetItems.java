@@ -36,6 +36,12 @@ public final class RedPlanetItems {
     /** Wire, a wafer and iron. The machines that think need one. */
     public static final DeferredItem<Item> CIRCUIT_BOARD = ITEMS.registerSimpleItem("circuit_board");
 
+    /**
+     * A board, wafers and fine wire, made on the precision assembler: the brains of the tier 2 machines
+     * and the suit upgrades that think for themselves.
+     */
+    public static final DeferredItem<Item> MICROPROCESSOR = ITEMS.registerSimpleItem("microprocessor");
+
     /** Wire wound on iron, with a titanium shaft. For the machines to come that move. */
     public static final DeferredItem<Item> MOTOR = ITEMS.registerSimpleItem("motor");
 
@@ -79,6 +85,22 @@ public final class RedPlanetItems {
     /** Sets machine faces and picks machines up. Tagged {@code c:tools/wrench}, like every tech mod's wrench. */
     public static final DeferredItem<WrenchItem> WRENCH = ITEMS.registerItem(
             "wrench", props -> new WrenchItem(props.durability(com.redplanet.Tuning.WRENCH_DURABILITY)));
+
+    // --- Suit upgrades: fitted at a suit workbench. See SuitUpgrade. ---
+
+    public static final DeferredItem<SuitUpgradeItem> UPGRADE_HELMET_LIGHTS = upgrade("suit_upgrade_helmet_lights");
+    public static final DeferredItem<SuitUpgradeItem> UPGRADE_AIR_ANALYZER = upgrade("suit_upgrade_air_analyzer");
+    public static final DeferredItem<SuitUpgradeItem> UPGRADE_TWIN_TANKS = upgrade("suit_upgrade_twin_tanks");
+    public static final DeferredItem<SuitUpgradeItem> UPGRADE_REBREATHER = upgrade("suit_upgrade_rebreather");
+    public static final DeferredItem<SuitUpgradeItem> UPGRADE_SERVO_JOINTS = upgrade("suit_upgrade_servo_joints");
+    public static final DeferredItem<SuitUpgradeItem> UPGRADE_GRAVITY_BOOTS = upgrade("suit_upgrade_gravity_boots");
+    public static final DeferredItem<SuitUpgradeItem> UPGRADE_SHOCK_ABSORBERS = upgrade("suit_upgrade_shock_absorbers");
+    public static final DeferredItem<SuitUpgradeItem> UPGRADE_ARMOR_PLATING = upgrade("suit_upgrade_armor_plating");
+    public static final DeferredItem<SuitUpgradeItem> UPGRADE_GRIT_SEALS = upgrade("suit_upgrade_grit_seals");
+
+    private static DeferredItem<SuitUpgradeItem> upgrade(String name) {
+        return ITEMS.registerItem(name, props -> new SuitUpgradeItem(props.stacksTo(16)));
+    }
 
     // --- Food ---
 

@@ -78,6 +78,9 @@ public final class MachineTooltips {
      * first line.
      */
     public static List<Component> tier2(BlockState state, @Nullable BlockEntity head) {
+        if (state.getBlock() instanceof com.redplanet.machine.workbench.SuitWorkbenchBlock) {
+            return List.of(); // a bench, not a machine that works
+        }
         List<Component> lines = new java.util.ArrayList<>(3);
         boolean active = state.hasProperty(FabricatorBlock.ACTIVE) ? state.getValue(FabricatorBlock.ACTIVE)
                 : state.hasProperty(RecyclerBlock.ACTIVE) && state.getValue(RecyclerBlock.ACTIVE);

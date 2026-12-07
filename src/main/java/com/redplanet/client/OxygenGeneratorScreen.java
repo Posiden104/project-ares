@@ -71,7 +71,7 @@ public class OxygenGeneratorScreen extends AbstractContainerScreen<OxygenGenerat
 
         for (Slot slot : menu.slots) {
             if (slot.isActive()) {
-                slotWell(graphics, x + slot.x, y + slot.y, slot.index == OxygenGeneratorMenu.SUIT_TANK ? SUIT_SLOT : SLOT);
+                slotWell(graphics, x + slot.x, y + slot.y, slot.index == OxygenGeneratorMenu.SUIT_TANK || slot.index == OxygenGeneratorMenu.SPARE_TANK ? SUIT_SLOT : SLOT);
             }
         }
 

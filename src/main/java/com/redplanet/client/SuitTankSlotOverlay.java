@@ -2,7 +2,6 @@ package com.redplanet.client;
 
 import com.redplanet.RedPlanet;
 import com.redplanet.item.OxygenTankItem;
-import com.redplanet.item.RedPlanetDataComponents;
 import com.redplanet.item.RedPlanetItems;
 import com.redplanet.item.SuitTankSlot;
 import com.redplanet.network.SuitTankSlotPayload;
@@ -47,7 +46,8 @@ public final class SuitTankSlotOverlay {
     /** A press on the slot was ours, so its release must not reach the screen either. */
     private static boolean swallowRelease;
 
-    private record Tab(int x, int y) {
+    /** The tab, with a second slot under the first while the chest piece has twin tanks. */
+    private record Tab(int x, int y, boolean spare) {
         int slotX() {
             return x + (TAB_W - SLOT) / 2;
         }
@@ -56,8 +56,24 @@ public final class SuitTankSlotOverlay {
             return y + 7;
         }
 
+        int spareY() {
+            return slotY() + SLOT + 2;
+        }
+
+        int height() {
+            return spare ? TAB_H + SLOT + 2 : TAB_H;
+        }
+
         boolean overSlot(double mouseX, double mouseY) {
-            return mouseX >= slotX() && mouseX < slotX() + SLOT && mouseY >= slotY() && mouseY < slotY() + SLOT;
+            return over(mouseX, mouseY, slotY());
+        }
+
+        boolean overSpare(double mouseX, double mouseY) {
+            return spare && over(mouseX, mouseY, spareY());
+        }
+
+        private boolean over(double mouseX, double mouseY, int top) {
+            return mouseX >= slotX() && mouseX < slotX() + SLOT && mouseY >= top && mouseY < top + SLOT;
         }
     }
 
@@ -72,7 +88,7 @@ public final class SuitTankSlotOverlay {
         }
         boolean bookOpen = inventory.getRecipeBookComponent().isVisible();
         int x = bookOpen ? inventory.getGuiLeft() + inventory.getXSize() - 3 : inventory.getGuiLeft() - TAB_W + 3;
-        return new Tab(x, inventory.getGuiTop() + TAB_Y);
+        return new Tab(x, inventory.getGuiTop() + TAB_Y, SuitTankSlot.hasSpare(player.getItemBySlot(EquipmentSlot.CHEST)));
     }
 
     @SubscribeEvent
@@ -83,39 +99,51 @@ public final class SuitTankSlotOverlay {
             return;
         }
         GuiGraphics graphics = event.getGuiGraphics();
-        Integer fitted = player.getItemBySlot(EquipmentSlot.CHEST).get(RedPlanetDataComponents.INSTALLED_TANK.get());
+        graphics.pose().pushPose();
+        // Above the screen's own items, so the tab is never drawn under a slot's contents.
+        graphics.pose().translate(0, 0, 100);
+        panel(graphics, tab.x(), tab.y(), TAB_W, tab.height());
+        graphics.pose().popPose();
+        drawSlot(event, tab, player, tab.slotY(), false, tab.overSlot(event.getMouseX(), event.getMouseY()));
+        if (tab.spare()) {
+            drawSlot(event, tab, player, tab.spareY(), true, tab.overSpare(event.getMouseX(), event.getMouseY()));
+        }
+    }
+
+    private static void drawSlot(ScreenEvent.Render.Post event, Tab tab, Player player, int y, boolean spare,
+            boolean hovered) {
+        GuiGraphics graphics = event.getGuiGraphics();
+        Integer fitted = player.getItemBySlot(EquipmentSlot.CHEST).get(SuitTankSlot.component(spare));
         ItemStack shown = OxygenTankItem.withOxygen(new ItemStack(RedPlanetItems.OXYGEN_TANK.get()),
                 fitted == null ? 0 : fitted);
 
         graphics.pose().pushPose();
-        // Above the screen's own items, so the tab is never drawn under a slot's contents.
         graphics.pose().translate(0, 0, 100);
-        panel(graphics, tab.x(), tab.y(), TAB_W, TAB_H);
-        slot(graphics, tab.slotX(), tab.slotY());
-        graphics.renderItem(shown, tab.slotX() + 1, tab.slotY() + 1);
+        slot(graphics, tab.slotX(), y);
+        graphics.renderItem(shown, tab.slotX() + 1, y + 1);
         if (fitted == null) {
             // No tank: a faded outline of one, like vanilla's empty armor slots.
             graphics.pose().pushPose();
             graphics.pose().translate(0, 0, 160);
-            graphics.fill(tab.slotX() + 1, tab.slotY() + 1, tab.slotX() + 17, tab.slotY() + 17, 0xB08B8B8B);
+            graphics.fill(tab.slotX() + 1, y + 1, tab.slotX() + 17, y + 17, 0xB08B8B8B);
             graphics.pose().popPose();
         } else {
-            graphics.renderItemDecorations(Minecraft.getInstance().font, shown, tab.slotX() + 1, tab.slotY() + 1);
+            graphics.renderItemDecorations(Minecraft.getInstance().font, shown, tab.slotX() + 1, y + 1);
         }
-        boolean hovered = tab.overSlot(event.getMouseX(), event.getMouseY());
         if (hovered) {
             graphics.pose().pushPose();
             graphics.pose().translate(0, 0, 160);
-            graphics.fill(tab.slotX() + 1, tab.slotY() + 1, tab.slotX() + 17, tab.slotY() + 17, 0x80FFFFFF);
+            graphics.fill(tab.slotX() + 1, y + 1, tab.slotX() + 17, y + 17, 0x80FFFFFF);
             graphics.pose().popPose();
         }
         graphics.pose().popPose();
 
         if (hovered && ((InventoryScreen) event.getScreen()).getMenu().getCarried().isEmpty()) {
             if (fitted == null) {
+                String key = spare ? "gui.redplanet.suit_spare_slot" : "gui.redplanet.suit_tank_slot";
                 graphics.renderComponentTooltip(Minecraft.getInstance().font, List.of(
-                                Component.translatable("gui.redplanet.suit_tank_slot"),
-                                Component.translatable("gui.redplanet.suit_tank_slot.empty").withStyle(ChatFormatting.GRAY)),
+                                Component.translatable(key),
+                                Component.translatable(key + ".empty").withStyle(ChatFormatting.GRAY)),
                         event.getMouseX(), event.getMouseY());
             } else {
                 graphics.renderTooltip(Minecraft.getInstance().font, shown, event.getMouseX(), event.getMouseY());
@@ -133,6 +161,9 @@ public final class SuitTankSlotOverlay {
         if (tab.overSlot(event.getMouseX(), event.getMouseY())) {
             PacketDistributor.sendToServer(new SuitTankSlotPayload(
                     screen.getMenu().containerId, Screen.hasShiftDown(), SuitTankSlotPayload.TANK_SLOT));
+        } else if (tab.overSpare(event.getMouseX(), event.getMouseY())) {
+            PacketDistributor.sendToServer(new SuitTankSlotPayload(
+                    screen.getMenu().containerId, Screen.hasShiftDown(), SuitTankSlotPayload.SPARE_SLOT));
         } else if (Screen.hasShiftDown() && event.getButton() == 0 && fitsHovered(screen)) {
             // Shift-click on a tank with the suit's slot empty: fit it, like shift-clicking armor on.
             PacketDistributor.sendToServer(new SuitTankSlotPayload(

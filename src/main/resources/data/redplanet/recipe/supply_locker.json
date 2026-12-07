@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "redplanet:hull_plating"
+    }
+  },
+  "result": {
+    "id": "redplanet:supply_locker",
+    "count": 1
+  }
+}

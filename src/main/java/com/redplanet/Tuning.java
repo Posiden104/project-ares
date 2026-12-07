@@ -148,6 +148,47 @@ public final class Tuning {
     /** The most a recycler accepts from outside per tick. */
     public static final int RECYCLER_MAX_INPUT = 100;
 
+    // --- Suit upgrades and the suit workbench ---
+
+    /** Servo joints: walking speed, as a share of the base speed added. */
+    public static final double SUIT_SERVO_SPEED = 0.2;
+
+    /** Servo joints: extra step height, in blocks, so a full block is walked up. */
+    public static final double SUIT_SERVO_STEP = 0.5;
+
+    /** Shock absorbers: the share of fall damage they take away. */
+    public static final double SUIT_SHOCK_ABSORPTION = 0.75;
+
+    /** Armor plating: armor and toughness it adds to the piece it is on. */
+    public static final double SUIT_PLATING_ARMOR = 2.0;
+    public static final double SUIT_PLATING_TOUGHNESS = 1.0;
+
+    /**
+     * The rebreather lets one tick in this many go free of the suit's air cost: 4 is a quarter off, so a
+     * tank lasts a third longer.
+     */
+    public static final int SUIT_REBREATHER_FREE_EVERY = 4;
+
+    /** FE the suit workbench spends fitting one upgrade. Taking one out is free. */
+    public static final int SUIT_UPGRADE_FIT_COST = 4000;
+
+    public static final int SUIT_WORKBENCH_BUFFER = 20000;
+    public static final int SUIT_WORKBENCH_MAX_INPUT = 200;
+
+    // --- Drill rig ---
+
+    /** FE the drill rig spends per tick of digging. */
+    public static final int DRILL_COST_PER_TICK = 40;
+
+    /** Ticks of digging per point of a block's hardness: rust stone (1.5) takes 9, about half a second. */
+    public static final float DRILL_TICKS_PER_HARDNESS = 6.0F;
+
+    /** The least ticks any block takes. */
+    public static final int DRILL_MIN_TICKS = 4;
+
+    public static final int DRILL_BUFFER = 40000;
+    public static final int DRILL_MAX_INPUT = 400;
+
     // --- Tier 2 machines ---
 
     /**
@@ -202,6 +243,12 @@ public final class Tuning {
 
     /** A solar panel's own buffer — enough to smooth a cloud, not to carry the night. */
     public static final int SOLAR_BUFFER = 100;
+
+    /** The multi-junction (tier 2) solar panel's clear-midday output: three times a basic panel. */
+    public static final int ADVANCED_SOLAR_PEAK_PER_TICK = 24;
+
+    /** How fast dust settles on a multi-junction panel, against a basic one: its dust shield turns most away. */
+    public static final float ADVANCED_SOLAR_DUST_RATE = 0.35F;
 
     /** The most a solar panel pushes into its power network per tick. */
     public static final int SOLAR_PUSH_PER_TICK = 100;

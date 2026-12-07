@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "redplanet:suit_workbench",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "part": "head"
+          }
+        },
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "redplanet:stored_energy",
+                "redplanet:machine_sides"
+              ],
+              "source": "block_entity"
+            }
+          ],
+          "name": "redplanet:suit_workbench"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "redplanet:blocks/suit_workbench"
+}

@@ -8,13 +8,12 @@ These are just ideas I've had while playtesting. Do not implement them unless yo
 
 ### Items
 
-- rework the whole space suit system. each piece of the suit has multiple upgrades that can be installed. the upgrades are installed at a suit workbench, a new T2 "workbench" type block. it should be 2x1 like the fab. it needs power, but no water. upgrades should be the lights for the helmet, double slots for o2 tanks for the chest piece, gravity boots for the boots (makes gravity normal). and any other upgrades you think would be cool or useful.
-- look at all the items and re-work their recipies. some should be craftable normally, some only in the t1 fab, and some in the t2 precision assembler. consider how each item might be composed in real life when thinking about the recipies. You can create a few intermediate crafting "components" (like the motor) if they either are used in multiple crafts, or if they are completely integral to how the item would work (for example: a solar tracker cant work without a motor)
+- i think there needs to be some kind of tech fabric. it would be used in creating new space suit pieces
+- there needs to be multiple tiers of armor plating for the suit upgrades so it can become at least as strong as netherite armor with a single upgrade, maybe even 1 tier above that. dont call them "diamond armor plating" or "netherite armor plating" though. make it more scifi sounding
 
 ### Blocks
 
-- T2 solar
-- drill rig
+- there needs to be a multi-block vehicle hangar, it can be used to store the rover and its also where the rover is crafted. it needs to be pretty big, and able to walk and drive inside, it needs to have an inventory so it can hold the rover parts. it needs to have a button to "build rover" and have animations of the rover being built. Any solar panels on the roof would feed it power directly
 
 ### Environment/survival
 
@@ -31,10 +30,19 @@ Unbuilt ideas and open questions from Claude's designs, one section per topic. W
 
 ### Tier 2 machines
 
-- Recipes only tier 2 can make. Fabricating recipes would need a `tier` field, and only the Precision Assembler would make tier 2 items. This ties in with the owner's recipe-rework idea above.
+- Recipes only tier 2 can make. Fabricating recipes would need a `tier` field, and only the Precision Assembler would make tier 2 items. This ties in with the owner's recipe-rework idea above. — **Implemented** ([MODLOG.md:3272](MODLOG.md#L3272))
 - Coolants other than water.
 - A heat model, where a machine without coolant runs slower instead of stopping.
 - A coolant gauge in the Assembler and Mill screens. Right now the level only shows in the Jade and WTHIT tooltips.
+- Drill rig follow-ups: Jade and WTHIT tooltips (depth, status), and whether it should need air or coolant like the assembler and mill. Right now it needs only power. It also leaves an open shaft; a ladder or a cap block could close it.
+- Suit workbench: the piece on the rack isn't drawn on the bench (the rack isn't synced to the client). Should fitting need a pressurized room, like the other tier 2 machines?
+- Recycler: it still has no motor in its recipe, so it stays the early way to get iron. Decide whether it should need one.
+
+### Suit upgrades
+
+- More upgrades that could fit the three slots: a jump jet for the boots, a heads-up compass or map for the helmet, a suit heater for cold nights, a magnetic pickup for the chest.
+- The air analyzer reads 0% outdoors, because the air model only covers rooms. It could read the planet's own thin CO₂ air outside.
+- Upgrade balance hasn't been played: the 4,000 FE fitting cost, the rebreather's 25%, servo +20% speed, plating +2 armor.
 
 ### Water and air machines
 
