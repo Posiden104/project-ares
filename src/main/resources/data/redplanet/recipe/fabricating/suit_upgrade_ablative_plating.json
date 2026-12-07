@@ -1,0 +1,26 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/titanium",
+      "count": 6
+    },
+    {
+      "item": "minecraft:obsidian",
+      "count": 2
+    },
+    {
+      "tag": "c:gems/diamond",
+      "count": 2
+    },
+    {
+      "item": "redplanet:tech_fabric",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:suit_upgrade_ablative_plating"
+  },
+  "time": 320,
+  "tier": 2
+}

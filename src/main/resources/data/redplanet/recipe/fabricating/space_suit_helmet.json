@@ -11,6 +11,10 @@
     },
     {
       "item": "redplanet:copper_wire"
+    },
+    {
+      "item": "redplanet:tech_fabric",
+      "count": 1
     }
   ],
   "result": {

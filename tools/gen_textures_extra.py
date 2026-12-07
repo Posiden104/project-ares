@@ -312,16 +312,22 @@ def signal_beacon_side(rng):
 
 
 def signal_beacon_top(rng):
-    """The beacon's top: the mast socket, ringed by hazard paint."""
+    """The beacon's top: four small solar cells that keep it running, around the mast socket."""
     im = img(CASING)
     bevel(im, 0, 0, SIZE, SIZE, CASING_LIGHT, CASING_DARK)
-    for i in range(1, 15):
-        if (i // 2) % 2 == 0:
-            for e in (1, 14):
-                im.putpixel((i, e), g.HAZARD)
-                im.putpixel((e, i), g.HAZARD)
-    fill(im, 5, 5, 11, 11, CASING_DARK)
-    fill(im, 6, 6, 10, 10, (20, 22, 24, 255))
+    cell = (28, 44, 96, 255)
+    cell_light = (52, 78, 150, 255)
+    grid = (120, 136, 170, 255)
+    for ox, oy in ((1, 1), (9, 1), (1, 9), (9, 9)):
+        fill(im, ox, oy, ox + 6, oy + 6, cell)
+        for i in range(6):
+            im.putpixel((ox + 2, oy + i), grid)
+            im.putpixel((ox + i, oy + 2), grid)
+        # A glint in the corner of each cell.
+        im.putpixel((ox + 4, oy + 4), cell_light)
+        im.putpixel((ox + 5, oy + 3), cell_light)
+    # The mast socket where the cells meet.
+    fill(im, 7, 7, 9, 9, (20, 22, 24, 255))
     return im
 
 

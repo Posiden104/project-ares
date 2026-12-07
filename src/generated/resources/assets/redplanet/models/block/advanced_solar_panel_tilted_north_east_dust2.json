@@ -1,0 +1,121 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#post",
+          "uv": [
+            6.0,
+            8.0,
+            10.0,
+            16.0
+          ]
+        },
+        "east": {
+          "texture": "#post"
+        },
+        "north": {
+          "texture": "#post"
+        },
+        "south": {
+          "texture": "#post"
+        },
+        "up": {
+          "texture": "#post",
+          "uv": [
+            6.0,
+            8.0,
+            10.0,
+            16.0
+          ]
+        },
+        "west": {
+          "texture": "#post"
+        }
+      },
+      "from": [
+        6,
+        0,
+        6
+      ],
+      "to": [
+        10,
+        8,
+        10
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#bottom"
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            0.0,
+            14.0,
+            16.0,
+            16.0
+          ]
+        },
+        "north": {
+          "texture": "#side",
+          "uv": [
+            0.0,
+            14.0,
+            16.0,
+            16.0
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            0.0,
+            14.0,
+            16.0,
+            16.0
+          ]
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0.0,
+            14.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        0,
+        8,
+        0
+      ],
+      "rotation": {
+        "angle": -45.0,
+        "axis": "x",
+        "origin": [
+          8,
+          9,
+          8
+        ]
+      },
+      "to": [
+        16,
+        10,
+        16
+      ]
+    }
+  ],
+  "textures": {
+    "bottom": "redplanet:block/supply_locker_top",
+    "particle": "redplanet:block/advanced_solar_panel_top_north_east_dust2",
+    "post": "redplanet:block/supply_locker_top",
+    "side": "redplanet:block/solar_panel_side",
+    "top": "redplanet:block/advanced_solar_panel_top_north_east_dust2"
+  }
+}

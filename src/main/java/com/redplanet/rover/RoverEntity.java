@@ -314,6 +314,7 @@ public class RoverEntity extends LivingEntity {
             throttle = 0.0F;
         }
         super.tick();
+        snapDown();
         if (level().isClientSide) {
             // The ground covered, backwards when reversing; the model turns it into each wheel's roll.
             wheelSpinO = wheelSpin;
@@ -327,6 +328,32 @@ public class RoverEntity extends LivingEntity {
             // The rover falls at normal gravity, not the planet's low gravity (owner's call, issues.md).
             serverTick(server);
         }
+    }
+
+    /** Whether the rover stood on the ground at the end of the last tick, for {@link #snapDown}. */
+    private boolean groundedLastTick;
+
+    /**
+     * Driving off a ledge, the rover drops straight onto the lower ground (up to
+     * {@link Tuning#ROVER_SNAP_DOWN} blocks) instead of floating down to it (owner's call, issues.md).
+     * Done where the rover's movement is decided: the driver's client, or the server when no one drives.
+     */
+    private void snapDown() {
+        boolean grounded = onGround();
+        if (isControlledByLocalInstance() && !grounded && groundedLastTick && getDeltaMovement().y <= 0.0
+                && !isInWater() && !isInLava()) {
+            Vec3 before = position();
+            move(net.minecraft.world.entity.MoverType.SELF, new Vec3(0.0, -Tuning.ROVER_SNAP_DOWN, 0.0));
+            if (onGround()) {
+                setDeltaMovement(getDeltaMovement().multiply(1.0, 0.0, 1.0));
+                resetFallDistance();
+            } else {
+                // Nothing to land on within reach: a real drop, so fall as before.
+                setPos(before);
+            }
+            grounded = onGround();
+        }
+        groundedLastTick = grounded;
     }
 
     private void serverTick(ServerLevel level) {
@@ -450,9 +477,8 @@ public class RoverEntity extends LivingEntity {
 
     public ItemStack toItem() {
         ItemStack item = new ItemStack(RedPlanetItems.ROVER.get());
-        if (energy() > 0) {
-            item.set(RedPlanetDataComponents.STORED_ENERGY.get(), energy());
-        }
+        // Always written, even at 0: an item without it is a new rover, which comes charged.
+        item.set(RedPlanetDataComponents.STORED_ENERGY.get(), energy());
         if (air() > 0) {
             item.set(RedPlanetDataComponents.ROVER_AIR.get(), air());
         }
@@ -467,7 +493,7 @@ public class RoverEntity extends LivingEntity {
 
     /** Takes back what {@link #toItem} put on the item. */
     public void fromItem(ItemStack item) {
-        setEnergy(item.getOrDefault(RedPlanetDataComponents.STORED_ENERGY.get(), 0));
+        setEnergy(item.getOrDefault(RedPlanetDataComponents.STORED_ENERGY.get(), Tuning.ROVER_BATTERY));
         setAir(item.getOrDefault(RedPlanetDataComponents.ROVER_AIR.get(), 0));
         setHealth(item.getOrDefault(RedPlanetDataComponents.ROVER_HEALTH.get(), getMaxHealth()));
         ItemContainerContents contents = item.get(net.minecraft.core.component.DataComponents.CONTAINER);

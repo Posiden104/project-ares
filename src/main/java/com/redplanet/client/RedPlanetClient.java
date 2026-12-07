@@ -73,6 +73,7 @@ public final class RedPlanetClient {
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.PREFAB_KIT.get(), PrefabGhostRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.ASSEMBLER.get(), Tier2MachineRenderer.Assembler::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.DRILL_RIG.get(), DrillRigRenderer::new);
+        event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.HANGAR.get(), HangarRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.RECLAMATION_MILL.get(), Tier2MachineRenderer.Mill::new);
     }
 
@@ -119,7 +120,10 @@ public final class RedPlanetClient {
         event.register(RedPlanetMenus.OXYGEN_GENERATOR.get(), OxygenGeneratorScreen::new);
         event.register(RedPlanetMenus.RESISTOR.get(), ResistorScreen::new);
         event.register(RedPlanetMenus.SUIT_WORKBENCH.get(), SuitWorkbenchScreen::new);
+        event.register(RedPlanetMenus.RECLAMATION_MILL.get(), MillScreen::new);
+        event.register(RedPlanetMenus.ELECTROLYZER.get(), ElectrolyzerScreen::new);
         event.register(RedPlanetMenus.DRILL_RIG.get(), DrillRigScreen::new);
+        event.register(RedPlanetMenus.HANGAR.get(), HangarScreen::new);
     }
 
     @SubscribeEvent
@@ -144,6 +148,7 @@ public final class RedPlanetClient {
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.SOLAR_SCAFFOLD.asItem(), "tooltip.redplanet.solar_scaffold");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.SOLAR_TRACKER.asItem(), "tooltip.redplanet.solar_tracker");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.SIGNAL_BEACON.asItem(), "tooltip.redplanet.signal_beacon");
+            BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.HANGAR_CONTROLLER.asItem(), "tooltip.redplanet.hangar_controller");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.ANTENNA_DISH.asItem(), "tooltip.redplanet.antenna_dish");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.SALVAGE_PANEL.asItem(), "tooltip.redplanet.salvage_panel");
             BLOCK_HINTS.put(com.redplanet.item.RedPlanetItems.SCRAP_METAL.get(), "tooltip.redplanet.scrap_metal");

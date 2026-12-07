@@ -88,11 +88,17 @@ public class RedPlanetJeiPlugin implements IModPlugin {
                 int[] area = screen.lockerWindowArea();
                 return List.of(new Rect2i(area[0], area[1], area[2], area[3]));
             }
+
+            /** The progress bar shows the recipes; where it is depends on the machine's layout. */
+            @Override
+            public java.util.Collection<mezz.jei.api.gui.handlers.IGuiClickableArea> getGuiClickableAreas(
+                    FabricatorScreen screen, double guiMouseX, double guiMouseY) {
+                int[] area = screen.progressArea();
+                return List.of(mezz.jei.api.gui.handlers.IGuiClickableArea.createBasic(
+                        area[0], area[1], area[2], area[3], FABRICATING));
+            }
         });
-        registration.addRecipeClickArea(FabricatorScreen.class,
-                FabricatorScreen.PROGRESS_X, FabricatorScreen.PROGRESS_Y - 1,
-                FabricatorScreen.PROGRESS_W, FabricatorScreen.PROGRESS_H + 2,
-                FABRICATING);
+        registration.addRecipeClickArea(com.redplanet.client.MillScreen.class, 66, 37, 48, 16, RECYCLING);
         registration.addRecipeClickArea(RecyclerScreen.class,
                 RecyclerScreen.ARROW_X, RecyclerScreen.ARROW_Y - 4,
                 RecyclerScreen.ARROW_W, RecyclerScreen.ARROW_H + 8,

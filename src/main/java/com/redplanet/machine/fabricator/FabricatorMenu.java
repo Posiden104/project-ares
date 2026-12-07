@@ -34,19 +34,16 @@ import java.util.List;
  * which the server refreshes with a block update whenever the queue changes.
  */
 public class FabricatorMenu extends AbstractContainerMenu {
-    // Layout, in pixels from the top-left of the panel. The screen draws to the same numbers.
-    public static final int WIDTH = 176;
-    public static final int HEIGHT = 198;
-    public static final int INPUT_X = 8, INPUT_Y = 18;
-    public static final int OUTPUT_X = 136, OUTPUT_Y = 18;
-    public static final int INVENTORY_Y = 116;
+    // Layout: the machine's own (FabricatorLayout); the screen draws to the same numbers.
     /** The side window showing the input locker, to the right of the panel: 3 columns, 9 rows. */
-    public static final int LOCKER_X = WIDTH + 4 + 7, LOCKER_Y = 18, LOCKER_COLS = 3;
+    public static final int LOCKER_Y = 18, LOCKER_COLS = 3;
     public static final int LOCKER_SLOTS = com.redplanet.block.SupplyLockerBlockEntity.SIZE;
 
     private static final int PLAYER_SLOTS = 36;
+
+    private final FabricatorLayout layout;
     /** Index of the first locker slot: after the machine's and the player's. */
-    public static final int FIRST_LOCKER = FabricatorBlockEntity.TOTAL_SLOTS + PLAYER_SLOTS;
+    private final int firstLocker;
 
     private final ContainerData data;
     private final ContainerLevelAccess access;
@@ -65,7 +62,8 @@ public class FabricatorMenu extends AbstractContainerMenu {
         BlockPos pos = buf.readBlockPos();
         FabricatorBlockEntity machine =
                 inventory.player.level().getBlockEntity(pos) instanceof FabricatorBlockEntity f ? f : null;
-        return new FabricatorMenu(id, inventory, new ItemStackHandler(FabricatorBlockEntity.TOTAL_SLOTS),
+        FabricatorLayout layout = machine != null ? machine.layout() : FabricatorLayout.TIER1;
+        return new FabricatorMenu(id, inventory, new ItemStackHandler(layout.totalSlots()),
                 new SimpleContainerData(FabricatorBlockEntity.DATA_COUNT), ContainerLevelAccess.NULL, machine,
                 new SimpleContainer(LOCKER_SLOTS));
     }
@@ -77,14 +75,19 @@ public class FabricatorMenu extends AbstractContainerMenu {
         this.access = access;
         this.machine = machine;
         this.lockerView = locker;
+        this.layout = machine != null ? machine.layout() : FabricatorLayout.TIER1;
+        this.firstLocker = layout.totalSlots() + PLAYER_SLOTS;
+        int inventoryY = layout.inventoryY();
 
-        // Inputs: two columns, three rows.
-        for (int i = 0; i < FabricatorBlockEntity.INPUT_SLOTS; i++) {
-            addSlot(new SlotItemHandler(items, i, INPUT_X + (i % 2) * 18, INPUT_Y + (i / 2) * 18));
+        // Inputs, row by row.
+        for (int i = 0; i < layout.inputSlots(); i++) {
+            addSlot(new SlotItemHandler(items, i, layout.inputX() + (i % layout.inputCols()) * 18,
+                    layout.inputY() + (i / layout.inputCols()) * 18));
         }
-        // Outputs: one column.
-        for (int i = 0; i < FabricatorBlockEntity.OUTPUT_SLOTS; i++) {
-            addSlot(new SlotItemHandler(items, FabricatorBlockEntity.FIRST_OUTPUT + i, OUTPUT_X, OUTPUT_Y + i * 18) {
+        // Outputs, row by row.
+        for (int i = 0; i < layout.outputSlots(); i++) {
+            addSlot(new SlotItemHandler(items, layout.inputSlots() + i, layout.outputX() + (i % layout.outputCols()) * 18,
+                    layout.outputY() + (i / layout.outputCols()) * 18) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return false;
@@ -103,17 +106,17 @@ public class FabricatorMenu extends AbstractContainerMenu {
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, INVENTORY_Y + row * 18));
+                addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, inventoryY + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(inventory, col, 8 + col * 18, INVENTORY_Y + 58));
+            addSlot(new Slot(inventory, col, 8 + col * 18, inventoryY + 58));
         }
 
         // The input locker's contents, in the side window. Always added, so both sides agree on the
         // slot count; inactive (hidden, untouchable) while no input locker touches the machine.
         for (int i = 0; i < LOCKER_SLOTS; i++) {
-            addSlot(new Slot(locker, i, LOCKER_X + (i % LOCKER_COLS) * 18, LOCKER_Y + (i / LOCKER_COLS) * 18) {
+            addSlot(new Slot(locker, i, layout.width() + 4 + 7 + (i % LOCKER_COLS) * 18, LOCKER_Y + (i / LOCKER_COLS) * 18) {
                 @Override
                 public boolean isActive() {
                     return hasLocker();
@@ -134,8 +137,25 @@ public class FabricatorMenu extends AbstractContainerMenu {
         addDataSlots(data);
     }
 
+    public FabricatorLayout layout() {
+        return layout;
+    }
+
     public int progress() {
         return data.get(FabricatorBlockEntity.DATA_PROGRESS);
+    }
+
+    /** Crafts being made at once: 1, or 2 on the precision assembler with a line of two or more. */
+    public int batch() {
+        return Math.max(1, data.get(FabricatorBlockEntity.DATA_BATCH));
+    }
+
+    public int coolant() {
+        return data.get(FabricatorBlockEntity.DATA_COOLANT);
+    }
+
+    public int coolantCapacity() {
+        return data.get(FabricatorBlockEntity.DATA_COOLANT_CAPACITY);
     }
 
     public int maxProgress() {
@@ -175,8 +195,8 @@ public class FabricatorMenu extends AbstractContainerMenu {
 
     /** The input slots' stacks as this side sees them. Not to be modified. */
     public List<ItemStack> inputs() {
-        List<ItemStack> stacks = new ArrayList<>(FabricatorBlockEntity.INPUT_SLOTS);
-        for (int i = 0; i < FabricatorBlockEntity.INPUT_SLOTS; i++) {
+        List<ItemStack> stacks = new ArrayList<>(layout.inputSlots());
+        for (int i = 0; i < layout.inputSlots(); i++) {
             stacks.add(slots.get(i).getItem());
         }
         return stacks;
@@ -231,15 +251,15 @@ public class FabricatorMenu extends AbstractContainerMenu {
         }
         ItemStack stack = slot.getItem();
         ItemStack original = stack.copy();
-        int machineSlots = FabricatorBlockEntity.TOTAL_SLOTS;
+        int machineSlots = layout.totalSlots();
 
-        if (index < machineSlots || index >= FIRST_LOCKER) {
+        if (index < machineSlots || index >= firstLocker) {
             // Machine or locker to the player.
             if (!moveItemStackTo(stack, machineSlots, machineSlots + PLAYER_SLOTS, true)) {
                 return ItemStack.EMPTY;
             }
-        } else if (!moveItemStackTo(stack, 0, FabricatorBlockEntity.INPUT_SLOTS, false)
-                && !(hasLocker() && moveItemStackTo(stack, FIRST_LOCKER, FIRST_LOCKER + LOCKER_SLOTS, false))) {
+        } else if (!moveItemStackTo(stack, 0, layout.inputSlots(), false)
+                && !(hasLocker() && moveItemStackTo(stack, firstLocker, firstLocker + LOCKER_SLOTS, false))) {
             // The player's items: into the inputs, then, when those are full, into the locker.
             return ItemStack.EMPTY;
         }

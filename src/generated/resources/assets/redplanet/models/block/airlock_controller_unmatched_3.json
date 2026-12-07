@@ -46,20 +46,49 @@
         }
       },
       "from": [
-        6,
+        8,
         4,
         14.99
       ],
       "to": [
-        10,
+        11,
         7,
         14.99
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "neoforge_data": {
+            "ambient_occlusion": false,
+            "block_light": 15,
+            "sky_light": 15
+          },
+          "texture": "#light",
+          "uv": [
+            7.0,
+            0.0,
+            9.0,
+            2.0
+          ]
+        }
+      },
+      "from": [
+        5,
+        10,
+        14.98
+      ],
+      "to": [
+        7,
+        12,
+        14.98
       ]
     }
   ],
   "textures": {
-    "fill": "redplanet:block/airlock_gauge_unmatched",
+    "fill": "redplanet:block/airlock_gauge_o2",
     "front": "redplanet:block/airlock_controller",
+    "light": "redplanet:block/airlock_gauge_unmatched",
     "particle": "redplanet:block/air_monitor_side",
     "side": "redplanet:block/air_monitor_side"
   }

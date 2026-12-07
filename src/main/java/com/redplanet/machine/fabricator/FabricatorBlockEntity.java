@@ -66,10 +66,9 @@ import java.util.List;
  * fit in the outputs goes into a touching locker set to output.
  */
 public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuProvider, MachineSides.Holder {
+    /** The fabricator's slots. A bigger machine has its own ({@link #layout}). */
     public static final int INPUT_SLOTS = 6;
     public static final int OUTPUT_SLOTS = 3;
-    public static final int FIRST_OUTPUT = INPUT_SLOTS;
-    public static final int TOTAL_SLOTS = INPUT_SLOTS + OUTPUT_SLOTS;
 
     /** Distinct lines in the queue, and the most one line can hold. */
     public static final int MAX_QUEUE = 8;
@@ -85,7 +84,11 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
     public static final int DATA_SPEED = 5;
     public static final int DATA_COST = 6;
     public static final int DATA_TIER = 7;
-    public static final int DATA_COUNT = 8;
+    /** How many crafts it is working on at once (the assembler does two), and its coolant tank. */
+    public static final int DATA_BATCH = 8;
+    public static final int DATA_COOLANT = 9;
+    public static final int DATA_COOLANT_CAPACITY = 10;
+    public static final int DATA_COUNT = 11;
 
     /** Values of {@link #DATA_STATUS}: what the head of the queue is doing. */
     public static final int STATUS_IDLE = 0;
@@ -99,15 +102,11 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
     /** Tier 2 only: its coolant tank is dry. */
     public static final int STATUS_NO_COOLANT = 6;
 
-    private final ItemStackHandler items = new ItemStackHandler(TOTAL_SLOTS) {
-        @Override
-        protected void onContentsChanged(int slot) {
-            setChanged();
-            if (slot < INPUT_SLOTS) {
-                inputsChanged = true;
-            }
-        }
-    };
+    private final FabricatorLayout layout;
+    private final int inputSlots;
+    private final int firstOutput;
+    private final int totalSlots;
+    private final ItemStackHandler items;
 
     /** The inputs changed since automatic recipes were last looked for. */
     private boolean inputsChanged = true;
@@ -115,7 +114,7 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
     private final MachineEnergy energy;
 
     /** What automation sees: insert into the inputs, take from the outputs, nothing else. */
-    private final IItemHandler automation = new FabricatorItemAccess(items);
+    private final IItemHandler automation;
 
     private final List<QueueEntry> queue = new ArrayList<>();
     /**
@@ -130,6 +129,8 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
     private int progress;
     private int maxProgress;
     private int status = STATUS_IDLE;
+    /** Crafts being made at once on the head line. */
+    private int batch = 1;
     /**
      * What the input lockers hold, totalled. On the server, as of the last check; on the client, as the
      * last block update carried it, for the recipe list.
@@ -147,8 +148,11 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
                 case DATA_CAPACITY -> energy.getMaxEnergyStored();
                 case DATA_STATUS -> status;
                 case DATA_SPEED -> speed();
-                case DATA_COST -> costPerTick();
+                case DATA_COST -> costPerTick() * Math.max(1, batch);
                 case DATA_TIER -> tier();
+                case DATA_BATCH -> batch;
+                case DATA_COOLANT -> coolantAmount();
+                case DATA_COOLANT_CAPACITY -> coolantCapacity();
                 default -> 0;
             };
         }
@@ -165,14 +169,34 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
     };
 
     public FabricatorBlockEntity(BlockPos pos, BlockState state) {
-        this(RedPlanetBlockEntities.FABRICATOR.get(), pos, state, Tuning.FABRICATOR_BUFFER, Tuning.FABRICATOR_MAX_INPUT);
+        this(RedPlanetBlockEntities.FABRICATOR.get(), pos, state, Tuning.FABRICATOR_BUFFER, Tuning.FABRICATOR_MAX_INPUT,
+                FabricatorLayout.TIER1);
     }
 
     /** For a bigger machine built on this one (the precision assembler). */
     protected FabricatorBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type, BlockPos pos,
-            BlockState state, int buffer, int maxInput) {
+            BlockState state, int buffer, int maxInput, FabricatorLayout layout) {
         super(type, pos, state);
         this.energy = new MachineEnergy(buffer, maxInput, 0, this::setChanged);
+        this.layout = layout;
+        this.inputSlots = layout.inputSlots();
+        this.firstOutput = inputSlots;
+        this.totalSlots = layout.totalSlots();
+        this.items = new ItemStackHandler(totalSlots) {
+            @Override
+            protected void onContentsChanged(int slot) {
+                setChanged();
+                if (slot < inputSlots) {
+                    inputsChanged = true;
+                }
+            }
+        };
+        this.automation = new FabricatorItemAccess(items, firstOutput);
+    }
+
+    /** Its slots and where its screen puts them. */
+    public FabricatorLayout layout() {
+        return layout;
     }
 
     // --- What a bigger machine changes ---
@@ -188,6 +212,20 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
      */
     public int tier() {
         return 1;
+    }
+
+    /** Crafts of the same line it can work on at once, each costing {@link #costPerTick} a tick. */
+    public int parallel() {
+        return 1;
+    }
+
+    /** Its coolant, for the screen's gauge: none on the fabricator. */
+    protected int coolantAmount() {
+        return 0;
+    }
+
+    protected int coolantCapacity() {
+        return 0;
     }
 
     /** FE taken on each tick it works. */
@@ -282,8 +320,8 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
 
     /** The input slots' live stacks. Callers must not modify them; the planner works on copies. */
     public List<ItemStack> inputs() {
-        List<ItemStack> stacks = new ArrayList<>(INPUT_SLOTS);
-        for (int i = 0; i < INPUT_SLOTS; i++) {
+        List<ItemStack> stacks = new ArrayList<>(inputSlots);
+        for (int i = 0; i < inputSlots; i++) {
             stacks.add(items.getStackInSlot(i));
         }
         return stacks;
@@ -397,12 +435,12 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
     private void refund(ItemStack stack, @Nullable Player player) {
         ItemStack left = stack.copy();
         // Stack onto matching inputs first, then fill empty slots.
-        for (int slot = 0; slot < INPUT_SLOTS && !left.isEmpty(); slot++) {
+        for (int slot = 0; slot < inputSlots && !left.isEmpty(); slot++) {
             if (!items.getStackInSlot(slot).isEmpty()) {
                 left = items.insertItem(slot, left, false);
             }
         }
-        for (int slot = 0; slot < INPUT_SLOTS && !left.isEmpty(); slot++) {
+        for (int slot = 0; slot < inputSlots && !left.isEmpty(); slot++) {
             left = items.insertItem(slot, left, false);
         }
         if (left.isEmpty()) {
@@ -454,6 +492,7 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
         if (queue.isEmpty()) {
             progress = 0;
             maxProgress = 0;
+            batch = 1;
             status = STATUS_IDLE;
             return false;
         }
@@ -466,16 +505,22 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
         }
         maxProgress = recipe.time();
 
+        // Several crafts of the head line at once, if the machine can and the outputs take them all.
+        int want = Math.max(1, Math.min(parallel(), head.count()));
+        while (want > 1 && !outputHasRoom(recipe.result().copyWithCount(recipe.result().getCount() * want))) {
+            want--;
+        }
         if (!outputHasRoom(recipe.result())) {
             status = STATUS_OUTPUT_FULL;
             return false;
         }
+        batch = want;
         int blocked = blockedStatus();
         if (blocked != STATUS_IDLE) {
             status = blocked;
             return false;
         }
-        if (!energy.consume(costPerTick())) {
+        if (!energy.consume(costPerTick() * batch)) {
             // Out of power: hold progress where it is.
             status = STATUS_NO_POWER;
             return false;
@@ -487,14 +532,16 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
         setChanged();
         if (progress >= maxProgress) {
             progress = 0;
-            insertOutput(recipe.result().copy(), false);
-            storedExperience += recipe.experience();
             List<List<ItemStack>> payments = paid.get(0);
-            if (!payments.isEmpty()) {
-                payments.remove(0); // spent
+            for (int i = 0; i < batch; i++) {
+                insertOutput(recipe.result().copy(), false);
+                storedExperience += recipe.experience();
+                if (!payments.isEmpty()) {
+                    payments.remove(0); // spent
+                }
             }
-            if (head.count() > 1) {
-                queue.set(0, new QueueEntry(head.recipe(), head.count() - 1));
+            if (head.count() > batch) {
+                queue.set(0, new QueueEntry(head.recipe(), head.count() - batch));
             } else {
                 queue.remove(0);
                 paid.remove(0);
@@ -518,7 +565,7 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
         List<ItemStack> taken = new ArrayList<>();
         for (SizedIngredient wanted : recipe.ingredients()) {
             int need = wanted.count();
-            for (int slot = 0; slot < INPUT_SLOTS && need > 0; slot++) {
+            for (int slot = 0; slot < inputSlots && need > 0; slot++) {
                 ItemStack stack = items.getStackInSlot(slot);
                 if (!stack.isEmpty() && wanted.ingredient().test(stack)) {
                     ItemStack out = items.extractItem(slot, need, false);
@@ -596,12 +643,12 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
     /** Puts a result into the output slots, stacking first. Returns what did not fit. */
     private ItemStack insertOutput(ItemStack result, boolean simulate) {
         ItemStack left = result;
-        for (int slot = FIRST_OUTPUT; slot < TOTAL_SLOTS && !left.isEmpty(); slot++) {
+        for (int slot = firstOutput; slot < totalSlots && !left.isEmpty(); slot++) {
             if (!items.getStackInSlot(slot).isEmpty()) {
                 left = items.insertItem(slot, left, simulate);
             }
         }
-        for (int slot = FIRST_OUTPUT; slot < TOTAL_SLOTS && !left.isEmpty(); slot++) {
+        for (int slot = firstOutput; slot < totalSlots && !left.isEmpty(); slot++) {
             left = items.insertItem(slot, left, simulate);
         }
         if (!left.isEmpty()) {
@@ -704,22 +751,24 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
      * output) into the new layout instead of letting the handler shrink to the old size.
      */
     private void loadItems(CompoundTag itemsTag, HolderLookup.Provider registries) {
-        int saved = itemsTag.contains("Size", Tag.TAG_INT) ? itemsTag.getInt("Size") : TOTAL_SLOTS;
-        if (saved == TOTAL_SLOTS) {
+        int saved = itemsTag.contains("Size", Tag.TAG_INT) ? itemsTag.getInt("Size") : totalSlots;
+        if (saved == totalSlots) {
             items.deserializeNBT(registries, itemsTag);
             return;
         }
         ItemStackHandler old = new ItemStackHandler(saved);
         old.deserializeNBT(registries, itemsTag);
-        for (int i = 0; i < TOTAL_SLOTS; i++) {
+        for (int i = 0; i < totalSlots; i++) {
             items.setStackInSlot(i, ItemStack.EMPTY);
         }
-        int oldInputs = Math.min(saved - 1, INPUT_SLOTS);
-        for (int i = 0; i < oldInputs; i++) {
+        // The 2x3 fabricator layout (an assembler saved before it grew), or the older four inputs and
+        // one output.
+        int oldInputs = saved == INPUT_SLOTS + OUTPUT_SLOTS ? INPUT_SLOTS : Math.max(0, saved - 1);
+        for (int i = 0; i < Math.min(oldInputs, inputSlots); i++) {
             items.setStackInSlot(i, old.getStackInSlot(i));
         }
-        if (saved > 0) {
-            items.setStackInSlot(FIRST_OUTPUT, old.getStackInSlot(saved - 1));
+        for (int i = oldInputs; i < saved && firstOutput + i - oldInputs < totalSlots; i++) {
+            items.setStackInSlot(firstOutput + i - oldInputs, old.getStackInSlot(i));
         }
     }
 

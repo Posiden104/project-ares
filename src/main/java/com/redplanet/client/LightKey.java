@@ -27,9 +27,14 @@ public final class LightKey {
     public static final KeyMapping TOGGLE = new KeyMapping("key.redplanet.toggle_light", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_L, "key.categories.redplanet");
 
+    /** The gravity key (G by default): switches worn gravity boots on and off. */
+    public static final KeyMapping GRAVITY = new KeyMapping("key.redplanet.toggle_gravity", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.redplanet");
+
     @SubscribeEvent
     public static void register(RegisterKeyMappingsEvent event) {
         event.register(TOGGLE);
+        event.register(GRAVITY);
     }
 
     /** Before vanilla reads its keys this tick, so a shared key can be taken from the advancements key. */
@@ -38,6 +43,13 @@ public final class LightKey {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) {
             return;
+        }
+        boolean gravity = false;
+        while (GRAVITY.consumeClick()) {
+            gravity = true;
+        }
+        if (gravity) {
+            PacketDistributor.sendToServer(new PlayerActionPayload(PlayerActionPayload.TOGGLE_GRAVITY, 0));
         }
         boolean pressed = false;
         while (TOGGLE.consumeClick()) {

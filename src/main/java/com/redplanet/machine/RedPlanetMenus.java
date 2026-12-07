@@ -33,8 +33,17 @@ public final class RedPlanetMenus {
             MENUS.register("suit_workbench", () -> IMenuTypeExtension.create(
                     com.redplanet.machine.workbench.SuitWorkbenchMenu::fromNetwork));
 
+    public static final Supplier<MenuType<com.redplanet.machine.hangar.HangarMenu>> HANGAR =
+            MENUS.register("hangar_controller", () -> IMenuTypeExtension.create(com.redplanet.machine.hangar.HangarMenu::fromNetwork));
+
     public static final Supplier<MenuType<com.redplanet.machine.drill.DrillRigMenu>> DRILL_RIG =
             MENUS.register("drill_rig", () -> IMenuTypeExtension.create(com.redplanet.machine.drill.DrillRigMenu::fromNetwork));
+
+    public static final Supplier<MenuType<com.redplanet.machine.tier2.MillMenu>> RECLAMATION_MILL =
+            MENUS.register("reclamation_mill", () -> IMenuTypeExtension.create(com.redplanet.machine.tier2.MillMenu::fromNetwork));
+
+    public static final Supplier<MenuType<com.redplanet.machine.water.ElectrolyzerMenu>> ELECTROLYZER =
+            MENUS.register("electrolyzer", () -> IMenuTypeExtension.create(com.redplanet.machine.water.ElectrolyzerMenu::fromNetwork));
 
     public static void register(IEventBus modBus) {
         MENUS.register(modBus);

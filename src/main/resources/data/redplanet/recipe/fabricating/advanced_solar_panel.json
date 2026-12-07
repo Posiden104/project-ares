@@ -2,17 +2,20 @@
   "type": "redplanet:fabricating",
   "ingredients": [
     {
-      "item": "redplanet:solar_panel"
+      "item": "redplanet:solar_panel",
+      "count": 4
     },
     {
       "item": "redplanet:silicon_wafer",
+      "count": 4
+    },
+    {
+      "item": "redplanet:copper_wire",
       "count": 2
     },
     {
-      "item": "redplanet:copper_wire"
-    },
-    {
-      "tag": "c:ingots/titanium"
+      "tag": "c:ingots/titanium",
+      "count": 2
     }
   ],
   "result": {

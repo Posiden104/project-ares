@@ -7,6 +7,10 @@
     },
     {
       "item": "redplanet:duct"
+    },
+    {
+      "item": "redplanet:tech_fabric",
+      "count": 2
     }
   ],
   "result": {

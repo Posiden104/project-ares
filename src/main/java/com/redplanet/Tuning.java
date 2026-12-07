@@ -162,6 +162,17 @@ public final class Tuning {
     /** Armor plating: armor and toughness it adds to the piece it is on. */
     public static final double SUIT_PLATING_ARMOR = 2.0;
     public static final double SUIT_PLATING_TOUGHNESS = 1.0;
+    /**
+     * Ablative plating, plating's second tier. On the suit's iron-like base (2/6/5/2) a full set reads
+     * 23 armor, 12 toughness and 0.4 knockback resistance: netherite is 20, 12 and 0.4.
+     */
+    public static final double SUIT_ABLATIVE_ARMOR = 2.0;
+    public static final double SUIT_ABLATIVE_TOUGHNESS = 3.0;
+    public static final double SUIT_ABLATIVE_KNOCKBACK = 0.1;
+    /** Lattice plating, the third tier, a step past netherite: a full set is 27 armor, 16 toughness. */
+    public static final double SUIT_LATTICE_ARMOR = 3.0;
+    public static final double SUIT_LATTICE_TOUGHNESS = 4.0;
+    public static final double SUIT_LATTICE_KNOCKBACK = 0.15;
 
     /**
      * The rebreather lets one tick in this many go free of the suit's air cost: 4 is a quarter off, so a
@@ -228,7 +239,18 @@ public final class Tuning {
      * How much of the metal the reclamation mill gets out, as a percentage of what a recycler gets:
      * a raw iron from 85 regolith instead of 128.
      */
+    /** Crafts of one queue line the precision assembler works on at once, each at its full power cost. */
+    public static final int ASSEMBLER_PARALLEL = 2;
     public static final int RECLAMATION_MILL_YIELD_PERCENT = 150;
+    /** The mill's yield while it has water in its tank (owner's call, issues.md): water is optional. */
+    public static final int RECLAMATION_MILL_WATER_YIELD_PERCENT = 200;
+    /**
+     * Ticks in one of the mill's grinding cycles. It grinds a batch at the end of each, at the same rate
+     * as one item per {@link #RECLAMATION_MILL_TICKS_PER_ITEM} ticks, so its progress bar can be followed.
+     */
+    public static final int RECLAMATION_MILL_CYCLE_TICKS = 40;
+    /** Results a mill buffer may hold with nowhere to put them before the mill stops grinding. */
+    public static final int RECLAMATION_MILL_BACKLOG = 4;
 
     public static final int RECLAMATION_MILL_BUFFER = 10000;
     public static final int RECLAMATION_MILL_MAX_INPUT = 200;
@@ -618,7 +640,9 @@ public final class Tuning {
     /** Oxygen one bucket of water makes, in blocks at full pressure. Hydrogen is twice this. */
     public static final double ELECTROLYZER_O2_PER_BUCKET = 10.0;
     /** Oxygen an electrolyzer holds before it must stop, in blocks. Hydrogen is twice this. */
-    public static final double ELECTROLYZER_O2_BUFFER = 10.0;
+    public static final double ELECTROLYZER_O2_BUFFER = 50.0;
+    /** "Dump excess" vents what goes over this share of a gas tank, so the electrolyzer never stops. */
+    public static final double ELECTROLYZER_DUMP_EXCESS_AT = 0.9;
 
     /** Water an algae bioreactor holds, in mB. */
     public static final int BIOREACTOR_TANK = 2000;
@@ -730,6 +754,13 @@ public final class Tuning {
     public static final int CHARGING_PAD_MAX_INPUT = 200;
     public static final int ROVER_CHARGE_PER_TICK = 100;
 
+    /** The hangar's own store, and the most it takes in a tick by cable. */
+    public static final int HANGAR_BUFFER = 100_000;
+    public static final int HANGAR_MAX_INPUT = 400;
+    /** Building a rover: 20 seconds at 150 FE a tick, 60,000 FE in all. */
+    public static final int HANGAR_BUILD_TICKS = 400;
+    public static final int HANGAR_BUILD_PER_TICK = 150;
+
     /** How much air the pad draws from the base's storage tanks per tick, in blocks of air. */
     public static final double CHARGING_PAD_AIR_PER_TICK = 1.0;
 
@@ -752,4 +783,7 @@ public final class Tuning {
 
     /** How often a waiting kit recounts what it still needs, in ticks. */
     public static final int PREFAB_RECOUNT_INTERVAL = 20;
+
+    /** How far the rover drops straight onto lower ground when it drives off a ledge, in blocks. */
+    public static final double ROVER_SNAP_DOWN = 3.0;
 }

@@ -4,6 +4,10 @@
     {
       "tag": "c:ingots/iron",
       "count": 4
+    },
+    {
+      "item": "redplanet:tech_fabric",
+      "count": 1
     }
   ],
   "result": {

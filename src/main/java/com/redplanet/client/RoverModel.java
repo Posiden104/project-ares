@@ -60,6 +60,12 @@ public class RoverModel extends EntityModel<RoverEntity> {
         }
     }
 
+    /** Grown and shrunk boxes, so overlapping tubes never share a face (no z-fighting). */
+    private static final net.minecraft.client.model.geom.builders.CubeDeformation FAT =
+            new net.minecraft.client.model.geom.builders.CubeDeformation(0.04F);
+    private static final net.minecraft.client.model.geom.builders.CubeDeformation THIN =
+            new net.minecraft.client.model.geom.builders.CubeDeformation(-0.06F);
+
     private static PartPose tilt(float x, float y, float z, float xRot) {
         return PartPose.offsetAndRotation(x, y, z, xRot, 0.0F, 0.0F);
     }
@@ -69,10 +75,12 @@ public class RoverModel extends EntityModel<RoverEntity> {
         PartDefinition root = mesh.getRoot();
 
         // Body: the tub, and the nose sloping down to the front.
+        // Twice the old length (owner's call, issues.md): two tub halves sharing one texture box.
         root.addOrReplaceChild("tub", CubeListBuilder.create().texOffs(0, 0)
-                .addBox(-10.0F, 12.0F, -18.0F, 20.0F, 6.0F, 36.0F), PartPose.ZERO);
+                .addBox(-10.0F, 12.0F, -36.0F, 20.0F, 6.0F, 36.0F)
+                .texOffs(0, 0).addBox(-10.0F, 12.0F, 0.0F, 20.0F, 6.0F, 36.0F), PartPose.ZERO);
         root.addOrReplaceChild("nose", CubeListBuilder.create().texOffs(182, 0)
-                .addBox(-8.0F, 0.0F, -10.0F, 16.0F, 2.0F, 10.0F), tilt(0.0F, 12.0F, -18.0F, 0.35F));
+                .addBox(-8.0F, 0.0F, -10.0F, 16.0F, 2.0F, 10.0F), tilt(0.0F, 12.0F, -36.0F, 0.35F));
         root.addOrReplaceChild("dash", CubeListBuilder.create().texOffs(116, 64)
                 .addBox(-9.0F, -4.0F, 0.0F, 18.0F, 4.0F, 3.0F), PartPose.offset(0.0F, 12.0F, -11.0F));
         root.addOrReplaceChild("steering_wheel", CubeListBuilder.create().texOffs(100, 64)
@@ -82,17 +90,17 @@ public class RoverModel extends EntityModel<RoverEntity> {
             String name = side < 0 ? "right" : "left";
             // Knobbly tyres, outboard of the tub; the back pair bigger.
             root.addOrReplaceChild("wheel_front_" + name, CubeListBuilder.create().texOffs(150, 0)
-                    .addBox(-2.0F, -6.0F, -6.0F, 4.0F, 12.0F, 12.0F), PartPose.offset(15.0F * side, 18.0F, -16.0F));
+                    .addBox(-2.0F, -6.0F, -6.0F, 4.0F, 12.0F, 12.0F), PartPose.offset(15.0F * side, 18.0F, -30.0F));
             root.addOrReplaceChild("wheel_back_" + name, CubeListBuilder.create().texOffs(112, 0)
-                    .addBox(-2.5F, -7.0F, -7.0F, 5.0F, 14.0F, 14.0F), PartPose.offset(15.5F * side, 17.0F, 14.0F));
+                    .addBox(-2.5F, -7.0F, -7.0F, 5.0F, 14.0F, 14.0F), PartPose.offset(15.5F * side, 17.0F, 29.0F));
 
             // Fenders over the wheels, reaching in to the tub; the back ones on a side plate.
             root.addOrReplaceChild("fender_front_" + name, CubeListBuilder.create().texOffs(50, 80)
-                    .addBox(-4.0F, -0.5F, -6.5F, 8.0F, 1.0F, 13.0F), PartPose.offset(14.0F * side, 11.5F, -16.0F));
+                    .addBox(-4.0F, -0.5F, -6.5F, 8.0F, 1.0F, 13.0F), PartPose.offset(14.0F * side, 11.5F, -30.0F));
             root.addOrReplaceChild("fender_back_" + name, CubeListBuilder.create().texOffs(0, 80)
                     .addBox(-4.5F, -0.5F, -7.5F, 9.0F, 1.0F, 15.0F)
                     .texOffs(100, 80).addBox(-4.5F * side - 0.5F, 0.5F, -7.5F, 1.0F, 3.0F, 15.0F),
-                    PartPose.offset(14.5F * side, 9.0F, 14.0F));
+                    PartPose.offset(14.5F * side, 9.0F, 29.0F));
 
             // Bucket seats, backs leaning back.
             root.addOrReplaceChild("seat_" + name, CubeListBuilder.create().texOffs(182, 12)
@@ -107,22 +115,22 @@ public class RoverModel extends EntityModel<RoverEntity> {
             root.addOrReplaceChild("pillar_" + name, CubeListBuilder.create().texOffs(242, 0)
                     .addBox(-1.0F, -25.0F, -1.0F, 2.0F, 25.0F, 2.0F), tilt(10.0F * side, 13.0F, -9.0F, -0.15F));
             root.addOrReplaceChild("roof_bar_" + name, CubeListBuilder.create().texOffs(0, 44)
-                    .addBox(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 14.0F), PartPose.offset(10.0F * side, -12.0F, -6.0F));
+                    .addBox(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 14.0F, FAT), PartPose.offset(10.0F * side, -12.0F, -6.0F));
             root.addOrReplaceChild("brace_" + name, CubeListBuilder.create().texOffs(234, 0)
                     .addBox(-1.0F, 0.0F, -1.0F, 2.0F, 26.0F, 2.0F), tilt(9.0F * side, -12.0F, 7.0F, 0.43F));
 
             // Bull bar uprights, and the headlights on it.
             root.addOrReplaceChild("bull_post_" + name, CubeListBuilder.create().texOffs(206, 40)
-                    .addBox(-1.0F, 0.0F, -1.0F, 2.0F, 8.0F, 2.0F), PartPose.offset(8.0F * side, 10.0F, -27.0F));
+                    .addBox(-1.0F, 0.0F, -1.0F, 2.0F, 8.0F, 2.0F, THIN), PartPose.offset(8.0F * side, 10.0F, -46.0F));
             root.addOrReplaceChild("headlight_" + name, CubeListBuilder.create().texOffs(90, 64)
-                    .addBox(-1.5F, -1.0F, -0.5F, 3.0F, 2.0F, 1.0F), PartPose.offset(5.0F * side, 13.0F, -28.5F));
+                    .addBox(-1.5F, -1.0F, -0.5F, 3.0F, 2.0F, 1.0F), PartPose.offset(5.0F * side, 13.0F, -47.5F));
         }
         root.addOrReplaceChild("bull_bar", CubeListBuilder.create().texOffs(44, 64)
-                .addBox(-10.0F, 0.0F, -1.0F, 20.0F, 2.0F, 2.0F), PartPose.offset(0.0F, 10.0F, -27.0F));
+                .addBox(-10.0F, 0.0F, -1.0F, 20.0F, 2.0F, 2.0F), PartPose.offset(0.0F, 10.0F, -46.0F));
         root.addOrReplaceChild("roof_front", CubeListBuilder.create().texOffs(40, 44)
-                .addBox(-11.0F, -1.0F, -1.0F, 22.0F, 2.0F, 2.0F), PartPose.offset(0.0F, -12.0F, -5.5F));
+                .addBox(-11.0F, -1.0F, -1.0F, 22.0F, 2.0F, 2.0F, THIN), PartPose.offset(0.0F, -12.0F, -5.5F));
         root.addOrReplaceChild("roof_back", CubeListBuilder.create().texOffs(40, 44)
-                .addBox(-11.0F, -1.0F, -1.0F, 22.0F, 2.0F, 2.0F), PartPose.offset(0.0F, -12.0F, 7.0F));
+                .addBox(-11.0F, -1.0F, -1.0F, 22.0F, 2.0F, 2.0F, THIN), PartPose.offset(0.0F, -12.0F, 7.0F));
 
         // Light bar on the front of the roof, with four lamps.
         root.addOrReplaceChild("light_bar", CubeListBuilder.create().texOffs(0, 64)
@@ -135,14 +143,17 @@ public class RoverModel extends EntityModel<RoverEntity> {
         // Rear deck: the battery pack, the air tank across it.
         root.addOrReplaceChild("battery", CubeListBuilder.create().texOffs(120, 40)
                 .addBox(-8.0F, -6.0F, 0.0F, 16.0F, 6.0F, 8.0F), PartPose.offset(0.0F, 12.0F, 10.0F));
+        // A second pack further back on the longer deck.
+        root.addOrReplaceChild("battery_rear", CubeListBuilder.create().texOffs(120, 40)
+                .addBox(-8.0F, -6.0F, 0.0F, 16.0F, 6.0F, 8.0F), PartPose.offset(0.0F, 12.0F, 22.0F));
         root.addOrReplaceChild("air_tank", CubeListBuilder.create().texOffs(168, 40)
                 .addBox(-7.0F, -5.0F, 0.0F, 14.0F, 5.0F, 5.0F), PartPose.offset(0.0F, 6.0F, 11.5F));
 
         // Whip antenna with a flag, at the back on the passenger side.
         root.addOrReplaceChild("antenna", CubeListBuilder.create().texOffs(160, 64)
-                .addBox(-0.5F, -24.0F, -0.5F, 1.0F, 24.0F, 1.0F), PartPose.offset(-9.0F, -12.0F, 8.5F));
+                .addBox(-0.5F, -24.0F, -0.5F, 1.0F, 24.0F, 1.0F), PartPose.offset(-9.0F, 6.0F, 32.0F));
         root.addOrReplaceChild("flag", CubeListBuilder.create().texOffs(166, 64)
-                .addBox(0.5F, 0.0F, -0.5F, 5.0F, 3.0F, 1.0F), PartPose.offset(-9.0F, -36.0F, 8.5F));
+                .addBox(0.5F, 0.0F, -0.5F, 5.0F, 3.0F, 1.0F), PartPose.offset(-9.0F, -18.0F, 32.0F));
         return LayerDefinition.create(mesh, 256, 128);
     }
 

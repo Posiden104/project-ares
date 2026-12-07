@@ -87,16 +87,32 @@ public class SpaceSuitItem extends ArmorItem {
                 case SHOCK_ABSORBERS -> modifiers = modifiers.withModifierAdded(Attributes.FALL_DAMAGE_MULTIPLIER,
                         new AttributeModifier(com.redplanet.RedPlanet.id("suit_shock_absorbers"),
                                 -Tuning.SUIT_SHOCK_ABSORPTION, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL), group);
-                case ARMOR_PLATING -> {
-                    modifiers = modifiers.withModifierAdded(Attributes.ARMOR, new AttributeModifier(
-                            com.redplanet.RedPlanet.id("suit_plating_armor_" + piece), Tuning.SUIT_PLATING_ARMOR,
-                            AttributeModifier.Operation.ADD_VALUE), group);
-                    modifiers = modifiers.withModifierAdded(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(
-                            com.redplanet.RedPlanet.id("suit_plating_toughness_" + piece), Tuning.SUIT_PLATING_TOUGHNESS,
-                            AttributeModifier.Operation.ADD_VALUE), group);
-                }
+                case ARMOR_PLATING -> modifiers = plating(modifiers, group, piece,
+                        Tuning.SUIT_PLATING_ARMOR, Tuning.SUIT_PLATING_TOUGHNESS, 0.0);
+                case ABLATIVE_PLATING -> modifiers = plating(modifiers, group, piece,
+                        Tuning.SUIT_ABLATIVE_ARMOR, Tuning.SUIT_ABLATIVE_TOUGHNESS, Tuning.SUIT_ABLATIVE_KNOCKBACK);
+                case LATTICE_PLATING -> modifiers = plating(modifiers, group, piece,
+                        Tuning.SUIT_LATTICE_ARMOR, Tuning.SUIT_LATTICE_TOUGHNESS, Tuning.SUIT_LATTICE_KNOCKBACK);
                 default -> {}
             }
+        }
+        return modifiers;
+    }
+
+    /** A plating's armor, toughness and knockback resistance, added to the piece. */
+    private static ItemAttributeModifiers plating(ItemAttributeModifiers modifiers,
+            net.minecraft.world.entity.EquipmentSlotGroup group, String piece, double armor, double toughness,
+            double knockback) {
+        modifiers = modifiers.withModifierAdded(Attributes.ARMOR, new AttributeModifier(
+                com.redplanet.RedPlanet.id("suit_plating_armor_" + piece), armor,
+                AttributeModifier.Operation.ADD_VALUE), group);
+        modifiers = modifiers.withModifierAdded(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(
+                com.redplanet.RedPlanet.id("suit_plating_toughness_" + piece), toughness,
+                AttributeModifier.Operation.ADD_VALUE), group);
+        if (knockback > 0.0) {
+            modifiers = modifiers.withModifierAdded(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(
+                    com.redplanet.RedPlanet.id("suit_plating_knockback_" + piece), knockback,
+                    AttributeModifier.Operation.ADD_VALUE), group);
         }
         return modifiers;
     }
@@ -136,6 +152,11 @@ public class SpaceSuitItem extends ArmorItem {
             tooltip.add(Flashlights.status(stack));
         }
         for (SuitUpgrade upgrade : SuitUpgrade.on(stack)) {
+            if (upgrade == SuitUpgrade.GRAVITY_BOOTS && !SuitUpgrade.gravityOn(stack)) {
+                tooltip.add(Component.literal(" + ").append(upgrade.item().getDescription())
+                        .append(Component.translatable("tooltip.redplanet.gravity_boots.off")).withStyle(ChatFormatting.GRAY));
+                continue;
+            }
             tooltip.add(Component.literal(" + ").append(upgrade.item().getDescription()).withStyle(ChatFormatting.GREEN));
         }
         super.appendHoverText(stack, context, tooltip, flag);

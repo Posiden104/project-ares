@@ -331,7 +331,7 @@ public final class RedPlanetBlocks {
     public static final DeferredBlock<com.redplanet.machine.water.IceMelterBlock> ICE_MELTER = registerBlock(
             "ice_melter",
             com.redplanet.machine.water.IceMelterBlock::new,
-            waterMachine(3));
+            waterMachine(0));
 
     /** Splits water into oxygen and hydrogen. */
     public static final DeferredBlock<com.redplanet.machine.water.ElectrolyzerBlock> ELECTROLYZER = registerBlock(
@@ -446,6 +446,17 @@ public final class RedPlanetBlocks {
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.METAL)
                     .noOcclusion());
+
+    /** The vehicle hangar's controller: builds, stores and charges rovers in the bay in front of it. */
+    public static final DeferredBlock<com.redplanet.machine.hangar.HangarBlock> HANGAR_CONTROLLER = registerBlock(
+            "hangar_controller",
+            com.redplanet.machine.hangar.HangarBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(3.5F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> 4));
 
     /** Bores a 3x3 shaft straight down under itself and keeps the ore. */
     public static final DeferredBlock<com.redplanet.machine.drill.DrillRigBlock> DRILL_RIG = registerBlock(
@@ -1054,7 +1065,12 @@ public final class RedPlanetBlocks {
     public static final DeferredBlock<Block> HABITAT_WALL_PANEL = registerBlock("habitat_wall_panel", Block::new, panel());
     public static final DeferredBlock<Block> HABITAT_WALL_PANEL_SEAM = registerBlock("habitat_wall_panel_seam", Block::new, panel());
     public static final DeferredBlock<TrimPanelBlock> HABITAT_WALL_PANEL_TRIM =
-            registerBlock("habitat_wall_panel_trim", TrimPanelBlock::new, panel());
+            BLOCKS.registerBlock("habitat_wall_panel_trim", TrimPanelBlock::new, panel());
+
+    static {
+        ITEMS.register("habitat_wall_panel_trim", () -> new TrimPanelItem(HABITAT_WALL_PANEL_TRIM.get(),
+                new Item.Properties()));
+    }
 
     private static BlockBehaviour.Properties rustStone() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).strength(1.5F, 6.0F)

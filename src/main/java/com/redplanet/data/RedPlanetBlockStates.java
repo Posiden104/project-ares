@@ -276,12 +276,17 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         longMachine(RedPlanetBlocks.SUIT_WORKBENCH.get(), "suit_workbench");
         // The drill rig's derrick (tools/gen_tier2.py); its drive head and drill string are drawn by
         // DrillRigRenderer. Its item model is hand-built too.
+        ModelFile hangar = models().orientable("hangar_controller",
+                modBlock("hull_plating"), modBlock("hangar_controller_front"), modBlock("hull_plating"));
+        horizontalBlock(RedPlanetBlocks.HANGAR_CONTROLLER.get(), state -> hangar);
+        itemModels().withExistingParent("hangar_controller", modLoc("block/hangar_controller"));
+
         ModelFile drill = models().getExistingFile(modLoc("block/drill_rig"));
         horizontalBlock(RedPlanetBlocks.DRILL_RIG.get(), state -> drill);
 
         // A 4-pixel slab of cells on a casing. Generating or not looks the same; dust shows on the cells.
         solarPanel(RedPlanetBlocks.SOLAR_PANEL.get(), "solar_panel");
-        solarPanel(RedPlanetBlocks.ADVANCED_SOLAR_PANEL.get(), "advanced_solar_panel");
+        advancedSolarPanel();
 
         cable();
         battery();
@@ -318,7 +323,19 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                     .modelFile(state.getValue(com.redplanet.rover.ChargingPadBlock.ACTIVE) ? cornerOn : cornerOff)
                     .rotationY(turn).build();
         });
-        simpleBlockItem(RedPlanetBlocks.CHARGING_PAD.get(), padOff);
+        // Held, the flat plate sat low at the bottom of the view (issues.md): raised and tipped toward
+        // the player in hand.
+        itemModels().withExistingParent("charging_pad", modLoc("block/charging_pad"))
+                .transforms()
+                .transform(net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
+                        .rotation(25, 45, 0).translation(0, 6, 0).scale(0.5F).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
+                        .rotation(25, 225, 0).translation(0, 6, 0).scale(0.5F).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
+                        .rotation(75, 45, 0).translation(0, 2.5F, 3).scale(0.4F).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND)
+                        .rotation(75, 225, 0).translation(0, 2.5F, 3).scale(0.4F).end()
+                .end();
         itemModels().basicItem(com.redplanet.item.RedPlanetItems.ROVER.get());
 
         // Prefab kit: a banded crate, its stencilled face toward the player who placed it.
@@ -372,6 +389,9 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         itemModels().basicItem(RedPlanetItems.UPGRADE_SHOCK_ABSORBERS.get());
         itemModels().basicItem(RedPlanetItems.UPGRADE_ARMOR_PLATING.get());
         itemModels().basicItem(RedPlanetItems.UPGRADE_GRIT_SEALS.get());
+        itemModels().basicItem(RedPlanetItems.UPGRADE_ABLATIVE_PLATING.get());
+        itemModels().basicItem(RedPlanetItems.UPGRADE_LATTICE_PLATING.get());
+        itemModels().basicItem(RedPlanetItems.TECH_FABRIC.get());
         solidCube(RedPlanetBlocks.DENSE_ROCK);
         solidCube(RedPlanetBlocks.DENSE_STONE);
         solidCube(RedPlanetBlocks.STAINED_RUST_STONE);
@@ -483,6 +503,32 @@ public class RedPlanetBlockStates extends BlockStateProvider {
             int y = ((int) state.getValue(SolarPanelBlock.FACING).toYRot() + 180) % 360;
             return ConfiguredModel.builder().modelFile(tilted[dust]).rotationY(y).build();
         }, SolarPanelBlock.GENERATING);
+        itemFromBlockModel(block);
+    }
+
+    /**
+     * The multi-junction panel, two blocks by two: each corner has its own quarter of the cells, so the
+     * four read as one panel with one border round it. The item is the whole panel shrunk to a block.
+     */
+    private void advancedSolarPanel() {
+        var block = RedPlanetBlocks.ADVANCED_SOLAR_PANEL.get();
+        var cornerProperty = com.redplanet.machine.AdvancedSolarPanelBlock.CORNER;
+        java.util.Map<String, ModelFile> made = new java.util.HashMap<>();
+        getVariantBuilder(block).forAllStatesExcept(state -> {
+            int dust = state.getValue(SolarPanelBlock.DUST);
+            String corner = state.getValue(cornerProperty).getSerializedName();
+            String suffix = dust == 0 ? "" : "_dust" + dust;
+            ResourceLocation top = modBlock("advanced_solar_panel_top_" + corner + suffix);
+            if (!state.getValue(SolarPanelBlock.FRAMED)) {
+                String name = "advanced_solar_panel_" + corner + suffix;
+                return ConfiguredModel.builder().modelFile(made.computeIfAbsent(name, n -> solarPanelModel(n, top))).build();
+            }
+            String name = "advanced_solar_panel_tilted_" + corner + suffix;
+            int y = ((int) state.getValue(SolarPanelBlock.FACING).toYRot() + 180) % 360;
+            return ConfiguredModel.builder().modelFile(made.computeIfAbsent(name, n -> tiltedSolarPanelModel(n, top)))
+                    .rotationY(y).build();
+        }, SolarPanelBlock.GENERATING);
+        solarPanelModel("advanced_solar_panel", modBlock("advanced_solar_panel_top"));
         itemFromBlockModel(block);
     }
 
@@ -775,9 +821,10 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         java.util.Map<String, ModelFile> made = new java.util.HashMap<>();
         horizontalBlock(RedPlanetBlocks.AIRLOCK_CONTROLLER.get(), state -> {
             var colour = state.getValue(status);
-            int level = colour == com.redplanet.habitat.AirlockControllerBlock.Status.NONE ? 0 : state.getValue(gauge);
-            String name = level == 0 ? "airlock_controller" : "airlock_controller_" + colour.getSerializedName() + "_" + level;
-            return made.computeIfAbsent(name, k -> airlockPanel(k, level == 0 ? null : colour.getSerializedName(), level));
+            boolean none = colour == com.redplanet.habitat.AirlockControllerBlock.Status.NONE;
+            int level = none ? 0 : state.getValue(gauge);
+            String name = none ? "airlock_controller" : "airlock_controller_" + colour.getSerializedName() + "_" + level;
+            return made.computeIfAbsent(name, k -> airlockPanel(k, none ? null : colour.getSerializedName(), level));
         });
         itemModels().withExistingParent("airlock_controller", modLoc("block/airlock_controller_matched_" + steps));
     }
@@ -795,11 +842,20 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 .face(Direction.UP).texture("#side").end()
                 .face(Direction.DOWN).texture("#side").end()
                 .end();
+        // The north face mirrors the texture across: texture pixel u sits at x 16 - u here, and v at y 16 - v.
+        if (level > 0) {
+            // The gauge, always oxygen blue: pixels 5-7 across and 4-11 down the texture.
+            builder.texture("fill", modBlock("airlock_gauge_o2"))
+                    .element().from(8, 4, 14.99F).to(11, 4 + level, 14.99F)
+                    .face(Direction.NORTH).texture("#fill").uvs(5, 12 - level, 8, 12).emissivity(15, 15).ao(false).end()
+                    .end();
+        }
         if (colour != null) {
-            // The gauge's glass is pixels 6-9 across and 4-11 down the texture: x 6-10, y 4-12 here.
-            builder.texture("fill", modBlock("airlock_gauge_" + colour))
-                    .element().from(6, 4, 14.99F).to(10, 4 + level, 14.99F)
-                    .face(Direction.NORTH).texture("#fill").uvs(6, 12 - level, 10, 12).emissivity(15, 15).ao(false).end()
+            // The status light in the top-right corner, pixels 9-10 across and 4-5 down: green when the
+            // two sides match, red when they do not.
+            builder.texture("light", modBlock("airlock_gauge_" + colour))
+                    .element().from(5, 10, 14.98F).to(7, 12, 14.98F)
+                    .face(Direction.NORTH).texture("#light").uvs(7, 0, 9, 2).emissivity(15, 15).ao(false).end()
                     .end();
         }
         return builder;
@@ -958,7 +1014,7 @@ public class RedPlanetBlockStates extends BlockStateProvider {
      */
     private void signalBeacon() {
         simpleBlockWithItem(RedPlanetBlocks.SIGNAL_BEACON.get(), models().cubeBottomTop("signal_beacon",
-                modBlock("signal_beacon_side"), modBlock("signal_beacon_top"), modBlock("signal_beacon_top")));
+                modBlock("signal_beacon_side"), modBlock("signal_beacon_side"), modBlock("signal_beacon_top")));
         ModelFile dish = models().getBuilder("antenna_dish")
                 .parent(models().getExistingFile(mcLoc("block/block")))
                 .texture("dish", modBlock("antenna_dish"))

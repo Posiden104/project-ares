@@ -65,7 +65,7 @@ public class RoverItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        int energy = stack.getOrDefault(RedPlanetDataComponents.STORED_ENERGY.get(), 0);
+        int energy = stack.getOrDefault(RedPlanetDataComponents.STORED_ENERGY.get(), Tuning.ROVER_BATTERY);
         int air = stack.getOrDefault(RedPlanetDataComponents.ROVER_AIR.get(), 0);
         float health = stack.getOrDefault(RedPlanetDataComponents.ROVER_HEALTH.get(), Tuning.ROVER_MAX_HEALTH);
         lines.add(Component.translatable("tooltip.redplanet.rover.charge", percent(energy, Tuning.ROVER_BATTERY))

@@ -375,12 +375,15 @@ public final class CrashSite {
         // One for the utility room, starboard: its port wall has the generator in it.
         set(level, origin.offset(-8, 3, 3), Blocks.GLASS.defaultBlockState(), placed);
 
-        // A bent antenna mast amidships.
+        // A bent antenna mast amidships, of hull frames, standing on the ship's signal beacon: it marks
+        // the wreck on the HUD of anyone within range. The mast goes up first so the beacon finds it
+        // when it is placed.
         BlockState frame = RedPlanetBlocks.HULL_FRAME.get().defaultBlockState();
-        for (int dy = 6; dy <= 8; dy++) {
+        for (int dy = 7; dy <= 9; dy++) {
             set(level, origin.offset(2, dy, -1), frame, placed);
         }
-        set(level, origin.offset(2, 8, -2), frame, placed);
+        set(level, origin.offset(2, 9, -2), frame, placed);
+        set(level, origin.offset(2, 6, -1), RedPlanetBlocks.SIGNAL_BEACON.get().defaultBlockState(), placed);
 
         // Settle stairs, walls and frames into the shapes their neighbours call for. Placed in one
         // pass, each only updated the blocks already there, never itself.
@@ -519,6 +522,30 @@ public final class CrashSite {
         // the cabin fill once the generator is running.
         level.setBlock(origin.offset(AFT_BULKHEAD + 1, 2, 1), RedPlanetBlocks.AIR_MONITOR.get().defaultBlockState()
                 .setValue(com.redplanet.habitat.AirMonitorBlock.FACING, Direction.EAST), FLAGS);
+
+        // The cockpit, under the cracked windscreen: two wrecked crash seats facing the bow, each at a
+        // console, one dead and one still flickering. The middle is left clear to reach the pane.
+        RandomSource rng = RandomSource.create(origin.asLong() ^ 0xC0C4L);
+        for (int dz : new int[] {-1, 1}) {
+            level.setBlock(origin.offset(4, 1, dz), RedPlanetBlocks.WRECKED_SEAT.get().defaultBlockState()
+                    .setValue(com.redplanet.crash.CrashDecorBlock.FACING, Direction.EAST)
+                    .setValue(com.redplanet.crash.WreckedSeatBlock.DAMAGE,
+                            rng.nextInt(com.redplanet.crash.WreckedSeatBlock.VARIANTS)), FLAGS);
+            level.setBlock(origin.offset(5, 1, dz), (dz < 0 ? RedPlanetBlocks.DEAD_CONSOLE : RedPlanetBlocks.FLICKERING_CONSOLE)
+                    .get().defaultBlockState().setValue(com.redplanet.crash.CrashDecorBlock.FACING, Direction.WEST), FLAGS);
+        }
+        // Emergency lights pulsing red on the ceiling, cabin and utility room.
+        BlockState light = RedPlanetBlocks.EMERGENCY_LIGHT.get().defaultBlockState()
+                .setValue(com.redplanet.crash.EmergencyLightBlock.FACING, Direction.DOWN)
+                .setValue(com.redplanet.crash.EmergencyLightBlock.MODE, com.redplanet.crash.EmergencyLightBlock.Mode.PULSE_RED);
+        level.setBlock(origin.offset(0, 4, 0), light, FLAGS);
+        level.setBlock(origin.offset(-8, 4, 0), light, FLAGS);
+        // Things shaken loose on the floor: they carry air, so they do not change the seal.
+        BlockState floor = RedPlanetBlocks.CABLE_BUNDLE.get().defaultBlockState()
+                .setValue(com.redplanet.crash.FloorDebrisBlock.FACING, Direction.UP);
+        level.setBlock(origin.offset(1, 1, -2), floor, FLAGS);
+        level.setBlock(origin.offset(-2, 1, -1), RedPlanetBlocks.SHIP_DEBRIS.get().defaultBlockState()
+                .setValue(com.redplanet.crash.FloorDebrisBlock.FACING, Direction.UP), FLAGS);
     }
 
     // --- Terrain helpers ---

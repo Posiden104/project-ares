@@ -13,6 +13,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 public record PlayerActionPayload(int action, int containerId) implements CustomPacketPayload {
     public static final int TOGGLE_LIGHT = 0;
     public static final int OPEN_LINKED_LOCKER = 1;
+    public static final int TOGGLE_GRAVITY = 2;
 
     public static final CustomPacketPayload.Type<PlayerActionPayload> TYPE =
             new CustomPacketPayload.Type<>(RedPlanet.id("player_action"));

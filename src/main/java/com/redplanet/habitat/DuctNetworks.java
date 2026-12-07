@@ -105,6 +105,10 @@ public final class DuctNetworks {
         if (state.getBlock() instanceof Co2ScrubberBlock) {
             return true;
         }
+        if (level.getBlockEntity(pos) instanceof com.redplanet.machine.water.ElectrolyzerBlockEntity electrolyzer
+                && electrolyzer.gasOut(face) == null) {
+            return false; // set to give out nothing here (wrench, config mode)
+        }
         if (state.getBlock() instanceof OxygenGeneratorBlock || state.getBlock() instanceof StorageTankBlock
                 || state.getBlock() instanceof GasTankBlock
                 || state.getBlock() instanceof com.redplanet.machine.water.ElectrolyzerBlock) {
@@ -128,7 +132,11 @@ public final class DuctNetworks {
      * The kind of gas a block that joins ducts holds or uses on its {@code face}: its own gas for a gas
      * tank, hydrogen out of an electrolyzer's back and oxygen out of its other faces, air for the rest.
      */
-    public static @org.jetbrains.annotations.Nullable com.redplanet.gas.Gas kindOf(BlockState state, Direction face) {
+    public static @org.jetbrains.annotations.Nullable com.redplanet.gas.Gas kindOf(BlockGetter level, BlockPos pos,
+            BlockState state, Direction face) {
+        if (level.getBlockEntity(pos) instanceof com.redplanet.machine.water.ElectrolyzerBlockEntity electrolyzer) {
+            return electrolyzer.gasOut(face);
+        }
         if (state.getBlock() instanceof com.redplanet.machine.water.ElectrolyzerBlock) {
             return com.redplanet.machine.water.ElectrolyzerBlock.gasOut(state, face);
         }
@@ -217,7 +225,7 @@ public final class DuctNetworks {
                 }
                 BlockState neighbour = level.getBlockState(next);
                 boolean open = gasFace(level, next, neighbour, side.getOpposite());
-                com.redplanet.gas.Gas kind = open ? kindOf(neighbour, side.getOpposite()) : null;
+                com.redplanet.gas.Gas kind = open ? kindOf(level, next, neighbour, side.getOpposite()) : null;
                 if (kind != null) {
                     network.kinds.add(kind);
                 }

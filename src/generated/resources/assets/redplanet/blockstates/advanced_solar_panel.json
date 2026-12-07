@@ -1,111 +1,435 @@
 {
   "variants": {
-    "dust=0,facing=east,framed=false": {
-      "model": "redplanet:block/advanced_solar_panel"
+    "corner=north_east,dust=0,facing=east,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_east"
     },
-    "dust=0,facing=east,framed=true": {
-      "model": "redplanet:block/advanced_solar_panel_tilted",
+    "corner=north_east,dust=0,facing=east,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_east",
       "y": 90
     },
-    "dust=0,facing=north,framed=false": {
-      "model": "redplanet:block/advanced_solar_panel"
+    "corner=north_east,dust=0,facing=north,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_east"
     },
-    "dust=0,facing=north,framed=true": {
-      "model": "redplanet:block/advanced_solar_panel_tilted"
+    "corner=north_east,dust=0,facing=north,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_east"
     },
-    "dust=0,facing=south,framed=false": {
-      "model": "redplanet:block/advanced_solar_panel"
+    "corner=north_east,dust=0,facing=south,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_east"
     },
-    "dust=0,facing=south,framed=true": {
-      "model": "redplanet:block/advanced_solar_panel_tilted",
+    "corner=north_east,dust=0,facing=south,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_east",
       "y": 180
     },
-    "dust=0,facing=west,framed=false": {
-      "model": "redplanet:block/advanced_solar_panel"
+    "corner=north_east,dust=0,facing=west,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_east"
     },
-    "dust=0,facing=west,framed=true": {
-      "model": "redplanet:block/advanced_solar_panel_tilted",
+    "corner=north_east,dust=0,facing=west,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_east",
       "y": 270
     },
-    "dust=1,facing=east,framed=false": {
-      "model": "redplanet:block/advanced_solar_panel_dust1"
+    "corner=north_east,dust=1,facing=east,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_east_dust1"
     },
-    "dust=1,facing=east,framed=true": {
-      "model": "redplanet:block/advanced_solar_panel_tilted_dust1",
+    "corner=north_east,dust=1,facing=east,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_east_dust1",
       "y": 90
     },
-    "dust=1,facing=north,framed=false": {
-      "model": "redplanet:block/advanced_solar_panel_dust1"
+    "corner=north_east,dust=1,facing=north,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_east_dust1"
     },
-    "dust=1,facing=north,framed=true": {
-      "model": "redplanet:block/advanced_solar_panel_tilted_dust1"
+    "corner=north_east,dust=1,facing=north,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_east_dust1"
     },
-    "dust=1,facing=south,framed=false": {
-      "model": "redplanet:block/advanced_solar_panel_dust1"
+    "corner=north_east,dust=1,facing=south,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_east_dust1"
     },
-    "dust=1,facing=south,framed=true": {
-      "model": "redplanet:block/advanced_solar_panel_tilted_dust1",
+    "corner=north_east,dust=1,facing=south,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_east_dust1",
       "y": 180
     },
-    "dust=1,facing=west,framed=false": {
-      "model": "redplanet:block/advanced_solar_panel_dust1"
+    "corner=north_east,dust=1,facing=west,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_east_dust1"
     },
-    "dust=1,facing=west,framed=true": {
-      "model": "redplanet:block/advanced_solar_panel_tilted_dust1",
+    "corner=north_east,dust=1,facing=west,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_east_dust1",
       "y": 270
     },
-    "dust=2,facing=east,framed=false": {
-      "model": "redplanet:block/advanced_solar_panel_dust2"
+    "corner=north_east,dust=2,facing=east,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_east_dust2"
     },
-    "dust=2,facing=east,framed=true": {
-      "model": "redplanet:block/advanced_solar_panel_tilted_dust2",
+    "corner=north_east,dust=2,facing=east,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_east_dust2",
       "y": 90
     },
-    "dust=2,facing=north,framed=false": {
-      "model": "redplanet:block/advanced_solar_panel_dust2"
+    "corner=north_east,dust=2,facing=north,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_east_dust2"
     },
-    "dust=2,facing=north,framed=true": {
-      "model": "redplanet:block/advanced_solar_panel_tilted_dust2"
+    "corner=north_east,dust=2,facing=north,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_east_dust2"
     },
-    "dust=2,facing=south,framed=false": {
-      "model": "redplanet:block/advanced_solar_panel_dust2"
+    "corner=north_east,dust=2,facing=south,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_east_dust2"
     },
-    "dust=2,facing=south,framed=true": {
-      "model": "redplanet:block/advanced_solar_panel_tilted_dust2",
+    "corner=north_east,dust=2,facing=south,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_east_dust2",
       "y": 180
     },
-    "dust=2,facing=west,framed=false": {
-      "model": "redplanet:block/advanced_solar_panel_dust2"
+    "corner=north_east,dust=2,facing=west,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_east_dust2"
     },
-    "dust=2,facing=west,framed=true": {
-      "model": "redplanet:block/advanced_solar_panel_tilted_dust2",
+    "corner=north_east,dust=2,facing=west,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_east_dust2",
       "y": 270
     },
-    "dust=3,facing=east,framed=false": {
-      "model": "redplanet:block/advanced_solar_panel_dust3"
+    "corner=north_east,dust=3,facing=east,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_east_dust3"
     },
-    "dust=3,facing=east,framed=true": {
-      "model": "redplanet:block/advanced_solar_panel_tilted_dust3",
+    "corner=north_east,dust=3,facing=east,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_east_dust3",
       "y": 90
     },
-    "dust=3,facing=north,framed=false": {
-      "model": "redplanet:block/advanced_solar_panel_dust3"
+    "corner=north_east,dust=3,facing=north,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_east_dust3"
     },
-    "dust=3,facing=north,framed=true": {
-      "model": "redplanet:block/advanced_solar_panel_tilted_dust3"
+    "corner=north_east,dust=3,facing=north,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_east_dust3"
     },
-    "dust=3,facing=south,framed=false": {
-      "model": "redplanet:block/advanced_solar_panel_dust3"
+    "corner=north_east,dust=3,facing=south,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_east_dust3"
     },
-    "dust=3,facing=south,framed=true": {
-      "model": "redplanet:block/advanced_solar_panel_tilted_dust3",
+    "corner=north_east,dust=3,facing=south,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_east_dust3",
       "y": 180
     },
-    "dust=3,facing=west,framed=false": {
-      "model": "redplanet:block/advanced_solar_panel_dust3"
+    "corner=north_east,dust=3,facing=west,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_east_dust3"
     },
-    "dust=3,facing=west,framed=true": {
-      "model": "redplanet:block/advanced_solar_panel_tilted_dust3",
+    "corner=north_east,dust=3,facing=west,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_east_dust3",
+      "y": 270
+    },
+    "corner=north_west,dust=0,facing=east,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_west"
+    },
+    "corner=north_west,dust=0,facing=east,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_west",
+      "y": 90
+    },
+    "corner=north_west,dust=0,facing=north,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_west"
+    },
+    "corner=north_west,dust=0,facing=north,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_west"
+    },
+    "corner=north_west,dust=0,facing=south,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_west"
+    },
+    "corner=north_west,dust=0,facing=south,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_west",
+      "y": 180
+    },
+    "corner=north_west,dust=0,facing=west,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_west"
+    },
+    "corner=north_west,dust=0,facing=west,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_west",
+      "y": 270
+    },
+    "corner=north_west,dust=1,facing=east,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_west_dust1"
+    },
+    "corner=north_west,dust=1,facing=east,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_west_dust1",
+      "y": 90
+    },
+    "corner=north_west,dust=1,facing=north,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_west_dust1"
+    },
+    "corner=north_west,dust=1,facing=north,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_west_dust1"
+    },
+    "corner=north_west,dust=1,facing=south,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_west_dust1"
+    },
+    "corner=north_west,dust=1,facing=south,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_west_dust1",
+      "y": 180
+    },
+    "corner=north_west,dust=1,facing=west,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_west_dust1"
+    },
+    "corner=north_west,dust=1,facing=west,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_west_dust1",
+      "y": 270
+    },
+    "corner=north_west,dust=2,facing=east,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_west_dust2"
+    },
+    "corner=north_west,dust=2,facing=east,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_west_dust2",
+      "y": 90
+    },
+    "corner=north_west,dust=2,facing=north,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_west_dust2"
+    },
+    "corner=north_west,dust=2,facing=north,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_west_dust2"
+    },
+    "corner=north_west,dust=2,facing=south,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_west_dust2"
+    },
+    "corner=north_west,dust=2,facing=south,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_west_dust2",
+      "y": 180
+    },
+    "corner=north_west,dust=2,facing=west,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_west_dust2"
+    },
+    "corner=north_west,dust=2,facing=west,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_west_dust2",
+      "y": 270
+    },
+    "corner=north_west,dust=3,facing=east,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_west_dust3"
+    },
+    "corner=north_west,dust=3,facing=east,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_west_dust3",
+      "y": 90
+    },
+    "corner=north_west,dust=3,facing=north,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_west_dust3"
+    },
+    "corner=north_west,dust=3,facing=north,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_west_dust3"
+    },
+    "corner=north_west,dust=3,facing=south,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_west_dust3"
+    },
+    "corner=north_west,dust=3,facing=south,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_west_dust3",
+      "y": 180
+    },
+    "corner=north_west,dust=3,facing=west,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_north_west_dust3"
+    },
+    "corner=north_west,dust=3,facing=west,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_north_west_dust3",
+      "y": 270
+    },
+    "corner=south_east,dust=0,facing=east,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_east"
+    },
+    "corner=south_east,dust=0,facing=east,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_east",
+      "y": 90
+    },
+    "corner=south_east,dust=0,facing=north,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_east"
+    },
+    "corner=south_east,dust=0,facing=north,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_east"
+    },
+    "corner=south_east,dust=0,facing=south,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_east"
+    },
+    "corner=south_east,dust=0,facing=south,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_east",
+      "y": 180
+    },
+    "corner=south_east,dust=0,facing=west,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_east"
+    },
+    "corner=south_east,dust=0,facing=west,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_east",
+      "y": 270
+    },
+    "corner=south_east,dust=1,facing=east,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_east_dust1"
+    },
+    "corner=south_east,dust=1,facing=east,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_east_dust1",
+      "y": 90
+    },
+    "corner=south_east,dust=1,facing=north,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_east_dust1"
+    },
+    "corner=south_east,dust=1,facing=north,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_east_dust1"
+    },
+    "corner=south_east,dust=1,facing=south,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_east_dust1"
+    },
+    "corner=south_east,dust=1,facing=south,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_east_dust1",
+      "y": 180
+    },
+    "corner=south_east,dust=1,facing=west,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_east_dust1"
+    },
+    "corner=south_east,dust=1,facing=west,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_east_dust1",
+      "y": 270
+    },
+    "corner=south_east,dust=2,facing=east,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_east_dust2"
+    },
+    "corner=south_east,dust=2,facing=east,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_east_dust2",
+      "y": 90
+    },
+    "corner=south_east,dust=2,facing=north,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_east_dust2"
+    },
+    "corner=south_east,dust=2,facing=north,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_east_dust2"
+    },
+    "corner=south_east,dust=2,facing=south,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_east_dust2"
+    },
+    "corner=south_east,dust=2,facing=south,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_east_dust2",
+      "y": 180
+    },
+    "corner=south_east,dust=2,facing=west,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_east_dust2"
+    },
+    "corner=south_east,dust=2,facing=west,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_east_dust2",
+      "y": 270
+    },
+    "corner=south_east,dust=3,facing=east,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_east_dust3"
+    },
+    "corner=south_east,dust=3,facing=east,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_east_dust3",
+      "y": 90
+    },
+    "corner=south_east,dust=3,facing=north,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_east_dust3"
+    },
+    "corner=south_east,dust=3,facing=north,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_east_dust3"
+    },
+    "corner=south_east,dust=3,facing=south,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_east_dust3"
+    },
+    "corner=south_east,dust=3,facing=south,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_east_dust3",
+      "y": 180
+    },
+    "corner=south_east,dust=3,facing=west,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_east_dust3"
+    },
+    "corner=south_east,dust=3,facing=west,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_east_dust3",
+      "y": 270
+    },
+    "corner=south_west,dust=0,facing=east,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_west"
+    },
+    "corner=south_west,dust=0,facing=east,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_west",
+      "y": 90
+    },
+    "corner=south_west,dust=0,facing=north,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_west"
+    },
+    "corner=south_west,dust=0,facing=north,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_west"
+    },
+    "corner=south_west,dust=0,facing=south,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_west"
+    },
+    "corner=south_west,dust=0,facing=south,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_west",
+      "y": 180
+    },
+    "corner=south_west,dust=0,facing=west,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_west"
+    },
+    "corner=south_west,dust=0,facing=west,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_west",
+      "y": 270
+    },
+    "corner=south_west,dust=1,facing=east,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_west_dust1"
+    },
+    "corner=south_west,dust=1,facing=east,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_west_dust1",
+      "y": 90
+    },
+    "corner=south_west,dust=1,facing=north,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_west_dust1"
+    },
+    "corner=south_west,dust=1,facing=north,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_west_dust1"
+    },
+    "corner=south_west,dust=1,facing=south,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_west_dust1"
+    },
+    "corner=south_west,dust=1,facing=south,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_west_dust1",
+      "y": 180
+    },
+    "corner=south_west,dust=1,facing=west,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_west_dust1"
+    },
+    "corner=south_west,dust=1,facing=west,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_west_dust1",
+      "y": 270
+    },
+    "corner=south_west,dust=2,facing=east,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_west_dust2"
+    },
+    "corner=south_west,dust=2,facing=east,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_west_dust2",
+      "y": 90
+    },
+    "corner=south_west,dust=2,facing=north,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_west_dust2"
+    },
+    "corner=south_west,dust=2,facing=north,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_west_dust2"
+    },
+    "corner=south_west,dust=2,facing=south,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_west_dust2"
+    },
+    "corner=south_west,dust=2,facing=south,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_west_dust2",
+      "y": 180
+    },
+    "corner=south_west,dust=2,facing=west,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_west_dust2"
+    },
+    "corner=south_west,dust=2,facing=west,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_west_dust2",
+      "y": 270
+    },
+    "corner=south_west,dust=3,facing=east,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_west_dust3"
+    },
+    "corner=south_west,dust=3,facing=east,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_west_dust3",
+      "y": 90
+    },
+    "corner=south_west,dust=3,facing=north,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_west_dust3"
+    },
+    "corner=south_west,dust=3,facing=north,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_west_dust3"
+    },
+    "corner=south_west,dust=3,facing=south,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_west_dust3"
+    },
+    "corner=south_west,dust=3,facing=south,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_west_dust3",
+      "y": 180
+    },
+    "corner=south_west,dust=3,facing=west,framed=false": {
+      "model": "redplanet:block/advanced_solar_panel_south_west_dust3"
+    },
+    "corner=south_west,dust=3,facing=west,framed=true": {
+      "model": "redplanet:block/advanced_solar_panel_tilted_south_west_dust3",
       "y": 270
     }
   }

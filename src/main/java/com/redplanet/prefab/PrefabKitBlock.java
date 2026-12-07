@@ -124,6 +124,13 @@ public class PrefabKitBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hit) {
+        if (player.isSecondaryUseActive()) {
+            // Sneak-use: the list of what it builds with and what each block accepts instead.
+            if (level.isClientSide) {
+                com.redplanet.client.PrefabKitScreen.open(pos);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }

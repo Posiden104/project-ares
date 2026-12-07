@@ -1,7 +1,7 @@
 {
   "variants": {
     "facing=east,gauge=0,powered=false,status=matched": {
-      "model": "redplanet:block/airlock_controller",
+      "model": "redplanet:block/airlock_controller_matched_0",
       "y": 90
     },
     "facing=east,gauge=0,powered=false,status=none": {
@@ -9,11 +9,11 @@
       "y": 90
     },
     "facing=east,gauge=0,powered=false,status=unmatched": {
-      "model": "redplanet:block/airlock_controller",
+      "model": "redplanet:block/airlock_controller_unmatched_0",
       "y": 90
     },
     "facing=east,gauge=0,powered=true,status=matched": {
-      "model": "redplanet:block/airlock_controller",
+      "model": "redplanet:block/airlock_controller_matched_0",
       "y": 90
     },
     "facing=east,gauge=0,powered=true,status=none": {
@@ -21,7 +21,7 @@
       "y": 90
     },
     "facing=east,gauge=0,powered=true,status=unmatched": {
-      "model": "redplanet:block/airlock_controller",
+      "model": "redplanet:block/airlock_controller_unmatched_0",
       "y": 90
     },
     "facing=east,gauge=1,powered=false,status=matched": {
@@ -217,22 +217,22 @@
       "y": 90
     },
     "facing=north,gauge=0,powered=false,status=matched": {
-      "model": "redplanet:block/airlock_controller"
+      "model": "redplanet:block/airlock_controller_matched_0"
     },
     "facing=north,gauge=0,powered=false,status=none": {
       "model": "redplanet:block/airlock_controller"
     },
     "facing=north,gauge=0,powered=false,status=unmatched": {
-      "model": "redplanet:block/airlock_controller"
+      "model": "redplanet:block/airlock_controller_unmatched_0"
     },
     "facing=north,gauge=0,powered=true,status=matched": {
-      "model": "redplanet:block/airlock_controller"
+      "model": "redplanet:block/airlock_controller_matched_0"
     },
     "facing=north,gauge=0,powered=true,status=none": {
       "model": "redplanet:block/airlock_controller"
     },
     "facing=north,gauge=0,powered=true,status=unmatched": {
-      "model": "redplanet:block/airlock_controller"
+      "model": "redplanet:block/airlock_controller_unmatched_0"
     },
     "facing=north,gauge=1,powered=false,status=matched": {
       "model": "redplanet:block/airlock_controller_matched_1"
@@ -379,7 +379,7 @@
       "model": "redplanet:block/airlock_controller_unmatched_8"
     },
     "facing=south,gauge=0,powered=false,status=matched": {
-      "model": "redplanet:block/airlock_controller",
+      "model": "redplanet:block/airlock_controller_matched_0",
       "y": 180
     },
     "facing=south,gauge=0,powered=false,status=none": {
@@ -387,11 +387,11 @@
       "y": 180
     },
     "facing=south,gauge=0,powered=false,status=unmatched": {
-      "model": "redplanet:block/airlock_controller",
+      "model": "redplanet:block/airlock_controller_unmatched_0",
       "y": 180
     },
     "facing=south,gauge=0,powered=true,status=matched": {
-      "model": "redplanet:block/airlock_controller",
+      "model": "redplanet:block/airlock_controller_matched_0",
       "y": 180
     },
     "facing=south,gauge=0,powered=true,status=none": {
@@ -399,7 +399,7 @@
       "y": 180
     },
     "facing=south,gauge=0,powered=true,status=unmatched": {
-      "model": "redplanet:block/airlock_controller",
+      "model": "redplanet:block/airlock_controller_unmatched_0",
       "y": 180
     },
     "facing=south,gauge=1,powered=false,status=matched": {
@@ -595,7 +595,7 @@
       "y": 180
     },
     "facing=west,gauge=0,powered=false,status=matched": {
-      "model": "redplanet:block/airlock_controller",
+      "model": "redplanet:block/airlock_controller_matched_0",
       "y": 270
     },
     "facing=west,gauge=0,powered=false,status=none": {
@@ -603,11 +603,11 @@
       "y": 270
     },
     "facing=west,gauge=0,powered=false,status=unmatched": {
-      "model": "redplanet:block/airlock_controller",
+      "model": "redplanet:block/airlock_controller_unmatched_0",
       "y": 270
     },
     "facing=west,gauge=0,powered=true,status=matched": {
-      "model": "redplanet:block/airlock_controller",
+      "model": "redplanet:block/airlock_controller_matched_0",
       "y": 270
     },
     "facing=west,gauge=0,powered=true,status=none": {
@@ -615,7 +615,7 @@
       "y": 270
     },
     "facing=west,gauge=0,powered=true,status=unmatched": {
-      "model": "redplanet:block/airlock_controller",
+      "model": "redplanet:block/airlock_controller_unmatched_0",
       "y": 270
     },
     "facing=west,gauge=1,powered=false,status=matched": {

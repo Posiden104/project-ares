@@ -2241,11 +2241,16 @@ def airlock_controller(rng: random.Random) -> Image.Image:
     for y in range(3, 13):
         img.putpixel((4, y), HULL_LIGHT)
         img.putpixel((11, y), HULL_DARK)
+    # The gauge's glass, 3 wide; its scale on the right; and in the top-right corner the socket of the
+    # status light, which the model lights red or green.
     for y in range(4, 12):
-        for x in range(6, 10):
+        for x in range(5, 8):
             img.putpixel((x, y), GAUGE_GLASS)
     for y in (4, 7, 11):
-        img.putpixel((10, y), HULL_DARK)
+        img.putpixel((8, y), HULL_DARK)
+    for y in (4, 5):
+        for x in (9, 10):
+            img.putpixel((x, y), HULL_DARK)
     return img
 
 
@@ -2438,6 +2443,7 @@ TEXTURES.update({
     "pneumatic_door_edge": (pneumatic_door_edge, "pneumatic_door"),
     "airlock_controller": (airlock_controller, "airlock_controller"),
     "airlock_gauge_matched": (_gauge_fill(LIGHT_GREEN), "airlock_controller"),
+    "airlock_gauge_o2": (_gauge_fill((70, 150, 235, 255)), "airlock_controller"),
     "airlock_gauge_unmatched": (_gauge_fill(LIGHT_RED_ON), "airlock_controller"),
     "palm_reader": (palm_reader, "palm_reader"),
     "palm_reader_screen": (palm_reader_screen, "palm_reader"),

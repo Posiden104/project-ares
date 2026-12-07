@@ -58,6 +58,10 @@ public final class RedPlanetBlockEntities {
             BLOCK_ENTITY_TYPES.register("suit_workbench", () -> BlockEntityType.Builder.of(
                     com.redplanet.machine.workbench.SuitWorkbenchBlockEntity::new, RedPlanetBlocks.SUIT_WORKBENCH.get()).build(null));
 
+    public static final Supplier<BlockEntityType<com.redplanet.machine.hangar.HangarBlockEntity>> HANGAR =
+            BLOCK_ENTITY_TYPES.register("hangar_controller", () -> BlockEntityType.Builder.of(
+                    com.redplanet.machine.hangar.HangarBlockEntity::new, RedPlanetBlocks.HANGAR_CONTROLLER.get()).build(null));
+
     public static final Supplier<BlockEntityType<com.redplanet.machine.drill.DrillRigBlockEntity>> DRILL_RIG =
             BLOCK_ENTITY_TYPES.register("drill_rig", () -> BlockEntityType.Builder.of(
                     com.redplanet.machine.drill.DrillRigBlockEntity::new, RedPlanetBlocks.DRILL_RIG.get()).build(null));

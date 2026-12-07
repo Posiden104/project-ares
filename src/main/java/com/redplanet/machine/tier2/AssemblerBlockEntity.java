@@ -33,7 +33,8 @@ public class AssemblerBlockEntity extends FabricatorBlockEntity implements Tier2
     private int shownStatus = STATUS_IDLE;
 
     public AssemblerBlockEntity(BlockPos pos, BlockState state) {
-        super(RedPlanetBlockEntities.ASSEMBLER.get(), pos, state, Tuning.ASSEMBLER_BUFFER, Tuning.ASSEMBLER_MAX_INPUT);
+        super(RedPlanetBlockEntities.ASSEMBLER.get(), pos, state, Tuning.ASSEMBLER_BUFFER, Tuning.ASSEMBLER_MAX_INPUT,
+                com.redplanet.machine.fabricator.FabricatorLayout.TIER2);
         sides().fluids(MachineSides.INPUT_ONLY);
     }
 
@@ -50,6 +51,22 @@ public class AssemblerBlockEntity extends FabricatorBlockEntity implements Tier2
     @Override
     public int tier() {
         return 2;
+    }
+
+    /** Two crafts of a line at once, at twice the power (owner's call, issues.md). */
+    @Override
+    public int parallel() {
+        return Tuning.ASSEMBLER_PARALLEL;
+    }
+
+    @Override
+    protected int coolantAmount() {
+        return support.coolant().getFluidAmount();
+    }
+
+    @Override
+    protected int coolantCapacity() {
+        return support.coolant().getCapacity();
     }
 
     @Override

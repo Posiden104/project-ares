@@ -3308,3 +3308,72 @@ Art is in `tools/gen_t2_more.py` (workbench, drill and pipe/bit models, advanced
 - Found and fixed in the test: the drill screen's text ran under its output grid (grid moved to x 96). Workbench and drill status lines were too long for their panels, so they were shortened. These two fixes are compiled but not seen in game.
 
 **Not verified:** the rebreather's saving, servo speed and gravity boots felt in play, grit seals, removing upgrades (and getting the spare tank back), the spare-tank slots in the generator and inventory tab, lamps with a cell, the drill's ejecting and keep-all button, the hand recipes in the 2x2 grid, the JEI label, the manual pages, and placing the new blocks by hand.
+
+### 2026-12-07 — Playtest list cleared: vehicle hangar, airlock door links, plating tiers, mill and assembler rework, electrolyzer screen · v0.2.8
+
+Every item in `issues.md` and the owner's `## Mine` in `ideas.md`, done in one pass.
+
+**Start**
+- *Crash site* (`CrashSite`): the mast is a column of hull frames on the roof with the signal beacon at its foot. The cockpit gets two wrecked seats (random damage), a dead console and a flickering one, two pulsing red emergency lights, a cable bundle and ship debris.
+
+**Items**
+- *Gravity boots key* (G, `LightKey.GRAVITY`, `PlayerActionPayload.TOGGLE_GRAVITY`): switches worn gravity boots on and off. `SuitUpgrade.gravityOn` is what `PlanetGravity` now asks.
+- *Tech fabric* (2 silica + 1 copper wire → 2): the suit pieces now take it (helmet 1, chestplate 3, leggings 2, boots 1).
+- *Plating tiers* (both tier 2, fit any piece, one plating per piece):
+  - *Ablative Plating* (6 titanium, 2 obsidian, 2 diamonds, 2 tech fabric): +2 armor, +3 toughness, +0.1 knockback. A full set is 23 armor and 12 toughness; netherite is 20 and 12.
+  - *Lattice Plating* (ablative + 2 netherite scrap, a microprocessor, 2 tech fabric): +3 armor, +4 toughness, +0.15 knockback, a step past netherite.
+  - Art in `tools/gen_suit_extras.py`.
+
+**Blocks**
+- *Trimmed hab wall* (`TrimPanelItem`, component `redplanet:trim_mode`): sneak-use in the air steps the placing mode through auto and each band; the tooltip shows it. Auto copies the trim it was placed against, then any trim beside it, then the old slab rule.
+- *Airlock gauge*: the fill is blue for O₂ and narrower, and a light top right is green when both sides read the same pressure and red when they don't. Models `airlock_controller_<matched|unmatched>_<0-8>`.
+- *Leak tracer* (`LeakTracer`): using an air monitor, or the handheld monitor in the air, when there is no seal sends a light (end rod particles) along the shortest path through air to the first cell open to the sky, with a burst at the leak. It searches up to twice the largest sealable volume, and says so if the room is bigger.
+- *Airlocks fill from storage*: the controller's tanks include storage tanks on the duct network behind any supply vent that faces into the airlock.
+- *Airlock door links* (`AirlockLinks`; config is a new stop in the wrench's mode cycle, after fluids): use the controller, then a door, to link or unlink it (within 16 blocks); use the controller again to stop. When a cycle finishes, each linked door whose two sides are within the matched band opens. While a config-mode wrench is held, cyan lines run from each controller to its doors, with a box round each door (`WrenchOverlay.onRenderLevel`).
+- *Multi-junction panel is 2x2* (`AdvancedSolarPanelBlock.CORNER`): placed forward and to the right like the charging pad, each corner with its quarter of the top and dust. Breaking any corner takes the whole panel and drops one. Recipe now 4 solar panels, 4 wafers, 2 wire, 2 titanium.
+
+**Machines**
+- *Rover*:
+  - Driving off a ledge, it drops straight onto ground up to 3 blocks below (`ROVER_SNAP_DOWN`) instead of floating down.
+  - It is twice as long, with a second battery pack on the deck. Overlapping tubes are grown or shrunk a little so the roll cage and grill no longer z-fight. The headlights moved to the new front.
+  - A new rover comes fully charged.
+- *Prefab kit*: the tooltip lists what it builds with ("N × Item", up to 10 lines). Sneak-use with an empty hand opens `PrefabKitScreen`: each block, the alternatives it accepts as icons, and loaded/total. The bill comes from the server (`PrefabBillPayload`, `PrefabBillRequestPayload`; protocol 13).
+- *Reclamation mill* (`MillBlockEntity`, new `MillScreen`):
+  - 9 inputs and 3 outputs.
+  - It grinds in 40-tick cycles, the same rate as before but slow enough to follow on the bar.
+  - Each result has its own buffer, so mixed rubble grinds together.
+  - Yield is 150%, or 200% while it has water. Water is optional.
+  - The screen has a water gauge.
+- *Precision assembler* (`FabricatorLayout.TIER2`): 4x4 inputs, 2x3 outputs and a coolant gauge. On a queue line of two or more it makes two at once at twice the power, shown as "x2".
+- *Resistor bank*: the slider follows the mouse while the button is held.
+- *Ice melter*: no longer gives off light.
+- *Electrolyzer* (new `ElectrolyzerScreen`):
+  - It has its own water, oxygen and hydrogen tanks, shown on the screen. The O₂ buffer grew to 50.
+  - Each gas has a dump mode: keep, dump excess (over 90%), or dump all.
+  - A config-mode wrench steps a face through oxygen, hydrogen and nothing.
+- *Power to the drill and suit workbench*: cables lay down to them as a ground run like the charging pad, and the workbench has a floor cable trunk.
+- *Vehicle hangar* (`machine/hangar/`, tier 2, recipe 4 hull plating, 4 titanium, 2 circuit boards, a microprocessor):
+  - The controller faces into a 5 wide × 8 deep × 3 high bay in front of it. The bay needs a floor under every cell and a roof within 4 blocks.
+  - The screen shows the status (ready, no floor, no roof, blocked, building, no power), 12 part slots and a rover slot.
+  - *Build Rover* takes 8 titanium, 6 hull frames, 4 motors, 4 battery cells, 6 copper wire, 2 circuit boards and 2 glass, plus 60,000 FE over 20 seconds. The rover rises through the floor inside a scanning box with sparks (`HangarRenderer`), and comes out charged and facing the door.
+  - *Store* picks up a rover parked in the bay into the slot; *Deploy* sets it back out.
+  - Solar panels on the roof over the bay feed it directly. It also takes cable power (100,000 FE buffer, 400 FE/t in), and charges rovers in the bay and in the slot.
+
+**Visuals**
+- The mill's flywheel no longer z-fights: rotated box ends are inset (`tools/gen_tier2.py`).
+- The charging pad held in hand sits higher in view.
+- The signal beacon's top is four small solar cells.
+- With twin tanks, the HUD shows a bar for each tank and moves the lungs and light bars over.
+
+**Verified** in `claude_test2` (`run/server.properties` pointed at it, then put back), compile and datagen clean. Screenshots `wreck_out*`, `cabin*`, `hangar_*`, `build*`, `solar2x2`, `prefab_screen` and `leak_trace` are in `run-client-autojoin/screenshots/`.
+- Wreck: the mast and beacon stand on the roof and the HUD marker shows. The seats, consoles and debris are in the cockpit.
+- Hangar:
+  - It formed "Bay ready" with 10 roof panels giving +80 FE/t.
+  - Parts loaded and every count turned green.
+  - The build animation played and the rover came out facing the door.
+  - Store and Deploy both worked.
+- 2x2 panel: placed as one panel. Breaking a corner removed all four and dropped one.
+- Prefab screen: Survey Hut listed six blocks with counts, and the door's alternative showed.
+- Leak tracer: the handheld monitor in an open room said "Not sealed: follow the light to the leak", and the light set off.
+
+**Not verified in game:** the trim modes, the airlock gauge and light, door links and their lines, airlock filling from storage, the plating and tech fabric recipes, the gravity key, rover snap-down and its new length, the mill and assembler rework, the resistor slider, the electrolyzer screen and faces, the cable looks at the drill and workbench, the charging pad in hand, the beacon top and the twin HUD bars.

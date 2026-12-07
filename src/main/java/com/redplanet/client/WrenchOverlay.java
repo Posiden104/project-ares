@@ -37,7 +37,8 @@ public final class WrenchOverlay {
     private WrenchOverlay() {}
 
     /** What the wrench is aimed at, if it shows anything there. */
-    private record Aim(BlockPos pos, Direction face, MachineSides.Resource mode, Component setting) {}
+    /** {@code mode} is null for a wrench in config mode. */
+    private record Aim(BlockPos pos, Direction face, @Nullable MachineSides.Resource mode, Component setting) {}
 
     private static @Nullable Aim aim() {
         Minecraft mc = Minecraft.getInstance();
@@ -58,6 +59,10 @@ public final class WrenchOverlay {
         } else if (state.getBlock() instanceof com.redplanet.fluid.FluidPipeBlock) {
             face = DuctBlock.armAt(hit.getLocation().subtract(pos.getX(), pos.getY(), pos.getZ()), face, 5.0 / 16.0);
         }
+        if (WrenchItem.config(held)) {
+            Component setting = WrenchItem.configSetting(mc.level, pos, state, face);
+            return setting == null ? null : new Aim(pos, face, null, setting);
+        }
         MachineSides.Resource mode = WrenchItem.mode(held);
         Component setting = WrenchItem.faceSetting(mc.level, pos, state, face, mode);
         return setting == null ? null : new Aim(pos, face, mode, setting);
@@ -69,7 +74,8 @@ public final class WrenchOverlay {
         if (aim == null) {
             return;
         }
-        Integer rgb = WrenchItem.colour(aim.mode()).getColor();
+        Integer rgb = aim.mode() == null ? net.minecraft.ChatFormatting.LIGHT_PURPLE.getColor()
+                : WrenchItem.colour(aim.mode()).getColor();
         int colour = rgb == null ? 0xFFFFFF : rgb;
         // The face as a thin slab just proud of the block, so it is not lost in the block's own outline.
         double e = 0.004;
@@ -87,6 +93,55 @@ public final class WrenchOverlay {
         pose.popPose();
     }
 
+    /** Prefab bills are the server's: forget them on leaving it. */
+    @SubscribeEvent
+    public static void onLoggingOut(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
+        com.redplanet.prefab.PrefabBills.forget();
+    }
+
+    /** With the wrench in config mode: a line from each airlock controller to each door linked to it. */
+    @SubscribeEvent
+    public static void onRenderLevel(net.neoforged.neoforge.client.event.RenderLevelStageEvent event) {
+        if (event.getStage() != net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null) {
+            return;
+        }
+        ItemStack held = mc.player.getMainHandItem();
+        if (!(held.getItem() instanceof WrenchItem) || !WrenchItem.config(held)) {
+            return;
+        }
+        Vec3 camera = event.getCamera().getPosition();
+        PoseStack pose = event.getPoseStack();
+        pose.pushPose();
+        pose.translate(-camera.x, -camera.y, -camera.z);
+        net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        com.mojang.blaze3d.vertex.VertexConsumer lines = buffers.getBuffer(RenderType.lines());
+        PoseStack.Pose last = pose.last();
+        for (com.redplanet.habitat.AirlockControllerBlockEntity controller
+                : java.util.List.copyOf(com.redplanet.habitat.AirlockControllerBlockEntity.CLIENT_LOADED)) {
+            if (controller.isRemoved() || controller.getLevel() != mc.level
+                    || controller.getBlockPos().distSqr(mc.player.blockPosition()) > 64 * 64) {
+                continue;
+            }
+            Vec3 from = Vec3.atCenterOf(controller.getBlockPos());
+            for (BlockPos door : controller.doors()) {
+                Vec3 to = new Vec3(door.getX() + 0.5, door.getY() + 1.0, door.getZ() + 0.5);
+                Vec3 n = to.subtract(from).normalize();
+                lines.addVertex(last, (float) from.x, (float) from.y, (float) from.z)
+                        .setColor(0.3F, 1.0F, 0.9F, 1.0F).setNormal(last, (float) n.x, (float) n.y, (float) n.z);
+                lines.addVertex(last, (float) to.x, (float) to.y, (float) to.z)
+                        .setColor(0.3F, 1.0F, 0.9F, 1.0F).setNormal(last, (float) n.x, (float) n.y, (float) n.z);
+                LevelRenderer.renderLineBox(pose, lines, new AABB(door).expandTowards(0, 1, 0).inflate(0.01),
+                        0.3F, 1.0F, 0.9F, 1.0F);
+            }
+        }
+        buffers.endBatch(RenderType.lines());
+        pose.popPose();
+    }
+
     @SubscribeEvent
     public static void onGui(RenderGuiLayerEvent.Post event) {
         if (!event.getName().equals(VanillaGuiLayers.CROSSHAIR)) {
@@ -101,7 +156,8 @@ public final class WrenchOverlay {
             return;
         }
         GuiGraphics graphics = event.getGuiGraphics();
-        Component line = WrenchItem.faceLine(aim.face(), aim.mode(), aim.setting());
+        Component line = aim.mode() == null ? WrenchItem.configLine(aim.face(), aim.setting())
+                : WrenchItem.faceLine(aim.face(), aim.mode(), aim.setting());
         int x = graphics.guiWidth() / 2 - mc.font.width(line) / 2;
         int y = graphics.guiHeight() / 2 + 12;
         graphics.drawString(mc.font, line, x, y, 0xFFFFFF, true);

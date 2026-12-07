@@ -87,6 +87,37 @@ public class ResistorScreen extends AbstractContainerScreen<ResistorMenu> {
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
+    /**
+     * Click and hold on the slider drags it (issues.md). The container screen keeps drags for its slots
+     * and never passes them to its widgets, so the slider is fed here while the button that pressed it
+     * is held.
+     */
+    private boolean draggingSlider;
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        draggingSlider = button == 0 && slider.isMouseOver(mouseX, mouseY);
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (draggingSlider && button == 0) {
+            return slider.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (draggingSlider && button == 0) {
+            draggingSlider = false;
+            slider.mouseReleased(mouseX, mouseY, button);
+            return true;
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
     @Override
     public void render(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);

@@ -26,6 +26,8 @@ public final class RedPlanetItems {
 
     /** What a silica deposit breaks into. Wafers, and with copper wire, redstone. */
     public static final DeferredItem<Item> SILICA = ITEMS.registerSimpleItem("silica");
+    /** Glass-fibre cloth woven with copper thread: what space suit pieces are sewn from. */
+    public static final DeferredItem<Item> TECH_FABRIC = ITEMS.registerSimpleItem("tech_fabric");
 
     /** Two silica, slowly refined. The bottleneck for circuit boards. */
     public static final DeferredItem<Item> SILICON_WAFER = ITEMS.registerSimpleItem("silicon_wafer");
@@ -67,8 +69,8 @@ public final class RedPlanetItems {
     public static final DeferredItem<OxygenTankItem> OXYGEN_TANK = ITEMS.registerItem("oxygen_tank", OxygenTankItem::new);
 
     /** Hold it to read the air around you on its screen. */
-    public static final DeferredItem<Item> HANDHELD_AIR_MONITOR = ITEMS.registerItem(
-            "handheld_air_monitor", props -> new Item(props.stacksTo(1)));
+    public static final DeferredItem<HandheldAirMonitorItem> HANDHELD_AIR_MONITOR = ITEMS.registerItem(
+            "handheld_air_monitor", props -> new HandheldAirMonitorItem(props.stacksTo(1)));
 
     /** Fits in a CO2 scrubber; wears as it takes CO2 out of the air, and breaks when spent. */
     public static final DeferredItem<Item> CO2_FILTER = ITEMS.registerItem(
@@ -97,6 +99,8 @@ public final class RedPlanetItems {
     public static final DeferredItem<SuitUpgradeItem> UPGRADE_SHOCK_ABSORBERS = upgrade("suit_upgrade_shock_absorbers");
     public static final DeferredItem<SuitUpgradeItem> UPGRADE_ARMOR_PLATING = upgrade("suit_upgrade_armor_plating");
     public static final DeferredItem<SuitUpgradeItem> UPGRADE_GRIT_SEALS = upgrade("suit_upgrade_grit_seals");
+    public static final DeferredItem<SuitUpgradeItem> UPGRADE_ABLATIVE_PLATING = upgrade("suit_upgrade_ablative_plating");
+    public static final DeferredItem<SuitUpgradeItem> UPGRADE_LATTICE_PLATING = upgrade("suit_upgrade_lattice_plating");
 
     private static DeferredItem<SuitUpgradeItem> upgrade(String name) {
         return ITEMS.registerItem(name, props -> new SuitUpgradeItem(props.stacksTo(16)));

@@ -57,8 +57,21 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         keepsPower(RedPlanetBlocks.FABRICATOR.get());
         keepsPower(RedPlanetBlocks.RECYCLER.get());
         keepsPower(RedPlanetBlocks.SOLAR_PANEL.get());
-        keepsPower(RedPlanetBlocks.ADVANCED_SOLAR_PANEL.get());
+        // Only the 2x2 panel's heart drops it; the other three blocks go with it.
+        add(RedPlanetBlocks.ADVANCED_SOLAR_PANEL.get(), dropped -> LootTable.lootTable().withPool(applyExplosionCondition(dropped,
+                LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition
+                                .hasBlockStateProperties(dropped)
+                                .setProperties(net.minecraft.advancements.critereon.StatePropertiesPredicate.Builder.properties()
+                                        .hasProperty(com.redplanet.machine.AdvancedSolarPanelBlock.CORNER,
+                                                com.redplanet.machine.AdvancedSolarPanelBlock.Corner.NORTH_WEST)))
+                        .add(LootItem.lootTableItem(dropped)
+                                .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                        .include(RedPlanetDataComponents.STORED_ENERGY.get())
+                                        .include(RedPlanetDataComponents.MACHINE_SIDES.get()))))));
         keepsPower(RedPlanetBlocks.DRILL_RIG.get());
+        keepsPower(RedPlanetBlocks.HANGAR_CONTROLLER.get());
         dropSelf(RedPlanetBlocks.CABLE.get());
         dropSelf(RedPlanetBlocks.COPPER_CABLE.get());
         keepsPower(RedPlanetBlocks.CHARGE_CONTROLLER.get());

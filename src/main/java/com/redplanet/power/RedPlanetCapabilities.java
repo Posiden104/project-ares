@@ -103,6 +103,14 @@ public final class RedPlanetCapabilities {
                 RedPlanetBlockEntities.DRILL_RIG.get(),
                 (drill, side) -> drill.energy(side));
         event.registerBlockEntity(
+                Capabilities.EnergyStorage.BLOCK,
+                RedPlanetBlockEntities.HANGAR.get(),
+                (hangar, side) -> hangar.energy(side));
+        event.registerBlockEntity(
+                Capabilities.ItemHandler.BLOCK,
+                RedPlanetBlockEntities.HANGAR.get(),
+                (hangar, side) -> hangar.items());
+        event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,
                 RedPlanetBlockEntities.DRILL_RIG.get(),
                 (drill, side) -> drill.automation());

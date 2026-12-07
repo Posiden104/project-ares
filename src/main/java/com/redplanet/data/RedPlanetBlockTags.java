@@ -90,6 +90,7 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.RECLAMATION_MILL.get(),
                         RedPlanetBlocks.SUIT_WORKBENCH.get(),
                         RedPlanetBlocks.DRILL_RIG.get(),
+                        RedPlanetBlocks.HANGAR_CONTROLLER.get(),
                         RedPlanetBlocks.SOLAR_PANEL.get(),
                         RedPlanetBlocks.ADVANCED_SOLAR_PANEL.get(),
                         RedPlanetBlocks.CABLE.get(),
@@ -197,7 +198,7 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                 .add(RedPlanetBlocks.CABLE.get(), RedPlanetBlocks.COPPER_CABLE.get(), RedPlanetBlocks.BATTERY.get(), RedPlanetBlocks.CHARGE_CONTROLLER.get(), RedPlanetBlocks.LAMP.get(),
                         RedPlanetBlocks.CHARGING_PAD.get(), RedPlanetBlocks.PREFAB_KIT.get())
                 .add(RedPlanetBlocks.ASSEMBLER.get(), RedPlanetBlocks.RECLAMATION_MILL.get(), RedPlanetBlocks.SUIT_WORKBENCH.get(),
-                        RedPlanetBlocks.DRILL_RIG.get());
+                        RedPlanetBlocks.DRILL_RIG.get(), RedPlanetBlocks.HANGAR_CONTROLLER.get());
 
         // What a drill rig keeps on "ore only", besides c:ores: ice for water, copper-stained rock and
         // impact slag for the recycler.

@@ -104,6 +104,25 @@ public final class RedPlanetDataComponents {
             "spare_tank",
             builder -> builder.persistent(Codec.intRange(0, Integer.MAX_VALUE)).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /**
+     * A wrench in config mode (on top of its item, power, gas and fluid modes): it sets what a machine
+     * does rather than how it connects, like which gas each of an electrolyzer's faces gives out, and
+     * links airlock controllers to doors.
+     */
+    public static final Supplier<DataComponentType<Boolean>> WRENCH_CONFIG = COMPONENTS.registerComponentType(
+            "wrench_config",
+            builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
+    /** Set on boots whose gravity boots the wearer switched off with the gravity key. */
+    public static final Supplier<DataComponentType<Boolean>> GRAVITY_BOOTS_OFF = COMPONENTS.registerComponentType(
+            "gravity_boots_off",
+            builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
+    /** A trimmed panel item's placement mode: an index into its bands, absent for auto. */
+    public static final Supplier<DataComponentType<Integer>> TRIM_MODE = COMPONENTS.registerComponentType(
+            "trim_mode",
+            builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
     public static void register(IEventBus modBus) {
         COMPONENTS.register(modBus);
     }

@@ -55,12 +55,19 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
     private static final int WARN = 0xFFE8A33A;
     private static final int BAD = 0xFFE0645A;
 
-    // The recipe list: a grid of result icons with a scrollbar.
-    private static final int GRID_X = 50, GRID_Y = 18, GRID_COLS = 4, GRID_ROWS = 3, CELL = 18;
-    private static final int SCROLL_X = 124, SCROLL_Y = 18, SCROLL_W = 6, SCROLL_H = GRID_ROWS * CELL, THUMB_H = 15;
-    private static final int GAUGE_X = 158, GAUGE_Y = 18, GAUGE_W = 12, GAUGE_H = 54;
-    private static final int QUEUE_X = 8, QUEUE_Y = 80;
-    public static final int PROGRESS_X = 8, PROGRESS_Y = 100, PROGRESS_W = FabricatorBlockEntity.MAX_QUEUE * CELL, PROGRESS_H = 3;
+    // The recipe list: a grid of result icons with a scrollbar. Where things sit is the machine's
+    // layout (FabricatorLayout): the precision assembler's screen is wider.
+    private static final int GRID_COLS = 4, GRID_ROWS = 3, CELL = 18;
+    private static final int SCROLL_W = 6, SCROLL_H = GRID_ROWS * CELL, THUMB_H = 15;
+    private static final int GAUGE_Y = com.redplanet.machine.fabricator.FabricatorLayout.GAUGE_Y;
+    private static final int GAUGE_W = com.redplanet.machine.fabricator.FabricatorLayout.GAUGE_W;
+    private static final int GAUGE_H = com.redplanet.machine.fabricator.FabricatorLayout.GAUGE_H;
+    private static final int WATER_W = com.redplanet.machine.fabricator.FabricatorLayout.WATER_W;
+    public static final int PROGRESS_W = FabricatorBlockEntity.MAX_QUEUE * CELL, PROGRESS_H = 3;
+    private static final int WATER = 0xFF3F76E4;
+
+    private final int GRID_X, GRID_Y, SCROLL_X, SCROLL_Y, GAUGE_X, WATER_X, QUEUE_X, QUEUE_Y, PROGRESS_X, PROGRESS_Y;
+    private final int LOCKER_WINDOW_X;
 
     /** A recipe the materials can make, and how many times. */
     private record Option(RecipeHolder<FabricatingRecipe> holder, int craftable) {}
@@ -71,9 +78,26 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
 
     public FabricatorScreen(FabricatorMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        imageWidth = FabricatorMenu.WIDTH;
-        imageHeight = FabricatorMenu.HEIGHT;
-        inventoryLabelY = FabricatorMenu.INVENTORY_Y - 11;
+        var layout = menu.layout();
+        imageWidth = layout.width();
+        imageHeight = layout.height();
+        inventoryLabelY = layout.inventoryY() - 11;
+        GRID_X = layout.gridX();
+        GRID_Y = layout.gridY();
+        SCROLL_X = layout.scrollX();
+        SCROLL_Y = layout.gridY();
+        GAUGE_X = layout.gaugeX();
+        WATER_X = layout.waterX();
+        QUEUE_X = layout.queueX();
+        QUEUE_Y = layout.queueY();
+        PROGRESS_X = layout.progressX();
+        PROGRESS_Y = layout.progressY();
+        LOCKER_WINDOW_X = layout.width() + 4;
+    }
+
+    /** The progress bar's area, from the panel's corner: x, y, width, height. For JEI's click area. */
+    public int[] progressArea() {
+        return new int[] {PROGRESS_X, PROGRESS_Y - 1, PROGRESS_W, PROGRESS_H + 2};
     }
 
     @Override
@@ -220,9 +244,16 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
         } else if (line >= 0) {
             graphics.renderComponentTooltip(font, queueTooltip(line), mouseX, mouseY);
         } else if (isHovering(GAUGE_X, GAUGE_Y, GAUGE_W, GAUGE_H, mouseX, mouseY)) {
-            graphics.renderComponentTooltip(font, List.of(
+            List<Component> lines = new ArrayList<>(List.of(
                     Component.translatable("gui.redplanet.energy", menu.energy(), menu.capacity()),
-                    Component.translatable("gui.redplanet.fabricator.draw", menu.cost())),
+                    Component.translatable("gui.redplanet.fabricator.draw", menu.cost())));
+            if (menu.batch() > 1) {
+                lines.add(Component.translatable("gui.redplanet.assembler.batch", menu.batch()).withStyle(ChatFormatting.GRAY));
+            }
+            graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
+        } else if (WATER_X >= 0 && isHovering(WATER_X, GAUGE_Y, WATER_W, GAUGE_H, mouseX, mouseY)) {
+            graphics.renderComponentTooltip(font, List.of(
+                    Component.translatable("gui.redplanet.tier2.water", menu.coolant(), menu.coolantCapacity())),
                     mouseX, mouseY);
         }
     }
@@ -329,6 +360,16 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
             graphics.fill(x + PROGRESS_X, y + PROGRESS_Y, x + PROGRESS_X + filled, y + PROGRESS_Y + PROGRESS_H, PROGRESS);
         }
 
+        if (WATER_X >= 0) {
+            // Coolant gauge, filling bottom to top.
+            graphics.fill(x + WATER_X, y + GAUGE_Y, x + WATER_X + WATER_W, y + GAUGE_Y + GAUGE_H, TRACK);
+            if (menu.coolantCapacity() > 0 && menu.coolant() > 0) {
+                int filled = Math.max(1, Math.min(GAUGE_H, menu.coolant() * GAUGE_H / menu.coolantCapacity()));
+                graphics.fill(x + WATER_X + 1, y + GAUGE_Y + GAUGE_H - filled,
+                        x + WATER_X + WATER_W - 1, y + GAUGE_Y + GAUGE_H, WATER);
+            }
+        }
+
         // Power gauge, filling bottom to top.
         graphics.fill(x + GAUGE_X, y + GAUGE_Y, x + GAUGE_X + GAUGE_W, y + GAUGE_Y + GAUGE_H, TRACK);
         int capacity = menu.capacity();
@@ -393,13 +434,19 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
                     int count = queue.get(i).count();
                     graphics.renderItem(shown, cx + 1, y + 1);
                     graphics.renderItemDecorations(font, shown, cx + 1, y + 1, count > 1 ? String.valueOf(count) : "");
+                    if (i == 0 && menu.batch() > 1 && menu.status() == FabricatorBlockEntity.STATUS_WORKING) {
+                        // Two at once: a small "x2" in the corner.
+                        graphics.pose().pushPose();
+                        graphics.pose().translate(0, 0, 300);
+                        graphics.drawString(font, "x" + menu.batch(), cx + 1, y + 1, GOOD, true);
+                        graphics.pose().popPose();
+                    }
                 }
             }
         }
     }
 
-    // The side window onto the input locker, right of the panel.
-    private static final int LOCKER_WINDOW_X = FabricatorMenu.WIDTH + 4;
+    // The side window onto the input locker, right of the panel (LOCKER_WINDOW_X).
     private static final int LOCKER_WINDOW_W = FabricatorMenu.LOCKER_COLS * CELL + 14;
     private static final int LOCKER_WINDOW_H =
             FabricatorMenu.LOCKER_Y + (FabricatorMenu.LOCKER_SLOTS / FabricatorMenu.LOCKER_COLS) * CELL + 7;

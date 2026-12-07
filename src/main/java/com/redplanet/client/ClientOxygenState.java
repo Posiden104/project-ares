@@ -45,6 +45,11 @@ public final class ClientOxygenState {
         return tank >= 0 && tankMax > 0;
     }
 
+    /** The suit's air, in the tank or tanks together (twin tanks sync both as one). */
+    public static int tankAmount() {
+        return Math.max(tank, 0);
+    }
+
     public static float tankFraction() {
         return hasTank() ? (float) tank / tankMax : 0.0F;
     }

@@ -95,13 +95,16 @@ public class AirMonitorBlock extends BaseEntityBlock {
         return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
-    /** Use it to set its redstone signal. */
+    /** Use it to set its redstone signal; it also looks for the leak ({@link LeakTracer}). */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hit) {
         if (level.isClientSide) {
             // Named only here, so a dedicated server never loads the client class.
             com.redplanet.client.AirMonitorScreen.open(pos);
+        } else {
+            LeakTracer.trace((net.minecraft.server.level.ServerLevel) level, pos,
+                    net.minecraft.world.phys.Vec3.atCenterOf(pos), player);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

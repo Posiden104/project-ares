@@ -8,12 +8,12 @@ These are just ideas I've had while playtesting. Do not implement them unless yo
 
 ### Items
 
-- i think there needs to be some kind of tech fabric. it would be used in creating new space suit pieces
-- there needs to be multiple tiers of armor plating for the suit upgrades so it can become at least as strong as netherite armor with a single upgrade, maybe even 1 tier above that. dont call them "diamond armor plating" or "netherite armor plating" though. make it more scifi sounding
+- i think there needs to be some kind of tech fabric. it would be used in creating new space suit pieces — **Implemented** ([MODLOG.md:3321](MODLOG.md#L3321))
+- there needs to be multiple tiers of armor plating for the suit upgrades so it can become at least as strong as netherite armor with a single upgrade, maybe even 1 tier above that. dont call them "diamond armor plating" or "netherite armor plating" though. make it more scifi sounding — **Implemented** ([MODLOG.md:3322](MODLOG.md#L3322))
 
 ### Blocks
 
-- there needs to be a multi-block vehicle hangar, it can be used to store the rover and its also where the rover is crafted. it needs to be pretty big, and able to walk and drive inside, it needs to have an inventory so it can hold the rover parts. it needs to have a button to "build rover" and have animations of the rover being built. Any solar panels on the roof would feed it power directly
+- there needs to be a multi-block vehicle hangar, it can be used to store the rover and its also where the rover is crafted. it needs to be pretty big, and able to walk and drive inside, it needs to have an inventory so it can hold the rover parts. it needs to have a button to "build rover" and have animations of the rover being built. Any solar panels on the roof would feed it power directly — **Implemented** ([MODLOG.md:3355](MODLOG.md#L3355))
 
 ### Environment/survival
 
@@ -65,6 +65,8 @@ The gas system is built, but nothing makes methane yet, and hydrogen has no use 
 - **Plants:** crops slowly turn CO₂ back into breathable air, so the bio dome becomes part of life support. A dome would need many plants to support one player. The algae bioreactor already does this, but crops don't.
 - Balance still to settle: generator output, duct flow, tank capacity, pumping power, the decompression pull, filter life, and how room air compares with suit tank air.
 - Progression: when scrubbers, filters, monitors, ducts and tanks become craftable, relative to each other.
+- **Airlock door links:** a linked door only opens itself at the end of a cycle. It isn't held shut while the airlock cycles, and nothing on the door shows which controller it belongs to except the lines a config-mode wrench draws. Locking linked doors mid-cycle would make them the pressure door above.
+- **Leak tracer:** it finds the nearest opening to the sky only. A room open into a big cave, which isn't sky, reads as "too big to trace".
 
 ### Crashed ship
 
@@ -80,6 +82,7 @@ The gas system is built, but nothing makes methane yet, and hydrogen has no use 
   - Find it: the player starts with a rover that crashed apart from the ship, with a beacon on it. Fetching it is the first expedition.
   - Craft it: four parts made in the fabricator and combined into a rover kit: a chassis (hull frames, titanium ingots), four wheels (a titanium ingot, iron and a motor each), a battery pack (battery cells, copper wire) and a control console (circuit boards, glass, a lamp).
   - Both routes could exist. Until one is chosen the rover has no recipe.
+  - The vehicle hangar now builds rovers from raw materials (titanium, hull frames, motors, battery cells, wire, circuit boards, glass). The four part items above could become what the hangar takes instead.
 - A broken-rover variant, dropped when a meteor wrecks it. Item icons for the kit and parts, if crafting is chosen.
 - A pushable rover when the battery is flat, and recharging in the field from battery cells carried as cargo.
 - Roof solar panel: a slow trickle charge that gets dusty, like ground panels.
@@ -91,6 +94,10 @@ The gas system is built, but nothing makes methane yet, and hydrogen has no use 
   - Against the open rover: 2× walking speed, 45 FE a block, a 240,000 FE battery, a 3×4 body.
   - Recipe after the open rover, needing hab glass, an airlock door and a bunk.
   - Open question: are storm shelter and the bunk enough reason to have it?
+- **Hangar:**
+  - The bay is a fixed 5×8×3 in front of the controller, and nothing shows it in the world. Show its outline while the hangar's screen is open, or with a config-mode wrench.
+  - Bigger bays, or a bay that sizes itself to the room, for the pressurised rover or a trailer.
+  - A hangar door block the controller opens for Deploy would let the bay be a sealed, pressurised garage.
 
 ### Prefabs
 
@@ -98,3 +105,4 @@ The gas system is built, but nothing makes methane yet, and hydrogen has no use 
 - Load the kit from hoppers or conveyors. Today it's loaded by hand only.
 - The kit could draw power for each block it places, or need a fabricator nearby.
 - The owner's own buildings, to replace the placeholder Survey Hut, and a Survival Manual page once real buildings ship.
+- The client forgets prefab bills on logout from `WrenchOverlay`'s logout handler. Move it to a client event class of its own if more client caches appear.

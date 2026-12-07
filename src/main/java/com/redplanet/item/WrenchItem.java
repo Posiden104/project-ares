@@ -60,6 +60,13 @@ public class WrenchItem extends Item {
         BlockPos pos = context.getClickedPos();
         BlockState state = level.getBlockState(pos);
         Player player = context.getPlayer();
+        if (player != null && !player.isSecondaryUseActive() && config(stack)) {
+            // Config mode: what the machine does, not how it connects.
+            if (!level.isClientSide) {
+                configure(level, pos, state, player, context.getClickedFace(), stack);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (player != null && !player.isSecondaryUseActive()
                 && state.getBlock() instanceof com.redplanet.block.Wrenchable wrenchable) {
             // A block with settings of its own: the trim panel's band, the emergency light's mode.
@@ -162,13 +169,73 @@ public class WrenchItem extends Item {
             return InteractionResultHolder.pass(stack);
         }
         if (!level.isClientSide) {
-            MachineSides.Resource next = mode(stack).next();
-            stack.set(RedPlanetDataComponents.WRENCH_MODE.get(), next);
+            // Items, power, gas, fluids, config, and round again.
+            Component label;
+            if (config(stack)) {
+                stack.remove(RedPlanetDataComponents.WRENCH_CONFIG.get());
+                stack.set(RedPlanetDataComponents.WRENCH_MODE.get(), MachineSides.Resource.ITEMS);
+                label = MachineSides.Resource.ITEMS.label().copy().withStyle(colour(MachineSides.Resource.ITEMS));
+            } else if (mode(stack) == MachineSides.Resource.FLUIDS) {
+                stack.set(RedPlanetDataComponents.WRENCH_CONFIG.get(), true);
+                label = configLabel();
+            } else {
+                MachineSides.Resource next = mode(stack).next();
+                stack.set(RedPlanetDataComponents.WRENCH_MODE.get(), next);
+                label = next.label().copy().withStyle(colour(next));
+            }
             level.playSound(null, player.blockPosition(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.4F, 1.6F);
-            player.displayClientMessage(Component.translatable("message.redplanet.wrench.mode",
-                    next.label().copy().withStyle(colour(next))), true);
+            player.displayClientMessage(Component.translatable("message.redplanet.wrench.mode", label), true);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+    }
+
+    /** Whether the wrench is in config mode. */
+    public static boolean config(ItemStack stack) {
+        return stack.getOrDefault(RedPlanetDataComponents.WRENCH_CONFIG.get(), false);
+    }
+
+    public static Component configLabel() {
+        return Component.translatable("wrench.redplanet.mode.config").withStyle(ChatFormatting.LIGHT_PURPLE);
+    }
+
+    /**
+     * Config mode on a block: an electrolyzer's face steps through oxygen, hydrogen and nothing; an
+     * airlock controller and then a door link them ({@link com.redplanet.habitat.AirlockLinks}).
+     */
+    private static void configure(Level level, BlockPos pos, BlockState state, Player player, Direction face, ItemStack stack) {
+        if (level.getBlockEntity(pos) instanceof com.redplanet.machine.water.ElectrolyzerBlockEntity electrolyzer) {
+            com.redplanet.gas.Gas gas = electrolyzer.cycleFace(face);
+            level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.5F, 1.4F);
+            player.displayClientMessage(configLine(face, gasLabel(gas)), true);
+            return;
+        }
+        if (com.redplanet.habitat.AirlockLinks.wrench(level, pos, state, player, stack)) {
+            return;
+        }
+        player.displayClientMessage(Component.translatable("message.redplanet.wrench.config_none",
+                state.getBlock().getName()), true);
+    }
+
+    /** "Oxygen", "Hydrogen" or "Nothing": what an electrolyzer face gives out. */
+    public static Component gasLabel(@org.jetbrains.annotations.Nullable com.redplanet.gas.Gas gas) {
+        return Component.translatable(gas == null ? "wrench.redplanet.gas_out.none"
+                : gas == com.redplanet.gas.Gas.H2 ? "wrench.redplanet.gas_out.h2" : "wrench.redplanet.gas_out.o2");
+    }
+
+    /** What a wrench in config mode would show for this face, or null where it does nothing. */
+    public static @org.jetbrains.annotations.Nullable Component configSetting(
+            net.minecraft.world.level.BlockGetter level, BlockPos pos, BlockState state, Direction face) {
+        if (level.getBlockEntity(pos) instanceof com.redplanet.machine.water.ElectrolyzerBlockEntity electrolyzer) {
+            return gasLabel(electrolyzer.gasOut(face));
+        }
+        return null;
+    }
+
+    /** "North face · Gas out: Hydrogen". */
+    public static Component configLine(Direction face, Component setting) {
+        return Component.translatable("message.redplanet.wrench.face",
+                Component.translatable("power.redplanet.face." + face.getSerializedName()),
+                Component.translatable("wrench.redplanet.gas_out").withStyle(ChatFormatting.LIGHT_PURPLE), setting);
     }
 
     /** What this wrench sets: power unless it has been changed. */
@@ -302,7 +369,8 @@ public class WrenchItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         MachineSides.Resource mode = mode(stack);
-        tooltip.add(Component.translatable("tooltip.redplanet.wrench.mode", mode.label().copy().withStyle(colour(mode)))
+        tooltip.add(Component.translatable("tooltip.redplanet.wrench.mode",
+                config(stack) ? configLabel() : mode.label().copy().withStyle(colour(mode)))
                 .withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.redplanet.wrench").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.redplanet.wrench.change").withStyle(ChatFormatting.GRAY));

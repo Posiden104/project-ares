@@ -113,9 +113,9 @@
   ],
   "textures": {
     "bottom": "redplanet:block/supply_locker_top",
-    "particle": "redplanet:block/advanced_solar_panel_top_dust2",
+    "particle": "redplanet:block/advanced_solar_panel_top_north_east_dust1",
     "post": "redplanet:block/supply_locker_top",
     "side": "redplanet:block/solar_panel_side",
-    "top": "redplanet:block/advanced_solar_panel_top_dust2"
+    "top": "redplanet:block/advanced_solar_panel_top_north_east_dust1"
   }
 }

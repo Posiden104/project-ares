@@ -96,7 +96,7 @@ public final class MachineTooltips {
         } else if (head instanceof com.redplanet.machine.tier2.MillBlockEntity mill) {
             why = switch (mill.shownBlocked()) {
                 case com.redplanet.machine.recycler.RecyclerBlockEntity.BLOCKED_NO_AIR -> "gui.redplanet.tier2.no_air";
-                case com.redplanet.machine.recycler.RecyclerBlockEntity.BLOCKED_NO_COOLANT -> "gui.redplanet.tier2.no_coolant";
+                case com.redplanet.machine.tier2.MillBlockEntity.BLOCKED_OUTPUT_FULL -> "gui.redplanet.fabricator.status.output_full";
                 default -> null;
             };
         }

@@ -23,7 +23,7 @@ public class RoverRenderer extends EntityRenderer<RoverEntity> {
     public RoverRenderer(EntityRendererProvider.Context context) {
         super(context);
         this.model = new RoverModel(context.bakeLayer(RoverModel.LAYER));
-        this.shadowRadius = 1.2F;
+        this.shadowRadius = 1.8F;
     }
 
     @Override

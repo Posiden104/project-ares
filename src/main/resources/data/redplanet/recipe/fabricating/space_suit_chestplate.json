@@ -10,6 +10,10 @@
     },
     {
       "item": "redplanet:circuit_board"
+    },
+    {
+      "item": "redplanet:tech_fabric",
+      "count": 3
     }
   ],
   "result": {

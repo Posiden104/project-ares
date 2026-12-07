@@ -12,9 +12,11 @@ import net.neoforged.neoforge.items.ItemStackHandler;
  */
 final class FabricatorItemAccess implements IItemHandler {
     private final ItemStackHandler items;
+    private final int firstOutput;
 
-    FabricatorItemAccess(ItemStackHandler items) {
+    FabricatorItemAccess(ItemStackHandler items, int firstOutput) {
         this.items = items;
+        this.firstOutput = firstOutput;
     }
 
     @Override
@@ -27,8 +29,8 @@ final class FabricatorItemAccess implements IItemHandler {
         return items.getStackInSlot(slot);
     }
 
-    private static boolean isOutput(int slot) {
-        return slot >= FabricatorBlockEntity.FIRST_OUTPUT;
+    private boolean isOutput(int slot) {
+        return slot >= firstOutput;
     }
 
     @Override

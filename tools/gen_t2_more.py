@@ -346,6 +346,10 @@ def workbench_half(head):
     e.append(box((0, 11, -0.01), (16, 12, 0), "hazard", skip=("south",)))
     # The pegboard along the back.
     e.append(box((0, 10, 14), (16, 16, 16), {"*": "frame", "north": "pegboard"}))
+    # A cable trunk across the floor, to each side: a cable on the ground plugs straight into it.
+    e.append(box((0, 0, 6), (16, 4, 10), {"*": "frame", "up": "hazard"}))
+    e.append(box((6, 0, 0), (10, 4, 6), {"*": "frame", "up": "hazard"}))
+    e.append(box((6, 0, 10), (10, 4, 16), {"*": "frame", "up": "hazard"}))
     if head:
         # A console standing on the bench at the end, and a tool arm over the mat.
         e.append(box((10, 12, 9), (15, 16, 13.5), {"*": "frame", "north": "console"}))

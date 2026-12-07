@@ -1,0 +1,24 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:suit_upgrade_ablative_plating"
+    },
+    {
+      "item": "minecraft:netherite_scrap",
+      "count": 2
+    },
+    {
+      "item": "redplanet:microprocessor"
+    },
+    {
+      "item": "redplanet:tech_fabric",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:suit_upgrade_lattice_plating"
+  },
+  "time": 400,
+  "tier": 2
+}

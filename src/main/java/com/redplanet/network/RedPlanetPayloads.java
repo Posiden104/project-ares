@@ -27,7 +27,8 @@ public final class RedPlanetPayloads {
     // 10: storage tank settings.
     // 11: player actions (the light key, opening a fabricator's locker).
     // 12: signal beacon markers.
-    private static final String PROTOCOL_VERSION = "12";
+    // 13: prefab kit bills.
+    private static final String PROTOCOL_VERSION = "13";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -51,6 +52,23 @@ public final class RedPlanetPayloads {
                 StormSyncPayload.TYPE, StormSyncPayload.STREAM_CODEC, RedPlanetPayloads::receiveStormOnClient);
         registrar.playToClient(
                 BeaconMarkersPayload.TYPE, BeaconMarkersPayload.STREAM_CODEC, RedPlanetPayloads::receiveBeaconsOnClient);
+        registrar.playToServer(
+                PrefabBillRequestPayload.TYPE, PrefabBillRequestPayload.STREAM_CODEC, RedPlanetPayloads::receiveBillRequest);
+        registrar.playToClient(
+                PrefabBillPayload.TYPE, PrefabBillPayload.STREAM_CODEC, RedPlanetPayloads::receiveBillOnClient);
+    }
+
+    private static void receiveBillRequest(PrefabBillRequestPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                PacketDistributor.sendToPlayer(player,
+                        com.redplanet.prefab.PrefabBills.answer(player.serverLevel(), payload.blueprint()));
+            }
+        });
+    }
+
+    private static void receiveBillOnClient(PrefabBillPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.redplanet.prefab.PrefabBills.accept(payload));
     }
 
     private static void receiveBeaconsOnClient(BeaconMarkersPayload payload, IPayloadContext context) {
@@ -88,6 +106,7 @@ public final class RedPlanetPayloads {
             }
             switch (payload.action()) {
                 case PlayerActionPayload.TOGGLE_LIGHT -> com.redplanet.item.Flashlights.toggleKey(player);
+                case PlayerActionPayload.TOGGLE_GRAVITY -> com.redplanet.item.SuitUpgrade.toggleGravity(player);
                 case PlayerActionPayload.OPEN_LINKED_LOCKER -> {
                     if (player.containerMenu instanceof FabricatorMenu menu
                             && menu.containerId == payload.containerId() && menu.stillValid(player)

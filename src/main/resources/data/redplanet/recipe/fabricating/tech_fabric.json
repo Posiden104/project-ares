@@ -1,0 +1,17 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:silica",
+      "count": 2
+    },
+    {
+      "item": "redplanet:copper_wire"
+    }
+  ],
+  "result": {
+    "id": "redplanet:tech_fabric",
+    "count": 2
+  },
+  "time": 100
+}

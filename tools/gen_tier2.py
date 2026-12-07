@@ -270,7 +270,12 @@ def octagon(axis, centre, half_len, radius, tex, end_tex=None):
         ends = {"x": ("east", "west"), "y": ("up", "down"), "z": ("north", "south")}[axis]
         for e in ends:
             faces[e] = end_tex
-    return [box(lo, hi, faces), box(lo, hi, faces, rot=(axis, 45, centre))]
+    # The turned box's ends sit a hair inside the straight one's, so their faces are never in one
+    # plane: coplanar ends flicker (z-fighting), worst on a spinning flywheel.
+    lo2, hi2 = list(lo), list(hi)
+    lo2[i] += 0.02
+    hi2[i] -= 0.02
+    return [box(lo, hi, faces), box(lo2, hi2, faces, rot=(axis, 45, centre))]
 
 
 def model(name, textures_, elements, parent="block/block", ao=True):

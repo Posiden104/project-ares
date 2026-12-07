@@ -42,9 +42,11 @@ import org.jetbrains.annotations.Nullable;
  * (it is mounted inside the airlock itself, say), on the room it is in. Either way only a room of up to
  * {@link com.redplanet.Tuning#AIRLOCK_MAX_VOLUME} blocks: an airlock, never the whole habitat.
  *
- * <p>Its face is a pressure gauge: a column of light as high as the airlock is full of air
- * ({@link #GAUGE}), green when that matches the air on the panel's own side of the wall (safe to open
- * the door beside it), red when it does not, and dark when it finds no airlock. A redstone pulse
+ * <p>Its face is a pressure gauge: a blue column of light as high as the airlock is full of air
+ * ({@link #GAUGE}), and a light in the top corner, green when that matches the air on the panel's own
+ * side of the wall (safe to open the door beside it), red when it does not; both dark when it finds no
+ * airlock. Doors linked to it with a config-mode wrench ({@link AirlockLinks}) open by themselves at the
+ * end of a cycle if their two sides match. A redstone pulse
  * presses it too. See {@link AirlockControllerBlockEntity} for where
  * the air goes.
  */

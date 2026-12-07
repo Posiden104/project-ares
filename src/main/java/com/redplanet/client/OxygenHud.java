@@ -95,9 +95,21 @@ public final class OxygenHud {
         }
 
         int tankLeft = LEFT;
-        int lungLeft = LEFT + TANK_WIDTH + GAP;
+        int lungLeft = LEFT + TANK_WIDTH + GAP + twinOffset(minecraft);
 
-        if (ClientOxygenState.hasTank()) {
+        if (ClientOxygenState.hasTank() && twinOffset(minecraft) > 0) {
+            // Twin tanks: a bar for each. The synced figure is both together; the spare's own fill is
+            // on the chest piece, and only the main tank drains, so the main is what is left.
+            net.minecraft.world.item.ItemStack chest =
+                    minecraft.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+            Integer spareFill = chest.get(com.redplanet.item.RedPlanetDataComponents.SPARE_TANK.get());
+            int spare = spareFill == null ? 0 : spareFill;
+            int main = Math.max(0, ClientOxygenState.tankAmount() - spare);
+            float capacity = com.redplanet.Tuning.SUIT_TANK_CAPACITY;
+            boolean hasMain = chest.has(com.redplanet.item.RedPlanetDataComponents.INSTALLED_TANK.get());
+            tankBar(graphics, tankLeft, top, hasMain ? Math.min(1.0F, main / capacity) : 0.0F, hasMain);
+            tankBar(graphics, tankLeft + TANK_WIDTH + GAP, top, Math.min(1.0F, spare / capacity), spareFill != null);
+        } else if (ClientOxygenState.hasTank()) {
             float tank = ClientOxygenState.tankFraction();
             int colour = !ClientOxygenState.suitComplete() ? COLOUR_IDLE_TANK : colourFor(tank, COLOUR_TANK);
             bar(graphics, tankLeft, top, TANK_WIDTH, tank, colour);
@@ -156,12 +168,29 @@ public final class OxygenHud {
         }
         float charge = (float) com.redplanet.item.Flashlights.charge(helmet) / com.redplanet.Tuning.FLASHLIGHT_CHARGE;
         int colour = com.redplanet.item.Flashlights.isOn(helmet) ? colourFor(charge, COLOUR_LIGHT) : COLOUR_LIGHT_OFF;
-        int left = LEFT + TANK_WIDTH + GAP + LUNG_WIDTH + GAP + 8;
+        int left = LEFT + TANK_WIDTH + GAP + LUNG_WIDTH + GAP + 8 + twinOffset(minecraft);
         bar(graphics, left, top, LIGHT_WIDTH, charge, colour);
         icon(graphics, BULB_ICON, left + LIGHT_WIDTH / 2 - 2, top, colour);
     }
 
     /** A framed vertical bar filled from the bottom. */
+    /** How far the lungs and light bars move right to make room for a twin-tank harness's second bar. */
+    private static int twinOffset(Minecraft minecraft) {
+        return com.redplanet.item.SuitUpgrade.has(minecraft.player.getItemBySlot(
+                net.minecraft.world.entity.EquipmentSlot.CHEST), com.redplanet.item.SuitUpgrade.TWIN_TANKS)
+                ? TANK_WIDTH + GAP : 0;
+    }
+
+    /** One of the twin tanks: an empty slot is just the dark track and a grey cylinder. */
+    private static void tankBar(GuiGraphics graphics, int left, int top, float fraction, boolean fitted) {
+        int colour = !fitted || !ClientOxygenState.suitComplete() ? COLOUR_IDLE_TANK : colourFor(fraction, COLOUR_TANK);
+        bar(graphics, left, top, TANK_WIDTH, fraction, colour);
+        icon(graphics, TANK_ICON, left + TANK_WIDTH / 2 - 3, top, colour);
+        if (fitted && ClientOxygenState.suitComplete() && ClientOxygenState.suitBreached()) {
+            crack(graphics, left + TANK_WIDTH / 2 - 3, top - TANK_ICON.length - ICON_GAP - 11);
+        }
+    }
+
     private static void bar(GuiGraphics graphics, int left, int top, int width, float fraction, int colour) {
         graphics.fill(left - 1, top - 1, left + width + 1, top + HEIGHT + 1, COLOUR_FRAME);
         graphics.fill(left, top, left + width, top + HEIGHT, COLOUR_TRACK);

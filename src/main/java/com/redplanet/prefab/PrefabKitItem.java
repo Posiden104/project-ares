@@ -43,9 +43,38 @@ public class PrefabKitItem extends BlockItem {
         return super.place(context);
     }
 
+    /** Lines of the bill shown before the rest are summed up as "...and N more". */
+    private static final int BILL_LINES = 10;
+
+    /**
+     * Its default items, how many of each: what it takes to build with nothing standing in the way.
+     * Sneak-using the placed kit shows what else each block accepts.
+     */
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable(stack.has(RedPlanetDataComponents.BLUEPRINT.get())
-                ? "tooltip.redplanet.prefab_kit" : "tooltip.redplanet.prefab_kit.blank").withStyle(ChatFormatting.GRAY));
+        ResourceLocation blueprint = stack.get(RedPlanetDataComponents.BLUEPRINT.get());
+        if (blueprint == null) {
+            tooltip.add(Component.translatable("tooltip.redplanet.prefab_kit.blank").withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        List<Prefabs.Cost> bill = PrefabBills.get(blueprint);
+        if (bill == null) {
+            tooltip.add(Component.translatable("tooltip.redplanet.prefab_kit.reading").withStyle(ChatFormatting.DARK_GRAY));
+            return;
+        }
+        if (bill.isEmpty()) {
+            tooltip.add(Component.translatable("hud.redplanet.prefab.no_blueprint").withStyle(ChatFormatting.RED));
+            return;
+        }
+        for (int i = 0; i < bill.size() && i < BILL_LINES; i++) {
+            Prefabs.Cost cost = bill.get(i);
+            tooltip.add(Component.translatable("tooltip.redplanet.prefab_kit.line", cost.count(),
+                    new ItemStack(cost.item()).getHoverName()).withStyle(ChatFormatting.GRAY));
+        }
+        if (bill.size() > BILL_LINES) {
+            tooltip.add(Component.translatable("hud.redplanet.prefab.more", bill.size() - BILL_LINES)
+                    .withStyle(ChatFormatting.DARK_GRAY));
+        }
+        tooltip.add(Component.translatable("tooltip.redplanet.prefab_kit.hint").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

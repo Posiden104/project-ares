@@ -5,6 +5,13 @@
       "bonus_rolls": 0.0,
       "conditions": [
         {
+          "block": "redplanet:advanced_solar_panel",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "corner": "north_west"
+          }
+        },
+        {
           "condition": "minecraft:survives_explosion"
         }
       ],

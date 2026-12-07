@@ -161,7 +161,6 @@ public class RecyclerMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(access, player, RedPlanetBlocks.RECYCLER.get())
-                || stillValid(access, player, RedPlanetBlocks.RECLAMATION_MILL.get());
+        return stillValid(access, player, RedPlanetBlocks.RECYCLER.get());
     }
 }

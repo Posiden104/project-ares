@@ -10,6 +10,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.LongTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
@@ -44,9 +49,84 @@ public class AirlockControllerBlockEntity extends BlockEntity {
     private int cycle;
     /** A cell of the airlock, found when the cycle started. */
     private long airlockCell;
+    /** Doors linked with the wrench ({@link AirlockLinks}): their lower halves. */
+    private final List<BlockPos> doors = new ArrayList<>();
+
+    /** Controllers loaded on the client, for drawing their links while a config wrench is held. */
+    public static final java.util.Set<AirlockControllerBlockEntity> CLIENT_LOADED =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
     public AirlockControllerBlockEntity(BlockPos pos, BlockState state) {
         super(RedPlanetBlockEntities.AIRLOCK_CONTROLLER.get(), pos, state);
+    }
+
+    /** The doors linked to it. */
+    public List<BlockPos> doors() {
+        return doors;
+    }
+
+    /** Links the door, or unlinks it if it was; returns whether it is now linked. */
+    public boolean toggleDoor(BlockPos door) {
+        boolean linked;
+        if (doors.remove(door)) {
+            linked = false;
+        } else {
+            doors.add(door.immutable());
+            linked = true;
+        }
+        setChanged();
+        if (level != null) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+        return linked;
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level != null && level.isClientSide) {
+            CLIENT_LOADED.add(this);
+        }
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        CLIENT_LOADED.remove(this);
+    }
+
+    /**
+     * After a full cycle: opens each linked door whose two sides are at the same pressure. Doors that
+     * were removed are forgotten.
+     */
+    private void openDoors(ServerLevel level) {
+        boolean changed = false;
+        for (java.util.Iterator<BlockPos> it = doors.iterator(); it.hasNext(); ) {
+            BlockPos door = it.next();
+            if (!level.isLoaded(door)) {
+                continue;
+            }
+            BlockState state = level.getBlockState(door);
+            if (!(state.getBlock() instanceof DoorBlock block)) {
+                it.remove();
+                changed = true;
+                continue;
+            }
+            Direction facing = state.getValue(DoorBlock.FACING);
+            if (Math.abs(pressureAt(level, door.relative(facing)) - pressureAt(level, door.relative(facing.getOpposite())))
+                    <= MATCHED && !state.getValue(DoorBlock.OPEN)) {
+                block.setOpen(null, level, state, door, true);
+            }
+        }
+        if (changed) {
+            setChanged();
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    private static double pressureAt(ServerLevel level, BlockPos pos) {
+        AirReading air = AirSpaces.read(level, pos);
+        return air == null ? 0.0 : air.pressure();
     }
 
     private Direction facing() {
@@ -142,6 +222,7 @@ public class AirlockControllerBlockEntity extends BlockEntity {
             if (airlock.pressure() < 0.01) {
                 AirSpaces.setPressure(level, airlock, 0.0);
                 finish();
+                openDoors(level);
             }
         } else {
             double want = Math.min(rate, Math.max(0.0, airlock.volume() - airlock.air()));
@@ -163,6 +244,7 @@ public class AirlockControllerBlockEntity extends BlockEntity {
             }
             if (airlock.pressure() >= 0.999) {
                 finish();
+                openDoors(level);
             } else if (got <= 1.0E-6) {
                 level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BASS.value(),
                         SoundSource.BLOCKS, 0.6F, 0.6F);
@@ -200,7 +282,10 @@ public class AirlockControllerBlockEntity extends BlockEntity {
                 ? AirlockControllerBlock.Status.MATCHED : AirlockControllerBlock.Status.UNMATCHED, gauge);
     }
 
-    /** Storage tanks with a face against the airlock. */
+    /**
+     * Storage tanks with a face against the airlock, and those on a duct run feeding a supply vent that
+     * faces into it.
+     */
     private static List<StorageTankBlockEntity> tanks(ServerLevel level, AirSpace airlock) {
         List<StorageTankBlockEntity> found = new ArrayList<>();
         List<BlockPos> seen = new ArrayList<>();
@@ -212,6 +297,22 @@ public class AirlockControllerBlockEntity extends BlockEntity {
                         && !seen.contains(tank.getBlockPos())) {
                     seen.add(tank.getBlockPos());
                     found.add(tank);
+                }
+                {
+                    BlockState there = level.isLoaded(cursor) ? level.getBlockState(cursor) : null;
+                    if (there != null && there.getBlock() instanceof SupplyVentBlock
+                            && cursor.relative(there.getValue(SupplyVentBlock.FACING)).asLong() == cell) {
+                        BlockPos duct = cursor.relative(there.getValue(SupplyVentBlock.FACING).getOpposite());
+                        if (level.isLoaded(duct) && DuctNetworks.isDuct(level.getBlockState(duct))) {
+                            for (BlockPos tankPos : DuctNetworks.get(level, duct).tanks()) {
+                                if (StorageTankBlock.tankAt(level, tankPos) instanceof StorageTankBlockEntity tank
+                                        && !seen.contains(tank.getBlockPos())) {
+                                    seen.add(tank.getBlockPos());
+                                    found.add(tank);
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -234,6 +335,23 @@ public class AirlockControllerBlockEntity extends BlockEntity {
         super.saveAdditional(tag, registries);
         tag.putInt("cycle", cycle);
         tag.putLong("airlock", airlockCell);
+        ListTag list = new ListTag();
+        for (BlockPos door : doors) {
+            list.add(LongTag.valueOf(door.asLong()));
+        }
+        tag.put("doors", list);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = super.getUpdateTag(registries);
+        saveAdditional(tag, registries);
+        return tag;
+    }
+
+    @Override
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
@@ -241,5 +359,9 @@ public class AirlockControllerBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         cycle = tag.getInt("cycle");
         airlockCell = tag.getLong("airlock");
+        doors.clear();
+        for (Tag entry : tag.getList("doors", Tag.TAG_LONG)) {
+            doors.add(BlockPos.of(((LongTag) entry).getAsLong()));
+        }
     }
 }

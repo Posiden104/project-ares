@@ -231,8 +231,11 @@ public class CableBlock extends Block {
         if (!powered) {
             return Link.NONE;
         }
-        // The charging pad is a low plate: the cable runs along the ground into its edge.
-        if (side.getAxis().isHorizontal() && neighbour.getBlock() instanceof com.redplanet.rover.ChargingPadBlock) {
+        // The charging pad is a low plate, the drill rig's deck is four pixels high and the suit
+        // workbench has a cable trunk along its floor: the cable runs along the ground into them.
+        if (side.getAxis().isHorizontal() && (neighbour.getBlock() instanceof com.redplanet.rover.ChargingPadBlock
+                || neighbour.getBlock() instanceof com.redplanet.machine.drill.DrillRigBlock
+                || neighbour.getBlock() instanceof com.redplanet.machine.workbench.SuitWorkbenchBlock)) {
             return Link.PANEL;
         }
         return Link.CABLE;

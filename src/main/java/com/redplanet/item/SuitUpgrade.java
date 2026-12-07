@@ -22,8 +22,9 @@ import java.util.function.Supplier;
  *   <li>{@link #AIR_ANALYZER}: the HUD reads out the air ({@code client.OxygenHud}).
  *   <li>{@link #TWIN_TANKS}: a spare tank slot ({@link SuitTanks}).
  *   <li>{@link #REBREATHER}: the suit pays less air ({@code OxygenSystem}).
- *   <li>{@link #SERVO_JOINTS}, {@link #SHOCK_ABSORBERS}, {@link #ARMOR_PLATING}: attributes on the
- *       piece ({@link SpaceSuitItem#getDefaultAttributeModifiers}).
+ *   <li>{@link #SERVO_JOINTS}, {@link #SHOCK_ABSORBERS} and the platings ({@link #ARMOR_PLATING},
+ *       {@link #ABLATIVE_PLATING}, {@link #LATTICE_PLATING}): attributes on the piece
+ *       ({@link SpaceSuitItem#getDefaultAttributeModifiers}). A piece takes one plating only.
  *   <li>{@link #GRAVITY_BOOTS}: {@code PlanetGravity} leaves the wearer at full gravity.
  *   <li>{@link #GRIT_SEALS}: dust storms do not wear the piece ({@code OxygenSystem}).
  * </ul>
@@ -39,7 +40,11 @@ public enum SuitUpgrade implements StringRepresentable {
     /** Fits any piece. */
     ARMOR_PLATING("armor_plating", RedPlanetItems.UPGRADE_ARMOR_PLATING, null),
     /** Fits any piece. */
-    GRIT_SEALS("grit_seals", RedPlanetItems.UPGRADE_GRIT_SEALS, null);
+    GRIT_SEALS("grit_seals", RedPlanetItems.UPGRADE_GRIT_SEALS, null),
+    /** Fits any piece: plating's second tier, at least netherite on its own. */
+    ABLATIVE_PLATING("ablative_plating", RedPlanetItems.UPGRADE_ABLATIVE_PLATING, null),
+    /** Fits any piece: plating's third tier, past netherite. */
+    LATTICE_PLATING("lattice_plating", RedPlanetItems.UPGRADE_LATTICE_PLATING, null);
 
     /** How many upgrades one piece holds. */
     public static final int SLOTS = 3;
@@ -66,6 +71,11 @@ public enum SuitUpgrade implements StringRepresentable {
 
     public net.minecraft.world.item.Item item() {
         return item.get();
+    }
+
+    /** Whether it is one of the platings, of which a piece takes only one. */
+    public boolean plating() {
+        return this == ARMOR_PLATING || this == ABLATIVE_PLATING || this == LATTICE_PLATING;
     }
 
     /** Whether it can go in this kind of piece. */
@@ -96,12 +106,45 @@ public enum SuitUpgrade implements StringRepresentable {
         return stack.getItem() instanceof SpaceSuitItem && on(stack).contains(upgrade);
     }
 
+    /** Whether these boots hold the wearer to normal gravity: gravity boots fitted and switched on. */
+    public static boolean gravityOn(ItemStack boots) {
+        return has(boots, GRAVITY_BOOTS)
+                && !boots.getOrDefault(com.redplanet.item.RedPlanetDataComponents.GRAVITY_BOOTS_OFF.get(), false);
+    }
+
+    /**
+     * The gravity key: switches the worn boots' gravity boots on or off, and says which on the action
+     * bar. Nothing happens without gravity boots on.
+     */
+    public static void toggleGravity(net.minecraft.server.level.ServerPlayer player) {
+        ItemStack boots = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET);
+        if (!has(boots, GRAVITY_BOOTS)) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    "message.redplanet.gravity_boots.none"), true);
+            return;
+        }
+        boolean on = !gravityOn(boots);
+        if (on) {
+            boots.remove(com.redplanet.item.RedPlanetDataComponents.GRAVITY_BOOTS_OFF.get());
+        } else {
+            boots.set(com.redplanet.item.RedPlanetDataComponents.GRAVITY_BOOTS_OFF.get(), true);
+        }
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                on ? "message.redplanet.gravity_boots.on" : "message.redplanet.gravity_boots.off"), true);
+        player.level().playSound(null, player.blockPosition(),
+                on ? net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE : net.minecraft.sounds.SoundEvents.BEACON_DEACTIVATE,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.4F, 1.6F);
+    }
+
     /** Whether a piece could take this upgrade now: the right piece, not fitted yet, a slot free. */
     public static boolean canFit(ItemStack piece, SuitUpgrade upgrade) {
         if (!(piece.getItem() instanceof SpaceSuitItem suit) || !upgrade.fits(suit.getType())) {
             return false;
         }
         List<SuitUpgrade> fitted = on(piece);
+        if (upgrade.plating() && fitted.stream().anyMatch(SuitUpgrade::plating)) {
+            return false;
+        }
         return fitted.size() < SLOTS && !has(piece, upgrade);
     }
 
