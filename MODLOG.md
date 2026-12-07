@@ -2905,7 +2905,7 @@ and wall debris states place.
 wall debris, trim turns), the HUD marker and its bearing, the +2 FE/t in a reading, the wrench cycling by hand,
 the shock damage through the suit, and power flowing through a sleeve.
 
-### 2026-12-05 — The open rover, first build
+### 2026-12-05 — The open rover, first build · v0.2.7
 
 Owner: "let's start building" the rover designed in [docs/rover.md](docs/rover.md) (decisions there:
 a vehicle you ride, open frame, about 4,000 blocks a charge, no riding without a suit, two seats,
@@ -2977,7 +2977,7 @@ and where riders are put off, the headlights draining power, putting items in th
 keeping them through a pickup, the pad fed through a duct run (only a tank right beside it), the
 cable connection to the pad (only an RTG pushing into it), and how the speed feels to drive.
 
-### 2026-12-05 — The rover restyled as a dune buggy
+### 2026-12-05 — The rover restyled as a dune buggy · v0.2.7
 
 Owner: "make it a bit more like a dune buggy kinda look". Only the look changed (`client/RoverModel`,
 `tools/gen_rover_texture.py`, the item icon); the rover behaves as before.
@@ -3006,7 +3006,7 @@ bars; the suit tank still refills while seated (1,440 → 2,240).
 
 **Not verified:** the look while driving fast or at night, and with two riders.
 
-### 2026-12-06 — Prefab buildings: blueprints, kits, ghosts, one block per tick
+### 2026-12-06 — Prefab buildings: blueprints, kits, ghosts, one block per tick · v0.2.7
 
 Owner: "I'll build buildings, then blueprint them. Then players can build a prefab block, place it
 and they see a ghost of what it'll look like. Then they place all the blocks in the prefab block and
@@ -3059,7 +3059,7 @@ test: it showed the loading text); kits in survival picked up with the wrench (c
 item back, as for other machines); a player standing in the footprint; the fabricator recipe; very
 large blueprints (frame rate with hundreds of ghost blocks); a blueprint saved facing east or west.
 
-### 2026-12-06 — Builds tag the MODLOG with their version, and copy it into the manual
+### 2026-12-06 — Builds tag the MODLOG with their version, and copy it into the manual · v0.2.7
 
 Owner: "edit the gradle build so it puts the version number in the mod log, and copies the mod log
 entries to the end of the survival manual markdown file, after its been generated"
