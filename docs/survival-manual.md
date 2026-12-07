@@ -435,3 +435,348 @@ Nights are dark. Glow Sticks (1 glass, 1 regolith) light a spot; a Flashlight li
 
 Good luck. Keep the lights on.  
 \- Chief Engineer
+
+---
+
+## Changes in Red Planet 0.2.6
+
+*The MODLOG.md entries for this build, copied here by Gradle.*
+
+### 2026-12-03 — Crashed ship: the remaining blocks (built without an in-game check)
+
+The unbuilt rows of [docs/crashed-ship-blocks.md](../docs/crashed-ship-blocks.md), built to its spec with the
+deviations below. Compiles and datagen runs clean; **not run in game** (the owner asked not to).
+
+- *Dead console, flickering console* (`CrashDecorBlock`): a facing box, 10/16 high. The flickering one gives
+  light 6. Not the angled screen, and no flicker animation yet.
+- *Cable bundle, sparking wire, ship debris, oxygen leak vent* (`FloorDebrisBlock`): thin floor layers, no
+  collision, on the leak list. The bundle is plain, not multiface. Sparking wire shocks whatever is in it
+  once a second (`redplanet:electric_shock`, 1 damage; cooldown is per world second, not per entity).
+  The vent is replaceable, and puffs steam. Ship debris drops 1–3 scrap metal and is one layer, not 1–3.
+- *Emergency light* (`CrashDecorBlock`): wall-mounted, light 5.
+- *Wrecked seat*: a box. No tilt, no sitting.
+- *Emergency oxygen tank* (`EmergencyOxygenTankBlock`): every second, if an adjacent room is short of air it
+  tops it up to full and spends one second of its 24000-tick store (about 20 minutes). Not refillable. No
+  gauge yet, and no oxygen-source API (none exists).
+- *Damaged airlock door* (`DamagedAirlockDoorBlock`, a ship door): starts jammed. Neither hand nor redstone
+  opens it. Right-click with 4 scrap metal (held in hand) repairs both halves. Otherwise it says it is jammed.
+- *Salvage panel*: 1–3 scrap metal, and a 25% chance of 1 circuit scrap.
+- *Black box recorder*: first use grants `redplanet:crash_log` (an advancement with an impossible trigger, so
+  it only remembers that it was read) and prints three lines of log in chat. The lore book is not made.
+- *Items*: `scrap_metal`, `circuit_scrap` (placeholder art: silica's texture).
+
+Deviation worth knowing: the spec says consoles, the seat, the light and the black box are "Airtight: No". I
+made them seal the room instead (they are solid boxes, not thin layers), and only the thin pieces are on
+the leak list.
+
+Placeholder textures: every new block borrows an existing texture (hull plating, scorched hull plating, lamp,
+gas tank, vent, cable, signal wire). The black-box log lines are placeholder text, written for the mod.
+
+Fix (same day): the damaged airlock door had no item, so the creative tab added an empty stack and crashed
+the game the first time the tabs were built (Inventory Tweaks' sort button triggers that). It now has a
+two-tall door item like the ship door. Also added the three missing Jade config names (water machine,
+storage tank, gas tank).
+
+### 2026-12-03 — Playtest list: solar stands, low cables, access panels, two moons
+
+Everything on issues.md and ideas.md at the time.
+
+- *Trimmed habitat panel* (`TrimPanelBlock`): named "Trimmed Habitat Panel". The band is on the four sides
+  only; top and bottom are plain panel, so no stripe shows on a floor or ceiling. Placed like a slab
+  (`half`): against a ceiling, or high on a block's side, the panel is flipped and the band runs along the top.
+- *Pneumatic door*: 2 ticks a step instead of 4, about half a second from shut to open.
+- *Resistor bank*: no recipe, and hidden in JEI. Still in the creative tab for testing.
+- *Cables beside solar panels lie on the ground* (`CableBlock.LOW`): a cable next to a ground panel has its
+  core and arms on the ground at the panel's height, and so does a run of cable away from it (`low` counts
+  cables from the panel, like leaves count from a log; 7 is a normal cable). A cable rises only toward a
+  machine or a solar post, or when anything joins it from above (then it is a normal cable, dropping to the
+  ground to meet its low neighbours). Cables in old worlds keep their look until something next to them changes.
+- *Solar stand becomes the panel's post* (`SolarScaffoldBlock.MOUNTED`): with a panel on top (or a mounted
+  stand), the stand is drawn as a cable-thick post on a foot plate and is a power conduit open on every face,
+  so cables plug into it at their usual height. The tilted panel's own post was widened to match. Stacked
+  stands under a panel all become post.
+- *Broken textures on the crashed-ship blocks*: the dead console, flickering console, emergency light, wrecked
+  seat and black box recorder had no item models (horizontalBlock makes none), so they were the missing
+  texture in the hand and the inventory. Added.
+- *Fabricator side window*: the first input supply locker touching the fabricator is shown as a window to the
+  right of the screen (3 × 9 slots, real slots: take, put, shift-click). Shift-click from the inventory fills the
+  inputs first, then the locker. The window follows the locker live (`LinkedLockerView` looks it up on every
+  access) and hides when there is none. With more than one input locker it shows the first and is titled
+  "Locker 1". JEI keeps clear of it. The "Locker" button is gone.
+- *Flashlight helmet charge bar*: a third bar right of the oxygen bars, with a bulb, while a flashlight helmet is
+  worn: pale yellow on, grey off, amber then red when low.
+- *Phobos and Deimos* (`client/Moons`, `mixin/LevelRendererMixin`, `tools/gen_moons.py`): vanilla's moon is
+  drawn with a blank texture in the Red Planet's sky only. Phobos, a dark lump with a big crater, crosses
+  backwards (west to east) about 2.2 times a day; Deimos, small and pale, drifts the normal way, one lap in
+  about five days. Both on slightly tilted paths, additive like vanilla's moon, hidden by rain and storms.
+  No phases.
+- *Starter chest*: 6 potatoes.
+- *Nutrient bar from potatoes and wheat*: 2 potatoes + 2 wheat in the fabricator (`nutrient_bar_from_potato`).
+- *Sealed access panel* (`SealedAccessPanelBlock`, `AccessPanels`): an airtight block (iron + hull plating →
+  2). Use a cable, copper cable, duct, fluid pipe or signal wire on it and it takes one and becomes the sealed
+  block for it; sneak-use with an empty hand takes it back out. Broken or wrenched up, a filled panel drops
+  the panel and the conduit. The four sealed blocks still exist (old worlds keep theirs) but are only made
+  this way: their recipes are gone, they are out of the creative tab and hidden in JEI, and they are named
+  "Sealed Access Panel (Cable)" and so on. Pick-block gives the panel. Copper cable in a panel carries
+  copper's throughput (`SealedCableBlock.COPPER`). Manual pages on ducts and water updated.
+
+**Verified** (throwaway world on `runServer` via RCON, deleted after): datagen clean, 1406 recipes load. Cables
+beside a panel: low 0, 1, 2 along the run, `panel` arms; a cable placed above the middle one makes it low 7
+with an `up` arm, and removing it brings low 1 back; removing the panel decays the whole run to 7. A stand under
+a panel is `mounted`, a cable beside it joins with a normal arm, the panel is `framed`; taking the panel off
+unmounts the stand and the cable lets go. Copper sealed cable and the flipped trim panel place. Client: starts
+and the moon mixin applies with no errors.
+
+**Not verified in game:** the look of any of it (low cables, posts, trim panel, moons, HUD bar, fabricator
+window), power actually flowing through a post, filling and emptying a panel by hand, the JEI hiding.
+
+### 2026-12-04 — Playtest list: cables on the ground, solar junctions, crash pieces, signal beacon, solar tracker
+
+Everything on issues.md and ideas.md at the time.
+
+- *Trimmed habitat panel turns with a wrench* (`TrimPanelBlock.FACING`, new `Wrenchable`): the `half` property
+  is now `facing`, the edge the band runs along. Placed as before (bottom, or top when placed high or against a
+  ceiling); a wrench steps it bottom → top → upright on the north, east, south and west edges. Old trimmed
+  panels reset to the bottom band. `Wrenchable` is a small interface the wrench checks first on a plain use, for
+  blocks with a setting of their own.
+- *Consoles look like consoles*: a cabinet, a keyboard deck along the front, and a screen housing behind with
+  the screen set into it. The flickering console's screen is animated (`console_screen`, 12 frames); the dead
+  one is scorched with a cracked dark screen. Hitbox 0,0,2 to 16,16,16.
+- *"Took out the air"*: taking a conduit out of a sealed access panel read the item's name after it went into
+  the inventory, which empties the stack. The name is read first now.
+- *Cables always lie on the ground* (`CableBlock`): every cable has its core and arms on the floor of the block
+  (`low=0`). An arm rises to mid height only toward a machine. A cable with anything joined above it is a
+  vertical run (`low=7`) and stands at mid height, dropping to the ground to meet the cables beside it. The
+  old count from a panel is gone; cables saved with 1 to 6 still draw as low and settle to 0 on the next update.
+- *Cables plug into the solar post* (`SolarScaffoldBlock` `north/east/south/west`): the post now stands on a
+  junction box (`solar_junction` texture), and a cable on the ground beside a mounted stand plugs into the
+  box through a short sleeve on that side. The cable meets it with a ground arm. Same for the solar tracker.
+- *Sparking wire hurts*: 2 damage (was 1) and `redplanet:electric_shock` bypasses armour, so the suit no
+  longer soaks it. A sting sound and a burst of sparks on each shock.
+- *Wrecked seat*: a pedestal, a cushioned seat (`seat_cushion`), one armrest, and a backrest knocked askew.
+- *Crash debris on walls and ceilings* (`FloorDebrisBlock.FACING`): oxygen leak, cable bundle, sparking wire and
+  ship debris go flat against whatever face they are put on. The leak's gas and the wire's sparks come off that
+  face.
+- *Emergency light* (`EmergencyLightBlock`): goes on a wall, floor or ceiling, as a casing with a lens. A wrench
+  steps it through white, red, slow pulse white and slow pulse red (the pulses are 2-frame interpolated
+  textures, 3 seconds a cycle). It gives light level 5 in every mode.
+- *Salvage panel*: its own texture, and a tooltip saying what it is for: break it for 1 to 3 scrap metal and a
+  1-in-4 chance of circuit scrap.
+- *Scrap metal and circuit scrap* get uses and tooltips: 3 scrap metal → 2 hull plating, and 3 circuit scrap +
+  copper wire → circuit board in the fabricator; in the recycler, 1 scrap metal → 3 iron nuggets and
+  2 circuit scrap → copper wire. Scrap metal still patches a jammed airlock door. Both items have their own
+  textures (they borrowed silica's).
+- *Reinforced bulkhead recipe*: 4 hull plating + a titanium ingot → 4, in the fabricator.
+- *Signal beacon* (`beacon/SignalBeaconBlock`, `SignalBeacons`, `BeaconMarkersPayload`, `client/BeaconHud`;
+  idea): stack 3 or more hull frames straight up on it as a mast, and it shows on the HUD of anyone within 128
+  blocks (8 chunks). Cap the mast with an *antenna dish* (`AntennaDishBlock`) and it reaches 1024 (64 chunks).
+  The marker is an amber diamond along the top of the screen at the beacon's bearing, with the distance under
+  it; a beacon behind you is an arrow at the edge you should turn toward. Beacons are saved per dimension so
+  they show from far away, where their chunks are unloaded. Each loaded beacon re-reads its mast every 2 seconds
+  while players are in the dimension. Use it with an empty hand to read its state. Recipes (fabricator): beacon =
+  2 circuit boards + 2 copper wire + 2 hull plating; dish = 3 hull plating + 2 copper wire + a circuit board.
+  Network protocol 12.
+- *Solar tracker* (`SolarTrackerBlock`; idea): solar scaffold + motor + glass in the fabricator. Put it directly
+  under a panel, on the ground or on top of a scaffold tower (the stands under it become post). The panel turns
+  through the day: cells east in the morning third, flat at midday, west in the afternoon, and east again
+  overnight, waiting for the sunrise. It makes +2 FE/t whenever it is making any power, and nothing extra in
+  the dark. It is a conduit with cable sleeves like the solar post.
+
+New textures from `tools/gen_textures_extra.py`.
+
+**Verified** (throwaway world on `runServer` via RCON, deleted after): compile and datagen clean, server starts.
+Two cables on stone are `low=0` with `panel` arms; a cable placed on top makes the lower one `low=7, up=cable`
+and the top one `low=0, down=cable`. A stand under a panel with a cable to the north is
+`mounted=true, north=true`, the cable `south=panel`, the panel `framed`. Scaffold → tracker → panel: the stand
+and tracker are both mounted, and the tracker takes a sleeve to the cable beside it. At time 1000 the panel is
+`framed, facing=east`; at 6000 it is flat and generating; at 9500 it is `framed, facing=west`. The beacon,
+mast and dish place, and the beacon's record is saved in the dimension's data. The trim panel, emergency light
+and wall debris states place.
+
+**Not verified in game:** the look of any of the new models (consoles, seat, light, junction, tracker, dish,
+wall debris, trim turns), the HUD marker and its bearing, the +2 FE/t in a reading, the wrench cycling by hand,
+the shock damage through the suit, and power flowing through a sleeve.
+
+---
+
+## Not yet in a numbered build
+
+*Written after the last tagged build; the next bumped build tags them.*
+
+### 2026-12-05 — The open rover, first build
+
+Owner: "let's start building" the rover designed in [docs/rover.md](../docs/rover.md) (decisions there:
+a vehicle you ride, open frame, about 4,000 blocks a charge, no riding without a suit, two seats,
+climbs 2-block heights). How you get one is left for later, so the rover has **no recipe yet**: it
+is in the creative tab and can be given or summoned.
+
+- *Rover* (`rover/RoverEntity`, entity `redplanet:rover`): a `LivingEntity` ridden like a horse, so
+  health, step height, gravity and fall damage come with it. 2 blocks wide, 1 tall. The driver's
+  client moves it and the server charges power from the distance it moved. W/S throttle (it speeds
+  up over about a second; reverse is 40% of top speed), A/D steer (skid steering, turns on the spot
+  at half rate), mouse looks about (riders can turn 120° either way in their seat). Top speed
+  `ROVER_SPEED` 0.25, 2.5x walking, 10.8 m/s measured; 70% on loose and dense regolith. Step height
+  2. Planet gravity applies to it (`PlanetGravity.refresh` now takes any `LivingEntity`). The first
+  passenger drives, on the left seat; the second sits on the right. Riders face forward on boarding.
+- *Battery*: 120,000 FE, 30 FE a block moved (`ROVER_COST_PER_BLOCK`), so about 4,000 blocks. Flat
+  battery: the throttle does nothing. A battery cell used on it adds 9,000 FE (`ROVER_CELL_CHARGE`),
+  enough to limp about 300 blocks home.
+- *Air and the suit umbilical* (`OxygenSystem`): an air tank of 19,200 (four suit tanks). While a
+  rider in a complete suit is seated, the rover pays for their breathing, tops their own air up, and
+  refills the worn suit tank by 4 a tick (`ROVER_SUIT_REFILL_PER_TICK`, a minute for an empty tank).
+  A full oxygen tank used on the rover pours into its tank. Storms still wear the suit: it is open.
+- *Suit required*: you can't get in without a complete suit (creative exempt), and a rider whose suit
+  stops being complete is put off with a message.
+- *Headlights* (`RoverLights`, `HeldLight`): the light key (L) while driving switches them. A beam
+  26 blocks down the rover's heading, dipped 8°, from the same invisible light blocks as the
+  flashlight. They shine only while someone drives, and only then draw 2 FE/t.
+- *Cargo*: 18 slots, opened by sneak-using the rover (whatever is in hand, bar the wrench).
+- *Damage and repair*: 40 health, armour 4. Hull plating repairs 10. Falls hurt it (a 38-block drop:
+  40 → 29); hitting a wall faster than 0.3 blocks/tick does too (`ROVER_CRASH_SPEED`). A meteor's
+  direct hit wrecks it, as it kills a player (`MeteorImpact.killUnder`). It takes no damage from
+  being in a wall or drowning. Players can't hurt it by hitting it (a message says to use the
+  wrench); a creative player's hit removes it. Wrecked, it spills its cargo and leaves 4-7 scrap
+  metal and 1-2 motors.
+- *Rover item* (`rover/RoverItem`, `redplanet:rover`): sneak-use the rover with the wrench to pick it
+  up, riders put off first. The item keeps charge (`stored_energy`), air (`rover_air`, new), health
+  (`rover_health`, new) and cargo (`minecraft:container`), shown in its tooltip; use it on the ground
+  to set it down facing your way. Stacks to 1.
+- *Driving display* (`client/RoverHud`): on the right while riding: power, air and hull bars, speed,
+  headlights. The way home is the existing signal beacon marker.
+- *Charging pad* (`rover/ChargingPadBlock`, `charging_pad`): a 3-pixel plate. Any rover over it
+  charges at up to 100 FE/t from the pad's 4,000 FE buffer (cables feed it at up to 200 FE/t; any
+  face, the wrench can cut them), and takes on air at 1 block of air a tick from a storage tank
+  beside the pad or any storage tank on a duct run touching it. One block of air is 20 suit-tank
+  units (`TANK_UNITS_PER_AIR`, from the oxygen generator's two outputs), so a full storage tank (400)
+  fills 8,000, under half the rover's tank. Only the oxygen counts; CO2 drawn with it is vented. The
+  contact strips light (level 6) while it works. Recipe (fabricator): 4 hull plating, 4 copper wire,
+  a circuit board, a duct. Keeps its power when picked up; the wrench picks it up whole.
+- Model (`client/RoverModel`, `RoverRenderer`): chassis, four wheels that turn with the ground covered,
+  two seats, orange roll bar, console with its screen facing the riders, battery box with the air
+  tank across it, headlights, bumper, antenna. It slumps sideways as it is wrecked. Textures from the
+  new `tools/gen_rover_texture.py` (entity 256x128, item icon, pad).
+- `DevControl`: new `hold forward|back|left|right on|off`, `useentity` and `light` commands, for
+  driving in the test client.
+
+**Verified** (throwaway world on `runServer` + `runClientAutoJoin`, deleted after; screenshots in
+`run-client-autojoin/screenshots/`): compile and datagen clean. The rover renders as designed
+(side, front and seated views). Boarding by using it; riders face forward. Driving forward reaches
+10.8 m/s on the HUD and turning works. 30 FE a block: about 60 blocks cost 1,823 FE. The suit tank
+went back to 4,800 from the rover's air while seated, then the rover paid only the breathing (about
+1 a tick). It drove straight up a 2-block ledge without stopping. Headlights at midnight light the
+ground ahead, and the HUD shows them on. Taking the helmet off put the rider off with the message.
+Sneak-use opens the 18-slot bay, also with plating in hand. Plating repaired 29 → 40. The wrench
+picked it up with charge 18,922, air 5,656 and health 34, and setting it down restored all three.
+A full oxygen tank added 4,800 air and a battery cell 9,000 FE. On the pad beside an RTG and a full
+storage tank, an empty rover charged and drew 206 blocks of air as 4,120 units in 5 seconds.
+
+**Not verified:** a crash into a wall at speed, a meteor hit, a second player in the passenger seat
+and where riders are put off, the headlights draining power, putting items in the cargo bay and
+keeping them through a pickup, the pad fed through a duct run (only a tank right beside it), the
+cable connection to the pad (only an RTG pushing into it), and how the speed feels to drive.
+
+### 2026-12-05 — The rover restyled as a dune buggy
+
+Owner: "make it a bit more like a dune buggy kinda look". Only the look changed (`client/RoverModel`,
+`tools/gen_rover_texture.py`, the item icon); the rover behaves as before.
+
+- A low orange tub (20x6x36) with a black stripe along each side, and a nose sloping down to the
+  front with twin racing stripes.
+- Knobbly off-road tyres with five-bolt hubs, standing out from the body: 12-pixel fronts, 14-pixel
+  backs. Each pair turns at its own rate for the ground covered (`RoverEntity.wheelSpin` is now
+  distance in blocks; the model divides by each radius). Orange fenders over all four, the back
+  ones on a side plate down to the tub.
+- An exposed gunmetal tube roll cage: a main hoop behind the seats, A-pillars leaning back, roof
+  bars, a front and back cross bar, and braces from the hoop to the rear deck. A light bar of four
+  lamps on the front of the roof (looks only: the headlights are still the ones that light).
+- Black bucket seats with orange piping, backs leaning back; a dash with its screen toward the
+  riders and a steering wheel on the driver's side.
+- A bull bar across the front carrying the two headlights.
+- Battery pack (cooling fins, gold foil top) with the air tank across it on the rear deck.
+- A whip antenna with an orange-and-black chequered flag, back corner on the passenger side.
+- Seats moved in and down to sit on the new deck (riders at ±0.32, 0.9 up).
+- `DevControl`: new `camera first|back|front` command.
+
+**Verified** (throwaway world, deleted after; `run-client-autojoin/screenshots/c_*.png` and
+`d_third_*.png`): compile clean; side, front-quarter and rear-quarter views and the seated view all
+draw as described; in third person the rider sits inside the cage with the helmet clear of the roof
+bars; the suit tank still refills while seated (1,440 → 2,240).
+
+**Not verified:** the look while driving fast or at night, and with two riders.
+
+### 2026-12-06 — Prefab buildings: blueprints, kits, ghosts, one block per tick
+
+Owner: "I'll build buildings, then blueprint them. Then players can build a prefab block, place it
+and they see a ghost of what it'll look like. Then they place all the blocks in the prefab block and
+it builds the building, placing 1 block per tick". Design: [docs/prefabs.md](../docs/prefabs.md).
+
+- **Blueprints** are vanilla structure files in `data/<ns>/structure/prefab/<name>.nbt`, saved with
+  `/redplanet prefab save <name> <from> <to> [north|south|east|west]` (`prefab/PrefabCommands`).
+  The front is the side of the box nearest the player unless named; the blueprint is turned so its
+  front is north. Every block in the box is kept, air included (air = dig this out), without block
+  entity data. Written into the world's generated structures (usable at once) and, from the dev
+  checkout, into `src/main/resources`; the player gets a kit for it. Up to 48 blocks a side.
+  `/redplanet prefab give <name>` gives a kit.
+- **Prefab Kit** (`prefab/PrefabKitBlock`, `PrefabKitBlockEntity`, `PrefabKitItem`): one block for
+  every blueprint; the item carries `redplanet:blueprint` and is named "Prefab Kit: <building>".
+  The building goes in front of the kit the way the player faced, centred on it, its floor layer
+  replacing the ground the kit stands on. A wrench turns it a quarter turn until building starts;
+  sneak-wrench picks it up (keeps the blueprint, spills what was loaded).
+- **Loading:** use it holding a block it needs (takes as many as it still needs), or empty-handed
+  (takes everything it needs from the inventory; in creative, fills it free). One item per block, two
+  for a double slab, none for a door's or bed's top half; blocks with no item are left out. Blocks
+  already standing where the blueprint wants them cost nothing, so a kit picked up and put back in
+  the same place carries on.
+- **Building:** starts by itself once loaded; one block a tick, bottom layer first; blocks already
+  right are stepped past without spending a tick (up to 256 a tick). Blocks in the way are dug out
+  and drop at the kit; unbreakable ones stop it from starting. It waits while someone stands where a
+  solid block goes. A last check after the final block; then leftovers drop and the kit is used up.
+- **Ghost** (`client/PrefabGhostRenderer`): blocks still to place drawn see-through and blue-tinted,
+  blocks to dig out outlined orange, ones it can't dig out red. Drawn up to 96 blocks away.
+- **Panel** (`client/PrefabHud`): looking at a kit shows the building's name, what it is doing, and
+  each block it needs with how many are loaded, shortest first.
+- **Sample blueprint:** Survey Hut (7×5×7: plating floor, habitat wall panels, slab roof, a
+  pneumatic door at the front, two glass windows, a lamp). A placeholder until the owner's own
+  buildings ship. Fabricator recipe: 4 hull plating + 1 circuit board, 100 ticks. Creative tab lists
+  one kit per `Prefabs.SHIPPED` entry.
+- Kit texture from `tools/gen_prefab_texture.py`. New Tuning section "Prefab buildings".
+
+**Verified** (throwaway world, deleted after; `run-client-autojoin/screenshots/prefab_*.png`):
+compile and datagen clean; the save command picked the front from where the player stood, wrote both
+files and gave a kit; a kit facing east showed the ghost, orange outlines on rust stone in the way,
+and the materials panel; a bedrock block in the footprint showed "can't be dug out" and kept it from
+starting; in survival, using it with 117 wall panels in hand took 64, then empty-handed took the
+other 155 items and it started; it built the hut, dug out the rust stone (drops came out at the
+kit), and was used up; door, windows, lamp, floor and roof checked block by block, door turned to
+face the kit. Facing west then wrench-turned north: built north. Picked up mid-build, materials
+spilled; re-placed and turned, it asked only for what wasn't built (36 of 68 walls, no floor, no
+door). A server stopped mid-build (34 steps in) finished the building after restarting.
+
+**Not verified:** the panel showing "Building..." on a kit reloaded mid-build (fixed after that
+test: it showed the loading text); kits in survival picked up with the wrench (creative gets no
+item back, as for other machines); a player standing in the footprint; the fabricator recipe; very
+large blueprints (frame rate with hundreds of ghost blocks); a blueprint saved facing east or west.
+
+### 2026-12-06 — Builds tag the MODLOG with their version, and copy it into the manual
+
+Owner: "edit the gradle build so it puts the version number in the mod log, and copies the mod log
+entries to the end of the survival manual markdown file, after its been generated"
+
+A new `stampModlogVersion` task runs on bumped builds (before `manualToMarkdown`). It adds
+` · v<version>` to the heading of every dated log entry written after the last tagged one. It edits
+headings in place and adds no lines, so the `MODLOG.md#L…` links in issues.md and ideas.md stay right.
+Existing entries were tagged by hand from the git tags: one v0.2.4 and three v0.2.6. Everything older
+than v0.2.3 has no tag, because v0.2.2 is the first tag and holds 49 entries from earlier builds.
+`-PnoBump` builds tag nothing.
+
+When `manualToMarkdown` has written `docs/survival-manual.md`, it appends a "Changes in Red Planet
+<version>" section holding the entries tagged with that version. A "Not yet in a numbered build"
+section follows it, holding any untagged entries after the last tagged one. Relative links are rewritten
+for `docs/`, and the version tag is dropped from the copied headings. `MODLOG.md` is now one of the
+task's inputs, so the manual is rewritten whenever the log changes.
+
+**Verified:** `manualToMarkdown` on its own appended the three v0.2.6 entries and listed the rover and
+prefab entries as not yet built. Rover links came out as `../docs/rover.md`. Running with
+`-PversionBumped=true` on a copy tagged those three as v0.2.6 and left the line count at 3060. The
+manual then listed six entries for 0.2.6. A second run said nothing was left to tag. Both files were
+restored afterwards. **Not verified:** a real bumped `build`, because that commits and tags a release.

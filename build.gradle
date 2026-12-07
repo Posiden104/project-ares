@@ -313,6 +313,40 @@ sourceSets.main.resources.srcDir generateModMetadata
 // To avoid having to run "generateModMetadata" manually, make it run on every project reload
 neoForge.ideSyncTask generateModMetadata
 
+// A bumped build tags MODLOG.md with its version: " · v0.2.7" goes on the heading of every log entry
+// (### <date> — ...) written after the last tagged one. Headings are edited in place and no line is
+// added, so links to MODLOG line numbers (issues.md, ideas.md) stay right. Entries older than v0.2.3
+// have no tag. -PnoBump builds tag nothing.
+def stampModlogVersion = tasks.register("stampModlogVersion") {
+    group = "documentation"
+    description = "Tags the MODLOG.md entries written since the last build with this build's version."
+    def modlog = file("MODLOG.md")
+    def ver = mod_version.toString()
+    def bumped = project.findProperty('versionBumped') ? true : false
+    onlyIf { bumped }
+    doLast { task ->
+        def text = modlog.getText('UTF-8')
+        def eol = text.contains('\r\n') ? '\r\n' : '\n'
+        def lines = text.split(/\r?\n/, -1) as List
+        def dated = ~/^### \d{4}-\d{2}-\d{2} .*/
+        def tagged = ~/^### \d{4}-\d{2}-\d{2} .* · v\d+\.\d+\.\d+\s*$/
+        int lastTagged = lines.findLastIndexOf { it ==~ tagged }
+        int count = 0
+        for (int i = lastTagged + 1; i < lines.size(); i++) {
+            if (lines[i] ==~ dated) {
+                lines[i] = lines[i].replaceAll(/\s+$/, '') + " · v${ver}"
+                count++
+            }
+        }
+        if (count) {
+            modlog.write(lines.join(eol), 'UTF-8')
+            task.logger.lifecycle("MODLOG.md: tagged ${count} entr${count == 1 ? 'y' : 'ies'} v${ver}")
+        } else {
+            task.logger.warn("MODLOG.md has no entries since the last tagged build; nothing tagged v${ver}")
+        }
+    }
+}
+
 // Writes the in-game Survival Manual out to docs/survival-manual.md, with this build's version at the
 // top, for reading while playtesting. Runs with every build, after the version bump. Needs Python 3:
 // the "py" launcher on Windows, "python3" elsewhere, or name one with -Ppython=<path>.
@@ -325,8 +359,59 @@ def manualToMarkdown = tasks.register("manualToMarkdown", Exec) {
     inputs.file("tools/manual_to_md.py")
     inputs.file("src/main/resources/assets/redplanet/lang/en_us.json")
     inputs.file("src/main/resources/data/redplanet/loot_table/books/survival_manual.json")
+    inputs.file("MODLOG.md")
     inputs.property("version", mod_version)
     outputs.file("docs/survival-manual.md")
+    dependsOn stampModlogVersion
+
+    // Then appends this version's MODLOG.md entries to the end of the manual: the entries tagged
+    // " · v<version>", plus any written since the last tagged one (a -PnoBump build, or a hand run).
+    // Links in them are made relative to docs/, and the version tag is dropped from their headings.
+    def modlog = file("MODLOG.md")
+    def manual = file("docs/survival-manual.md")
+    def ver = mod_version.toString()
+    doLast { task ->
+        def heading = ~/^(### \d{4}-\d{2}-\d{2} .*?)(?: · v(\d+\.\d+\.\d+))?\s*$/
+        def entries = []
+        def current = null
+        modlog.getText('UTF-8').split(/\r?\n/, -1).each { line ->
+            def m = line =~ heading
+            if (m.matches()) {
+                current = [version: m.group(2), lines: [m.group(1)]]
+                entries << current
+            } else if (line.startsWith('# ') || line.startsWith('## ') || line.startsWith('### ')) {
+                current = null
+            } else if (current != null) {
+                current.lines << line
+            }
+        }
+        def lastTagged = entries.findLastIndexOf { it.version != null }
+        def pending = entries.drop(lastTagged + 1)
+        def mine = entries.findAll { it.version == ver }
+
+        def render = { List picked ->
+            picked.collect { entry ->
+                def lines = entry.lines.collect { line ->
+                    line.replaceAll(/\]\((?!https?:|#|\/|mailto:|\.\.\/)([^)\s]+)\)/, '](../$1)')
+                }
+                while (lines && !lines.last().trim()) lines.remove(lines.size() - 1)
+                lines.join('\n')
+            }.join('\n\n')
+        }
+        def out = new StringBuilder(manual.getText('UTF-8').replaceAll(/\s+$/, ''))
+        out << "\n\n---\n\n## Changes in Red Planet ${ver}\n\n"
+        out << "*The MODLOG.md entries for this build, copied here by Gradle.*\n\n"
+        out << (mine ? render(mine) : "No MODLOG.md entries are tagged v${ver}.")
+        out << '\n'
+        if (pending) {
+            out << "\n---\n\n## Not yet in a numbered build\n\n"
+            out << "*Written after the last tagged build; the next bumped build tags them.*\n\n"
+            out << render(pending) << '\n'
+        }
+        manual.write(out.toString(), 'UTF-8')
+        task.logger.lifecycle("Survival Manual: ${mine.size()} MODLOG entries for ${ver}" +
+                (pending ? ", ${pending.size()} not yet in a build" : ""))
+    }
 }
 tasks.named("build") { dependsOn manualToMarkdown }
 

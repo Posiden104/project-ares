@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "redplanet:block/charging_pad"
+    },
+    "active=true": {
+      "model": "redplanet:block/charging_pad_on"
+    }
+  }
+}

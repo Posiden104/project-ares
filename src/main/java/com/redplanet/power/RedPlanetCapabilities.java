@@ -98,6 +98,11 @@ public final class RedPlanetCapabilities {
                 RedPlanetBlockEntities.LAMP.get(),
                 (lamp, side) -> lamp.energy(side));
 
+        event.registerBlockEntity(
+                Capabilities.EnergyStorage.BLOCK,
+                RedPlanetBlockEntities.CHARGING_PAD.get(),
+                (pad, side) -> pad.energy(side));
+
         // Cables have no block entity: each face is a view onto the network the cable belongs to.
         event.registerBlock(
                 Capabilities.EnergyStorage.BLOCK,

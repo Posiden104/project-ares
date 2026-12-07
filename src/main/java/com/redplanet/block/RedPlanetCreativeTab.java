@@ -95,6 +95,8 @@ public final class RedPlanetCreativeTab {
             RedPlanetBlocks.GLOW_STICK,
             RedPlanetItems.FLASHLIGHT,
             RedPlanetItems.WRENCH,
+            RedPlanetItems.ROVER,
+            RedPlanetBlocks.CHARGING_PAD,
             RedPlanetBlocks.REGOLITH,
             RedPlanetBlocks.HABITAT_SOIL,
             RedPlanetBlocks.RUST_STONE,
@@ -166,7 +168,13 @@ public final class RedPlanetCreativeTab {
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.redplanet"))
                     .icon(() -> new ItemStack(RedPlanetBlocks.HULL_PLATING.get()))
-                    .displayItems((parameters, output) -> CONTENTS.forEach(entry -> output.accept(entry.get())))
+                    .displayItems((parameters, output) -> {
+                        CONTENTS.forEach(entry -> output.accept(entry.get()));
+                        // One kit per shipped blueprint, after the rover and its pad.
+                        for (net.minecraft.resources.ResourceLocation blueprint : com.redplanet.prefab.Prefabs.SHIPPED) {
+                            output.accept(com.redplanet.prefab.PrefabKitItem.of(RedPlanetBlocks.PREFAB_KIT.asItem(), blueprint));
+                        }
+                    })
                     .build());
 
     public static void register(IEventBus modBus) {

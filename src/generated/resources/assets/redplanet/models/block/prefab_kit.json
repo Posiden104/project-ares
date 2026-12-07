@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#bottom"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#front"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "west": {
+          "texture": "#side"
+        }
+      },
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        12,
+        15
+      ]
+    }
+  ],
+  "textures": {
+    "bottom": "redplanet:block/prefab_kit_bottom",
+    "front": "redplanet:block/prefab_kit_front",
+    "particle": "redplanet:block/prefab_kit_side",
+    "side": "redplanet:block/prefab_kit_side",
+    "top": "redplanet:block/prefab_kit_top"
+  }
+}

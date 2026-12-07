@@ -306,6 +306,32 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 .modelFile(state.getValue(LampBlock.LIT) ? lampOn : lampOff).build());
         itemFromBlockModel(RedPlanetBlocks.LAMP.get());
 
+        // Rover charging pad: a 3-pixel plate. Its contact strips light up while it charges a rover.
+        ModelFile padOff = chargingPad("charging_pad", "charging_pad_top");
+        ModelFile padOn = chargingPad("charging_pad_on", "charging_pad_top_on");
+        getVariantBuilder(RedPlanetBlocks.CHARGING_PAD.get()).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(com.redplanet.rover.ChargingPadBlock.ACTIVE) ? padOn : padOff).build());
+        itemFromBlockModel(RedPlanetBlocks.CHARGING_PAD.get());
+        itemModels().basicItem(com.redplanet.item.RedPlanetItems.ROVER.get());
+
+        // Prefab kit: a banded crate, its stencilled face toward the player who placed it.
+        ModelFile kit = models().withExistingParent("prefab_kit", mcLoc("block/block"))
+                .texture("particle", modBlock("prefab_kit_side"))
+                .texture("top", modBlock("prefab_kit_top"))
+                .texture("side", modBlock("prefab_kit_side"))
+                .texture("front", modBlock("prefab_kit_front"))
+                .texture("bottom", modBlock("prefab_kit_bottom"))
+                .element().from(1, 0, 1).to(15, 12, 15)
+                .face(Direction.UP).texture("#top").uvs(1, 1, 15, 15).end()
+                .face(Direction.DOWN).texture("#bottom").uvs(1, 1, 15, 15).cullface(Direction.DOWN).end()
+                .face(Direction.NORTH).texture("#side").uvs(1, 4, 15, 16).end()
+                .face(Direction.SOUTH).texture("#front").uvs(1, 4, 15, 16).end()
+                .face(Direction.EAST).texture("#side").uvs(1, 4, 15, 16).end()
+                .face(Direction.WEST).texture("#side").uvs(1, 4, 15, 16).end()
+                .end();
+        horizontalBlock(RedPlanetBlocks.PREFAB_KIT.get(), state -> kit, 180);
+        itemFromBlockModel(RedPlanetBlocks.PREFAB_KIT.get());
+
         // Ship door (the bulkhead door): a solid steel pressure door; the item shows the whole door.
         doorBlockWithRenderType(RedPlanetBlocks.SHIP_DOOR.get(), modBlock("ship_door_bottom"), modBlock("bulkhead_door_top"),
                 "cutout");
@@ -1339,5 +1365,21 @@ public class RedPlanetBlockStates extends BlockStateProvider {
     /** The block's registry path. BlockStateProvider has its own {@code key}, but it is private. */
     private String name(Block block) {
         return BuiltInRegistries.BLOCK.getKey(block).getPath();
+    }
+
+    private ModelFile chargingPad(String name, String top) {
+        return models().withExistingParent(name, mcLoc("block/block"))
+                .texture("particle", modBlock("charging_pad_side"))
+                .texture("top", modBlock(top))
+                .texture("side", modBlock("charging_pad_side"))
+                .texture("bottom", modBlock("charging_pad_side"))
+                .element().from(0, 0, 0).to(16, 3, 16)
+                .face(Direction.UP).texture("#top").end()
+                .face(Direction.DOWN).texture("#bottom").cullface(Direction.DOWN).end()
+                .face(Direction.NORTH).texture("#side").uvs(0, 13, 16, 16).cullface(Direction.NORTH).end()
+                .face(Direction.SOUTH).texture("#side").uvs(0, 13, 16, 16).cullface(Direction.SOUTH).end()
+                .face(Direction.EAST).texture("#side").uvs(0, 13, 16, 16).cullface(Direction.EAST).end()
+                .face(Direction.WEST).texture("#side").uvs(0, 13, 16, 16).cullface(Direction.WEST).end()
+                .end();
     }
 }

@@ -584,4 +584,81 @@ public final class Tuning {
 
     /** Extra blocks of free fall, on top of the vanilla 3. */
     public static final double EXTRA_SAFE_FALL_DISTANCE = 6.0;
+
+    // --- Rover (docs/rover.md) ---
+
+    /** The rover's battery pack, in FE. With {@link #ROVER_COST_PER_BLOCK}, about 4,000 blocks. */
+    public static final int ROVER_BATTERY = 120000;
+
+    /** Power spent for each block the rover moves, counted along the ground. */
+    public static final double ROVER_COST_PER_BLOCK = 30.0;
+
+    /** The headlights' draw while switched on, in FE per tick: the same as a lamp. */
+    public static final int ROVER_LIGHT_COST_PER_TICK = 2;
+
+    /** The rover's air tank, in suit-tank units: four full suit tanks. */
+    public static final int ROVER_AIR_CAPACITY = 4 * SUIT_TANK_CAPACITY;
+
+    /**
+     * While seated, how much the rover puts back into the suit tank each tick on top of the breathing
+     * it pays for. 4 refills an empty tank in a minute.
+     */
+    public static final int ROVER_SUIT_REFILL_PER_TICK = 4;
+
+    /** Top speed as a movement-speed attribute: 2.5 times a player's walking 0.1. */
+    public static final double ROVER_SPEED = 0.25;
+
+    /** Reverse is slower than forward, as a share of top speed. */
+    public static final float ROVER_REVERSE_SHARE = 0.4F;
+
+    /** How fast the throttle opens, and how fast it closes when the key is let go, per tick. */
+    public static final float ROVER_ACCELERATION = 0.04F;
+    public static final float ROVER_BRAKING = 0.1F;
+
+    /** Degrees the rover turns per tick at full steering lock. */
+    public static final float ROVER_TURN_PER_TICK = 4.0F;
+
+    /** Speed share on loose ground (loose and dense regolith). */
+    public static final float ROVER_LOOSE_GROUND_SHARE = 0.7F;
+
+    /** The rover's health. Hull plating repairs {@link #ROVER_PLATING_REPAIR} of it. */
+    public static final float ROVER_MAX_HEALTH = 40.0F;
+    public static final float ROVER_PLATING_REPAIR = 10.0F;
+
+    /** A battery cell used on the rover adds this much charge: about 300 blocks, enough to limp home. */
+    public static final int ROVER_CELL_CHARGE = 9000;
+
+    /** Hitting a wall above this speed, in blocks per tick, damages the rover. */
+    public static final double ROVER_CRASH_SPEED = 0.3;
+
+    /** Damage per block per tick of speed over {@link #ROVER_CRASH_SPEED}. */
+    public static final float ROVER_CRASH_DAMAGE = 40.0F;
+
+    /** Charging pad: its buffer, how fast cables can fill it, and how fast it charges a rover. */
+    public static final int CHARGING_PAD_BUFFER = 4000;
+    public static final int CHARGING_PAD_MAX_INPUT = 200;
+    public static final int ROVER_CHARGE_PER_TICK = 100;
+
+    /** How much air the pad draws from the base's storage tanks per tick, in blocks of air. */
+    public static final double CHARGING_PAD_AIR_PER_TICK = 1.0;
+
+    /**
+     * Suit-tank units in one block of air at full pressure. From the oxygen generator, which makes
+     * either 0.2 blocks of room air or 4 units of tank air per tick for the same power.
+     */
+    public static final int TANK_UNITS_PER_AIR = 20;
+
+    // ---------------------------------------------------------------- Prefab buildings
+
+    /** The largest blueprint, in blocks along each side. */
+    public static final int PREFAB_MAX_SIZE = 48;
+
+    /** Blocks a building kit places per tick. */
+    public static final int PREFAB_BLOCKS_PER_TICK = 1;
+
+    /** Blocks already in place that a kit may step past in one tick without placing anything. */
+    public static final int PREFAB_SKIPS_PER_TICK = 256;
+
+    /** How often a waiting kit recounts what it still needs, in ticks. */
+    public static final int PREFAB_RECOUNT_INTERVAL = 20;
 }

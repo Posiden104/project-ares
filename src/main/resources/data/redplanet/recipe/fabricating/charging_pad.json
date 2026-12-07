@@ -1,0 +1,26 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:hull_plating",
+      "count": 4
+    },
+    {
+      "item": "redplanet:copper_wire",
+      "count": 4
+    },
+    {
+      "item": "redplanet:circuit_board",
+      "count": 1
+    },
+    {
+      "item": "redplanet:duct",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "redplanet:charging_pad",
+    "count": 1
+  },
+  "time": 200
+}

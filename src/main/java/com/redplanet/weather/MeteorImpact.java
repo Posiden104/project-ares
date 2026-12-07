@@ -77,6 +77,15 @@ public final class MeteorImpact {
             // More than any health there is. Creative players are still immune, and a totem still works.
             player.hurt(RedPlanetDamageTypes.source(level, RedPlanetDamageTypes.METEOR_STRIKE), 1000.0F);
         }
+        // A rover out in the open is wrecked the same way.
+        double reach = Tuning.METEOR_DIRECT_HIT_RADIUS + 1.0;
+        for (com.redplanet.rover.RoverEntity rover : level.getEntitiesOfClass(com.redplanet.rover.RoverEntity.class,
+                new net.minecraft.world.phys.AABB(cx - reach, surface - 0.5, cz - reach, cx + reach, surface + 6, cz + reach))) {
+            int roof = level.getHeight(Heightmap.Types.MOTION_BLOCKING, rover.getBlockX(), rover.getBlockZ());
+            if (roof <= Mth.floor(rover.getY() + 1.0)) {
+                rover.hurt(RedPlanetDamageTypes.source(level, RedPlanetDamageTypes.METEOR_STRIKE), 1000.0F);
+            }
+        }
     }
 
     /**

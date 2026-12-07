@@ -2701,7 +2701,7 @@ The Survival Manual (`survival_manual.json`, text in `en_us.json`, regenerated t
 the algae bioreactor, copper cable, and the wrench's fluids mode. The manual is 45 pages. The README's
 block tables still do not list the new blocks.
 
-### 2026-12-02 — Playtest issues: sealed gas caves, sliding doors, gauges, tilted panels
+### 2026-12-02 — Playtest issues: sealed gas caves, sliding doors, gauges, tilted panels · v0.2.4
 
 The batch from `issues.md`:
 
@@ -2751,7 +2751,7 @@ The batch from `issues.md`:
 door-knockback fix with a player standing in the doorway (the cause was found in the code, and pressures
 on both sides now come only from rooms); the Jade tooltip with a wrench in hand; recipes in game.
 
-### 2026-12-03 — Crashed ship: the remaining blocks (built without an in-game check)
+### 2026-12-03 — Crashed ship: the remaining blocks (built without an in-game check) · v0.2.6
 
 The unbuilt rows of [docs/crashed-ship-blocks.md](docs/crashed-ship-blocks.md), built to its spec with the
 deviations below. Compiles and datagen runs clean; **not run in game** (the owner asked not to).
@@ -2785,7 +2785,7 @@ Fix (same day): the damaged airlock door had no item, so the creative tab added 
 the game the first time the tabs were built (Inventory Tweaks' sort button triggers that). It now has a
 two-tall door item like the ship door. Also added the three missing Jade config names (water machine,
 storage tank, gas tank).
-### 2026-12-03 — Playtest list: solar stands, low cables, access panels, two moons
+### 2026-12-03 — Playtest list: solar stands, low cables, access panels, two moons · v0.2.6
 
 Everything on issues.md and ideas.md at the time.
 
@@ -2838,7 +2838,7 @@ and the moon mixin applies with no errors.
 **Not verified in game:** the look of any of it (low cables, posts, trim panel, moons, HUD bar, fabricator
 window), power actually flowing through a post, filling and emptying a panel by hand, the JEI hiding.
 
-### 2026-12-04 — Playtest list: cables on the ground, solar junctions, crash pieces, signal beacon, solar tracker
+### 2026-12-04 — Playtest list: cables on the ground, solar junctions, crash pieces, signal beacon, solar tracker · v0.2.6
 
 Everything on issues.md and ideas.md at the time.
 
@@ -2904,3 +2904,181 @@ and wall debris states place.
 **Not verified in game:** the look of any of the new models (consoles, seat, light, junction, tracker, dish,
 wall debris, trim turns), the HUD marker and its bearing, the +2 FE/t in a reading, the wrench cycling by hand,
 the shock damage through the suit, and power flowing through a sleeve.
+
+### 2026-12-05 — The open rover, first build
+
+Owner: "let's start building" the rover designed in [docs/rover.md](docs/rover.md) (decisions there:
+a vehicle you ride, open frame, about 4,000 blocks a charge, no riding without a suit, two seats,
+climbs 2-block heights). How you get one is left for later, so the rover has **no recipe yet**: it
+is in the creative tab and can be given or summoned.
+
+- *Rover* (`rover/RoverEntity`, entity `redplanet:rover`): a `LivingEntity` ridden like a horse, so
+  health, step height, gravity and fall damage come with it. 2 blocks wide, 1 tall. The driver's
+  client moves it and the server charges power from the distance it moved. W/S throttle (it speeds
+  up over about a second; reverse is 40% of top speed), A/D steer (skid steering, turns on the spot
+  at half rate), mouse looks about (riders can turn 120° either way in their seat). Top speed
+  `ROVER_SPEED` 0.25, 2.5x walking, 10.8 m/s measured; 70% on loose and dense regolith. Step height
+  2. Planet gravity applies to it (`PlanetGravity.refresh` now takes any `LivingEntity`). The first
+  passenger drives, on the left seat; the second sits on the right. Riders face forward on boarding.
+- *Battery*: 120,000 FE, 30 FE a block moved (`ROVER_COST_PER_BLOCK`), so about 4,000 blocks. Flat
+  battery: the throttle does nothing. A battery cell used on it adds 9,000 FE (`ROVER_CELL_CHARGE`),
+  enough to limp about 300 blocks home.
+- *Air and the suit umbilical* (`OxygenSystem`): an air tank of 19,200 (four suit tanks). While a
+  rider in a complete suit is seated, the rover pays for their breathing, tops their own air up, and
+  refills the worn suit tank by 4 a tick (`ROVER_SUIT_REFILL_PER_TICK`, a minute for an empty tank).
+  A full oxygen tank used on the rover pours into its tank. Storms still wear the suit: it is open.
+- *Suit required*: you can't get in without a complete suit (creative exempt), and a rider whose suit
+  stops being complete is put off with a message.
+- *Headlights* (`RoverLights`, `HeldLight`): the light key (L) while driving switches them. A beam
+  26 blocks down the rover's heading, dipped 8°, from the same invisible light blocks as the
+  flashlight. They shine only while someone drives, and only then draw 2 FE/t.
+- *Cargo*: 18 slots, opened by sneak-using the rover (whatever is in hand, bar the wrench).
+- *Damage and repair*: 40 health, armour 4. Hull plating repairs 10. Falls hurt it (a 38-block drop:
+  40 → 29); hitting a wall faster than 0.3 blocks/tick does too (`ROVER_CRASH_SPEED`). A meteor's
+  direct hit wrecks it, as it kills a player (`MeteorImpact.killUnder`). It takes no damage from
+  being in a wall or drowning. Players can't hurt it by hitting it (a message says to use the
+  wrench); a creative player's hit removes it. Wrecked, it spills its cargo and leaves 4-7 scrap
+  metal and 1-2 motors.
+- *Rover item* (`rover/RoverItem`, `redplanet:rover`): sneak-use the rover with the wrench to pick it
+  up, riders put off first. The item keeps charge (`stored_energy`), air (`rover_air`, new), health
+  (`rover_health`, new) and cargo (`minecraft:container`), shown in its tooltip; use it on the ground
+  to set it down facing your way. Stacks to 1.
+- *Driving display* (`client/RoverHud`): on the right while riding: power, air and hull bars, speed,
+  headlights. The way home is the existing signal beacon marker.
+- *Charging pad* (`rover/ChargingPadBlock`, `charging_pad`): a 3-pixel plate. Any rover over it
+  charges at up to 100 FE/t from the pad's 4,000 FE buffer (cables feed it at up to 200 FE/t; any
+  face, the wrench can cut them), and takes on air at 1 block of air a tick from a storage tank
+  beside the pad or any storage tank on a duct run touching it. One block of air is 20 suit-tank
+  units (`TANK_UNITS_PER_AIR`, from the oxygen generator's two outputs), so a full storage tank (400)
+  fills 8,000, under half the rover's tank. Only the oxygen counts; CO2 drawn with it is vented. The
+  contact strips light (level 6) while it works. Recipe (fabricator): 4 hull plating, 4 copper wire,
+  a circuit board, a duct. Keeps its power when picked up; the wrench picks it up whole.
+- Model (`client/RoverModel`, `RoverRenderer`): chassis, four wheels that turn with the ground covered,
+  two seats, orange roll bar, console with its screen facing the riders, battery box with the air
+  tank across it, headlights, bumper, antenna. It slumps sideways as it is wrecked. Textures from the
+  new `tools/gen_rover_texture.py` (entity 256x128, item icon, pad).
+- `DevControl`: new `hold forward|back|left|right on|off`, `useentity` and `light` commands, for
+  driving in the test client.
+
+**Verified** (throwaway world on `runServer` + `runClientAutoJoin`, deleted after; screenshots in
+`run-client-autojoin/screenshots/`): compile and datagen clean. The rover renders as designed
+(side, front and seated views). Boarding by using it; riders face forward. Driving forward reaches
+10.8 m/s on the HUD and turning works. 30 FE a block: about 60 blocks cost 1,823 FE. The suit tank
+went back to 4,800 from the rover's air while seated, then the rover paid only the breathing (about
+1 a tick). It drove straight up a 2-block ledge without stopping. Headlights at midnight light the
+ground ahead, and the HUD shows them on. Taking the helmet off put the rider off with the message.
+Sneak-use opens the 18-slot bay, also with plating in hand. Plating repaired 29 → 40. The wrench
+picked it up with charge 18,922, air 5,656 and health 34, and setting it down restored all three.
+A full oxygen tank added 4,800 air and a battery cell 9,000 FE. On the pad beside an RTG and a full
+storage tank, an empty rover charged and drew 206 blocks of air as 4,120 units in 5 seconds.
+
+**Not verified:** a crash into a wall at speed, a meteor hit, a second player in the passenger seat
+and where riders are put off, the headlights draining power, putting items in the cargo bay and
+keeping them through a pickup, the pad fed through a duct run (only a tank right beside it), the
+cable connection to the pad (only an RTG pushing into it), and how the speed feels to drive.
+
+### 2026-12-05 — The rover restyled as a dune buggy
+
+Owner: "make it a bit more like a dune buggy kinda look". Only the look changed (`client/RoverModel`,
+`tools/gen_rover_texture.py`, the item icon); the rover behaves as before.
+
+- A low orange tub (20x6x36) with a black stripe along each side, and a nose sloping down to the
+  front with twin racing stripes.
+- Knobbly off-road tyres with five-bolt hubs, standing out from the body: 12-pixel fronts, 14-pixel
+  backs. Each pair turns at its own rate for the ground covered (`RoverEntity.wheelSpin` is now
+  distance in blocks; the model divides by each radius). Orange fenders over all four, the back
+  ones on a side plate down to the tub.
+- An exposed gunmetal tube roll cage: a main hoop behind the seats, A-pillars leaning back, roof
+  bars, a front and back cross bar, and braces from the hoop to the rear deck. A light bar of four
+  lamps on the front of the roof (looks only: the headlights are still the ones that light).
+- Black bucket seats with orange piping, backs leaning back; a dash with its screen toward the
+  riders and a steering wheel on the driver's side.
+- A bull bar across the front carrying the two headlights.
+- Battery pack (cooling fins, gold foil top) with the air tank across it on the rear deck.
+- A whip antenna with an orange-and-black chequered flag, back corner on the passenger side.
+- Seats moved in and down to sit on the new deck (riders at ±0.32, 0.9 up).
+- `DevControl`: new `camera first|back|front` command.
+
+**Verified** (throwaway world, deleted after; `run-client-autojoin/screenshots/c_*.png` and
+`d_third_*.png`): compile clean; side, front-quarter and rear-quarter views and the seated view all
+draw as described; in third person the rider sits inside the cage with the helmet clear of the roof
+bars; the suit tank still refills while seated (1,440 → 2,240).
+
+**Not verified:** the look while driving fast or at night, and with two riders.
+
+### 2026-12-06 — Prefab buildings: blueprints, kits, ghosts, one block per tick
+
+Owner: "I'll build buildings, then blueprint them. Then players can build a prefab block, place it
+and they see a ghost of what it'll look like. Then they place all the blocks in the prefab block and
+it builds the building, placing 1 block per tick". Design: [docs/prefabs.md](docs/prefabs.md).
+
+- **Blueprints** are vanilla structure files in `data/<ns>/structure/prefab/<name>.nbt`, saved with
+  `/redplanet prefab save <name> <from> <to> [north|south|east|west]` (`prefab/PrefabCommands`).
+  The front is the side of the box nearest the player unless named; the blueprint is turned so its
+  front is north. Every block in the box is kept, air included (air = dig this out), without block
+  entity data. Written into the world's generated structures (usable at once) and, from the dev
+  checkout, into `src/main/resources`; the player gets a kit for it. Up to 48 blocks a side.
+  `/redplanet prefab give <name>` gives a kit.
+- **Prefab Kit** (`prefab/PrefabKitBlock`, `PrefabKitBlockEntity`, `PrefabKitItem`): one block for
+  every blueprint; the item carries `redplanet:blueprint` and is named "Prefab Kit: <building>".
+  The building goes in front of the kit the way the player faced, centred on it, its floor layer
+  replacing the ground the kit stands on. A wrench turns it a quarter turn until building starts;
+  sneak-wrench picks it up (keeps the blueprint, spills what was loaded).
+- **Loading:** use it holding a block it needs (takes as many as it still needs), or empty-handed
+  (takes everything it needs from the inventory; in creative, fills it free). One item per block, two
+  for a double slab, none for a door's or bed's top half; blocks with no item are left out. Blocks
+  already standing where the blueprint wants them cost nothing, so a kit picked up and put back in
+  the same place carries on.
+- **Building:** starts by itself once loaded; one block a tick, bottom layer first; blocks already
+  right are stepped past without spending a tick (up to 256 a tick). Blocks in the way are dug out
+  and drop at the kit; unbreakable ones stop it from starting. It waits while someone stands where a
+  solid block goes. A last check after the final block; then leftovers drop and the kit is used up.
+- **Ghost** (`client/PrefabGhostRenderer`): blocks still to place drawn see-through and blue-tinted,
+  blocks to dig out outlined orange, ones it can't dig out red. Drawn up to 96 blocks away.
+- **Panel** (`client/PrefabHud`): looking at a kit shows the building's name, what it is doing, and
+  each block it needs with how many are loaded, shortest first.
+- **Sample blueprint:** Survey Hut (7×5×7: plating floor, habitat wall panels, slab roof, a
+  pneumatic door at the front, two glass windows, a lamp). A placeholder until the owner's own
+  buildings ship. Fabricator recipe: 4 hull plating + 1 circuit board, 100 ticks. Creative tab lists
+  one kit per `Prefabs.SHIPPED` entry.
+- Kit texture from `tools/gen_prefab_texture.py`. New Tuning section "Prefab buildings".
+
+**Verified** (throwaway world, deleted after; `run-client-autojoin/screenshots/prefab_*.png`):
+compile and datagen clean; the save command picked the front from where the player stood, wrote both
+files and gave a kit; a kit facing east showed the ghost, orange outlines on rust stone in the way,
+and the materials panel; a bedrock block in the footprint showed "can't be dug out" and kept it from
+starting; in survival, using it with 117 wall panels in hand took 64, then empty-handed took the
+other 155 items and it started; it built the hut, dug out the rust stone (drops came out at the
+kit), and was used up; door, windows, lamp, floor and roof checked block by block, door turned to
+face the kit. Facing west then wrench-turned north: built north. Picked up mid-build, materials
+spilled; re-placed and turned, it asked only for what wasn't built (36 of 68 walls, no floor, no
+door). A server stopped mid-build (34 steps in) finished the building after restarting.
+
+**Not verified:** the panel showing "Building..." on a kit reloaded mid-build (fixed after that
+test: it showed the loading text); kits in survival picked up with the wrench (creative gets no
+item back, as for other machines); a player standing in the footprint; the fabricator recipe; very
+large blueprints (frame rate with hundreds of ghost blocks); a blueprint saved facing east or west.
+
+### 2026-12-06 — Builds tag the MODLOG with their version, and copy it into the manual
+
+Owner: "edit the gradle build so it puts the version number in the mod log, and copies the mod log
+entries to the end of the survival manual markdown file, after its been generated"
+
+A new `stampModlogVersion` task runs on bumped builds (before `manualToMarkdown`). It adds
+` · v<version>` to the heading of every dated log entry written after the last tagged one. It edits
+headings in place and adds no lines, so the `MODLOG.md#L…` links in issues.md and ideas.md stay right.
+Existing entries were tagged by hand from the git tags: one v0.2.4 and three v0.2.6. Everything older
+than v0.2.3 has no tag, because v0.2.2 is the first tag and holds 49 entries from earlier builds.
+`-PnoBump` builds tag nothing.
+
+When `manualToMarkdown` has written `docs/survival-manual.md`, it appends a "Changes in Red Planet
+<version>" section holding the entries tagged with that version. A "Not yet in a numbered build"
+section follows it, holding any untagged entries after the last tagged one. Relative links are rewritten
+for `docs/`, and the version tag is dropped from the copied headings. `MODLOG.md` is now one of the
+task's inputs, so the manual is rewritten whenever the log changes.
+
+**Verified:** `manualToMarkdown` on its own appended the three v0.2.6 entries and listed the rover and
+prefab entries as not yet built. Rover links came out as `../docs/rover.md`. Running with
+`-PversionBumped=true` on a copy tagged those three as v0.2.6 and left the line count at 3060. The
+manual then listed six entries for 0.2.6. A second run said nothing was left to tag. Both files were
+restored afterwards. **Not verified:** a real bumped `build`, because that commits and tags a release.

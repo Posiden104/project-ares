@@ -42,6 +42,10 @@ import java.util.List;
  *   <li>{@code close} — close the open screen.</li>
  *   <li>{@code wait <ticks>} — pause the script.</li>
  *   <li>{@code sneak on|off} — hold or release the sneak key (for sneak-use).</li>
+ *   <li>{@code hold forward|back|left|right on|off} — hold or release a movement key (to drive).</li>
+ *   <li>{@code camera first|back|front} — switch the camera between first and third person.</li>
+ *   <li>{@code light} — press the light key (flashlight, helmet lamps or a rover's headlights).</li>
+ *   <li>{@code useentity} — use the entity under the crosshair with the main hand (get in a rover).</li>
  * </ul>
  *
  * <p>Each command is logged as {@code [devcontrol]}, so the client log is the transcript.
@@ -159,6 +163,42 @@ public final class DevControl {
                 boolean down = args.length > 1 && args[1].equals("on");
                 mc.options.keyShift.setDown(down);
                 RedPlanet.LOGGER.info("[devcontrol] sneak {}", down);
+            }
+            case "hold" -> {
+                net.minecraft.client.KeyMapping key = switch (args[1]) {
+                    case "forward" -> mc.options.keyUp;
+                    case "back" -> mc.options.keyDown;
+                    case "left" -> mc.options.keyLeft;
+                    case "right" -> mc.options.keyRight;
+                    default -> null;
+                };
+                boolean down = args.length > 2 && args[2].equals("on");
+                if (key != null) {
+                    key.setDown(down);
+                }
+                RedPlanet.LOGGER.info("[devcontrol] hold {} {}", args[1], down);
+            }
+            case "camera" -> {
+                mc.options.setCameraType(switch (args.length > 1 ? args[1] : "first") {
+                    case "back" -> net.minecraft.client.CameraType.THIRD_PERSON_BACK;
+                    case "front" -> net.minecraft.client.CameraType.THIRD_PERSON_FRONT;
+                    default -> net.minecraft.client.CameraType.FIRST_PERSON;
+                });
+                RedPlanet.LOGGER.info("[devcontrol] camera {}", mc.options.getCameraType());
+            }
+            case "light" -> {
+                net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.redplanet.network.PlayerActionPayload(
+                        com.redplanet.network.PlayerActionPayload.TOGGLE_LIGHT, 0));
+                RedPlanet.LOGGER.info("[devcontrol] light");
+            }
+            case "useentity" -> {
+                if (mc.player != null && mc.gameMode != null
+                        && mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit) {
+                    var result = mc.gameMode.interact(mc.player, hit.getEntity(), InteractionHand.MAIN_HAND);
+                    RedPlanet.LOGGER.info("[devcontrol] useentity {} -> {}", hit.getEntity(), result);
+                } else {
+                    RedPlanet.LOGGER.info("[devcontrol] useentity: no entity under the crosshair");
+                }
             }
             default -> RedPlanet.LOGGER.info("[devcontrol] unknown command {}", args[0]);
         }

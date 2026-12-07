@@ -61,9 +61,16 @@ public final class RedPlanetClient {
     }
 
     @SubscribeEvent
+    public static void registerLayers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(RoverModel.LAYER, RoverModel::createLayer);
+    }
+
+    @SubscribeEvent
     public static void registerRenderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(com.redplanet.weather.RedPlanetEntities.METEOR.get(), MeteorRenderer::new);
+        event.registerEntityRenderer(com.redplanet.weather.RedPlanetEntities.ROVER.get(), RoverRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.AIR_MONITOR.get(), AirMonitorRenderer::new);
+        event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.PREFAB_KIT.get(), PrefabGhostRenderer::new);
     }
 
     /** The handheld air monitor and the O2 tank draw live text on their screens. */
@@ -107,6 +114,8 @@ public final class RedPlanetClient {
     public static void registerGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.AIR_LEVEL, RedPlanet.id("oxygen_gauge"), OxygenHud::render);
         event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, RedPlanet.id("beacon_markers"), BeaconHud::render);
+        event.registerAbove(VanillaGuiLayers.AIR_LEVEL, RedPlanet.id("rover_dashboard"), RoverHud::render);
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, RedPlanet.id("prefab_materials"), PrefabHud::render);
     }
 
     /** One-line hints for blocks whose use is not obvious from the name. */

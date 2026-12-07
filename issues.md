@@ -31,8 +31,19 @@ This is just a list of issues that I've noted as I'm playtesting. If you happen 
 - scrap metal and scrap cable dont have recipies, what are they for? — **Fixed** ([MODLOG.md:2873](MODLOG.md#L2873))
 - reinforced bulkhead doesnt have a recipe — **Fixed** ([MODLOG.md:2877](MODLOG.md#L2877))
 
+- solar panels, when on solar panel frames (multiblock) need to have small wires connecting the bases of them, if theyre right next to eachother
+- wrecked seat needs to have a few more variations so each seat is wrecked slightly differently. maybe 4 versions, the  one now, one flipped, so the left arm is broken and the back leans left, one with the back on the ground behind it, and maybe one more
+- the cables need to connect to the charging pad on the ground, not in the middle of the block
+- charging pad needs to be 2x2
+- rover needs to show in ui if its charging
+
 ## Machines
 
+- crouching looking at the solar charge controller, or capacitor banks should show the fe in and fe out in the tooltip
+- rover needs to have normal gravity
+- rover lights needs to be 2x brighter
+- the lights on the rover model need to glow when the lights are on
+- prefab kit needs to accept alternatives, for example: pneumatic door and pneumatic viewport
 
 ## Visuals
 

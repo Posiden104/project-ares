@@ -58,6 +58,14 @@ public final class RedPlanetBlockEntities {
             "charge_controller",
             () -> BlockEntityType.Builder.of(ChargeControllerBlockEntity::new, RedPlanetBlocks.CHARGE_CONTROLLER.get()).build(null));
 
+    public static final Supplier<BlockEntityType<com.redplanet.rover.ChargingPadBlock.Entity>> CHARGING_PAD = BLOCK_ENTITY_TYPES.register(
+            "charging_pad",
+            () -> BlockEntityType.Builder.of(com.redplanet.rover.ChargingPadBlock.Entity::new, RedPlanetBlocks.CHARGING_PAD.get()).build(null));
+
+    public static final Supplier<BlockEntityType<com.redplanet.prefab.PrefabKitBlockEntity>> PREFAB_KIT = BLOCK_ENTITY_TYPES.register(
+            "prefab_kit",
+            () -> BlockEntityType.Builder.of(com.redplanet.prefab.PrefabKitBlockEntity::new, RedPlanetBlocks.PREFAB_KIT.get()).build(null));
+
     public static final Supplier<BlockEntityType<LampBlock.Entity>> LAMP = BLOCK_ENTITY_TYPES.register(
             "lamp",
             () -> BlockEntityType.Builder.of(LampBlock.Entity::new, RedPlanetBlocks.LAMP.get()).build(null));

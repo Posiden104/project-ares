@@ -1,0 +1,85 @@
+package com.redplanet.rover;
+
+import com.redplanet.Tuning;
+import com.redplanet.item.RedPlanetDataComponents;
+import com.redplanet.weather.RedPlanetEntities;
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+
+/**
+ * A rover, folded up: use it on the ground to set it down, facing the way you face. It carries the
+ * rover's charge, air, health and cargo, so picking it up with the wrench and putting it down again
+ * changes nothing.
+ */
+public class RoverItem extends Item {
+    public RoverItem(Properties properties) {
+        super(properties.stacksTo(1));
+    }
+
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        Level level = context.getLevel();
+        if (!(level instanceof ServerLevel server)) {
+            return InteractionResult.SUCCESS;
+        }
+        BlockPos pos = context.getClickedPos().relative(context.getClickedFace());
+        RoverEntity rover = RedPlanetEntities.ROVER.get().create(server);
+        if (rover == null) {
+            return InteractionResult.FAIL;
+        }
+        Player player = context.getPlayer();
+        float yaw = player == null ? 0.0F : player.getYRot();
+        rover.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0.0F);
+        rover.setYBodyRot(yaw);
+        rover.setYHeadRot(yaw);
+        if (!level.noCollision(rover, rover.getBoundingBox())) {
+            if (player != null) {
+                player.displayClientMessage(Component.translatable("message.redplanet.rover.no_room"), true);
+            }
+            return InteractionResult.FAIL;
+        }
+        ItemStack stack = context.getItemInHand();
+        rover.fromItem(stack);
+        if (stack.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME)) {
+            rover.setCustomName(stack.getHoverName());
+        }
+        server.addFreshEntity(rover);
+        level.playSound(null, pos, SoundEvents.NETHERITE_BLOCK_PLACE, SoundSource.NEUTRAL, 1.0F, 0.8F);
+        if (player == null || !player.getAbilities().instabuild) {
+            stack.shrink(1);
+        }
+        return InteractionResult.CONSUME;
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        int energy = stack.getOrDefault(RedPlanetDataComponents.STORED_ENERGY.get(), 0);
+        int air = stack.getOrDefault(RedPlanetDataComponents.ROVER_AIR.get(), 0);
+        float health = stack.getOrDefault(RedPlanetDataComponents.ROVER_HEALTH.get(), Tuning.ROVER_MAX_HEALTH);
+        lines.add(Component.translatable("tooltip.redplanet.rover.charge", percent(energy, Tuning.ROVER_BATTERY))
+                .withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("tooltip.redplanet.rover.air", percent(air, Tuning.ROVER_AIR_CAPACITY))
+                .withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("tooltip.redplanet.rover.hull", percent(health, Tuning.ROVER_MAX_HEALTH))
+                .withStyle(ChatFormatting.GRAY));
+        if (stack.has(net.minecraft.core.component.DataComponents.CONTAINER)) {
+            lines.add(Component.translatable("tooltip.redplanet.rover.cargo").withStyle(ChatFormatting.GRAY));
+        }
+    }
+
+    private static int percent(double value, double whole) {
+        return (int) Math.round(100.0 * value / whole);
+    }
+}

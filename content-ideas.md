@@ -13,7 +13,9 @@ reused.
   damaged airlock door, oxygen leak vent, emergency oxygen tank, scrap metal, circuit scrap.
 - [oxygen-rework.md](docs/oxygen-rework.md): air storage tanks (stage 5), pressure door, return
   ducts, plants that turn CO₂ into oxygen.
-- [ideas.md](ideas.md): rover (set aside), surface rock clumps, overhang caves.
+- [rover.md](docs/rover.md): the rover (design draft).
+- [prefabs.md](docs/prefabs.md): prefab buildings, blueprints and kits (first version built).
+- [ideas.md](ideas.md): surface rock clumps, overhang caves.
 - [issues.md](issues.md): a custom ship door to replace the iron door.
 
 ## A gap worth fixing first

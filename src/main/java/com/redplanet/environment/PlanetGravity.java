@@ -39,10 +39,10 @@ public final class PlanetGravity {
     private static final ResourceLocation SAFE_FALL_ID = RedPlanet.id("low_gravity_safe_fall_distance");
 
     /**
-     * Brings a player's gravity modifiers in line with the world they are in. Idempotent and cheap
+     * Brings a player's (or a rover's) gravity modifiers in line with the world they are in. Idempotent and cheap
      * — safe to call every tick.
      */
-    public static void refresh(ServerPlayer player) {
+    public static void refresh(LivingEntity player) {
         boolean lowGravity = RedPlanetDimensions.hasLowGravity(player.level().dimension());
 
         set(player, Attributes.GRAVITY, GRAVITY_ID,

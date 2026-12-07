@@ -647,6 +647,33 @@ public final class RedPlanetBlocks {
                     .sound(SoundType.METAL)
                     .lightLevel(state -> state.getValue(ChargeControllerBlock.ACTIVE) ? 3 : 0));
 
+    /** The rover parks over it to charge and take on air. */
+    public static final DeferredBlock<com.redplanet.rover.ChargingPadBlock> CHARGING_PAD = registerBlock(
+            "charging_pad",
+            com.redplanet.rover.ChargingPadBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(com.redplanet.rover.ChargingPadBlock.ACTIVE) ? 6 : 0));
+
+    /** A prefab building kit: shows a blueprint's ghost and builds it from the blocks loaded into it. */
+    public static final DeferredBlock<com.redplanet.prefab.PrefabKitBlock> PREFAB_KIT = BLOCKS.registerBlock(
+            "prefab_kit",
+            com.redplanet.prefab.PrefabKitBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE)
+                    .strength(1.5F, 3.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.BLOCK));
+
+    static {
+        ITEMS.register("prefab_kit", () -> new com.redplanet.prefab.PrefabKitItem(PREFAB_KIT.get(),
+                new Item.Properties().stacksTo(16)));
+    }
+
     /** Full light on a trickle of power. */
     public static final DeferredBlock<LampBlock> LAMP = registerBlock(
             "lamp",

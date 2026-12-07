@@ -35,6 +35,22 @@ public final class RedPlanetDataComponents {
             "stored_energy",
             builder -> builder.persistent(Codec.intRange(0, Integer.MAX_VALUE)).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** The blueprint a prefab kit builds, e.g. {@code redplanet:survey_hut}. */
+    public static final Supplier<DataComponentType<net.minecraft.resources.ResourceLocation>> BLUEPRINT = COMPONENTS.registerComponentType(
+            "blueprint",
+            builder -> builder.persistent(net.minecraft.resources.ResourceLocation.CODEC)
+                    .networkSynchronized(net.minecraft.resources.ResourceLocation.STREAM_CODEC));
+
+    /** A rover item's air, in suit-tank units. */
+    public static final Supplier<DataComponentType<Integer>> ROVER_AIR = COMPONENTS.registerComponentType(
+            "rover_air",
+            builder -> builder.persistent(Codec.intRange(0, Integer.MAX_VALUE)).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** A damaged rover item's health. Absent is undamaged. */
+    public static final Supplier<DataComponentType<Float>> ROVER_HEALTH = COMPONENTS.registerComponentType(
+            "rover_health",
+            builder -> builder.persistent(Codec.floatRange(0.0F, Float.MAX_VALUE)).networkSynchronized(ByteBufCodecs.FLOAT));
+
     /** A battery item's health, so breaking a worn battery does not reset its wear. */
     public static final Supplier<DataComponentType<Integer>> BATTERY_HEALTH = COMPONENTS.registerComponentType(
             "battery_health",

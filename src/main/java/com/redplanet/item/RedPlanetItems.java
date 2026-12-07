@@ -125,6 +125,12 @@ public final class RedPlanetItems {
     public static final DeferredItem<FlashlightHelmetItem> FLASHLIGHT_HELMET = ITEMS.registerItem(
             "flashlight_helmet", FlashlightHelmetItem::new);
 
+    // --- Rover (docs/rover.md) ---
+
+    /** The open rover, folded up. Use it on the ground to set it down. */
+    public static final DeferredItem<com.redplanet.rover.RoverItem> ROVER = ITEMS.registerItem(
+            "rover", com.redplanet.rover.RoverItem::new);
+
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);
     }

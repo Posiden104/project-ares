@@ -18,6 +18,7 @@ import com.redplanet.habitat.SealedRoomCheck;
 import com.redplanet.network.RedPlanetPayloads;
 import com.redplanet.item.RedPlanetDataComponents;
 import com.redplanet.item.SpaceSuit;
+import com.redplanet.rover.RoverEntity;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
@@ -114,6 +115,25 @@ public final class OxygenSystem {
             // and only an oxygen generator's tank slots refill it.
             oxygen.refill(Tuning.OXYGEN_REFILL_PER_TICK);
             oxygen.resetSuffocation();
+        } else if (complete && RoverEntity.ridden(player) instanceof RoverEntity rover && rover.air() > 0) {
+            // Seated in a rover, the suit is plugged into the rover's air: the rover pays for the
+            // breathing, tops the wearer up, and slowly refills the suit tank too.
+            int suitCost = cost * (breached ? Tuning.BROKEN_SUIT_DRAIN_MULTIPLIER : 1);
+            int topUp = Math.min(Tuning.OXYGEN_REFILL_PER_TICK, Tuning.PLAYER_MAX_OXYGEN - oxygen.getOxygen());
+            int toTank = tank < 0 ? 0 : Math.min(Tuning.ROVER_SUIT_REFILL_PER_TICK, Tuning.SUIT_TANK_CAPACITY - tank);
+            int got = rover.drawAir(suitCost + topUp + toTank);
+            int coveredCost = Math.min(suitCost, got);
+            got -= coveredCost;
+            int toWearer = Math.min(topUp, got);
+            oxygen.refill(toWearer);
+            got -= toWearer;
+            if (got > 0) {
+                oxygen.addTankDebt(-got);
+            }
+            int unpaid = suitCost - coveredCost;
+            if (unpaid > 0) {
+                oxygen.drain(breached ? (unpaid + 1) / Tuning.BROKEN_SUIT_DRAIN_MULTIPLIER : unpaid);
+            }
         } else if (complete && tank > 0) {
             // A complete suit breathes from its tank and keeps the wearer's own air topped up. A
             // broken piece leaks: the tank pays double.

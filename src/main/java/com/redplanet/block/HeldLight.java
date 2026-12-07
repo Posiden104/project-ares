@@ -104,6 +104,14 @@ public final class HeldLight {
                     }
                 }
             }
+            com.redplanet.rover.RoverEntity rover = com.redplanet.rover.RoverEntity.ridden(player);
+            if (rover != null && rover.getControllingPassenger() == player) {
+                com.redplanet.rover.RoverLights.beam(rover, (pos, brightness) -> {
+                    if (canLight(level, pos)) {
+                        points.merge(pos.immutable(), brightness, Math::max);
+                    }
+                });
+            }
             Flashlights.beam(player, (pos, brightness) -> {
                 if (canLight(level, pos)) {
                     points.merge(pos.immutable(), brightness, Math::max);

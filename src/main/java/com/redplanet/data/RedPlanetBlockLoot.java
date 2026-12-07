@@ -61,6 +61,14 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropSelf(RedPlanetBlocks.COPPER_CABLE.get());
         keepsPower(RedPlanetBlocks.CHARGE_CONTROLLER.get());
         keepsPower(RedPlanetBlocks.LAMP.get());
+        keepsPower(RedPlanetBlocks.CHARGING_PAD.get());
+        // The kit keeps its blueprint; what was loaded into it spills out.
+        add(RedPlanetBlocks.PREFAB_KIT.get(), dropped -> LootTable.lootTable().withPool(applyExplosionCondition(dropped,
+                LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(dropped)
+                                .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                        .include(RedPlanetDataComponents.BLUEPRINT.get()))))));
         add(RedPlanetBlocks.SHIP_DOOR.get(), createDoorTable(RedPlanetBlocks.SHIP_DOOR.get()));
         add(RedPlanetBlocks.BULKHEAD_VIEWPORT.get(), createDoorTable(RedPlanetBlocks.BULKHEAD_VIEWPORT.get()));
         add(RedPlanetBlocks.PNEUMATIC_DOOR.get(), createDoorTable(RedPlanetBlocks.PNEUMATIC_DOOR.get()));

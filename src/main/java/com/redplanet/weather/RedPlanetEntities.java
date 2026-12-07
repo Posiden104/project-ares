@@ -24,7 +24,18 @@ public final class RedPlanetEntities {
                     .noSave()
                     .build("meteor"));
 
+    /** The open rover (docs/rover.md). Two blocks wide, a block tall; the roll bar is only drawn. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.redplanet.rover.RoverEntity>> ROVER = ENTITY_TYPES.register("rover",
+            () -> EntityType.Builder.<com.redplanet.rover.RoverEntity>of(com.redplanet.rover.RoverEntity::new, MobCategory.MISC)
+                    .sized(2.0F, 1.0F)
+                    .eyeHeight(0.9F)
+                    .clientTrackingRange(10)
+                    .fireImmune()
+                    .build("rover"));
+
     public static void register(IEventBus modBus) {
         ENTITY_TYPES.register(modBus);
+        modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) ->
+                event.put(ROVER.get(), com.redplanet.rover.RoverEntity.createAttributes().build()));
     }
 }

@@ -113,10 +113,15 @@ public final class Flashlights {
     }
 
     /**
-     * The L key: switches the helmet's lamps if a flashlight helmet is worn, otherwise a flashlight in
-     * either hand.
+     * The L key: switches a driven rover's headlights; otherwise the helmet's lamps if a flashlight
+     * helmet is worn, otherwise a flashlight in either hand.
      */
     public static void toggleKey(ServerPlayer player) {
+        com.redplanet.rover.RoverEntity rover = com.redplanet.rover.RoverEntity.ridden(player);
+        if (rover != null && rover.getControllingPassenger() == player) {
+            rover.toggleLights(player);
+            return;
+        }
         ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
         if (helmet.getItem() instanceof FlashlightHelmetItem) {
             toggle(helmet, player);

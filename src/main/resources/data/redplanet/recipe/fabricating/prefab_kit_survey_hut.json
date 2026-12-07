@@ -1,0 +1,21 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:hull_plating",
+      "count": 4
+    },
+    {
+      "item": "redplanet:circuit_board",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "redplanet:prefab_kit",
+    "count": 1,
+    "components": {
+      "redplanet:blueprint": "redplanet:survey_hut"
+    }
+  },
+  "time": 100
+}

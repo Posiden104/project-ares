@@ -87,7 +87,8 @@ public final class RedPlanetCommands {
                                         .executes(RedPlanetCommands::meteorStrike)
                                         .then(Commands.literal("at")
                                                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
-                                                        .executes(RedPlanetCommands::meteorStrikeAt))))));
+                                                        .executes(RedPlanetCommands::meteorStrikeAt)))))
+                        .then(com.redplanet.prefab.PrefabCommands.node()));
     }
 
     private static ServerLevel planet(CommandContext<CommandSourceStack> ctx) {
