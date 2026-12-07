@@ -3082,3 +3082,168 @@ prefab entries as not yet built. Rover links came out as `../docs/rover.md`. Run
 `-PversionBumped=true` on a copy tagged those three as v0.2.6 and left the line count at 3060. The
 manual then listed six entries for 0.2.6. A second run said nothing was left to tag. Both files were
 restored afterwards. **Not verified:** a real bumped `build`, because that commits and tags a release.
+
+### 2026-12-06 — The version commit holds the MODLOG and the manual · v0.2.8
+
+Owner: "the mod log and survival manual updates need to be part of the version commit that gets tagged"
+
+The 0.2.7 build showed the problem. The commit and tag ran in `jar`'s `doLast` and held only
+`gradle.properties`, so the version tags and the regenerated manual were left behind. They went in by
+hand as a later commit, `980f1fb`. The commit and tag now live in their own `commitVersion` task. It
+exists only on bumped builds, finalizes `jar`, and depends on `jar` and `manualToMarkdown`, so it runs
+after the MODLOG has been tagged and the manual written. It commits `gradle.properties`, `MODLOG.md` and
+`docs/survival-manual.md` with `git commit --only`, then tags. These files go in exactly as they are in
+the working copy, so MODLOG edits not yet committed go in with them. Every other file is left as it was.
+The warning about uncommitted changes leaves out all three files.
+
+**Verified:** a `--dry-run` of a bumped `jar` ordered `jar`, `stampModlogVersion`, `manualToMarkdown` and
+then `commitVersion`. A `-PnoBump` `build` had no `commitVersion`. In a scratch repo,
+`git commit --only -- <three files>` committed the two that had changed, accepted the unchanged third,
+and left an unrelated change uncommitted. **Not verified:** a real bumped build, which makes a release
+commit and tag.
+
+### 2026-12-06 — Playtest list: 2x2 charging pad, rover gravity and lights, solar wires, seat variants, flow tooltips, prefab alternatives · v0.2.8
+
+Owner: "Look at the issues file and fix those things": the ten open items in issues.md.
+
+- *Solar posts wired together* (`SolarScaffoldBlock.connect`): a mounted stand at the foot of its post
+  gets a sleeve toward another mounted stand beside it that is also a foot. The two sleeves meet as a
+  wire between the junction boxes. Stands higher up a tower get none. The sleeve is the same piece a cable
+  plugs into.
+- *Wrecked seat variations* (`crash/WreckedSeatBlock`, `damage` 0-3): 0 is the seat as it was. 1 is the
+  same mirrored: the other armrest, and the back knocked the other way. 2 has the back torn off and lying
+  on the ground behind, reaching about 10 pixels past the block, with a stub of its frame left on the seat.
+  3 has both armrests gone, the cushion split with one half slumped, and the back folded 45° forward over
+  it. Placed at random; a wrench steps through them with a message. The piece that reaches past the block
+  needs explicit UVs on every face; worked out from its position, they ran off the texture and drew a
+  neighbour's pixels from the atlas.
+- *Cables meet the charging pad on the ground* (`CableBlock.link`): toward a pad, a cable's arm is the
+  ground arm, as toward a panel.
+- *Charging pad is 2x2* (`ChargingPadBlock.CORNER`): four blocks, laid forward and to the right of the
+  block clicked (all four must be free). The north-west block is the heart. It holds the block entity
+  (power, air, wrench sides) and the ticker, and it alone drops the pad, with its charge. Every block
+  takes power into the heart's store: the capability is now registered on the block, not the block
+  entity. Breaking any block takes the whole pad. In creative, nothing drops. The wrench works on any
+  block (`WrenchItem.owner`, shared with the storage tank). A rover over any of the four charges, all four
+  light up, and air is drawn from tanks and ducts beside any of them. Each block draws one quarter, turned
+  to its corner (`charging_pad_corner(_on)`, made by `tools/gen_rover_texture.py`). Together the quarters
+  show a hazard edge, a contact ring and the plug in the middle. The item keeps the old one-block look.
+  A single pad placed before this loads as a lone heart and still works.
+- *Rover shows it is charging* (`RoverEntity.CHARGING`, `RoverHud`): a pad that gave it power or air
+  marks it for 10 ticks. While marked, the driving display has a blinking blue "Charging" line.
+- *Sneak tooltip on the charge controller and capacitor bank* (`power/FlowMeter`, `MachineTooltips`,
+  Jade and WTHIT plugins): "In: N FE/t" and "Out: N FE/t", averaged over the last second. The store counts
+  every real receive, extract, push out (`consume`) and generate (`MachineEnergy.meter`). The block
+  entity sends a block update when the averages change, at most once a second. The averages are not
+  saved.
+- *Rover at normal gravity*: `PlanetGravity.refresh` is no longer called on it. The modifiers are
+  transient, so rovers in saved worlds lose them on load.
+- *Rover lights twice as strong* (`RoverLights`): light levels stop at 15, so it can't be twice as bright
+  at a point. Instead: level 15 for the first 11 blocks (the old beam was 12 at most), a reach of 40 blocks (was 26),
+  and two shorter side beams 16° either side for a wider patch.
+- *Rover lamps glow* (`RoverModel.renderLamps`, `RoverRenderer`): while the headlights shine, the two
+  headlights and the four light bar lamps are drawn full bright in a warm white.
+- *Prefab kits take alternatives* (`Prefabs.alternatives`): pneumatic door or pneumatic viewport, and ship
+  door or bulkhead viewport. A kit counts a group under its first item and takes any of the group. It
+  builds the blueprint's own block if loaded, else whichever alternative is, with the same state
+  (facing, half, hinge). A door's top half follows the half under it. A built alternative counts as
+  done, also in the ghost. The materials panel names a group by
+  `prefab.redplanet.either.<first item>` ("Pneumatic Door/Viewport"); the long "X or Y" didn't fit.
+
+`docs/rover.md` updated for the 2x2 pad and normal gravity.
+
+**Verified** (throwaway world `claude_test` on `runServer` + `runClientAutoJoin`, deleted after;
+`run/server.properties` pointed at it for the test and put back; screenshots in
+`run-client-autojoin/screenshots/`): compile and datagen clean.
+- Pad: four corners set; a cable between an RTG and the pad is `low=0, east=panel, west=cable`, and a
+  copper cable on another corner is `west=panel`. The heart filled from the RTG. A rover over it went
+  0 → 6,600 FE in 3 seconds, and all four blocks were `active=true`. Breaking a non-heart corner cleared
+  all four and dropped one pad item with its charge.
+- Rover: gravity 0.08. Pad picture `pad_e.png`. Riding on the pad, the display shows "Charging"
+  (`rover_hud2.png`). Lamps lit against unlit, from the front without night vision (`lamps_on.png`,
+  `lamps_off.png`).
+- Solar: side-by-side stands `east=true`/`west=true`. In two 2-tall towers, the foot stands are
+  joined and the upper ones are not. Taking a panel away removes the sleeve. Picture `solar_wires.png`.
+- Seats: all four from front and back (`seats_a.png`, `seats_b.png`). The torn-off back's UVs were
+  fixed after `seats_b` and checked in `seat2_fixed.png`.
+- Tooltips (Jade), sneaking: capacitor bank between an RTG and a lamp read In 10, Out 2
+  (`tip_battery.png`); charge controller In 2, Out 2. Without sneaking, the lines are not there.
+- Prefab: a Survey Hut kit loaded with one pneumatic viewport showed the door row at 1 / 1. Filled and
+  built, it put a viewport (lower and upper) where the blueprint has the door, and the kit was used up.
+
+**Not verified:** the shortened group name on the materials panel (added after that test; the long
+name was seen cut off), the headlights' own glow (hidden behind the hotbar in the shot; drawn the same way
+as the light bar's), how far the brighter beam reaches on the ground, placing the pad by hand (only `setblock`
+was used, so the forward-and-right layout and a blocked placement are untested), the wrench on a
+non-heart pad block, WTHIT, and a ship door/bulkhead viewport swap.
+
+### 2026-12-07 — Tier 2 machines: Precision Assembler and Reclamation Mill · v0.2.8
+
+Owner: "Design and build tier 2 machines: the fabricator and recycler first. They should be larger
+machines, maybe 2 blocks long. They should have different names, and only work in a pressurized
+environment. I think they should require both power and "coolant" (piped water) their models should
+not be blocks, but something pretty cool looking". The design is in `docs/tier2-machines.md`.
+
+- *Precision Assembler* (`redplanet:assembler`, `machine/tier2/AssemblerBlockEntity`): the fabricator's
+  recipes, queue, screen and automation. It works 3× as fast at 30 FE/t (against 15), so a craft costs
+  ⅔ the power. Buffer 20,000 FE, 300 FE/t in.
+- *Reclamation Mill* (`redplanet:reclamation_mill`, `MillBlockEntity`): the recycler's recipes and
+  screen. It takes 2 ticks an item (against 8) at 10 FE/t, and gets 150% of the metal out: a raw iron
+  from about 85 regolith instead of 128. Buffer 10,000 FE, 200 FE/t in.
+- *Two blocks long* (`LongMachineBlock`): a head (the block placed, with the block entity) and a tail to
+  the placing player's right. Placing fails if the tail has no room. Power, items and fluid pipes connect
+  to either block, using either opens the screen, and a bucket on either fills the coolant. Breaking
+  either takes both, and only the head drops the item, with its charge and face settings. The wrench
+  works on the head from either block.
+- *Needs a pressurized room and coolant* (`Tier2Support`):
+  - Air: every open space touching the machine must be a sealed, non-leaking room at 50% pressure or
+    more, checked once a second. Walls against it don't count. Off the planet there is always air.
+  - Coolant: a 4,000 mB water tank, filled by fluid pipe or bucket. Work boils off 1 mB every
+    4 working ticks, so a full tank lasts about 40 minutes of work.
+  - Without either, the machine holds where it is, as it does without power. The screens say "Needs a
+    pressurized room" or "Out of coolant". The look-at tooltips (Jade, WTHIT) show that reason, whether
+    the room is pressurized, and the coolant level, from either block.
+- *Changes to the tier 1 machines* (`FabricatorBlockEntity`, `RecyclerBlockEntity`): hooks for speed,
+  cost per tick, a held-up reason and per-tick work. Their menus now sync the speed and cost, so the
+  screens' time, FE and power-draw figures are right for either tier. Tier 1 plays the same as before.
+- *Models* (`tools/gen_tier2.py`): hand-built multi-part models and 11 new `t2_*` textures. Neither
+  machine is a cube.
+  - Assembler: a long work bed on legs, a console spine along the back with a gantry rail, a coolant
+    tank and lines underneath.
+  - Mill: a crusher housing with a hopper on top, an output chute, and a drive motor and a flywheel on
+    a pedestal.
+  - Moving parts (`client/Tier2MachineRenderer`): the assembler's gantry sweeps the bed while it works,
+    with a flickering laser to the item being made, which sits on the bed. The mill's crusher rollers
+    turn against each other and its flywheel spins, both speeding up and slowing down.
+  - Particles: sparks off the bed, and grit out of the hopper.
+  - Item models show both halves.
+- *Recipes* (fabricator, 40 s each):
+  - Assembler: fabricator, 4 circuit boards, 2 motors, 6 titanium ingots, 4 fluid pipes, 4 hull plating.
+  - Mill: recycler, 3 motors, 2 circuit boards, 4 titanium ingots, 4 fluid pipes, 4 hull plating.
+- Both machines are JEI catalysts for their tier 1 recipe categories, and are in the creative tab, the
+  pickaxe and wrench-pickup tags, and two new Survival Manual pages after the algae bioreactor.
+
+**Verified** in a throwaway world (`claude_test`, deleted afterwards; `run/server.properties` was
+pointed at it and put back). Compile and datagen were clean. Screenshots `t2_*.png` are in
+`run-client-autojoin/screenshots/`.
+- A sealed hull room with both machines placed by `setblock`.
+- In vacuum, the Jade tooltip read "Needs a pressurized room", "Room not pressurized", "Coolant: 0 /
+  4000 mB". The raw iron fed by a hopper had queued, and the ingot showed on the bed.
+- With coolant and the room at 100%, both ran. The assembler smelted 10 ingots in about 20 seconds,
+  and its coolant went 4000 → 3913. The mill ground 64 regolith to a meter of 30,208 parts (64 × 472,
+  the 150% share). The assembler stopped when its 20,000 FE test charge ran out.
+- Shots taken a second apart show the gantry in different places with the beam on, and the flywheel
+  turned.
+- Screens: "Precision Assembler" and "Reclamation Mill" titles. With the mill's coolant removed, its
+  screen and tooltip said "Out of coolant". A fluid pipe from an ice melter into the mill's tail filled
+  it to 4000 mB.
+- At 30% room pressure, the assembler went back to "Needs a pressurized room".
+- `setblock … destroy` on the assembler's tail removed both blocks. It dropped one assembler with
+  `stored_energy: 12345`, plus its outputs and the refunded queue.
+- Placed by hand facing south: head where clicked, tail to the east (the player's right).
+- Both item icons draw. Their GUI scale went from 0.34 to 0.4 after the shot, and that change is not
+  checked.
+
+**Not verified:** the wrench on either block (face settings, sneak pickup), WTHIT, the JEI catalyst
+icons, a blocked placement (no room for the tail), placing facing east or west, and a bucket on the
+machine.
