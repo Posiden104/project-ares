@@ -4,6 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.redplanet.RedPlanet;
 import com.redplanet.rover.RoverEntity;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -39,7 +41,14 @@ public class RoverRenderer extends EntityRenderer<RoverEntity> {
         poseStack.translate(0.0F, -1.501F, 0.0F);
         model.setWheelSpin(Mth.lerp(partialTick, rover.wheelSpinO, rover.wheelSpin));
         int overlay = OverlayTexture.pack(OverlayTexture.u(0.0F), OverlayTexture.v(rover.hurtTime > 0 || rover.deathTime > 0));
-        model.renderToBuffer(poseStack, buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), packedLight, overlay, -1);
+        // Lights on: the lamps are drawn full bright, a warm white, over a body lit as usual.
+        boolean lit = rover.lightsShining();
+        model.setLampsVisible(!lit);
+        VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
+        model.renderToBuffer(poseStack, buffer, packedLight, overlay, -1);
+        if (lit) {
+            model.renderLamps(poseStack, buffer, LightTexture.FULL_BRIGHT, overlay, 0xFFFFF4D6);
+        }
         poseStack.popPose();
         super.render(rover, entityYaw, partialTick, poseStack, buffers, packedLight);
     }

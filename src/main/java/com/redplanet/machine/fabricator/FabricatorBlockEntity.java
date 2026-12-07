@@ -81,7 +81,10 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
     public static final int DATA_ENERGY = 2;
     public static final int DATA_CAPACITY = 3;
     public static final int DATA_STATUS = 4;
-    public static final int DATA_COUNT = 5;
+    /** Progress a working tick makes, and the FE it costs: the screen's time and power figures. */
+    public static final int DATA_SPEED = 5;
+    public static final int DATA_COST = 6;
+    public static final int DATA_COUNT = 7;
 
     /** Values of {@link #DATA_STATUS}: what the head of the queue is doing. */
     public static final int STATUS_IDLE = 0;
@@ -90,6 +93,10 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
     public static final int STATUS_MISSING = 2;
     public static final int STATUS_OUTPUT_FULL = 3;
     public static final int STATUS_NO_POWER = 4;
+    /** Tier 2 only: the room around it does not hold enough air. */
+    public static final int STATUS_NO_AIR = 5;
+    /** Tier 2 only: its coolant tank is dry. */
+    public static final int STATUS_NO_COOLANT = 6;
 
     private final ItemStackHandler items = new ItemStackHandler(TOTAL_SLOTS) {
         @Override
@@ -104,8 +111,7 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
     /** The inputs changed since automatic recipes were last looked for. */
     private boolean inputsChanged = true;
 
-    private final MachineEnergy energy = new MachineEnergy(
-            Tuning.FABRICATOR_BUFFER, Tuning.FABRICATOR_MAX_INPUT, 0, this::setChanged);
+    private final MachineEnergy energy;
 
     /** What automation sees: insert into the inputs, take from the outputs, nothing else. */
     private final IItemHandler automation = new FabricatorItemAccess(items);
@@ -139,6 +145,8 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
                 case DATA_ENERGY -> energy.getEnergyStored();
                 case DATA_CAPACITY -> energy.getMaxEnergyStored();
                 case DATA_STATUS -> status;
+                case DATA_SPEED -> speed();
+                case DATA_COST -> costPerTick();
                 default -> 0;
             };
         }
@@ -155,7 +163,40 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
     };
 
     public FabricatorBlockEntity(BlockPos pos, BlockState state) {
-        super(RedPlanetBlockEntities.FABRICATOR.get(), pos, state);
+        this(RedPlanetBlockEntities.FABRICATOR.get(), pos, state, Tuning.FABRICATOR_BUFFER, Tuning.FABRICATOR_MAX_INPUT);
+    }
+
+    /** For a bigger machine built on this one (the precision assembler). */
+    protected FabricatorBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type, BlockPos pos,
+            BlockState state, int buffer, int maxInput) {
+        super(type, pos, state);
+        this.energy = new MachineEnergy(buffer, maxInput, 0, this::setChanged);
+    }
+
+    // --- What a bigger machine changes ---
+
+    /** Progress made on each tick it works. */
+    public int speed() {
+        return 1;
+    }
+
+    /** FE taken on each tick it works. */
+    public int costPerTick() {
+        return Tuning.FABRICATOR_COST_PER_TICK;
+    }
+
+    /** A reason it cannot work right now ({@code STATUS_*}), or {@link #STATUS_IDLE} when nothing stops it. */
+    protected int blockedStatus() {
+        return STATUS_IDLE;
+    }
+
+    /** Called on each tick it works, after it has been paid for. */
+    protected void worked() {
+    }
+
+    /** What it is doing, as the screen and look-at tooltips show it. */
+    public int status() {
+        return status;
     }
 
     /** Which faces take power in; a wrench can disconnect any of them. */
@@ -419,14 +460,20 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
             status = STATUS_OUTPUT_FULL;
             return false;
         }
-        if (!energy.consume(Tuning.FABRICATOR_COST_PER_TICK)) {
+        int blocked = blockedStatus();
+        if (blocked != STATUS_IDLE) {
+            status = blocked;
+            return false;
+        }
+        if (!energy.consume(costPerTick())) {
             // Out of power: hold progress where it is.
             status = STATUS_NO_POWER;
             return false;
         }
 
         status = STATUS_WORKING;
-        progress++;
+        progress = Math.min(progress + speed(), maxProgress);
+        worked();
         setChanged();
         if (progress >= maxProgress) {
             progress = 0;

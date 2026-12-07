@@ -52,14 +52,14 @@ public class PrefabGhostRenderer implements BlockEntityRenderer<PrefabKitBlockEn
             BlockState current = level.getBlockState(at);
             BlockState target = step.state();
             boolean inTheWay = !current.isAir() && (target.isAir() || !current.canBeReplaced())
-                    && !current.is(target.getBlock());
+                    && !com.redplanet.prefab.Prefabs.matches(current, target.getBlock());
             if (inTheWay) {
                 boolean stuck = current.getDestroySpeed(level, at) < 0.0F;
                 AABB box = new AABB(step.offset()).inflate(0.002);
                 LevelRenderer.renderLineBox(pose, lines, box, 1.0F, stuck ? 0.15F : 0.55F, stuck ? 0.15F : 0.1F, 0.9F);
                 continue;
             }
-            if (target.isAir() || current.is(target.getBlock()) || target.getRenderShape() != RenderShape.MODEL) {
+            if (target.isAir() || com.redplanet.prefab.Prefabs.matches(current, target.getBlock()) || target.getRenderShape() != RenderShape.MODEL) {
                 continue;
             }
             pose.pushPose();

@@ -33,11 +33,31 @@ public class RoverModel extends EntityModel<RoverEntity> {
     private final ModelPart root;
     private final ModelPart[] frontWheels;
     private final ModelPart[] rearWheels;
+    /** The headlights and the light bar's lamps: drawn full bright while the lights are on. */
+    private final ModelPart[] lamps;
 
     public RoverModel(ModelPart root) {
         this.root = root;
         this.frontWheels = new ModelPart[] {root.getChild("wheel_front_left"), root.getChild("wheel_front_right")};
         this.rearWheels = new ModelPart[] {root.getChild("wheel_back_left"), root.getChild("wheel_back_right")};
+        this.lamps = new ModelPart[] {root.getChild("headlight_left"), root.getChild("headlight_right"),
+                root.getChild("roof_lamp_0"), root.getChild("roof_lamp_1"), root.getChild("roof_lamp_2"),
+                root.getChild("roof_lamp_3")};
+    }
+
+    /** Hides the lamps from the main pass, so {@link #renderLamps} can draw them lit instead. */
+    public void setLampsVisible(boolean visible) {
+        for (ModelPart lamp : lamps) {
+            lamp.visible = visible;
+        }
+    }
+
+    /** Just the lamps, with whatever light and colour the caller gives (full bright, when lit). */
+    public void renderLamps(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        for (ModelPart lamp : lamps) {
+            lamp.visible = true;
+            lamp.render(poseStack, buffer, packedLight, packedOverlay, color);
+        }
     }
 
     private static PartPose tilt(float x, float y, float z, float xRot) {

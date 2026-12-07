@@ -2,7 +2,6 @@ package com.redplanet.rover;
 
 import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlocks;
-import com.redplanet.environment.PlanetGravity;
 import com.redplanet.item.BatteryCellItem;
 import com.redplanet.item.OxygenTankItem;
 import com.redplanet.item.RedPlanetDataComponents;
@@ -69,6 +68,11 @@ public class RoverEntity extends LivingEntity {
             SynchedEntityData.defineId(RoverEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> LIGHTS =
             SynchedEntityData.defineId(RoverEntity.class, EntityDataSerializers.BOOLEAN);
+    /** On a charging pad that is giving it power or air, for the driving display. */
+    private static final EntityDataAccessor<Boolean> CHARGING =
+            SynchedEntityData.defineId(RoverEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Ticks left before {@link #CHARGING} goes off, unless a pad marks it again (server). */
+    private int chargingTicks;
 
     private final Cargo cargo = new Cargo();
 
@@ -104,6 +108,20 @@ public class RoverEntity extends LivingEntity {
         builder.define(ENERGY, 0);
         builder.define(AIR, 0);
         builder.define(LIGHTS, false);
+        builder.define(CHARGING, false);
+    }
+
+    /** Whether a charging pad is filling it right now. */
+    public boolean charging() {
+        return entityData.get(CHARGING);
+    }
+
+    /** A pad gave it power or air this tick. */
+    public void markCharging() {
+        chargingTicks = 10;
+        if (!charging()) {
+            entityData.set(CHARGING, true);
+        }
     }
 
     // --- State ---
@@ -306,12 +324,15 @@ public class RoverEntity extends LivingEntity {
             return;
         }
         if (level() instanceof ServerLevel server) {
-            PlanetGravity.refresh(this);
+            // The rover falls at normal gravity, not the planet's low gravity (owner's call, issues.md).
             serverTick(server);
         }
     }
 
     private void serverTick(ServerLevel level) {
+        if (chargingTicks > 0 && --chargingTicks == 0) {
+            entityData.set(CHARGING, false);
+        }
         Vec3 here = position();
         double moved = lastPosition == null ? 0.0
                 : Math.sqrt(Mth.square(here.x - lastPosition.x) + Mth.square(here.z - lastPosition.z));

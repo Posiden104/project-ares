@@ -137,8 +137,7 @@ public class WrenchItem extends Item {
             }
             return InteractionResult.SUCCESS;
         }
-        BlockPos owner = state.getBlock() instanceof com.redplanet.habitat.StorageTankBlock
-                ? com.redplanet.habitat.StorageTankBlock.lowerPos(pos, state) : pos;
+        BlockPos owner = owner(pos, state);
         if (level.getBlockEntity(owner) instanceof MachineSides.Holder holder) {
             if (!holder.sides().has(resource)) {
                 hasNone(player, state, resource);
@@ -207,12 +206,25 @@ public class WrenchItem extends Item {
             return resource != MachineSides.Resource.GAS ? null
                     : DuctBlock.isCut(state, face) ? MachineSides.Mode.DISABLED.label() : Component.translatable("wrench.redplanet.joined");
         }
-        BlockPos owner = state.getBlock() instanceof com.redplanet.habitat.StorageTankBlock
-                ? com.redplanet.habitat.StorageTankBlock.lowerPos(pos, state) : pos;
+        BlockPos owner = owner(pos, state);
         if (level.getBlockEntity(owner) instanceof MachineSides.Holder holder && holder.sides().has(resource)) {
             return holder.sides().get(resource, face).label();
         }
         return null;
+    }
+
+    /** The block holding a machine's settings: a tank's lower half, a charging pad's heart, a tier 2 machine's head, or the block itself. */
+    private static BlockPos owner(BlockPos pos, BlockState state) {
+        if (state.getBlock() instanceof com.redplanet.habitat.StorageTankBlock) {
+            return com.redplanet.habitat.StorageTankBlock.lowerPos(pos, state);
+        }
+        if (state.getBlock() instanceof com.redplanet.rover.ChargingPadBlock) {
+            return com.redplanet.rover.ChargingPadBlock.heart(pos, state);
+        }
+        if (state.getBlock() instanceof com.redplanet.machine.tier2.LongMachineBlock) {
+            return com.redplanet.machine.tier2.LongMachineBlock.head(pos, state);
+        }
+        return pos;
     }
 
     /** "North face · Gas: Input", as the click feedback and the aimed-face readout say it. */
@@ -259,13 +271,15 @@ public class WrenchItem extends Item {
      * spill as they would if it were mined.
      */
     private static void pickUp(ServerLevel level, BlockPos pos, BlockState state, ServerPlayer player, ItemStack wrench) {
-        if (state.getBlock() instanceof com.redplanet.habitat.StorageTankBlock && com.redplanet.habitat.StorageTankBlock.isUpper(state)) {
-            // The lower half is the tank; the upper half goes with it.
-            pos = pos.below();
-            state = level.getBlockState(pos);
-            if (!(state.getBlock() instanceof com.redplanet.habitat.StorageTankBlock)) {
+        BlockPos owner = owner(pos, state);
+        if (!owner.equals(pos)) {
+            // A tank's lower half, a charging pad's heart: that block is the machine, the rest go with it.
+            pos = owner;
+            BlockState there = level.getBlockState(pos);
+            if (there.getBlock() != state.getBlock()) {
                 return;
             }
+            state = there;
         }
         BlockEntity blockEntity = level.getBlockEntity(pos);
         List<ItemStack> drops = Block.getDrops(state, level, pos, blockEntity, player, wrench);

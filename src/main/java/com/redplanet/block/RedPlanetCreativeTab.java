@@ -76,6 +76,8 @@ public final class RedPlanetCreativeTab {
             RedPlanetBlocks.OXYGEN_GENERATOR,
             RedPlanetBlocks.FABRICATOR,
             RedPlanetBlocks.RECYCLER,
+            RedPlanetBlocks.ASSEMBLER,
+            RedPlanetBlocks.RECLAMATION_MILL,
             RedPlanetBlocks.SOLAR_PANEL,
             RedPlanetBlocks.SOLAR_SCAFFOLD,
             RedPlanetBlocks.SOLAR_TRACKER,

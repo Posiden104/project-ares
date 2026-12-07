@@ -31,6 +31,9 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -43,16 +46,144 @@ import org.jetbrains.annotations.Nullable;
  * that touches it.
  *
  * <p>The rover only has to be over the pad: any part of it above the plate counts.
+ *
+ * <p>Two blocks by two. Each block is a {@link Corner}; the north-west one is the pad's heart, with the
+ * block entity (power, air, wrench sides), and the others hand everything to it. Placing the item lays
+ * all four, forward and to the right of the block clicked. Any of them going takes the rest, and only
+ * the heart drops the item.
  */
 public class ChargingPadBlock extends BaseEntityBlock {
     public static final MapCodec<ChargingPadBlock> CODEC = simpleCodec(ChargingPadBlock::new);
     /** Lit while it is passing power or air to a rover. */
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
+    /** Which quarter of the pad this block is. */
+    public static final EnumProperty<Corner> CORNER = EnumProperty.create("corner", Corner.class);
     private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 3, 16);
+
+    /** A quarter of the pad, by its offset from the north-west one. */
+    public enum Corner implements StringRepresentable {
+        NORTH_WEST("north_west", 0, 0),
+        NORTH_EAST("north_east", 1, 0),
+        SOUTH_WEST("south_west", 0, 1),
+        SOUTH_EAST("south_east", 1, 1);
+
+        private final String name;
+        public final int dx;
+        public final int dz;
+
+        Corner(String name, int dx, int dz) {
+            this.name = name;
+            this.dx = dx;
+            this.dz = dz;
+        }
+
+        static Corner of(int dx, int dz) {
+            return dz == 0 ? (dx == 0 ? NORTH_WEST : NORTH_EAST) : (dx == 0 ? SOUTH_WEST : SOUTH_EAST);
+        }
+
+        @Override
+        public String getSerializedName() {
+            return name;
+        }
+    }
 
     public ChargingPadBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(ACTIVE, false));
+        registerDefaultState(stateDefinition.any().setValue(ACTIVE, false).setValue(CORNER, Corner.NORTH_WEST));
+    }
+
+    /** Where the pad's heart (the north-west block, with the block entity) is, from any of its blocks. */
+    public static BlockPos heart(BlockPos pos, BlockState state) {
+        Corner corner = state.getValue(CORNER);
+        return pos.offset(-corner.dx, 0, -corner.dz);
+    }
+
+    /** The pad's four blocks, from its heart. */
+    public static List<BlockPos> parts(BlockPos heart) {
+        return List.of(heart, heart.east(), heart.south(), heart.south().east());
+    }
+
+    /** The pad at {@code pos}, from any of its blocks, or null. */
+    public static @Nullable Entity padAt(BlockGetter level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof ChargingPadBlock)) {
+            return null;
+        }
+        return level.getBlockEntity(heart(pos, state)) instanceof Entity pad ? pad : null;
+    }
+
+    /**
+     * Lays out from the block clicked, forward and to the right; all four places must be free. The
+     * clicked block takes whichever corner it turns out to be.
+     */
+    @Override
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
+        BlockPos pos = context.getClickedPos();
+        Direction forward = context.getHorizontalDirection();
+        BlockPos far = pos.relative(forward).relative(forward.getClockWise());
+        BlockPos heart = new BlockPos(Math.min(pos.getX(), far.getX()), pos.getY(), Math.min(pos.getZ(), far.getZ()));
+        for (BlockPos part : parts(heart)) {
+            if (!part.equals(pos) && !context.getLevel().getBlockState(part).canBeReplaced(context)) {
+                return null;
+            }
+        }
+        return defaultBlockState().setValue(CORNER, Corner.of(pos.getX() - heart.getX(), pos.getZ() - heart.getZ()));
+    }
+
+    /** Lays the other three blocks, and gives the heart the item's charge and sides if it was not the one placed. */
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state,
+            @Nullable net.minecraft.world.entity.LivingEntity placer, net.minecraft.world.item.ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (level.isClientSide) {
+            return;
+        }
+        BlockPos heart = heart(pos, state);
+        for (BlockPos part : parts(heart)) {
+            if (!part.equals(pos)) {
+                level.setBlock(part, state.setValue(CORNER, Corner.of(part.getX() - heart.getX(), part.getZ() - heart.getZ())),
+                        Block.UPDATE_ALL);
+            }
+        }
+        if (!heart.equals(pos) && level.getBlockEntity(heart) instanceof Entity pad) {
+            pad.applyComponentsFromItemStack(stack);
+        }
+    }
+
+    /** Breaking any block in creative takes the whole pad without dropping it. */
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, net.minecraft.world.entity.player.Player player) {
+        if (!level.isClientSide && player.isCreative()) {
+            BlockPos heart = heart(pos, state);
+            if (!heart.equals(pos) && level.getBlockState(heart).getBlock() instanceof ChargingPadBlock) {
+                level.setBlock(heart, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
+                        Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+            }
+        }
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    /**
+     * One block gone takes the rest: the heart is broken (dropping the pad, with its charge) if it is
+     * still there, and the others are cleared.
+     */
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        super.onRemove(state, level, pos, newState, movedByPiston);
+        if (level.isClientSide || newState.is(this)) {
+            return;
+        }
+        BlockPos heart = heart(pos, state);
+        for (BlockPos part : parts(heart)) {
+            if (part.equals(pos) || !(level.getBlockState(part).getBlock() instanceof ChargingPadBlock)) {
+                continue;
+            }
+            if (part.equals(heart)) {
+                level.destroyBlock(part, true);
+            } else {
+                level.setBlock(part, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            }
+        }
     }
 
     @Override
@@ -62,7 +193,7 @@ public class ChargingPadBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(ACTIVE);
+        builder.add(ACTIVE, CORNER);
     }
 
     @Override
@@ -77,13 +208,13 @@ public class ChargingPadBlock extends BaseEntityBlock {
 
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new Entity(pos, state);
+        return state.getValue(CORNER) == Corner.NORTH_WEST ? new Entity(pos, state) : null;
     }
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(
             Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null
+        return level.isClientSide || state.getValue(CORNER) != Corner.NORTH_WEST ? null
                 : createTickerHelper(type, RedPlanetBlockEntities.CHARGING_PAD.get(), Entity::serverTick);
     }
 
@@ -125,7 +256,7 @@ public class ChargingPadBlock extends BaseEntityBlock {
         static void serverTick(Level level, BlockPos pos, BlockState state, Entity pad) {
             boolean active = false;
             List<RoverEntity> rovers = level.getEntitiesOfClass(RoverEntity.class,
-                    new AABB(pos).expandTowards(0.0, 1.0, 0.0), RoverEntity::isAlive);
+                    new AABB(pos).expandTowards(1.0, 1.0, 1.0), RoverEntity::isAlive);
             if (!rovers.isEmpty()) {
                 RoverEntity rover = rovers.get(0);
                 int wanted = Math.min(Tuning.ROVER_CHARGE_PER_TICK, pad.energy.getEnergyStored());
@@ -137,9 +268,15 @@ public class ChargingPadBlock extends BaseEntityBlock {
                 if (pad.fillAir(level, pos, rover)) {
                     active = true;
                 }
+                if (active) {
+                    rover.markCharging();
+                }
             }
-            if (state.getValue(ACTIVE) != active) {
-                level.setBlock(pos, state.setValue(ACTIVE, active), Block.UPDATE_ALL);
+            for (BlockPos part : parts(pos)) {
+                BlockState there = level.getBlockState(part);
+                if (there.getBlock() instanceof ChargingPadBlock && there.getValue(ACTIVE) != active) {
+                    level.setBlock(part, there.setValue(ACTIVE, active), Block.UPDATE_ALL);
+                }
             }
         }
 
@@ -171,13 +308,16 @@ public class ChargingPadBlock extends BaseEntityBlock {
         }
 
         /** The air tanks beside the pad, and on any duct run touching it. */
-        private static List<GasHandler> tanks(Level level, BlockPos pos) {
+        private static List<GasHandler> tanks(Level level, BlockPos heart) {
             Set<BlockPos> found = new LinkedHashSet<>();
-            for (Direction side : Direction.values()) {
+            for (BlockPos pos : parts(heart)) for (Direction side : Direction.values()) {
                 if (side == Direction.UP) {
                     continue;
                 }
                 BlockPos next = pos.relative(side);
+                if (level.getBlockState(next).getBlock() instanceof ChargingPadBlock) {
+                    continue;
+                }
                 if (StorageTankBlock.tankAt(level, next) != null) {
                     found.add(next);
                 } else if (DuctNetworks.isDuct(level.getBlockState(next))

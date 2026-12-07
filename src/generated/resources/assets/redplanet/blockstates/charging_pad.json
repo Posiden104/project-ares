@@ -1,10 +1,34 @@
 {
   "variants": {
-    "active=false": {
-      "model": "redplanet:block/charging_pad"
+    "active=false,corner=north_east": {
+      "model": "redplanet:block/charging_pad_corner",
+      "y": 90
     },
-    "active=true": {
-      "model": "redplanet:block/charging_pad_on"
+    "active=false,corner=north_west": {
+      "model": "redplanet:block/charging_pad_corner"
+    },
+    "active=false,corner=south_east": {
+      "model": "redplanet:block/charging_pad_corner",
+      "y": 180
+    },
+    "active=false,corner=south_west": {
+      "model": "redplanet:block/charging_pad_corner",
+      "y": 270
+    },
+    "active=true,corner=north_east": {
+      "model": "redplanet:block/charging_pad_corner_on",
+      "y": 90
+    },
+    "active=true,corner=north_west": {
+      "model": "redplanet:block/charging_pad_corner_on"
+    },
+    "active=true,corner=south_east": {
+      "model": "redplanet:block/charging_pad_corner_on",
+      "y": 180
+    },
+    "active=true,corner=south_west": {
+      "model": "redplanet:block/charging_pad_corner_on",
+      "y": 270
     }
   }
 }

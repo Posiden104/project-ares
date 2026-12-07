@@ -32,7 +32,4 @@ room's CO₂ and grows food. Hydrogen waits for the Sabatier reactor (M10).
 
 ## Open questions
 
-1. Should the bioreactor's algae ever be needed for something besides food (a fertiliser, a bio-fuel)?
-2. Is three people's worth of CO₂ the right size, or should a base need several bioreactors?
-3. The electrolyzer makes air with no CO₂. Should it be slower than the oxygen generator so the
-   generator keeps a reason to exist, or is a water supply cost enough?
+Unbuilt ideas and open questions from this doc are now tracked in [ideas.md](../ideas.md#water-and-air-machines), under Claude.

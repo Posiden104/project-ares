@@ -4,6 +4,8 @@
     "redplanet:oxygen_generator",
     "redplanet:fabricator",
     "redplanet:recycler",
+    "redplanet:assembler",
+    "redplanet:reclamation_mill",
     "redplanet:solar_panel",
     "redplanet:cable",
     "redplanet:copper_cable",

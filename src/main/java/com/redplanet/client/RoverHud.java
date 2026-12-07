@@ -35,7 +35,8 @@ public final class RoverHud {
         Font font = minecraft.font;
         int left = graphics.guiWidth() - WIDTH - 6;
         int top = graphics.guiHeight() / 2 + 8;
-        graphics.fill(left, top, left + WIDTH, top + 64, COLOUR_PANEL);
+        boolean charging = rover.charging();
+        graphics.fill(left, top, left + WIDTH, top + (charging ? 74 : 64), COLOUR_PANEL);
 
         int y = top + 4;
         y = row(graphics, font, left, y, "hud.redplanet.rover.power", rover.energy() / (float) Tuning.ROVER_BATTERY, COLOUR_POWER);
@@ -48,6 +49,12 @@ public final class RoverHud {
         Component lights = Component.translatable(rover.lightsOn() ? "hud.redplanet.rover.lights_on" : "hud.redplanet.rover.lights_off");
         graphics.drawString(font, lights, left + 4, y + 11,
                 rover.lightsShining() ? COLOUR_POWER : COLOUR_DIM, false);
+        if (charging) {
+            // Blinks gently while a pad fills it.
+            boolean bright = (minecraft.level.getGameTime() / 10) % 2 == 0;
+            graphics.drawString(font, Component.translatable("hud.redplanet.rover.charging"), left + 4, y + 21,
+                    bright ? COLOUR_AIR : 0xFF2A8DB8, false);
+        }
     }
 
     /** A label and a bar with its percentage; returns where the next row starts. */

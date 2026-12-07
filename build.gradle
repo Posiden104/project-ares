@@ -36,16 +36,22 @@ if (!project.hasProperty('noBump')
 
 version = mod_version
 
-// Once a bumped build's jar is packaged, the version bump is committed on its own ("Red Planet 0.2.2",
-// gradle.properties only: anything else changed or staged is left as it was), and that commit gets an
-// annotated tag, v0.2.2, so a jar can be traced back to the code it was built from. Builds with -PnoBump
-// neither commit nor tag. If the commit or tag fails (tag already exists, git missing, not a git
-// checkout), the build warns and carries on; no tag is made without the commit.
+// Once a bumped build's jar is packaged and the manual written, the version bump is committed
+// ("Red Planet 0.2.2"), and that commit gets an annotated tag, v0.2.2, so a jar can be traced back to
+// the code it was built from. The commit holds gradle.properties, MODLOG.md (with the version tags this
+// build added) and docs/survival-manual.md, each as it is in the working copy, so any other unwritten-up
+// MODLOG edits go in too. Anything else changed or staged is left as it was. Builds with -PnoBump neither
+// commit nor tag. If the commit or tag fails (tag already exists, git missing, not a git checkout), the
+// build warns and carries on; no tag is made without the commit.
 if (project.findProperty('versionBumped')) {
     def tagVersion = mod_version.toString()
     def tagName = "v${tagVersion}".toString()
     def repoDir = rootDir
-    tasks.named('jar') {
+    def versionFiles = ['gradle.properties', 'MODLOG.md', 'docs/survival-manual.md']
+    def commitVersion = tasks.register('commitVersion') {
+        group = "build"
+        description = "Commits and tags the version bump, with the MODLOG and Survival Manual it updated."
+        dependsOn 'jar', 'manualToMarkdown'
         doLast { task ->
             def log = task.logger
             def git = { List<String> args ->
@@ -56,13 +62,13 @@ if (project.findProperty('versionBumped')) {
             }
             try {
                 def dirty = git(['status', '--porcelain', '--untracked-files=no']).out.readLines()
-                        .findAll { !it.endsWith('gradle.properties') }
+                        .findAll { line -> !versionFiles.any { line.endsWith(it) } }
                 if (dirty) {
                     log.warn("Tagging ${tagName}, but ${dirty.size()} tracked file(s) have uncommitted changes, " +
                             "so the jar holds code the tagged commit does not")
                 }
                 def message = "Red Planet ${tagVersion}".toString()
-                def commit = git(['commit', '--only', '-m', message, '--', 'gradle.properties'])
+                def commit = git(['commit', '--only', '-m', message, '--'] + versionFiles)
                 if (commit.code != 0) {
                     log.warn("Could not commit the version bump, so not tagging ${tagName}: ${commit.err ?: commit.out}")
                     return
@@ -78,6 +84,8 @@ if (project.findProperty('versionBumped')) {
             }
         }
     }
+    // Any build, assemble or jar run packages the jar; this makes sure the commit follows it.
+    tasks.named('jar') { finalizedBy commitVersion }
 }
 
 group = mod_group_id

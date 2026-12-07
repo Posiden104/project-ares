@@ -228,7 +228,14 @@ public class CableBlock extends Block {
         }
         boolean powered = !neighbour.isAir() && level instanceof Level world
                 && world.getCapability(Capabilities.EnergyStorage.BLOCK, neighbourPos, side.getOpposite()) != null;
-        return powered ? Link.CABLE : Link.NONE;
+        if (!powered) {
+            return Link.NONE;
+        }
+        // The charging pad is a low plate: the cable runs along the ground into its edge.
+        if (side.getAxis().isHorizontal() && neighbour.getBlock() instanceof com.redplanet.rover.ChargingPadBlock) {
+            return Link.PANEL;
+        }
+        return Link.CABLE;
     }
 
     // --- Keep the network cache honest ---

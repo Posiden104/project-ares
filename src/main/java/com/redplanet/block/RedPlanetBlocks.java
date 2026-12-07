@@ -470,6 +470,33 @@ public final class RedPlanetBlocks {
                     .lightLevel(state -> state.getValue(RecyclerBlock.ACTIVE) ? 3 : 0));
 
     /**
+     * The fabricator's tier 2: two blocks long, three times as fast, and only in a pressurized room
+     * with coolant piped in. See {@code docs/tier2-machines.md}.
+     */
+    public static final DeferredBlock<com.redplanet.machine.tier2.AssemblerBlock> ASSEMBLER = registerBlock(
+            "assembler",
+            com.redplanet.machine.tier2.AssemblerBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(3.5F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .lightLevel(state -> state.getValue(com.redplanet.machine.tier2.AssemblerBlock.ACTIVE) ? 7 : 2));
+
+    /** The recycler's tier 2: two blocks long, faster, and gets more metal out. See {@code docs/tier2-machines.md}. */
+    public static final DeferredBlock<com.redplanet.machine.tier2.MillBlock> RECLAMATION_MILL = registerBlock(
+            "reclamation_mill",
+            com.redplanet.machine.tier2.MillBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE)
+                    .strength(3.5F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .lightLevel(state -> state.getValue(com.redplanet.machine.tier2.MillBlock.ACTIVE) ? 6 : 2));
+
+    /**
      * The bare iron casing every machine is built around (see {@code docs/electronics.md}). On its own
      * it is a plain block that holds air, so it builds walls as well as machines.
      */
@@ -1059,9 +1086,9 @@ public final class RedPlanetBlocks {
                     .sound(SoundType.METAL)
                     .noOcclusion());
 
-    public static final DeferredBlock<CrashDecorBlock> WRECKED_SEAT = registerBlock(
+    public static final DeferredBlock<com.redplanet.crash.WreckedSeatBlock> WRECKED_SEAT = registerBlock(
             "wrecked_seat",
-            p -> new CrashDecorBlock(p, 2, 0, 2, 14, 15, 14),
+            p -> new com.redplanet.crash.WreckedSeatBlock(p, 2, 0, 2, 14, 15, 14),
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_GRAY)
                     .strength(2.0F, 2.0F)

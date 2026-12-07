@@ -61,7 +61,22 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropSelf(RedPlanetBlocks.COPPER_CABLE.get());
         keepsPower(RedPlanetBlocks.CHARGE_CONTROLLER.get());
         keepsPower(RedPlanetBlocks.LAMP.get());
-        keepsPower(RedPlanetBlocks.CHARGING_PAD.get());
+        // Only the charging pad's heart drops it, with its charge; the other three blocks go with it.
+        add(RedPlanetBlocks.CHARGING_PAD.get(), dropped -> LootTable.lootTable().withPool(applyExplosionCondition(dropped,
+                LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition
+                                .hasBlockStateProperties(dropped)
+                                .setProperties(net.minecraft.advancements.critereon.StatePropertiesPredicate.Builder.properties()
+                                        .hasProperty(com.redplanet.rover.ChargingPadBlock.CORNER,
+                                                com.redplanet.rover.ChargingPadBlock.Corner.NORTH_WEST)))
+                        .add(LootItem.lootTableItem(dropped)
+                                .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                        .include(RedPlanetDataComponents.STORED_ENERGY.get())
+                                        .include(RedPlanetDataComponents.MACHINE_SIDES.get()))))));
+        // Only the head of a tier 2 machine drops it; the tail goes with it.
+        headKeepsPower(RedPlanetBlocks.ASSEMBLER.get());
+        headKeepsPower(RedPlanetBlocks.RECLAMATION_MILL.get());
         // The kit keeps its blueprint; what was loaded into it spills out.
         add(RedPlanetBlocks.PREFAB_KIT.get(), dropped -> LootTable.lootTable().withPool(applyExplosionCondition(dropped,
                 LootPool.lootPool()
@@ -239,6 +254,22 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         add(block, dropped -> LootTable.lootTable().withPool(applyExplosionCondition(dropped,
                 LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(dropped)
+                                .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                        .include(RedPlanetDataComponents.STORED_ENERGY.get())
+                                        .include(RedPlanetDataComponents.MACHINE_SIDES.get()))))));
+    }
+
+    /** A two-block machine: only its head drops it, with its charge and face settings. */
+    private void headKeepsPower(Block block) {
+        add(block, dropped -> LootTable.lootTable().withPool(applyExplosionCondition(dropped,
+                LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition
+                                .hasBlockStateProperties(dropped)
+                                .setProperties(net.minecraft.advancements.critereon.StatePropertiesPredicate.Builder.properties()
+                                        .hasProperty(com.redplanet.machine.tier2.LongMachineBlock.PART,
+                                                com.redplanet.machine.tier2.LongMachineBlock.Part.HEAD)))
                         .add(LootItem.lootTableItem(dropped)
                                 .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                                         .include(RedPlanetDataComponents.STORED_ENERGY.get())

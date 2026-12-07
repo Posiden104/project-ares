@@ -269,6 +269,11 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 state -> state.getValue(RecyclerBlock.ACTIVE) ? recyclerOn : recyclerOff);
         itemFromBlockModel(RedPlanetBlocks.RECYCLER.get());
 
+        // Tier 2: hand-built models (tools/gen_tier2.py), a head and a tail, facing north. Their item
+        // models are hand-built too, showing both halves.
+        longMachine(RedPlanetBlocks.ASSEMBLER.get(), "assembler");
+        longMachine(RedPlanetBlocks.RECLAMATION_MILL.get(), "reclamation_mill");
+
         // A 4-pixel slab of cells on a casing. Generating or not looks the same; dust shows on the cells.
         ModelFile[] solar = new ModelFile[Tuning.SOLAR_DUST_MAX + 1];
         ModelFile[] tilted = new ModelFile[Tuning.SOLAR_DUST_MAX + 1];
@@ -309,9 +314,22 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         // Rover charging pad: a 3-pixel plate. Its contact strips light up while it charges a rover.
         ModelFile padOff = chargingPad("charging_pad", "charging_pad_top");
         ModelFile padOn = chargingPad("charging_pad_on", "charging_pad_top_on");
-        getVariantBuilder(RedPlanetBlocks.CHARGING_PAD.get()).forAllStates(state -> ConfiguredModel.builder()
-                .modelFile(state.getValue(com.redplanet.rover.ChargingPadBlock.ACTIVE) ? padOn : padOff).build());
-        itemFromBlockModel(RedPlanetBlocks.CHARGING_PAD.get());
+        // The 2x2 pad: each block is the north-west quarter's model, turned to its corner. The whole-pad
+        // look stays as the item's model.
+        ModelFile cornerOff = chargingPadCorner("charging_pad_corner", "charging_pad_corner_top");
+        ModelFile cornerOn = chargingPadCorner("charging_pad_corner_on", "charging_pad_corner_top_on");
+        getVariantBuilder(RedPlanetBlocks.CHARGING_PAD.get()).forAllStates(state -> {
+            int turn = switch (state.getValue(com.redplanet.rover.ChargingPadBlock.CORNER)) {
+                case NORTH_WEST -> 0;
+                case NORTH_EAST -> 90;
+                case SOUTH_EAST -> 180;
+                case SOUTH_WEST -> 270;
+            };
+            return ConfiguredModel.builder()
+                    .modelFile(state.getValue(com.redplanet.rover.ChargingPadBlock.ACTIVE) ? cornerOn : cornerOff)
+                    .rotationY(turn).build();
+        });
+        simpleBlockItem(RedPlanetBlocks.CHARGING_PAD.get(), padOff);
         itemModels().basicItem(com.redplanet.item.RedPlanetItems.ROVER.get());
 
         // Prefab kit: a banded crate, its stencilled face toward the player who placed it.
@@ -945,12 +963,11 @@ public class RedPlanetBlockStates extends BlockStateProvider {
     private void crashShipBlocks() {
         horizontalBlock(RedPlanetBlocks.DEAD_CONSOLE.get(), console("dead_console", "console_screen_dead", "scorched_hull_plating"));
         horizontalBlock(RedPlanetBlocks.FLICKERING_CONSOLE.get(), console("flickering_console", "console_screen", "console_casing"));
-        horizontalBlock(RedPlanetBlocks.WRECKED_SEAT.get(), wreckedSeat());
+        wreckedSeats();
         horizontalBlock(RedPlanetBlocks.BLACK_BOX_RECORDER.get(), boxModel("black_box_recorder", 3, 0, 3, 13, 8, 13, "air_monitor_side"));
         // horizontalBlock makes no item model; without these they showed the missing texture in hand.
         itemFromBlockModel(RedPlanetBlocks.DEAD_CONSOLE.get());
         itemFromBlockModel(RedPlanetBlocks.FLICKERING_CONSOLE.get());
-        itemFromBlockModel(RedPlanetBlocks.WRECKED_SEAT.get());
         itemFromBlockModel(RedPlanetBlocks.BLACK_BOX_RECORDER.get());
         emergencyLight();
         // Thin layers on whatever face they were put against: floor, wall or ceiling. The item shows the
@@ -991,12 +1008,39 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 .end();
     }
 
+    /** The wrecked seat's four ways of being wrecked ({@code WreckedSeatBlock.DAMAGE}), each turned to its facing. */
+    private void wreckedSeats() {
+        Block block = RedPlanetBlocks.WRECKED_SEAT.get();
+        ModelFile[] models = new ModelFile[com.redplanet.crash.WreckedSeatBlock.VARIANTS];
+        for (int i = 0; i < models.length; i++) {
+            models[i] = wreckedSeat(i);
+        }
+        getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(models[state.getValue(com.redplanet.crash.WreckedSeatBlock.DAMAGE)])
+                .rotationY(((int) state.getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING).toYRot() + 180) % 360)
+                .build());
+        simpleBlockItem(block, models[0]);
+    }
+
+    /** A two-block tier 2 machine: its head or tail model, turned to face. */
+    private void longMachine(net.minecraft.world.level.block.Block block, String name) {
+        ModelFile head = models().getExistingFile(modLoc("block/" + name + "_head"));
+        ModelFile tail = models().getExistingFile(modLoc("block/" + name + "_tail"));
+        getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(com.redplanet.machine.tier2.LongMachineBlock.PART)
+                        == com.redplanet.machine.tier2.LongMachineBlock.Part.HEAD ? head : tail)
+                .rotationY(((int) state.getValue(com.redplanet.machine.tier2.LongMachineBlock.FACING).toYRot() + 180) % 360)
+                .build());
+    }
+
     /**
-     * The wrecked seat, facing north: a pedestal, a cushioned seat, one armrest left, and a backrest
-     * knocked askew.
+     * A wrecked seat, facing north: a pedestal and a cushioned seat, then by {@code damage}: 0, one
+     * armrest left and the back knocked to the side; 1, the same mirrored; 2, the back torn off and
+     * lying on the ground behind (reaching past the block), a stub of its frame left; 3, both armrests
+     * gone, the cushion split, and the back folded forward over it.
      */
-    private ModelFile wreckedSeat() {
-        return models().getBuilder("wrecked_seat")
+    private ModelFile wreckedSeat(int damage) {
+        var model = models().getBuilder(damage == 0 ? "wrecked_seat" : "wrecked_seat_" + damage)
                 .parent(models().getExistingFile(mcLoc("block/block")))
                 .texture("metal", modBlock("console_casing"))
                 .texture("cushion", modBlock("seat_cushion"))
@@ -1004,14 +1048,53 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 .element().from(6, 0, 6).to(10, 4, 10)
                 .allFaces((face, f) -> f.texture("#metal")).end()
                 .element().from(4, 0, 4).to(12, 1, 12)
-                .allFaces((face, f) -> f.texture("#metal")).end()
-                .element().from(2, 4, 2).to(14, 7, 14)
-                .allFaces((face, f) -> f.texture(face == Direction.UP ? "#cushion" : "#metal")).end()
-                .element().from(12, 7, 3).to(14, 10, 12)
-                .allFaces((face, f) -> f.texture("#metal")).end()
-                .element().from(3, 7, 12).to(13, 18, 14)
-                .rotation().angle(22.5F).axis(Direction.Axis.Z).origin(8, 7, 13).end()
-                .allFaces((face, f) -> f.texture(face == Direction.NORTH ? "#cushion" : "#metal")).end();
+                .allFaces((face, f) -> f.texture("#metal")).end();
+        if (damage == 3) {
+            // The cushion split down the middle, one half slumped.
+            model.element().from(2, 4, 2).to(7.5F, 7, 14)
+                    .allFaces((face, f) -> f.texture(face == Direction.UP ? "#cushion" : "#metal")).end()
+                    .element().from(8.5F, 3, 2).to(14, 6, 14)
+                    .rotation().angle(-22.5F).axis(Direction.Axis.Z).origin(8.5F, 6, 8).end()
+                    .allFaces((face, f) -> f.texture(face == Direction.UP ? "#cushion" : "#metal")).end();
+        } else {
+            model.element().from(2, 4, 2).to(14, 7, 14)
+                    .allFaces((face, f) -> f.texture(face == Direction.UP ? "#cushion" : "#metal")).end();
+        }
+        switch (damage) {
+            case 0, 1 -> {
+                boolean mirrored = damage == 1;
+                model.element().from(mirrored ? 2 : 12, 7, 3).to(mirrored ? 4 : 14, 10, 12)
+                        .allFaces((face, f) -> f.texture("#metal")).end()
+                        .element().from(3, 7, 12).to(13, 18, 14)
+                        .rotation().angle(mirrored ? -22.5F : 22.5F).axis(Direction.Axis.Z).origin(8, 7, 13).end()
+                        .allFaces((face, f) -> f.texture(face == Direction.NORTH ? "#cushion" : "#metal")).end();
+            }
+            case 2 -> {
+                // One armrest; a stub of the back's frame; the back flat on the ground behind, cushion up.
+                model.element().from(2, 7, 3).to(4, 10, 12)
+                        .allFaces((face, f) -> f.texture("#metal")).end()
+                        .element().from(6, 7, 12).to(10, 9, 14)
+                        .allFaces((face, f) -> f.texture("#metal")).end()
+                        // Past the block's edge, so every face's UVs are given: worked out from position
+                        // they would run off the texture into its neighbours on the atlas.
+                        .element().from(3, 0, 15).to(13, 2, 26)
+                        .rotation().angle(22.5F).axis(Direction.Axis.Y).origin(8, 1, 20).end()
+                        .allFaces((face, f) -> {
+                            if (face.getAxis().isVertical()) {
+                                f.texture(face == Direction.UP ? "#cushion" : "#metal").uvs(3, 2, 13, 13);
+                            } else {
+                                f.texture("#metal").uvs(2, 0, face.getAxis() == Direction.Axis.X ? 13 : 12, 2);
+                            }
+                        }).end();
+            }
+            default -> {
+                // Folded forward over the seat, hinged at the base of the back.
+                model.element().from(3, 7, 12).to(13, 18, 14)
+                        .rotation().angle(-45.0F).axis(Direction.Axis.X).origin(8, 7, 13).end()
+                        .allFaces((face, f) -> f.texture(face == Direction.NORTH ? "#cushion" : "#metal")).end();
+            }
+        }
+        return model;
     }
 
     /**
@@ -1365,6 +1448,23 @@ public class RedPlanetBlockStates extends BlockStateProvider {
     /** The block's registry path. BlockStateProvider has its own {@code key}, but it is private. */
     private String name(Block block) {
         return BuiltInRegistries.BLOCK.getKey(block).getPath();
+    }
+
+    /**
+     * A quarter of the 2x2 pad, drawn as its north-west block: the hazard edge and the side faces on the
+     * north and west, the inner edges open to the next quarter.
+     */
+    private ModelFile chargingPadCorner(String name, String top) {
+        return models().withExistingParent(name, mcLoc("block/block"))
+                .texture("particle", modBlock("charging_pad_side"))
+                .texture("top", modBlock(top))
+                .texture("side", modBlock("charging_pad_side"))
+                .element().from(0, 0, 0).to(16, 3, 16)
+                .face(Direction.UP).texture("#top").end()
+                .face(Direction.DOWN).texture("#side").cullface(Direction.DOWN).end()
+                .face(Direction.NORTH).texture("#side").uvs(0, 13, 16, 16).cullface(Direction.NORTH).end()
+                .face(Direction.WEST).texture("#side").uvs(0, 13, 16, 16).cullface(Direction.WEST).end()
+                .end();
     }
 
     private ModelFile chargingPad(String name, String top) {

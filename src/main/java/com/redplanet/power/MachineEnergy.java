@@ -19,10 +19,22 @@ public class MachineEnergy extends EnergyStorage {
         this.onChanged = onChanged;
     }
 
+    /** Counts what moves in and out, if the owner shows it; null otherwise. */
+    private @org.jetbrains.annotations.Nullable FlowMeter meter;
+
+    /** Counts every real receive and extract on {@code meter} from now on. */
+    public MachineEnergy meter(FlowMeter meter) {
+        this.meter = meter;
+        return this;
+    }
+
     @Override
     public int receiveEnergy(int toReceive, boolean simulate) {
         int received = super.receiveEnergy(toReceive, simulate);
         if (!simulate && received > 0) {
+            if (meter != null) {
+                meter.in(received);
+            }
             onChanged.run();
         }
         return received;
@@ -32,6 +44,9 @@ public class MachineEnergy extends EnergyStorage {
     public int extractEnergy(int toExtract, boolean simulate) {
         int extracted = super.extractEnergy(toExtract, simulate);
         if (!simulate && extracted > 0) {
+            if (meter != null) {
+                meter.out(extracted);
+            }
             onChanged.run();
         }
         return extracted;
@@ -45,6 +60,9 @@ public class MachineEnergy extends EnergyStorage {
         int added = Math.min(capacity - energy, Math.max(0, amount));
         if (added > 0) {
             energy += added;
+            if (meter != null) {
+                meter.in(added);
+            }
             onChanged.run();
         }
         return added;
@@ -60,6 +78,9 @@ public class MachineEnergy extends EnergyStorage {
             return false;
         }
         energy -= amount;
+        if (meter != null && amount > 0) {
+            meter.out(amount); // pushes out (EnergyPush) are spent this way
+        }
         onChanged.run();
         return true;
     }

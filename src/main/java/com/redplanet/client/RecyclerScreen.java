@@ -65,12 +65,15 @@ public class RecyclerScreen extends AbstractContainerScreen<RecyclerMenu> {
         if (isHovering(GAUGE_X, GAUGE_Y, GAUGE_W, GAUGE_H, mouseX, mouseY)) {
             graphics.renderComponentTooltip(font, List.of(
                     Component.translatable("gui.redplanet.energy", menu.energy(), menu.capacity()),
-                    Component.translatable("gui.redplanet.fabricator.draw", Tuning.RECYCLER_COST_PER_TICK)),
+                    Component.translatable("gui.redplanet.fabricator.draw", menu.cost())),
                     mouseX, mouseY);
         }
         if (isHovering(METER_X, METER_Y - 11, METER_W, METER_H + 13, mouseX, mouseY)) {
             ItemStack pending = menu.pending();
             List<Component> lines = new ArrayList<>();
+            if (menu.heldUp() != RecyclerBlockEntity.BLOCKED_NONE) {
+                lines.add(heldUpText().copy().withColor(WARNING));
+            }
             if (pending.isEmpty()) {
                 lines.add(Component.translatable("gui.redplanet.recycler.empty"));
                 lines.add(Component.translatable("gui.redplanet.recycler.empty_hint"));
@@ -107,6 +110,12 @@ public class RecyclerScreen extends AbstractContainerScreen<RecyclerMenu> {
         if (cleanButton != null) {
             cleanButton.active = !menu.pending().isEmpty();
         }
+    }
+
+    /** Why a tier 2 mill is held up: no air or no coolant. */
+    private Component heldUpText() {
+        return Component.translatable(menu.heldUp() == RecyclerBlockEntity.BLOCKED_NO_AIR
+                ? "gui.redplanet.tier2.no_air" : "gui.redplanet.tier2.no_coolant");
     }
 
     /** The input holds something that grinds into a different result from the one the meter holds. */
@@ -178,10 +187,12 @@ public class RecyclerScreen extends AbstractContainerScreen<RecyclerMenu> {
         graphics.drawString(font, title, titleLabelX, titleLabelY, LABEL, false);
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, LABEL, false);
         ItemStack pending = menu.pending();
-        Component label = pending.isEmpty() ? Component.translatable("gui.redplanet.recycler.empty")
+        boolean heldUp = menu.heldUp() != RecyclerBlockEntity.BLOCKED_NONE;
+        Component label = heldUp ? heldUpText()
+                : pending.isEmpty() ? Component.translatable("gui.redplanet.recycler.empty")
                 : Component.translatable(menu.compacting() > 0
                         ? "gui.redplanet.recycler.compacting" : "gui.redplanet.recycler.making", pending.getHoverName());
         graphics.drawString(font, font.plainSubstrByWidth(label.getString(), LABEL_W), METER_X, METER_Y - 10,
-                blocked() ? WARNING : LABEL, false);
+                heldUp || blocked() ? WARNING : LABEL, false);
     }
 }

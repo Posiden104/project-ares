@@ -39,14 +39,27 @@ public class RedPlanetWthitPlugin implements IWailaClientPlugin {
         registrar.body(FabricatorProvider.INSTANCE, FabricatorBlock.class);
         registrar.body(RecyclerProvider.INSTANCE, RecyclerBlock.class);
         registrar.body(SolarPanelProvider.INSTANCE, SolarPanelBlock.class);
-        registrar.body(new Lines(MachineTooltips::battery), BatteryBlock.class);
-        registrar.body(new Lines(MachineTooltips::chargeController), ChargeControllerBlock.class);
+        registrar.body(new Detailed(MachineTooltips::battery), BatteryBlock.class);
+        registrar.body(new Detailed(MachineTooltips::chargeController), ChargeControllerBlock.class);
         registrar.body(new Lines(MachineTooltips::lamp), LampBlock.class);
         registrar.body(new Lines(MachineTooltips::co2Scrubber), com.redplanet.habitat.Co2ScrubberBlock.class);
         registrar.body(new Lines(MachineTooltips::supplyVent), com.redplanet.habitat.SupplyVentBlock.class);
         registrar.body(new Lines(MachineTooltips::storageTank), com.redplanet.habitat.StorageTankBlock.class);
         registrar.body(GasTankProvider.INSTANCE, com.redplanet.habitat.GasTankBlock.class);
         registrar.body(WaterProvider.INSTANCE, com.redplanet.machine.water.WaterMachineBlock.class);
+        registrar.body(Tier2Provider.INSTANCE, com.redplanet.machine.tier2.LongMachineBlock.class);
+    }
+
+    /** A tier 2 machine, from either block: the head holds what it shows. */
+    private enum Tier2Provider implements IBlockComponentProvider {
+        INSTANCE;
+
+        @Override
+        public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
+            MachineTooltips.tier2(accessor.getBlockState(),
+                    com.redplanet.machine.tier2.LongMachineBlock.headEntity(accessor.getWorld(), accessor.getPosition()))
+                    .forEach(tooltip::addLine);
+        }
     }
 
     private enum GasTankProvider implements IBlockComponentProvider {
@@ -64,6 +77,15 @@ public class RedPlanetWthitPlugin implements IWailaClientPlugin {
         @Override
         public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
             MachineTooltips.waterMachine(accessor.getBlockEntity()).forEach(tooltip::addLine);
+        }
+    }
+
+    /** Lines from the block state and block entity, with more while the player sneaks. */
+    private record Detailed(MachineTooltips.Detailed lines) implements IBlockComponentProvider {
+        @Override
+        public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
+            lines.lines(accessor.getBlockState(), accessor.getBlockEntity(), accessor.getPlayer().isShiftKeyDown())
+                    .forEach(tooltip::addLine);
         }
     }
 

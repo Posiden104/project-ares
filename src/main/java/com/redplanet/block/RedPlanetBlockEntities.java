@@ -46,6 +46,14 @@ public final class RedPlanetBlockEntities {
             "recycler",
             () -> BlockEntityType.Builder.of(RecyclerBlockEntity::new, RedPlanetBlocks.RECYCLER.get()).build(null));
 
+    public static final Supplier<BlockEntityType<com.redplanet.machine.tier2.AssemblerBlockEntity>> ASSEMBLER =
+            BLOCK_ENTITY_TYPES.register("assembler", () -> BlockEntityType.Builder.of(
+                    com.redplanet.machine.tier2.AssemblerBlockEntity::new, RedPlanetBlocks.ASSEMBLER.get()).build(null));
+
+    public static final Supplier<BlockEntityType<com.redplanet.machine.tier2.MillBlockEntity>> RECLAMATION_MILL =
+            BLOCK_ENTITY_TYPES.register("reclamation_mill", () -> BlockEntityType.Builder.of(
+                    com.redplanet.machine.tier2.MillBlockEntity::new, RedPlanetBlocks.RECLAMATION_MILL.get()).build(null));
+
     public static final Supplier<BlockEntityType<SolarPanelBlockEntity>> SOLAR_PANEL = BLOCK_ENTITY_TYPES.register(
             "solar_panel",
             () -> BlockEntityType.Builder.of(SolarPanelBlockEntity::new, RedPlanetBlocks.SOLAR_PANEL.get()).build(null));

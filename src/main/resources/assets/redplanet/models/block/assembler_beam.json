@@ -1,0 +1,109 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "frame": "redplanet:block/t2_frame",
+    "panel": "redplanet:block/t2_panel",
+    "console": "redplanet:block/t2_console",
+    "bed": "redplanet:block/t2_bed",
+    "hazard": "redplanet:block/t2_hazard",
+    "pipe": "redplanet:block/t2_pipe",
+    "tank": "redplanet:block/t2_tank",
+    "glow": "redplanet:block/t2_glow",
+    "particle": "redplanet:block/t2_panel"
+  },
+  "elements": [
+    {
+      "from": [
+        -0.25,
+        9.5,
+        5.75
+      ],
+      "to": [
+        0.25,
+        10.5,
+        6.25
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            5.5,
+            0.5,
+            6.5
+          ],
+          "texture": "#glow",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "south": {
+          "uv": [
+            15.5,
+            5.5,
+            16,
+            6.5
+          ],
+          "texture": "#glow",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "east": {
+          "uv": [
+            9.75,
+            5.5,
+            10.25,
+            6.5
+          ],
+          "texture": "#glow",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "west": {
+          "uv": [
+            5.75,
+            5.5,
+            6.25,
+            6.5
+          ],
+          "texture": "#glow",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "up": {
+          "uv": [
+            15.5,
+            5.75,
+            16,
+            6.25
+          ],
+          "texture": "#glow",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "down": {
+          "uv": [
+            15.5,
+            5.75,
+            16,
+            6.25
+          ],
+          "texture": "#glow",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        }
+      }
+    }
+  ],
+  "ambientocclusion": false
+}

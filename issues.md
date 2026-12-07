@@ -4,49 +4,54 @@ This is just a list of issues that I've noted as I'm playtesting. If you happen 
 
 ## Start
 
-
+- update the starting ship to include a few of the new decoration blocks and have a beacon below the antenna like structure made of hull scaffold
 
 ## Red Planet
 
-- underground caves should sometimes be completely sealed and pressurized, so breaking into them gives the depressurizing effect — **Fixed** ([MODLOG.md:2708](MODLOG.md#L2708))
 
 ## Items
 
+- the more advanced crafts need to be only the precision assembler, for example fixing broken circuit boards
 
 ## Tooltips
 
 
 ## Blocks
 
-- trimmed hab wall should be rotatable with a wrench — **Fixed** ([MODLOG.md:2845](MODLOG.md#L2845))
-- the new dead console and filckering console just look like scorched hull plating slab and hull plating slab, not computer consoles. — **Fixed** ([MODLOG.md:2850](MODLOG.md#L2850))
-- shift right clicking a sealed access panel with anything in it, it says "took out the air" — **Fixed** ([MODLOG.md:2853](MODLOG.md#L2853))
-- just have the power cables always lay on the ground, it looks way better. unless its going vertical of course, thats fine, but keep it on the ground always — **Fixed** ([MODLOG.md:2855](MODLOG.md#L2855))
-- both the power cable and copper cable dont visually connect to the new post under the solar panels, it should have a cool looking connection — **Fixed** ([MODLOG.md:2859](MODLOG.md#L2859))
-- sparking wire should damage the player. — **Fixed** ([MODLOG.md:2862](MODLOG.md#L2862))
-- wrecked seat just looks like a small hull plating slab, it needs to look better — **Fixed** ([MODLOG.md:2864](MODLOG.md#L2864))
-- oxygen leak, cable bundle, sparking cable, ship debris should all be able to be placed vertically against the wall like the emergency light now. — **Fixed** ([MODLOG.md:2865](MODLOG.md#L2865))
-- emergency light should be able to be placed on the ground or ceiling as well as the wall. it should also be able to cycle modes with the wrench: white (like it is now), red, slow pulse white, slow pulse red — **Fixed** ([MODLOG.md:2868](MODLOG.md#L2868))
-- what is the point of the scap panel? it does nothing — **Fixed** ([MODLOG.md:2871](MODLOG.md#L2871))
-- scrap metal and scrap cable dont have recipies, what are they for? — **Fixed** ([MODLOG.md:2873](MODLOG.md#L2873))
-- reinforced bulkhead doesnt have a recipe — **Fixed** ([MODLOG.md:2877](MODLOG.md#L2877))
+- trimmed hab wall should be able to sneak click the air and adjust how it gets placed initially, including an auto mode
+- trimmed hab wall should follow the orientation of its neighbor if in auto modee
 
-- solar panels, when on solar panel frames (multiblock) need to have small wires connecting the bases of them, if theyre right next to eachother
-- wrecked seat needs to have a few more variations so each seat is wrecked slightly differently. maybe 4 versions, the  one now, one flipped, so the left arm is broken and the back leans left, one with the back on the ground behind it, and maybe one more
-- the cables need to connect to the charging pad on the ground, not in the middle of the block
-- charging pad needs to be 2x2
-- rover needs to show in ui if its charging
+- **note**: wrecked seat being able to switch variations with the wrench is really good thinking!
+- the airlock controller air pressure gauge needs to be blue, for o2. and there needs to be a light on the top right that is red if the pressure is not the same on the other side, and green if its the same
+- right clicking on an air monitor (or right clicking with a portable monitor) should have a little light fly to where the leak is, if there is no seal
+- airlocks should be able to fill/empty if there is an airvent connected to a storage tank through air ducts
+- airlock monitor be able to be connected to a door with the wrench in a new "config" mode. right click on monitor, right click on door. when the airlock is finished cycling, if the pressure on either side of the connected door is the same, the door opens. when its connected, and i'm holding the wrench in config mode, it should show a line between all connected doors and airlock monitors
 
 ## Machines
 
-- crouching looking at the solar charge controller, or capacitor banks should show the fe in and fe out in the tooltip
-- rover needs to have normal gravity
-- rover lights needs to be 2x brighter
-- the lights on the rover model need to glow when the lights are on
-- prefab kit needs to accept alternatives, for example: pneumatic door and pneumatic viewport
+- rover still feels floaty. have it instantly snap to the lower elevation when falling
+- prefab kit should just list it's default items, shift clicking on the prefab should open a ui that shows blocks and the alternatives it accepts
+
+- the reclamation mill should have 9 input slots, and it should have internal buffers for each type of recyclable. it should also have 3 output slots
+- the reclamation mill's progress bar should be longer, it fills too fast to tell whats going on.
+- the reclamation mill and precision assembler need to have water gagues in their interfaces
+- precision assembler needs to have 4x4 input and 2x3 output
+- precision assembler should be able to work on 2 items at once, but doing so increases the power usage to
+- the reclamation mill should give 1.5x output, and 2x output if its hooked to water
+- reistor bank slider needs to slide when click and held
+- the rover should be twice as long so it doesnt look so top heavy
+- ice melter should not emit light when it runs
+- electrolizer needs a ui for mekanism style "dump all", "dump excess", and "keep all" (or whatever this is called) for its created gas
+- electrolizer needs internal buffers for water, oxygen, and hydrogen
+- config mode on the wrench should switch electrolizer's sides between oxygen, hydrogen, and none for the gas output
+
 
 ## Visuals
 
+- there's some z-clipping issues with the reclamation mill's gear thing on the left of the machine
+- z clipping issues on the rover's rollcage and front grill
+- holding the charging pad in the hand, it doesnt come up very far in the view, you cant really see it
+- the top of the signal beacon should kinda look like solar panels
 
 ## Tuning
 

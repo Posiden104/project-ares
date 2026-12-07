@@ -63,7 +63,16 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
     public static final int DATA_COMPACT = 5;
     /** What the meter is filling toward, as an item registry id; -1 when the meter is empty. */
     public static final int DATA_PENDING = 6;
-    public static final int DATA_COUNT = 7;
+    /** Why it is held up ({@code BLOCKED_*}); 0 when nothing holds it. */
+    public static final int DATA_BLOCKED = 7;
+    /** FE a grinding tick costs, for the screen's power gauge. */
+    public static final int DATA_COST = 8;
+    public static final int DATA_COUNT = 9;
+
+    /** Values of {@link #DATA_BLOCKED}. Only the tier 2 mill is ever held up by these. */
+    public static final int BLOCKED_NONE = 0;
+    public static final int BLOCKED_NO_AIR = 1;
+    public static final int BLOCKED_NO_COOLANT = 2;
 
     private final ItemStackHandler items = new ItemStackHandler(2) {
         @Override
@@ -75,8 +84,7 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
         }
     };
 
-    private final MachineEnergy energy = new MachineEnergy(
-            Tuning.RECYCLER_BUFFER, Tuning.RECYCLER_MAX_INPUT, 0, this::setChanged);
+    private final MachineEnergy energy;
 
     /** Hoppers and pipes: in to the input, out of the output, nothing else. */
     private final IItemHandler automation = new IItemHandler() {
@@ -121,6 +129,8 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
     private int compacting;
 
     private boolean recipeDirty = true;
+    /** Why it was held up on its last tick ({@code BLOCKED_*}). */
+    private int blocked = BLOCKED_NONE;
     private @Nullable RecipeHolder<RecyclingRecipe> current;
 
     private final ContainerData data = new ContainerData() {
@@ -128,13 +138,15 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
         public int get(int index) {
             return switch (index) {
                 case DATA_PROGRESS -> progress;
-                case DATA_MAX_PROGRESS -> Tuning.RECYCLER_TICKS_PER_ITEM;
+                case DATA_MAX_PROGRESS -> ticksPerItem();
                 case DATA_ENERGY -> energy.getEnergyStored();
                 case DATA_CAPACITY -> energy.getMaxEnergyStored();
                 case DATA_METER -> (int) ((long) meter * 1000 / PARTS_PER_OUTPUT);
                 case DATA_COMPACT -> compacting;
                 case DATA_PENDING -> meter > 0 && !pending.isEmpty()
                         ? net.minecraft.core.registries.BuiltInRegistries.ITEM.getId(pending.getItem()) : -1;
+                case DATA_BLOCKED -> blocked;
+                case DATA_COST -> costPerTick();
                 default -> 0;
             };
         }
@@ -151,7 +163,45 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
     };
 
     public RecyclerBlockEntity(BlockPos pos, BlockState state) {
-        super(RedPlanetBlockEntities.RECYCLER.get(), pos, state);
+        this(RedPlanetBlockEntities.RECYCLER.get(), pos, state, Tuning.RECYCLER_BUFFER, Tuning.RECYCLER_MAX_INPUT);
+    }
+
+    /** For a bigger machine built on this one (the reclamation mill). */
+    protected RecyclerBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type, BlockPos pos,
+            BlockState state, int buffer, int maxInput) {
+        super(type, pos, state);
+        this.energy = new MachineEnergy(buffer, maxInput, 0, this::setChanged);
+    }
+
+    // --- What a bigger machine changes ---
+
+    /** Ticks it takes to grind one item. */
+    public int ticksPerItem() {
+        return Tuning.RECYCLER_TICKS_PER_ITEM;
+    }
+
+    /** FE taken on each tick it grinds. */
+    public int costPerTick() {
+        return Tuning.RECYCLER_COST_PER_TICK;
+    }
+
+    /** One item's share of the meter, in parts: more than {@link #share} if the machine wastes less. */
+    public int shareOf(RecyclingRecipe recipe) {
+        return share(recipe);
+    }
+
+    /** A reason it cannot grind right now ({@code BLOCKED_*}). */
+    protected int blockedReason() {
+        return BLOCKED_NONE;
+    }
+
+    /** Called on each tick it grinds, after it has been paid for. */
+    protected void worked() {
+    }
+
+    /** Why it was held up on its last tick ({@code BLOCKED_*}). */
+    public int blocked() {
+        return blocked;
     }
 
     /** Which faces take power in; a wrench can disconnect any of them. */
@@ -284,17 +334,22 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
             // Half-way to something else: finish that first. Never mix two results in one meter.
             return false;
         }
-        if (!energy.consume(Tuning.RECYCLER_COST_PER_TICK)) {
+        blocked = blockedReason();
+        if (blocked != BLOCKED_NONE) {
+            return false;
+        }
+        if (!energy.consume(costPerTick())) {
             return false;
         }
 
         progress++;
+        worked();
         setChanged();
-        if (progress >= Tuning.RECYCLER_TICKS_PER_ITEM) {
+        if (progress >= ticksPerItem()) {
             progress = 0;
             items.extractItem(INPUT_SLOT, 1, false);
             pending = recipe.result().copy();
-            meter += share(recipe);
+            meter += shareOf(recipe);
         }
         return true;
     }

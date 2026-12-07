@@ -5,6 +5,13 @@
       "bonus_rolls": 0.0,
       "conditions": [
         {
+          "block": "redplanet:charging_pad",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "corner": "north_west"
+          }
+        },
+        {
           "condition": "minecraft:survives_explosion"
         }
       ],

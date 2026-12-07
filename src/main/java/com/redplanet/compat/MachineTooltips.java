@@ -34,6 +34,12 @@ import java.util.List;
 public final class MachineTooltips {
     private MachineTooltips() {}
 
+    /** Lines that read the block entity too, and say more while the player sneaks. */
+    @FunctionalInterface
+    public interface Detailed {
+        List<Component> lines(BlockState state, @Nullable BlockEntity blockEntity, boolean detailed);
+    }
+
     public static List<Component> oxygenGenerator(BlockState state) {
         if (!state.getValue(OxygenGeneratorBlock.ENABLED)) {
             return List.of(Component.translatable("tooltip.redplanet.oxygen_generator.off")
@@ -64,6 +70,44 @@ public final class MachineTooltips {
         return List.of(Component.translatable(
                         "tooltip.redplanet.fabricator.idle", Tuning.FABRICATOR_COST_PER_TICK)
                 .withStyle(ChatFormatting.GRAY));
+    }
+
+    /**
+     * A tier 2 machine, from either of its blocks: working or why not, then its air and coolant.
+     * {@code head} is the head's block entity, which the server keeps synced; null leaves only the
+     * first line.
+     */
+    public static List<Component> tier2(BlockState state, @Nullable BlockEntity head) {
+        List<Component> lines = new java.util.ArrayList<>(3);
+        boolean active = state.hasProperty(FabricatorBlock.ACTIVE) ? state.getValue(FabricatorBlock.ACTIVE)
+                : state.hasProperty(RecyclerBlock.ACTIVE) && state.getValue(RecyclerBlock.ACTIVE);
+        String why = null;
+        if (head instanceof com.redplanet.machine.tier2.AssemblerBlockEntity assembler) {
+            why = switch (assembler.shownStatus()) {
+                case com.redplanet.machine.fabricator.FabricatorBlockEntity.STATUS_NO_AIR -> "gui.redplanet.tier2.no_air";
+                case com.redplanet.machine.fabricator.FabricatorBlockEntity.STATUS_NO_COOLANT -> "gui.redplanet.tier2.no_coolant";
+                case com.redplanet.machine.fabricator.FabricatorBlockEntity.STATUS_NO_POWER -> "gui.redplanet.fabricator.status.no_power";
+                case com.redplanet.machine.fabricator.FabricatorBlockEntity.STATUS_OUTPUT_FULL -> "gui.redplanet.fabricator.status.output_full";
+                default -> null;
+            };
+        } else if (head instanceof com.redplanet.machine.tier2.MillBlockEntity mill) {
+            why = switch (mill.shownBlocked()) {
+                case com.redplanet.machine.recycler.RecyclerBlockEntity.BLOCKED_NO_AIR -> "gui.redplanet.tier2.no_air";
+                case com.redplanet.machine.recycler.RecyclerBlockEntity.BLOCKED_NO_COOLANT -> "gui.redplanet.tier2.no_coolant";
+                default -> null;
+            };
+        }
+        if (active) {
+            lines.add(Component.translatable("tooltip.redplanet.fabricator.working").withStyle(ChatFormatting.GOLD));
+        } else if (why != null) {
+            lines.add(Component.translatable(why).withStyle(ChatFormatting.RED));
+        } else {
+            lines.add(Component.translatable("tooltip.redplanet.recycler.idle").withStyle(ChatFormatting.GRAY));
+        }
+        if (head instanceof com.redplanet.machine.tier2.Tier2Support.Holder holder) {
+            lines.addAll(holder.support().lookLines());
+        }
+        return lines;
     }
 
     public static List<Component> recycler(BlockState state) {
@@ -123,6 +167,37 @@ public final class MachineTooltips {
         return List.of(state.getValue(ChargeControllerBlock.ACTIVE)
                 ? Component.translatable("tooltip.redplanet.charge_controller.active").withStyle(ChatFormatting.AQUA)
                 : Component.translatable("tooltip.redplanet.charge_controller.idle").withStyle(ChatFormatting.GRAY));
+    }
+
+    /** The capacitor bank, and with {@code detailed} (sneaking) the power in and out. */
+    public static List<Component> battery(BlockState state, @Nullable BlockEntity blockEntity, boolean detailed) {
+        List<Component> lines = new ArrayList<>(battery(state));
+        if (detailed) {
+            lines.addAll(flow(blockEntity));
+        }
+        return lines;
+    }
+
+    /** The charge controller, and with {@code detailed} (sneaking) the power in and out. */
+    public static List<Component> chargeController(BlockState state, @Nullable BlockEntity blockEntity, boolean detailed) {
+        List<Component> lines = new ArrayList<>(chargeController(state));
+        if (detailed) {
+            lines.addAll(flow(blockEntity));
+        }
+        return lines;
+    }
+
+    /** "In: 12 FE/t" and "Out: 10 FE/t", averaged over the last second, from the server's update. */
+    private static List<Component> flow(@Nullable BlockEntity blockEntity) {
+        if (!(blockEntity instanceof com.redplanet.power.FlowMeter.Holder holder)) {
+            return List.of();
+        }
+        com.redplanet.power.FlowMeter flow = holder.flow();
+        return List.of(
+                Component.translatable("tooltip.redplanet.power.fe_in", com.redplanet.power.FlowMeter.format(flow.inRate()))
+                        .withStyle(ChatFormatting.GREEN),
+                Component.translatable("tooltip.redplanet.power.fe_out", com.redplanet.power.FlowMeter.format(flow.outRate()))
+                        .withStyle(ChatFormatting.GOLD));
     }
 
     public static List<Component> lamp(BlockState state) {

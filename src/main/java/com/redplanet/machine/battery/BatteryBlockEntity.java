@@ -30,9 +30,17 @@ import org.jetbrains.annotations.Nullable;
  * it that it has no room for ({@link Input#receiveUnregulated}). A charge controller in between
  * stops that, and a wrench repairs the damage. Health and charge stay with the item when it is broken.
  */
-public class BatteryBlockEntity extends BlockEntity implements MachineSides.Holder {
+public class BatteryBlockEntity extends BlockEntity implements MachineSides.Holder, com.redplanet.power.FlowMeter.Holder {
     /** How long the "overcharging" look stays on after the last overcharge. */
     private static final int OVERCHARGE_SHOW_TICKS = 40;
+
+    /** Power in and out over the last second, for the sneaking look-at tooltip. Before the store, which counts on it. */
+    private final com.redplanet.power.FlowMeter flow = new com.redplanet.power.FlowMeter();
+
+    @Override
+    public com.redplanet.power.FlowMeter flow() {
+        return flow;
+    }
 
     private final Storage energy = new Storage();
     private final Input input = new Input();
@@ -62,7 +70,7 @@ public class BatteryBlockEntity extends BlockEntity implements MachineSides.Hold
     /** Clients are sent the face settings, for the wrench's aimed-face readout and the look-at tooltips. */
     @Override
     public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
-        return sides.updateTag();
+        return flow.write(sides.updateTag());
     }
 
     @Override
@@ -140,6 +148,9 @@ public class BatteryBlockEntity extends BlockEntity implements MachineSides.Hold
         if (state.getValue(BatteryBlock.OVERCHARGING) && !battery.recentlyOvercharged()) {
             battery.updateLook();
         }
+        if (battery.flow.tick()) {
+            level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
+        }
     }
 
     /** Solar power was refused because the battery is full: wear, smoke, and a warning look on the front. */
@@ -203,6 +214,7 @@ public class BatteryBlockEntity extends BlockEntity implements MachineSides.Hold
         energy.setStored(tag.getInt("energy"));
         overchargeTicks = tag.getInt("overcharge");
         sides.load(tag);
+        flow.read(tag);
     }
 
     @Override
@@ -245,6 +257,7 @@ public class BatteryBlockEntity extends BlockEntity implements MachineSides.Hold
         Storage() {
             super(Tuning.BATTERY_CAPACITY, Tuning.BATTERY_MAX_INPUT, Tuning.BATTERY_MAX_OUTPUT,
                     BatteryBlockEntity.this::setChanged);
+            meter(flow);
         }
 
         void setCapacity(int value) {

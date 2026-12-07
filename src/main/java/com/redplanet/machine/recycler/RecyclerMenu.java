@@ -102,6 +102,16 @@ public class RecyclerMenu extends AbstractContainerMenu {
     }
 
     /** Ticks a full meter has spent compacting; 0 when it is not full. */
+    /** Why it is held up ({@code RecyclerBlockEntity.BLOCKED_*}). */
+    public int heldUp() {
+        return data.get(RecyclerBlockEntity.DATA_BLOCKED);
+    }
+
+    /** FE a grinding tick costs. */
+    public int cost() {
+        return data.get(RecyclerBlockEntity.DATA_COST);
+    }
+
     public int compacting() {
         return data.get(RecyclerBlockEntity.DATA_COMPACT);
     }
@@ -151,6 +161,7 @@ public class RecyclerMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(access, player, RedPlanetBlocks.RECYCLER.get());
+        return stillValid(access, player, RedPlanetBlocks.RECYCLER.get())
+                || stillValid(access, player, RedPlanetBlocks.RECLAMATION_MILL.get());
     }
 }

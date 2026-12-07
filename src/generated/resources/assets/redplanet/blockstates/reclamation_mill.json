@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "active=false,facing=east,part=head": {
+      "model": "redplanet:block/reclamation_mill_head",
+      "y": 90
+    },
+    "active=false,facing=east,part=tail": {
+      "model": "redplanet:block/reclamation_mill_tail",
+      "y": 90
+    },
+    "active=false,facing=north,part=head": {
+      "model": "redplanet:block/reclamation_mill_head"
+    },
+    "active=false,facing=north,part=tail": {
+      "model": "redplanet:block/reclamation_mill_tail"
+    },
+    "active=false,facing=south,part=head": {
+      "model": "redplanet:block/reclamation_mill_head",
+      "y": 180
+    },
+    "active=false,facing=south,part=tail": {
+      "model": "redplanet:block/reclamation_mill_tail",
+      "y": 180
+    },
+    "active=false,facing=west,part=head": {
+      "model": "redplanet:block/reclamation_mill_head",
+      "y": 270
+    },
+    "active=false,facing=west,part=tail": {
+      "model": "redplanet:block/reclamation_mill_tail",
+      "y": 270
+    },
+    "active=true,facing=east,part=head": {
+      "model": "redplanet:block/reclamation_mill_head",
+      "y": 90
+    },
+    "active=true,facing=east,part=tail": {
+      "model": "redplanet:block/reclamation_mill_tail",
+      "y": 90
+    },
+    "active=true,facing=north,part=head": {
+      "model": "redplanet:block/reclamation_mill_head"
+    },
+    "active=true,facing=north,part=tail": {
+      "model": "redplanet:block/reclamation_mill_tail"
+    },
+    "active=true,facing=south,part=head": {
+      "model": "redplanet:block/reclamation_mill_head",
+      "y": 180
+    },
+    "active=true,facing=south,part=tail": {
+      "model": "redplanet:block/reclamation_mill_tail",
+      "y": 180
+    },
+    "active=true,facing=west,part=head": {
+      "model": "redplanet:block/reclamation_mill_head",
+      "y": 270
+    },
+    "active=true,facing=west,part=tail": {
+      "model": "redplanet:block/reclamation_mill_tail",
+      "y": 270
+    }
+  }
+}

@@ -100,8 +100,37 @@ public class PrefabKitBlockEntity extends BlockEntity {
         return needed;
     }
 
+    /** How many of {@code item} are loaded, counting its alternatives (a viewport for a door). */
     public int stored(Item item) {
-        return stored.getOrDefault(item, 0);
+        int total = 0;
+        for (Item one : Prefabs.alternatives(item)) {
+            total += stored.getOrDefault(one, 0);
+        }
+        return total;
+    }
+
+    /**
+     * The block to build {@code target} from: itself if it is loaded (or nothing is paid for it),
+     * else whichever alternative is. A door's free top half follows the half under it.
+     */
+    private BlockState chooseBlock(BlockState target, @Nullable Prefabs.Cost cost, BlockPos at) {
+        List<Block> group = Prefabs.alternatives(target.getBlock());
+        if (group.size() == 1) {
+            return target;
+        }
+        if (cost == null) {
+            BlockState below = level.getBlockState(at.below());
+            return group.contains(below.getBlock()) ? below.getBlock().withPropertiesOf(target) : target;
+        }
+        if (stored.getOrDefault(target.getBlock().asItem(), 0) >= cost.count()) {
+            return target;
+        }
+        for (Block one : group) {
+            if (stored.getOrDefault(one.asItem(), 0) >= cost.count()) {
+                return one.withPropertiesOf(target);
+            }
+        }
+        return target;
     }
 
     public int blocked() {
@@ -189,7 +218,7 @@ public class PrefabKitBlockEntity extends BlockEntity {
                 }
                 continue;
             }
-            if (current.is(step.state().getBlock())) {
+            if (Prefabs.matches(current, step.state().getBlock())) {
                 continue;
             }
             if (!current.isAir() && !current.canBeReplaced() && unbreakable(current, at)) {
@@ -231,7 +260,7 @@ public class PrefabKitBlockEntity extends BlockEntity {
             BlockPos at = worldPosition.offset(step.offset());
             BlockState current = level.getBlockState(at);
             BlockState target = step.state();
-            boolean done = target.isAir() ? current.isAir() : current.is(target.getBlock());
+            boolean done = target.isAir() ? current.isAir() : Prefabs.matches(current, target.getBlock());
             if (done || (!current.isAir() && unbreakable(current, at))) {
                 cursor++;
                 if (++skipped >= Tuning.PREFAB_SKIPS_PER_TICK) {
@@ -261,9 +290,10 @@ public class PrefabKitBlockEntity extends BlockEntity {
             if (!current.isAir() && !current.canBeReplaced()) {
                 digOut(level, at, current);
             }
-            level.setBlock(at, target, Block.UPDATE_ALL);
+            BlockState placing = chooseBlock(target, cost, at);
+            level.setBlock(at, placing, Block.UPDATE_ALL);
             if (cost != null) {
-                take(cost.item(), cost.count());
+                take(placing.getBlock().asItem(), cost.count());
                 needed.computeIfPresent(cost.item(), (item, n) -> n > cost.count() ? n - cost.count() : null);
             }
             SoundType sound = target.getSoundType(level, at, null);
@@ -331,9 +361,10 @@ public class PrefabKitBlockEntity extends BlockEntity {
         stored.computeIfPresent(item, (key, n) -> n > count ? n - count : null);
     }
 
-    /** How many of this item it would still take. */
+    /** How many of this item it would still take; an alternative fills its group's need. */
     private int room(Item item) {
-        return Math.max(0, needed.getOrDefault(item, 0) - stored(item));
+        Item counted = Prefabs.alternatives(item).get(0);
+        return Math.max(0, needed.getOrDefault(counted, 0) - stored(item));
     }
 
     /** Takes what it needs from the stack (all of it, but not from the stack, in creative). */

@@ -141,12 +141,66 @@ public final class Prefabs {
         };
     }
 
-    /** What one block costs to place, or null if it has no item. */
+    /**
+     * Blocks a kit takes in place of each other: a blueprint asking for one is built with whichever of
+     * its group is loaded. Each group is of one block class, so a placed state carries straight over.
+     * The first of each group names it in what a kit needs.
+     */
+    private static final List<List<java.util.function.Supplier<? extends Block>>> ALTERNATIVES = List.of(
+            List.of(com.redplanet.block.RedPlanetBlocks.PNEUMATIC_DOOR, com.redplanet.block.RedPlanetBlocks.PNEUMATIC_VIEWPORT),
+            List.of(com.redplanet.block.RedPlanetBlocks.SHIP_DOOR, com.redplanet.block.RedPlanetBlocks.BULKHEAD_VIEWPORT));
+
+    /** The blocks {@code block} can be built from: its group, or just itself. */
+    public static List<Block> alternatives(Block block) {
+        for (List<java.util.function.Supplier<? extends Block>> group : ALTERNATIVES) {
+            for (java.util.function.Supplier<? extends Block> one : group) {
+                if (one.get() == block) {
+                    return group.stream().<Block>map(java.util.function.Supplier::get).toList();
+                }
+            }
+        }
+        return List.of(block);
+    }
+
+    /** The items that count toward what a kit needs of {@code item} (its group's, or just itself). */
+    public static List<Item> alternatives(Item item) {
+        Block block = Block.byItem(item);
+        if (block == Blocks.AIR) {
+            return List.of(item);
+        }
+        return alternatives(block).stream().map(Block::asItem).toList();
+    }
+
+    /** Whether {@code placed} stands for {@code wanted}: the same block, or one of its alternatives. */
+    public static boolean matches(BlockState placed, Block wanted) {
+        return placed.is(wanted) || alternatives(wanted).contains(placed.getBlock());
+    }
+
+    /**
+     * What a row of the kit's materials panel is called: the item's name, or for a group its short
+     * name from the lang file ({@code prefab.redplanet.either.<first item>}, "Pneumatic Door/Viewport"),
+     * falling back to "Pneumatic Door or Pneumatic Viewport", which is too long for the panel.
+     */
+    public static Component label(Item item) {
+        List<Item> group = alternatives(item);
+        Component name = new net.minecraft.world.item.ItemStack(group.get(0)).getHoverName();
+        if (group.size() == 1) {
+            return name;
+        }
+        String joined = name.getString();
+        for (int i = 1; i < group.size(); i++) {
+            joined += " or " + new net.minecraft.world.item.ItemStack(group.get(i)).getHoverName().getString();
+        }
+        net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(group.get(0));
+        return Component.translatableWithFallback("prefab." + id.getNamespace() + ".either." + id.getPath(), joined);
+    }
+
+    /** What one block costs to place, or null if it has no item. Alternatives are counted under their group's first item. */
     public static @Nullable Cost cost(BlockState state) {
         if (state.isAir() || costsNothing(state)) {
             return null;
         }
-        Item item = state.getBlock().asItem();
+        Item item = alternatives(state.getBlock()).get(0).asItem();
         if (item == Items.AIR) {
             return null;
         }

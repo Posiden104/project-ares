@@ -349,6 +349,33 @@ def pad_textures():
     top(True).save(BLOCK / "charging_pad_top_on.png")
     side.save(BLOCK / "charging_pad_side.png")
 
+    # The placed pad is 2x2; each block draws its north-west quarter, turned to its corner. Hazard edge
+    # on the outer (top and left) edges, a contact ring across the four quarters, and a quarter of the
+    # plug in the middle of the pad (bottom right of this quarter).
+    def corner(lit: bool) -> Image.Image:
+        im = Image.new("RGBA", (16, 16), DECK)
+        speckle(im, 0, 0, 16, 16, [DECK_LIGHT, DECK_DARK], 0.12)
+        for i in range(16):
+            stripe = HAZARD if (i // 2) % 2 == 0 else HAZARD_DARK
+            im.putpixel((i, 0), stripe)
+            im.putpixel((0, i), stripe)
+        strip = (120, 230, 250, 255) if lit else (150, 90, 50, 255)
+        strip_dark = (70, 170, 210, 255) if lit else (110, 62, 34, 255)
+        for i in range(4, 16):
+            im.putpixel((4, i), strip)
+            im.putpixel((5, i), strip_dark)
+            im.putpixel((i, 4), strip)
+            im.putpixel((i, 5), strip_dark)
+        im.putpixel((5, 5), strip)
+        for x in range(12, 16):
+            for y in range(12, 16):
+                edge = x == 12 or y == 12
+                im.putpixel((x, y), CASING if edge else ((90, 220, 140, 255) if lit else CASING_LIGHT))
+        return im
+
+    corner(False).save(BLOCK / "charging_pad_corner_top.png")
+    corner(True).save(BLOCK / "charging_pad_corner_top_on.png")
+
 
 if __name__ == "__main__":
     entity_texture()

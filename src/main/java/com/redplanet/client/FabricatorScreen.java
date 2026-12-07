@@ -1,6 +1,5 @@
 package com.redplanet.client;
 
-import com.redplanet.Tuning;
 import com.redplanet.machine.fabricator.FabricatingRecipe;
 import com.redplanet.machine.fabricator.FabricatorBlockEntity;
 import com.redplanet.machine.fabricator.FabricatorMenu;
@@ -220,7 +219,7 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
         } else if (isHovering(GAUGE_X, GAUGE_Y, GAUGE_W, GAUGE_H, mouseX, mouseY)) {
             graphics.renderComponentTooltip(font, List.of(
                     Component.translatable("gui.redplanet.energy", menu.energy(), menu.capacity()),
-                    Component.translatable("gui.redplanet.fabricator.draw", Tuning.FABRICATOR_COST_PER_TICK)),
+                    Component.translatable("gui.redplanet.fabricator.draw", menu.cost())),
                     mouseX, mouseY);
         }
     }
@@ -262,10 +261,11 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
                 : result.getHoverName();
     }
 
-    private static Component timeLine(FabricatingRecipe recipe) {
-        int time = recipe.time();
+    private Component timeLine(FabricatingRecipe recipe) {
+        // The working ticks: fewer on a faster machine, each at that machine's cost.
+        int time = (recipe.time() + menu.speed() - 1) / menu.speed();
         return Component.translatable("gui.redplanet.fabricator.time",
-                String.format("%.1f", time / 20.0), time * Tuning.FABRICATOR_COST_PER_TICK).withStyle(ChatFormatting.GRAY);
+                String.format("%.1f", time / 20.0), time * menu.cost()).withStyle(ChatFormatting.GRAY);
     }
 
     private FabricatingRecipe recipe(ResourceLocation id) {
@@ -279,6 +279,8 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
             case FabricatorBlockEntity.STATUS_MISSING -> "gui.redplanet.fabricator.status.missing";
             case FabricatorBlockEntity.STATUS_OUTPUT_FULL -> "gui.redplanet.fabricator.status.output_full";
             case FabricatorBlockEntity.STATUS_NO_POWER -> "gui.redplanet.fabricator.status.no_power";
+            case FabricatorBlockEntity.STATUS_NO_AIR -> "gui.redplanet.tier2.no_air";
+            case FabricatorBlockEntity.STATUS_NO_COOLANT -> "gui.redplanet.tier2.no_coolant";
             default -> "gui.redplanet.fabricator.status.idle";
         });
     }
@@ -286,7 +288,8 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
     private int statusColor() {
         return switch (menu.status()) {
             case FabricatorBlockEntity.STATUS_WORKING -> GOOD;
-            case FabricatorBlockEntity.STATUS_MISSING, FabricatorBlockEntity.STATUS_NO_POWER -> BAD;
+            case FabricatorBlockEntity.STATUS_MISSING, FabricatorBlockEntity.STATUS_NO_POWER,
+                    FabricatorBlockEntity.STATUS_NO_AIR, FabricatorBlockEntity.STATUS_NO_COOLANT -> BAD;
             case FabricatorBlockEntity.STATUS_OUTPUT_FULL -> WARN;
             default -> LABEL_DIM;
         };
@@ -374,8 +377,7 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
         for (int i = 0; i < FabricatorBlockEntity.MAX_QUEUE; i++) {
             int cx = x + i * CELL;
             boolean stalled = i == 0 && !queue.isEmpty()
-                    && (menu.status() == FabricatorBlockEntity.STATUS_MISSING
-                    || menu.status() == FabricatorBlockEntity.STATUS_NO_POWER);
+                    && statusColor() == BAD;
             slotWell(graphics, cx, y, stalled ? SLOT_STALLED : i == hovered ? SLOT_HOVER : SLOT);
             if (stalled) {
                 // A red frame, so a stuck head reads at a glance even with its item drawn over it.

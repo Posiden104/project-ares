@@ -116,8 +116,4 @@ Settled:
 - ~~Exact flood-fill limits for the sealed-room check.~~ 4096 air blocks, re-run once a second per player, cached in between. A room that outgrows it counts as unsealed, which also bounds the cost.
 - ~~Registry namespace and mod id.~~ `redplanet`.
 
-Still open:
-
-- Whether the oxygen tank is shared across multiple rooms or per room. Leaning per room, since the sealed-room fill already defines what a room *is* — but that means the fill has to return the room's identity, not just a yes/no, which is the M2 refactor.
-- Airtightness beyond "any block seals": closed doors sealing while open ones do not, and what an airlock actually is mechanically.
-- Whether `torn_hull_plating` should get its jagged VoxelShape and `facing` state. Right now it is a full cube with a see-through texture, which reads correctly and costs nothing; the custom shape is polish.
+Still open: Unbuilt ideas and open questions from this doc are now tracked in [ideas.md](../ideas.md#crashed-ship), under Claude.

@@ -72,6 +72,8 @@ public class RedPlanetJeiPlugin implements IModPlugin {
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(RedPlanetBlocks.FABRICATOR.get(), FABRICATING);
         registration.addRecipeCatalyst(RedPlanetBlocks.RECYCLER.get(), RECYCLING);
+        registration.addRecipeCatalyst(RedPlanetBlocks.ASSEMBLER.get(), FABRICATING);
+        registration.addRecipeCatalyst(RedPlanetBlocks.RECLAMATION_MILL.get(), RECYCLING);
     }
 
     @Override

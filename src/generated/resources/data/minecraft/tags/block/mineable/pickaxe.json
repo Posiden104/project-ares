@@ -74,6 +74,8 @@
     "redplanet:lamp",
     "redplanet:charging_pad",
     "redplanet:prefab_kit",
+    "redplanet:assembler",
+    "redplanet:reclamation_mill",
     "redplanet:rust_stone_stairs",
     "redplanet:rust_stone_slab",
     "redplanet:rust_stone_wall",

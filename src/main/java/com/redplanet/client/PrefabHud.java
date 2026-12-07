@@ -69,7 +69,7 @@ public final class PrefabHud {
             String count = have + " / " + row.getValue();
             graphics.drawString(font, count, left + WIDTH - 4 - font.width(count), y + 5,
                     have >= row.getValue() ? COLOUR_DONE : COLOUR_SHORT, false);
-            String name = font.plainSubstrByWidth(new ItemStack(row.getKey()).getHoverName().getString(),
+            String name = font.plainSubstrByWidth(com.redplanet.prefab.Prefabs.label(row.getKey()).getString(),
                     WIDTH - 30 - font.width(count));
             graphics.drawString(font, name, left + 23, y + 5, COLOUR_TEXT, false);
             y += ROW;

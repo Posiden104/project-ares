@@ -154,6 +154,16 @@ public class FabricatorMenu extends AbstractContainerMenu {
         return data.get(FabricatorBlockEntity.DATA_STATUS);
     }
 
+    /** Progress a working tick makes: 1, or more on the precision assembler. */
+    public int speed() {
+        return Math.max(1, data.get(FabricatorBlockEntity.DATA_SPEED));
+    }
+
+    /** FE a working tick costs. */
+    public int cost() {
+        return data.get(FabricatorBlockEntity.DATA_COST);
+    }
+
     public List<QueueEntry> queue() {
         return machine == null ? List.of() : machine.queue();
     }
@@ -240,6 +250,7 @@ public class FabricatorMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(access, player, RedPlanetBlocks.FABRICATOR.get());
+        return stillValid(access, player, RedPlanetBlocks.FABRICATOR.get())
+                || stillValid(access, player, RedPlanetBlocks.ASSEMBLER.get());
     }
 }

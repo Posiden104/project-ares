@@ -1,18 +1,63 @@
 {
   "variants": {
-    "facing=east": {
+    "damage=0,facing=east": {
       "model": "redplanet:block/wrecked_seat",
       "y": 90
     },
-    "facing=north": {
+    "damage=0,facing=north": {
       "model": "redplanet:block/wrecked_seat"
     },
-    "facing=south": {
+    "damage=0,facing=south": {
       "model": "redplanet:block/wrecked_seat",
       "y": 180
     },
-    "facing=west": {
+    "damage=0,facing=west": {
       "model": "redplanet:block/wrecked_seat",
+      "y": 270
+    },
+    "damage=1,facing=east": {
+      "model": "redplanet:block/wrecked_seat_1",
+      "y": 90
+    },
+    "damage=1,facing=north": {
+      "model": "redplanet:block/wrecked_seat_1"
+    },
+    "damage=1,facing=south": {
+      "model": "redplanet:block/wrecked_seat_1",
+      "y": 180
+    },
+    "damage=1,facing=west": {
+      "model": "redplanet:block/wrecked_seat_1",
+      "y": 270
+    },
+    "damage=2,facing=east": {
+      "model": "redplanet:block/wrecked_seat_2",
+      "y": 90
+    },
+    "damage=2,facing=north": {
+      "model": "redplanet:block/wrecked_seat_2"
+    },
+    "damage=2,facing=south": {
+      "model": "redplanet:block/wrecked_seat_2",
+      "y": 180
+    },
+    "damage=2,facing=west": {
+      "model": "redplanet:block/wrecked_seat_2",
+      "y": 270
+    },
+    "damage=3,facing=east": {
+      "model": "redplanet:block/wrecked_seat_3",
+      "y": 90
+    },
+    "damage=3,facing=north": {
+      "model": "redplanet:block/wrecked_seat_3"
+    },
+    "damage=3,facing=south": {
+      "model": "redplanet:block/wrecked_seat_3",
+      "y": 180
+    },
+    "damage=3,facing=west": {
+      "model": "redplanet:block/wrecked_seat_3",
       "y": 270
     }
   }

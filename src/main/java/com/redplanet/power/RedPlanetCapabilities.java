@@ -98,10 +98,40 @@ public final class RedPlanetCapabilities {
                 RedPlanetBlockEntities.LAMP.get(),
                 (lamp, side) -> lamp.energy(side));
 
-        event.registerBlockEntity(
+        // Tier 2 machines: both blocks answer for the head, which holds everything.
+        event.registerBlock(
                 Capabilities.EnergyStorage.BLOCK,
-                RedPlanetBlockEntities.CHARGING_PAD.get(),
-                (pad, side) -> pad.energy(side));
+                (level, pos, state, blockEntity, side) -> switch (com.redplanet.machine.tier2.LongMachineBlock.headEntity(level, pos)) {
+                    case com.redplanet.machine.tier2.AssemblerBlockEntity assembler -> assembler.energy(side);
+                    case com.redplanet.machine.tier2.MillBlockEntity mill -> mill.energy(side);
+                    case null, default -> null;
+                },
+                com.redplanet.block.RedPlanetBlocks.ASSEMBLER.get(), com.redplanet.block.RedPlanetBlocks.RECLAMATION_MILL.get());
+        event.registerBlock(
+                Capabilities.ItemHandler.BLOCK,
+                (level, pos, state, blockEntity, side) -> switch (com.redplanet.machine.tier2.LongMachineBlock.headEntity(level, pos)) {
+                    case com.redplanet.machine.tier2.AssemblerBlockEntity assembler -> assembler.sides().items(assembler.automation(), side);
+                    case com.redplanet.machine.tier2.MillBlockEntity mill -> mill.sides().items(mill.automation(), side);
+                    case null, default -> null;
+                },
+                com.redplanet.block.RedPlanetBlocks.ASSEMBLER.get(), com.redplanet.block.RedPlanetBlocks.RECLAMATION_MILL.get());
+        event.registerBlock(
+                Capabilities.FluidHandler.BLOCK,
+                (level, pos, state, blockEntity, side) -> switch (com.redplanet.machine.tier2.LongMachineBlock.headEntity(level, pos)) {
+                    case com.redplanet.machine.tier2.AssemblerBlockEntity assembler -> assembler.fluids(side);
+                    case com.redplanet.machine.tier2.MillBlockEntity mill -> mill.fluids(side);
+                    case null, default -> null;
+                },
+                com.redplanet.block.RedPlanetBlocks.ASSEMBLER.get(), com.redplanet.block.RedPlanetBlocks.RECLAMATION_MILL.get());
+
+        // Every block of the 2x2 pad takes power, into the one store in its heart.
+        event.registerBlock(
+                Capabilities.EnergyStorage.BLOCK,
+                (level, pos, state, blockEntity, side) -> {
+                    com.redplanet.rover.ChargingPadBlock.Entity pad = com.redplanet.rover.ChargingPadBlock.padAt(level, pos);
+                    return pad == null ? null : pad.energy(side);
+                },
+                com.redplanet.block.RedPlanetBlocks.CHARGING_PAD.get());
 
         // Cables have no block entity: each face is a view onto the network the cable belongs to.
         event.registerBlock(

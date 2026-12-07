@@ -148,6 +148,50 @@ public final class Tuning {
     /** The most a recycler accepts from outside per tick. */
     public static final int RECYCLER_MAX_INPUT = 100;
 
+    // --- Tier 2 machines (docs/tier2-machines.md) ---
+
+    /**
+     * The least room pressure a tier 2 machine works in, as a fraction of full. Below breathable, so
+     * a room that is a little thin still works, but well above an unfed sealed room.
+     */
+    public static final double TIER2_MIN_PRESSURE = 0.5;
+
+    /** A tier 2 machine's coolant tank, in mB. */
+    public static final int TIER2_COOLANT_TANK = 4000;
+
+    /**
+     * Working ticks per mB of coolant boiled off: 5 mB a second while working, so a full tank lasts
+     * 40 minutes of work and a bucket about 3.
+     */
+    public static final int TIER2_COOLANT_TICKS_PER_MB = 4;
+
+    /** Progress the precision assembler makes per working tick: three times a fabricator. */
+    public static final int ASSEMBLER_SPEED = 3;
+
+    /**
+     * What the precision assembler draws while working, per tick: twice a fabricator's for three
+     * times the speed, so a craft costs two thirds of the power.
+     */
+    public static final int ASSEMBLER_COST_PER_TICK = 30;
+
+    public static final int ASSEMBLER_BUFFER = 20000;
+    public static final int ASSEMBLER_MAX_INPUT = 300;
+
+    /** Ticks the reclamation mill takes to grind one item: four times a recycler's pace. */
+    public static final int RECLAMATION_MILL_TICKS_PER_ITEM = 2;
+
+    /** What the reclamation mill draws while grinding, per tick: 20 FE an item against a recycler's 32. */
+    public static final int RECLAMATION_MILL_COST_PER_TICK = 10;
+
+    /**
+     * How much of the metal the reclamation mill gets out, as a percentage of what a recycler gets:
+     * a raw iron from 85 regolith instead of 128.
+     */
+    public static final int RECLAMATION_MILL_YIELD_PERCENT = 150;
+
+    public static final int RECLAMATION_MILL_BUFFER = 10000;
+    public static final int RECLAMATION_MILL_MAX_INPUT = 200;
+
     /**
      * A basic solar panel's output at full sun, per tick. Cheap to make and weak on its own: a couple
      * of them beside the RTG are what lets the oxygen generator and the fabricator run together in

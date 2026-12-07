@@ -71,6 +71,8 @@ public final class RedPlanetClient {
         event.registerEntityRenderer(com.redplanet.weather.RedPlanetEntities.ROVER.get(), RoverRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.AIR_MONITOR.get(), AirMonitorRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.PREFAB_KIT.get(), PrefabGhostRenderer::new);
+        event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.ASSEMBLER.get(), Tier2MachineRenderer.Assembler::new);
+        event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.RECLAMATION_MILL.get(), Tier2MachineRenderer.Mill::new);
     }
 
     /** The handheld air monitor and the O2 tank draw live text on their screens. */
@@ -94,6 +96,10 @@ public final class RedPlanetClient {
     public static void registerModels(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional event) {
         event.register(LcdItemRenderer.MONITOR_BASE);
         event.register(LcdItemRenderer.TANK_BASE);
+        event.register(Tier2MachineRenderer.GANTRY);
+        event.register(Tier2MachineRenderer.BEAM);
+        event.register(Tier2MachineRenderer.ROLLER);
+        event.register(Tier2MachineRenderer.FLYWHEEL);
     }
 
     /** The O2 tank's segmented gauge in inventory slots. */

@@ -13,8 +13,9 @@ pressurised rover is for later. Numbers marked *(starting value)* are placeholde
 - The headlights shine, and draw power, only while someone is driving.
 - The pad's air comes from storage tanks: one block of air is 20 suit-tank units, so a full storage
   tank fills under half the rover's tank.
-- The pad is a single block; any part of the rover over it counts. Its readout is the driving
-  display, not an LCD on the pad.
+- The pad is 2x2 blocks (owner, 2026-12-06); any part of the rover over it counts. Its readout is
+  the driving display ("Charging" while a pad fills it), not an LCD on the pad.
+- The rover falls at normal gravity, not the planet's (owner, 2026-12-06).
 
 ## Decisions (2026-12-05)
 
@@ -51,8 +52,8 @@ A vehicle you place, ride and pick back up, like a boat or minecart, not a struc
 blocks.
 
 - About **2 blocks wide, 3 long, 1.5 tall**, with two seats: driver and passenger.
-- W/S drive, A/D steer, mouse looks around. Climbs **2-block heights** without jumping (decision 7); low gravity
-  makes it bounce a little over bumps and fall slowly off ledges.
+- W/S drive, A/D steer, mouse looks around. Climbs **2-block heights** without jumping (decision 7). It falls at
+  normal gravity, not the planet's low gravity (owner's change, 2026-12-06).
 - Top speed about **2.5× walking** *(starting value)*. Faster on flat regolith; slower on loose
   regolith and dense regolith.
 - It is the mod's first entity, so it needs a model and renderer (see [Art](#art)).
@@ -143,14 +144,12 @@ found at night or in a storm. Headlights on the light key.
 
 ## Later (not in the first version)
 
-- **Roof solar panel**: a slow trickle charge that gets dusty, like the ground panels.
-- **Fuel-cell power** from the hydrogen and methane tanks the gas system already has, for long range.
-- **Trailer** for more cargo, or a towed mining drill.
-- **Aluminum** parts once bauxite exists (content-ideas O7 and R8): a lighter, faster rover.
+Unbuilt ideas and open questions from this doc are now tracked in [ideas.md](../ideas.md#rover), under Claude.
 
 ## Pressurised rover (later)
 
-**Left for later** (2026-12-05). The proposal below is kept for when it comes back.
+**Left for later** (2026-12-05). The proposal below is kept for when it comes back; it is tracked in
+[ideas.md](../ideas.md#rover).
 
 The open rover is for **day trips**: fast, cheap, nimble, but you are outside the whole time. The
 pressurised rover is for **expeditions**: when you are out through a storm or a night, or far enough
@@ -188,5 +187,4 @@ for the kit and parts if crafting is chosen.
 
 ## Open questions
 
-1. **Craft or find** (left for later, decision 3).
-2. **Pressurised rover** (left for later): is storm shelter plus a bunk the point of it?
+Unbuilt ideas and open questions from this doc are now tracked in [ideas.md](../ideas.md#rover), under Claude.

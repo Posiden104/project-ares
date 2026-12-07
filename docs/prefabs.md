@@ -81,6 +81,4 @@ the lang file (`prefab.redplanet.<name>`), and the name in `Prefabs.SHIPPED` for
 
 ## Later
 
-- A ghost while holding the kit, before placing.
-- Hoppers and conveyor input (the kit is loaded by hand only for now).
-- Survival manual entry once real buildings ship.
+Unbuilt ideas and open questions from this doc are now tracked in [ideas.md](../ideas.md#prefabs), under Claude.

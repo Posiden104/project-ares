@@ -43,9 +43,9 @@ public class RedPlanetJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(FabricatorProvider.INSTANCE, FabricatorBlock.class);
         registration.registerBlockComponent(RecyclerProvider.INSTANCE, RecyclerBlock.class);
         registration.registerBlockComponent(SolarPanelProvider.INSTANCE, SolarPanelBlock.class);
-        registration.registerBlockComponent(new Lines(RedPlanet.id("battery"), MachineTooltips::battery), BatteryBlock.class);
+        registration.registerBlockComponent(new Detailed(RedPlanet.id("battery"), MachineTooltips::battery), BatteryBlock.class);
         registration.registerBlockComponent(
-                new Lines(RedPlanet.id("charge_controller"), MachineTooltips::chargeController), ChargeControllerBlock.class);
+                new Detailed(RedPlanet.id("charge_controller"), MachineTooltips::chargeController), ChargeControllerBlock.class);
         registration.registerBlockComponent(new Lines(RedPlanet.id("lamp"), MachineTooltips::lamp), LampBlock.class);
         registration.registerBlockComponent(new Lines(RedPlanet.id("co2_scrubber"), MachineTooltips::co2Scrubber),
                 com.redplanet.habitat.Co2ScrubberBlock.class);
@@ -55,6 +55,7 @@ public class RedPlanetJadePlugin implements IWailaPlugin {
                 com.redplanet.habitat.StorageTankBlock.class);
         registration.registerBlockComponent(GasTankProvider.INSTANCE, com.redplanet.habitat.GasTankBlock.class);
         registration.registerBlockComponent(WaterProvider.INSTANCE, com.redplanet.machine.water.WaterMachineBlock.class);
+        registration.registerBlockComponent(Tier2Provider.INSTANCE, com.redplanet.machine.tier2.LongMachineBlock.class);
     }
 
     private enum GasTankProvider implements IBlockComponentProvider {
@@ -86,6 +87,34 @@ public class RedPlanetJadePlugin implements IWailaPlugin {
         @Override
         public ResourceLocation getUid() {
             return UID;
+        }
+    }
+
+    /** A tier 2 machine, from either block: the head holds what it shows. */
+    private enum Tier2Provider implements IBlockComponentProvider {
+        INSTANCE;
+
+        private static final ResourceLocation UID = RedPlanet.id("tier2_machine");
+
+        @Override
+        public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            MachineTooltips.tier2(accessor.getBlockState(),
+                    com.redplanet.machine.tier2.LongMachineBlock.headEntity(accessor.getLevel(), accessor.getPosition()))
+                    .forEach(tooltip::add);
+        }
+
+        @Override
+        public ResourceLocation getUid() {
+            return UID;
+        }
+    }
+
+    /** Lines from the block state and block entity, with more while the player sneaks. */
+    private record Detailed(ResourceLocation getUid, MachineTooltips.Detailed lines) implements IBlockComponentProvider {
+        @Override
+        public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            lines.lines(accessor.getBlockState(), accessor.getBlockEntity(), accessor.getPlayer().isShiftKeyDown())
+                    .forEach(tooltip::add);
         }
     }
 

@@ -86,6 +86,8 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.OXYGEN_GENERATOR.get(),
                         RedPlanetBlocks.FABRICATOR.get(),
                         RedPlanetBlocks.RECYCLER.get(),
+                        RedPlanetBlocks.ASSEMBLER.get(),
+                        RedPlanetBlocks.RECLAMATION_MILL.get(),
                         RedPlanetBlocks.SOLAR_PANEL.get(),
                         RedPlanetBlocks.CABLE.get(),
                         RedPlanetBlocks.COPPER_CABLE.get(),
@@ -190,7 +192,8 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                 .add(RedPlanetBlocks.CRYO_BUNK.get(), RedPlanetBlocks.SUPPLY_LOCKER.get())
                 .add(RedPlanetBlocks.RTG.get(), RedPlanetBlocks.OXYGEN_GENERATOR.get(), RedPlanetBlocks.FABRICATOR.get(), RedPlanetBlocks.RECYCLER.get(), RedPlanetBlocks.SOLAR_PANEL.get())
                 .add(RedPlanetBlocks.CABLE.get(), RedPlanetBlocks.COPPER_CABLE.get(), RedPlanetBlocks.BATTERY.get(), RedPlanetBlocks.CHARGE_CONTROLLER.get(), RedPlanetBlocks.LAMP.get(),
-                        RedPlanetBlocks.CHARGING_PAD.get(), RedPlanetBlocks.PREFAB_KIT.get());
+                        RedPlanetBlocks.CHARGING_PAD.get(), RedPlanetBlocks.PREFAB_KIT.get())
+                .add(RedPlanetBlocks.ASSEMBLER.get(), RedPlanetBlocks.RECLAMATION_MILL.get());
 
         // Without this, walls do not connect to each other. WallBlock.connectsTo only joins to a
         // neighbour that is in this tag or presents a sturdy face, and a wall's own side is a thin

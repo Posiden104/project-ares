@@ -1,0 +1,13 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    { "item": "redplanet:fabricator" },
+    { "item": "redplanet:circuit_board", "count": 4 },
+    { "item": "redplanet:motor", "count": 2 },
+    { "tag": "c:ingots/titanium", "count": 6 },
+    { "item": "redplanet:fluid_pipe", "count": 4 },
+    { "item": "redplanet:hull_plating", "count": 4 }
+  ],
+  "result": { "id": "redplanet:assembler" },
+  "time": 800
+}

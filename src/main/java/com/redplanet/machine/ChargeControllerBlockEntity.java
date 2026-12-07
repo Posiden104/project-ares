@@ -25,9 +25,17 @@ import org.jetbrains.annotations.Nullable;
  * is overcharged. A controller in between buffers what the battery cannot take and only hands it on
  * when there is room, so the battery is never pushed past full.
  */
-public class ChargeControllerBlockEntity extends PoweredBlockEntity implements MachineSides.Holder {
+public class ChargeControllerBlockEntity extends PoweredBlockEntity
+        implements MachineSides.Holder, com.redplanet.power.FlowMeter.Holder {
+    /** Power in and out over the last second, for the sneaking look-at tooltip. */
+    private final com.redplanet.power.FlowMeter flow = new com.redplanet.power.FlowMeter();
     private final MachineEnergy energy = new MachineEnergy(Tuning.CHARGE_CONTROLLER_BUFFER,
-            Tuning.CHARGE_CONTROLLER_THROUGHPUT, Tuning.CHARGE_CONTROLLER_THROUGHPUT, this::setChanged);
+            Tuning.CHARGE_CONTROLLER_THROUGHPUT, Tuning.CHARGE_CONTROLLER_THROUGHPUT, this::setChanged).meter(flow);
+
+    @Override
+    public com.redplanet.power.FlowMeter flow() {
+        return flow;
+    }
 
     /** The front face: power out only. */
     private final IEnergyStorage output = new IEnergyStorage() {
@@ -134,7 +142,7 @@ public class ChargeControllerBlockEntity extends PoweredBlockEntity implements M
     /** Clients are sent the face settings, for the wrench's aimed-face readout and the look-at tooltips. */
     @Override
     public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
-        return sides.updateTag();
+        return flow.write(sides.updateTag());
     }
 
     @Override
@@ -179,6 +187,9 @@ public class ChargeControllerBlockEntity extends PoweredBlockEntity implements M
         if (state.getValue(ChargeControllerBlock.ACTIVE) != active) {
             level.setBlock(pos, state.setValue(ChargeControllerBlock.ACTIVE, active), Block.UPDATE_CLIENTS);
         }
+        if (controller.flow.tick()) {
+            level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
+        }
     }
 
     @Override
@@ -193,5 +204,6 @@ public class ChargeControllerBlockEntity extends PoweredBlockEntity implements M
         super.loadAdditional(tag, registries);
         energy.setStored(tag.getInt("energy"));
         sides.load(tag);
+        flow.read(tag);
     }
 }

@@ -188,10 +188,7 @@ These were the notes for building it. All done:
 
 ## Open questions
 
-1. Should wire also appear as a placeable block (a copper cable tier that carries more power than
-   iron cable)? Cable has no throughput limit today, so this would first need a design for one.
-   — **Built** ([MODLOG.md:2604](../MODLOG.md#L2604)): Copper Cable, 4000 FE/t against iron's new 400 FE/t limit.
-2. Machine Block recipe time and look: 80 ticks and a bolted casing are my guesses.
+Unbuilt ideas and open questions from this doc are now tracked in [ideas.md](../ideas.md#electronics), under Claude.
 
-Answered (see Decisions): names, gating, copper, first circuit board, battery cells in the battery,
-and **the Basic Solar Panel stays as it is, with no Machine Block** (2026-12-01).
+Answered: copper cable ([MODLOG.md:2604](../MODLOG.md#L2604)), names, gating, copper, first circuit board,
+battery cells in the battery, and the Basic Solar Panel staying as it is (2026-12-01).

@@ -87,14 +87,28 @@ public class SolarScaffoldBlock extends Block {
         return connect(level, pos, state);
     }
 
-    /** Sleeves toward the cables beside a mounted stand; none on a bare frame. */
+    /**
+     * Sleeves toward the cables beside a mounted stand, and toward another mounted stand beside it when
+     * both are the foot of their post: the two sleeves meet as a wire between the junction boxes. None on
+     * a bare frame.
+     */
     private static BlockState connect(LevelAccessor level, BlockPos pos, BlockState state) {
         boolean mounted = state.getValue(MOUNTED);
+        boolean foot = isFoot(level, pos);
         for (Map.Entry<Direction, BooleanProperty> side : SIDES.entrySet()) {
-            state = state.setValue(side.getValue(),
-                    mounted && level.getBlockState(pos.relative(side.getKey())).getBlock() instanceof CableBlock);
+            BlockPos next = pos.relative(side.getKey());
+            BlockState neighbour = level.getBlockState(next);
+            boolean wired = neighbour.getBlock() instanceof CableBlock
+                    || (foot && neighbour.getBlock() instanceof SolarScaffoldBlock && neighbour.getValue(MOUNTED)
+                            && isFoot(level, next));
+            state = state.setValue(side.getValue(), mounted && wired);
         }
         return state;
+    }
+
+    /** The bottom of a post: no stand or tracker under it. */
+    private static boolean isFoot(LevelAccessor level, BlockPos pos) {
+        return !(level.getBlockState(pos.below()).getBlock() instanceof SolarScaffoldBlock);
     }
 
     /** Whether the block above makes this stand a post: a panel, or a stand or tracker that is a mount. */

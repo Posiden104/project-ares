@@ -467,20 +467,7 @@ Storing, releasing and pumping, controls, redstone, the emergency setting and st
 
 ### Later
 
-- **Plants:** growing crops slowly turn CO₂ back into breathable air, making the bio dome part of
-  life support. A dome would need many plants to support a player.
-- **Pressure door.**
-- **Return ducts** for central scrubbing. — **Built**: ducts carry air both ways, so a scrubber with a
-  duct on it cleans every room that duct run's supply vents face, sharing its usual limit between them.
-  No separate return duct block. See [MODLOG](../MODLOG.md#L1997).
+Unbuilt ideas and open questions from this doc are now tracked in [ideas.md](../ideas.md#oxygen-and-rooms), under Claude.
 
-## Open questions
-
-The main rules are settled. These details are **not yet agreed**, and can be worked out in their
-stage.
-
-- **Balance:** generator output, duct flow, tank capacity, pumping power, pull strength, filter life
-  and how room air compares with suit tank air.
-- **Controls:** setting a storage tank's mode.
-- **Recipes and progression:** when scrubbers, filters, monitors, ducts, tanks and pressure doors
-  become craftable.
+Already built from the old list: **return ducts** for central scrubbing (ducts carry air both ways, so a
+scrubber on a duct cleans every room that run's supply vents face). See [MODLOG](../MODLOG.md#L1997).
