@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Textures for the rover (docs/rover.md): the entity texture, the item icon and the charging pad.
+"""Textures for the rover: the entity texture, the item icon and the charging pad.
 
     py -3.11 tools/gen_rover_texture.py
 

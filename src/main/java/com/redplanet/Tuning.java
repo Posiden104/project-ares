@@ -148,7 +148,7 @@ public final class Tuning {
     /** The most a recycler accepts from outside per tick. */
     public static final int RECYCLER_MAX_INPUT = 100;
 
-    // --- Tier 2 machines (docs/tier2-machines.md) ---
+    // --- Tier 2 machines ---
 
     /**
      * The least room pressure a tier 2 machine works in, as a fraction of full. Below breathable, so
@@ -393,7 +393,7 @@ public final class Tuning {
     /** Each block within that reach: the chance it is damaged. */
     public static final float METEOR_DAMAGE_CHANCE = 0.3F;
 
-    // --- Habitat air (see docs/oxygen-rework.md) ---
+    // --- Habitat air ---
 
     /**
      * Largest space that can hold air, in blocks. A space that outgrows this counts as outside, which
@@ -629,7 +629,7 @@ public final class Tuning {
     /** Extra blocks of free fall, on top of the vanilla 3. */
     public static final double EXTRA_SAFE_FALL_DISTANCE = 6.0;
 
-    // --- Rover (docs/rover.md) ---
+    // --- Rover ---
 
     /** The rover's battery pack, in FE. With {@link #ROVER_COST_PER_BLOCK}, about 4,000 blocks. */
     public static final int ROVER_BATTERY = 120000;

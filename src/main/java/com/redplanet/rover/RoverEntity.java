@@ -50,7 +50,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The open rover: two seats on a battery-powered chassis, with an air tank that feeds the riders'
- * suits and a cargo bay. See docs/rover.md.
+ * suits and a cargo bay.
  *
  * <p>A {@link LivingEntity} rather than a plain entity, for what comes with one: health, the step
  * height attribute (it climbs 2-block heights), gravity and fall damage, and vanilla's ridden

@@ -30,7 +30,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * The moving parts of the tier 2 machines (docs/tier2-machines.md), drawn over their static models.
+ * The moving parts of the tier 2 machines, drawn over their static models.
  *
  * <ul>
  *   <li>Precision assembler: the gantry sweeps the bed while it works and drifts to a stop when it

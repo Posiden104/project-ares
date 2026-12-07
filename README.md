@@ -151,7 +151,7 @@ screen explains. Finding and patching a breach is the gameplay; guessing which b
 
 ### Blocks
 
-The wreck you start beside, from `docs/crashed-ship-blocks.md`:
+The wreck you start beside:
 
 | Block | Notes |
 |---|---|

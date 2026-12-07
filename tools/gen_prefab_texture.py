@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Textures for the prefab kit (docs/prefabs.md): a banded orange crate with a blueprint plate.
+"""Textures for the prefab kit: a banded orange crate with a blueprint plate.
 
     py -3.11 tools/gen_prefab_texture.py
 

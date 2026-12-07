@@ -2,12 +2,19 @@
 
 ## Where ideas go
 
-Every unbuilt idea, plan or open question goes in `ideas.md`, under `## Claude`, in a `### <Topic>`
-section (one per topic, e.g. `### Electronics`). This includes a design's "later", "not built yet"
-and "open questions" lists. A design doc in `docs/` keeps the decisions and the reasoning for what
-gets built, and points to its ideas.md section for the rest. When designing something new, add its
-unbuilt parts to ideas.md, not to the doc. The owner's own ideas are under `## Mine`; leave them as
+Every unbuilt idea, design, plan or open question goes in `ideas.md`, under `## Claude`, in a
+`### <Topic>` section (one per topic, e.g. `### Electronics`). **Don't write design docs in `docs/`.**
+That folder holds only the generated `survival-manual.md`. What was built, the choices made while
+building it, and why go in the MODLOG entry. The owner's own ideas are under `## Mine`; leave them as
 they are.
+
+## Shipping a prefab blueprint
+
+The owner saves a building with `/redplanet prefab save <name> <from> <to>`, which also writes
+`src/main/resources/data/redplanet/structure/prefab/<name>.nbt` in the dev checkout. To ship it, add:
+a fabricating recipe whose result is `redplanet:prefab_kit` with
+`"components": {"redplanet:blueprint": "redplanet:<name>"}`, a lang name `prefab.redplanet.<name>`, and
+the name in `Prefabs.SHIPPED` for the creative tab.
 
 ## issues.md and ideas.md
 

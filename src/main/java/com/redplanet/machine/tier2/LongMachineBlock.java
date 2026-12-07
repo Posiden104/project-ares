@@ -33,7 +33,7 @@ import net.neoforged.neoforge.fluids.FluidUtil;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A machine two blocks long: the tier 2 machines (see {@code docs/tier2-machines.md}).
+ * A machine two blocks long: the tier 2 machines.
  *
  * <p>The {@link Part#HEAD} is where it was placed and holds the block entity; the {@link Part#TAIL}
  * runs off to the placing player's right, as they face the machine's front. The tail hands everything

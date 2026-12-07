@@ -471,7 +471,7 @@ public final class RedPlanetBlocks {
 
     /**
      * The fabricator's tier 2: two blocks long, three times as fast, and only in a pressurized room
-     * with coolant piped in. See {@code docs/tier2-machines.md}.
+     * with coolant piped in.
      */
     public static final DeferredBlock<com.redplanet.machine.tier2.AssemblerBlock> ASSEMBLER = registerBlock(
             "assembler",
@@ -484,7 +484,7 @@ public final class RedPlanetBlocks {
                     .noOcclusion()
                     .lightLevel(state -> state.getValue(com.redplanet.machine.tier2.AssemblerBlock.ACTIVE) ? 7 : 2));
 
-    /** The recycler's tier 2: two blocks long, faster, and gets more metal out. See {@code docs/tier2-machines.md}. */
+    /** The recycler's tier 2: two blocks long, faster, and gets more metal out. */
     public static final DeferredBlock<com.redplanet.machine.tier2.MillBlock> RECLAMATION_MILL = registerBlock(
             "reclamation_mill",
             com.redplanet.machine.tier2.MillBlock::new,
@@ -497,7 +497,7 @@ public final class RedPlanetBlocks {
                     .lightLevel(state -> state.getValue(com.redplanet.machine.tier2.MillBlock.ACTIVE) ? 6 : 2));
 
     /**
-     * The bare iron casing every machine is built around (see {@code docs/electronics.md}). On its own
+     * The bare iron casing every machine is built around. On its own
      * it is a plain block that holds air, so it builds walls as well as machines.
      */
     public static final DeferredBlock<Block> MACHINE_BLOCK = registerBlock(
@@ -1041,7 +1041,7 @@ public final class RedPlanetBlocks {
                 .requiresCorrectToolForDrops().sound(SoundType.METAL);
     }
 
-    // --- Crashed ship (docs/crashed-ship-blocks.md) ---
+    // --- Crashed ship ---
 
     public static final DeferredBlock<CrashDecorBlock> DEAD_CONSOLE = registerBlock(
             "dead_console",

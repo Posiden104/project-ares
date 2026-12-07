@@ -9,8 +9,8 @@ import net.minecraft.util.StringRepresentable;
  *
  * <p>Air is not a gas of its own here: it is a mixture of {@link #O2} and {@link #CO2}, which is how the
  * rooms have always counted it. Hydrogen and methane are named now so saves and networks can carry
- * them; nothing makes them yet (the electrolyzer and the Sabatier reactor will). See
- * {@code docs/gas-system.md}.
+ * them: the electrolyzer makes hydrogen, and nothing makes methane yet (see the Sabatier reactor in
+ * ideas.md).
  */
 public enum Gas implements StringRepresentable {
     O2("o2"),

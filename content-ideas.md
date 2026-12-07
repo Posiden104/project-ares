@@ -8,13 +8,8 @@ reused.
 
 **Not repeated here** because they are already written down elsewhere:
 
-- Wreck blocks still unbuilt in [crashed-ship-blocks.md](docs/crashed-ship-blocks.md): consoles, cable
-  bundle, sparking wire, ship debris, salvage panel, emergency light, wrecked seat, black box,
-  damaged airlock door, oxygen leak vent, emergency oxygen tank, scrap metal, circuit scrap.
-- [oxygen-rework.md](docs/oxygen-rework.md): air storage tanks (stage 5), pressure door, return
-  ducts, plants that turn CO₂ into oxygen.
-- [rover.md](docs/rover.md): the rover (design draft).
-- [prefabs.md](docs/prefabs.md): prefab buildings, blueprints and kits (first version built).
+- [ideas.md](ideas.md), under Claude: everything designed but not built yet (rover, prefabs, oxygen,
+  crashed ship and more).
 - [ideas.md](ideas.md): surface rock clumps, overhang caves.
 - [issues.md](issues.md): a custom ship door to replace the iron door.
 
@@ -81,7 +76,7 @@ Rule of thumb: an ore only goes in if at least two things need it.
 | R10 | **Methane Canister** | from the Sabatier Reactor (M10) | backup fuel, rocket fuel |
 | R11 | **Fertilizer** | sulfur + gypsum + plant waste | faster dome crops |
 | R12 | **Ore Scanner** (handheld) | circuit board + titanium | pings the direction of a chosen ore |
-| R13 | **Machine Block** (placeable) | 4 iron ingots | the shell every machine is built around. Decided 2026-12-01; see [docs/electronics.md](docs/electronics.md) — **Built** ([MODLOG.md:2325](MODLOG.md#L2325)) |
+| R13 | **Machine Block** (placeable) | 4 iron ingots | the shell every machine is built around. Decided 2026-12-01 — **Built** ([MODLOG.md:2325](MODLOG.md#L2325)) |
 
 ## Machines
 
@@ -175,14 +170,13 @@ Shape sets mean block, stairs, slab and (for solids) wall.
 
 ## Wrench and machine sides
 
-Wrench modes (items, power, gas) and an input/output option for faces: see
-[docs/wrench-and-sides.md](docs/wrench-and-sides.md). It needs a gas type that does not exist yet,
+Wrench modes (items, power, gas) and an input/output option for faces. It needed a gas type that does not exist yet,
 which M3, M4, M10 and M11 would also use. — **Built** ([MODLOG.md:2459](MODLOG.md#L2459))
 
 ## Suggested first batches
 
 1. **Building pack:** D1, D2, D4, D7, D13. No new systems, big change in how bases look.
-2. **Electronics:** O1, O2, R1 to R5. Fixes the redstone gap and gives later machines a gate. Worked out in [docs/electronics.md](docs/electronics.md).
+2. **Electronics:** O1, O2, R1 to R5. Fixes the redstone gap and gives later machines a gate.
 3. **Water and air:** M1, M2, M3, M4. Gives ice a bigger job and builds on the air system.
 4. **Reasons to go outside:** O9, O10, O3, M14, R9.
 

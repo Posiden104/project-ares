@@ -22,7 +22,7 @@ public final class RedPlanetItems {
      */
     public static final DeferredItem<Item> TITANIUM_INGOT = ITEMS.registerSimpleItem("titanium_ingot");
 
-    // --- Electronics (docs/electronics.md) ---
+    // --- Electronics ---
 
     /** What a silica deposit breaks into. Wafers, and with copper wire, redstone. */
     public static final DeferredItem<Item> SILICA = ITEMS.registerSimpleItem("silica");
@@ -125,7 +125,7 @@ public final class RedPlanetItems {
     public static final DeferredItem<FlashlightHelmetItem> FLASHLIGHT_HELMET = ITEMS.registerItem(
             "flashlight_helmet", FlashlightHelmetItem::new);
 
-    // --- Rover (docs/rover.md) ---
+    // --- Rover ---
 
     /** The open rover, folded up. Use it on the ground to set it down. */
     public static final DeferredItem<com.redplanet.rover.RoverItem> ROVER = ITEMS.registerItem(

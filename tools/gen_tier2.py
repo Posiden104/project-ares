@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Models and textures for the tier 2 machines (docs/tier2-machines.md).
+"""Models and textures for the tier 2 machines.
 
     py -3.11 tools/gen_tier2.py
 

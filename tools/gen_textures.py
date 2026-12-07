@@ -2661,7 +2661,7 @@ TEXTURES.update({
 })
 
 
-# --- Electronics (docs/electronics.md) ---
+# --- Electronics ---
 
 SILICA_BODY = (226, 214, 188, 255)
 SILICA_SHADE = (178, 160, 132, 255)
