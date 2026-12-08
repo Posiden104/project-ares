@@ -1,0 +1,106 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#tire"
+        },
+        "east": {
+          "texture": "#tire"
+        },
+        "north": {
+          "texture": "#tire"
+        },
+        "south": {
+          "texture": "#tire"
+        },
+        "up": {
+          "texture": "#tire"
+        },
+        "west": {
+          "texture": "#tire"
+        }
+      },
+      "from": [
+        4,
+        0,
+        2
+      ],
+      "to": [
+        12,
+        16,
+        14
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#tire"
+        },
+        "east": {
+          "texture": "#tire"
+        },
+        "north": {
+          "texture": "#tire"
+        },
+        "south": {
+          "texture": "#tire"
+        },
+        "up": {
+          "texture": "#tire"
+        },
+        "west": {
+          "texture": "#tire"
+        }
+      },
+      "from": [
+        4.01,
+        2,
+        0
+      ],
+      "to": [
+        11.99,
+        14,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#hub"
+        },
+        "east": {
+          "texture": "#hub"
+        },
+        "north": {
+          "texture": "#hub"
+        },
+        "south": {
+          "texture": "#hub"
+        },
+        "up": {
+          "texture": "#hub"
+        },
+        "west": {
+          "texture": "#hub"
+        }
+      },
+      "from": [
+        3,
+        6,
+        6
+      ],
+      "to": [
+        13,
+        10,
+        10
+      ]
+    }
+  ],
+  "textures": {
+    "hub": "redplanet:block/rover_hub",
+    "particle": "redplanet:block/rover_tire",
+    "tire": "redplanet:block/rover_tire"
+  }
+}

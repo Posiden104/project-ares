@@ -765,6 +765,28 @@ public final class RedPlanetBlocks {
                     .sound(SoundType.METAL)
                     .lightLevel(state -> state.getValue(ChargeControllerBlock.ACTIVE) ? 3 : 0));
 
+    // --- A rover built by hand (RoverAssembly) ---
+
+    /** A rover wheel; its item is the hangar's Rover Wheel too (RedPlanetItems.ROVER_WHEEL). */
+    public static final DeferredBlock<com.redplanet.rover.RoverWheelBlock> ROVER_WHEEL = BLOCKS.registerBlock(
+            "rover_wheel", com.redplanet.rover.RoverWheelBlock::small, roverPart());
+    /** The large wheel: it climbs 2-block steps, if every wheel on the rover is one. */
+    public static final DeferredBlock<com.redplanet.rover.RoverWheelBlock> LARGE_ROVER_WHEEL = registerBlock(
+            "large_rover_wheel", com.redplanet.rover.RoverWheelBlock::large, roverPart());
+    /** The control console, with the steering wheel; its item is the hangar's console too. */
+    public static final DeferredBlock<com.redplanet.rover.RoverConsoleBlock> ROVER_CONSOLE = BLOCKS.registerBlock(
+            "rover_console", com.redplanet.rover.RoverConsoleBlock::new, roverPart());
+    public static final DeferredBlock<com.redplanet.rover.RoverSeatBlock> ROVER_SEAT = registerBlock(
+            "rover_seat", com.redplanet.rover.RoverSeatBlock::new, roverPart().sound(SoundType.WOOL));
+
+    private static BlockBehaviour.Properties roverPart() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.COLOR_GRAY)
+                .strength(1.5F, 6.0F)
+                .sound(SoundType.METAL)
+                .noOcclusion();
+    }
+
     /** The rover parks over it to charge and take on air. */
     public static final DeferredBlock<com.redplanet.rover.ChargingPadBlock> CHARGING_PAD = registerBlock(
             "charging_pad",

@@ -52,6 +52,10 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         add(RedPlanetBlocks.PERMAFROST.get(), block -> createSingleItemTableWithSilkTouch(block, Items.ICE));
         // Contents are spilled by the block itself when broken; the table only drops the locker.
         dropSelf(RedPlanetBlocks.SUPPLY_LOCKER.get());
+        dropSelf(RedPlanetBlocks.ROVER_WHEEL.get());
+        dropSelf(RedPlanetBlocks.LARGE_ROVER_WHEEL.get());
+        dropSelf(RedPlanetBlocks.ROVER_CONSOLE.get());
+        dropSelf(RedPlanetBlocks.ROVER_SEAT.get());
         keepsPower(RedPlanetBlocks.RTG.get());
         keepsPower(RedPlanetBlocks.OXYGEN_GENERATOR.get());
         keepsPower(RedPlanetBlocks.FABRICATOR.get());

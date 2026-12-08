@@ -53,7 +53,7 @@ import org.jetbrains.annotations.Nullable;
  * suits and a cargo bay.
  *
  * <p>A {@link LivingEntity} rather than a plain entity, for what comes with one: health, the step
- * height attribute (it climbs 2-block heights), gravity and fall damage, and vanilla's ridden
+ * height attribute (it climbs 1-block steps; the pressurised rover, 2), gravity and fall damage, and vanilla's ridden
  * movement. Like a horse, it is driven by the driver's own client, which sends its position to the
  * server; the server works out the power spent from how far it moved.
  *
@@ -97,7 +97,7 @@ public class RoverEntity extends LivingEntity {
         return LivingEntity.createLivingAttributes()
                 .add(Attributes.MAX_HEALTH, Tuning.ROVER_MAX_HEALTH)
                 .add(Attributes.MOVEMENT_SPEED, Tuning.ROVER_SPEED)
-                .add(Attributes.STEP_HEIGHT, 2.0)
+                .add(Attributes.STEP_HEIGHT, 1.0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
                 .add(Attributes.ARMOR, 4.0);
     }
@@ -149,6 +149,32 @@ public class RoverEntity extends LivingEntity {
     /** Whether riders need a whole suit: the open rover is outside. */
     public boolean needsSuit() {
         return true;
+    }
+
+    /** Whether this rider needs a whole suit to stay aboard: in the open rover, everyone. */
+    protected boolean needsSuitFor(Entity passenger) {
+        return needsSuit();
+    }
+
+    /** Whether {@code player} needs a whole suit to get in. */
+    protected boolean needsSuitToBoard(Player player) {
+        return needsSuit();
+    }
+
+    /** Whether {@code rider} sits in a cabin with air to breathe: never, in the open rover. */
+    public boolean cabinAir(Player rider) {
+        return false;
+    }
+
+    /** The id a rover bunk points at, or null for a rover with no bunk ({@link RoverBunk}). */
+    public @Nullable java.util.UUID bunkId() {
+        return null;
+    }
+
+    /** Where the headlight beams start, or null if it has no headlights. */
+    public @Nullable Vec3 headlightOrigin() {
+        // On the bull bar.
+        return position().add(0.0, 0.9, 0.0).add(Vec3.directionFromRotation(0.0F, getYRot()).scale(2.1));
     }
 
     /** The item it folds into. */
@@ -207,7 +233,7 @@ public class RoverEntity extends LivingEntity {
 
     /** The headlights shine when switched on, someone is driving, and there is power for them. */
     public boolean lightsShining() {
-        return lightsOn() && energy() > 0 && getControllingPassenger() != null;
+        return lightsOn() && energy() > 0 && getControllingPassenger() != null && headlightOrigin() != null;
     }
 
     public void toggleLights(Player player) {
@@ -424,7 +450,7 @@ public class RoverEntity extends LivingEntity {
 
         // The open rover is outside: nobody rides it without a whole suit.
         for (Entity passenger : List.copyOf(getPassengers())) {
-            if (passenger instanceof ServerPlayer player && needsSuit() && !mayRide(player)) {
+            if (passenger instanceof ServerPlayer player && needsSuitFor(player) && !mayRide(player)) {
                 player.stopRiding();
                 player.displayClientMessage(Component.translatable("message.redplanet.rover.need_suit"), true);
             }
@@ -489,7 +515,7 @@ public class RoverEntity extends LivingEntity {
         if (!canAddPassenger(player) || player.isPassenger()) {
             return InteractionResult.PASS;
         }
-        if (needsSuit() && !mayRide(player)) {
+        if (needsSuitToBoard(player) && !mayRide(player)) {
             if (!client) {
                 player.displayClientMessage(Component.translatable("message.redplanet.rover.need_suit"), true);
             }

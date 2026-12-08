@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "redplanet:block/large_rover_wheel"
+    },
+    "axis=z": {
+      "model": "redplanet:block/large_rover_wheel",
+      "y": 90
+    }
+  }
+}

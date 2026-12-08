@@ -892,4 +892,32 @@ public final class Tuning {
 
     /** How long a player who died with a rover bunk waits, after respawning beside it, for the rover to load (ticks). */
     public static final int ROVER_BUNK_SEARCH_TICKS = 60;
+
+    // --- Rovers built by hand (RoverAssembly) ---
+
+    /** The most blocks a hand-built rover can have, and its largest size across, along and up. */
+    public static final int BUILT_ROVER_MAX_BLOCKS = 405;
+    public static final int BUILT_ROVER_MAX_WIDTH = 9;
+    public static final int BUILT_ROVER_MAX_LENGTH = 9;
+    public static final int BUILT_ROVER_MAX_HEIGHT = 5;
+
+    /** Top speed, with motors enough for its weight: the open rover's. */
+    public static final double BUILT_ROVER_TOP_SPEED = 0.25;
+
+    /** The slowest an underpowered rover crawls. */
+    public static final double BUILT_ROVER_MIN_SPEED = 0.05;
+
+    /** How many blocks one motor drive moves at top speed. Fewer motors than that and it is slower. */
+    public static final double BUILT_ROVER_BLOCKS_PER_MOTOR = 24.0;
+
+    /** Power per block driven: a base, and a little more for every block it carries. A 40-block rover costs 30, as the open rover does. */
+    public static final double BUILT_ROVER_BASE_COST_PER_BLOCK = 10.0;
+    public static final double BUILT_ROVER_COST_PER_BLOCK_EACH = 0.5;
+
+    /** Health: one per block, within these. */
+    public static final float BUILT_ROVER_MIN_HEALTH = 20.0F;
+    public static final float BUILT_ROVER_MAX_HEALTH = 120.0F;
+
+    /** The air one storage tank adds to a hand-built rover, in suit-tank units: what the tank holds. */
+    public static final int BUILT_ROVER_AIR_PER_TANK = (int) (STORAGE_TANK_CAPACITY * TANK_UNITS_PER_AIR);
 }

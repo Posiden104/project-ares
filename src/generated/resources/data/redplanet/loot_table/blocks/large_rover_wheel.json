@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "redplanet:large_rover_wheel"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "redplanet:blocks/large_rover_wheel"
+}

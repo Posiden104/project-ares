@@ -127,9 +127,13 @@ public final class RedPlanetItems {
 
     /** The four parts a hangar builds a rover from (see HangarBlockEntity.PARTS). */
     public static final DeferredItem<Item> ROVER_CHASSIS = ITEMS.registerSimpleItem("rover_chassis");
-    public static final DeferredItem<Item> ROVER_WHEEL = ITEMS.registerSimpleItem("rover_wheel");
+    /** Also a block, for a rover built by hand. */
+    public static final DeferredItem<Item> ROVER_WHEEL = ITEMS.register("rover_wheel",
+            () -> new net.minecraft.world.item.BlockItem(com.redplanet.block.RedPlanetBlocks.ROVER_WHEEL.get(), new Item.Properties()));
     public static final DeferredItem<Item> ROVER_BATTERY_PACK = ITEMS.registerSimpleItem("rover_battery_pack");
-    public static final DeferredItem<Item> ROVER_CONSOLE = ITEMS.registerSimpleItem("rover_console");
+    /** Also a block: the console a hand-built rover is steered from, and assembled with a wrench. */
+    public static final DeferredItem<Item> ROVER_CONSOLE = ITEMS.register("rover_console",
+            () -> new net.minecraft.world.item.BlockItem(com.redplanet.block.RedPlanetBlocks.ROVER_CONSOLE.get(), new Item.Properties()));
     /** Added to the four parts, the hangar builds the pressurised rover instead. */
     public static final DeferredItem<Item> ROVER_CABIN = ITEMS.registerSimpleItem("rover_cabin");
 

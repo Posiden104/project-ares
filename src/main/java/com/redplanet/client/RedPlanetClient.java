@@ -71,6 +71,7 @@ public final class RedPlanetClient {
         event.registerEntityRenderer(com.redplanet.weather.RedPlanetEntities.METEOR.get(), MeteorRenderer::new);
         event.registerEntityRenderer(com.redplanet.weather.RedPlanetEntities.ROVER.get(), RoverRenderer::new);
         event.registerEntityRenderer(com.redplanet.weather.RedPlanetEntities.PRESSURISED_ROVER.get(), PressurisedRoverRenderer::new);
+        event.registerEntityRenderer(com.redplanet.weather.RedPlanetEntities.BUILT_ROVER.get(), BuiltRoverRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.AIR_MONITOR.get(), AirMonitorRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.PREFAB_KIT.get(), PrefabGhostRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.ASSEMBLER.get(), Tier2MachineRenderer.Assembler::new);
@@ -150,9 +151,11 @@ public final class RedPlanetClient {
             BLOCK_HINTS.put(RedPlanetItems.ALGAE.get(), "tooltip.redplanet.algae");
             BLOCK_HINTS.put(RedPlanetItems.BIOPLASTIC.get(), "tooltip.redplanet.bioplastic");
             BLOCK_HINTS.put(RedPlanetItems.ROVER_CHASSIS.get(), "tooltip.redplanet.rover_part");
-            BLOCK_HINTS.put(RedPlanetItems.ROVER_WHEEL.get(), "tooltip.redplanet.rover_part");
+            BLOCK_HINTS.put(RedPlanetItems.ROVER_WHEEL.get(), "tooltip.redplanet.rover_wheel");
             BLOCK_HINTS.put(RedPlanetItems.ROVER_BATTERY_PACK.get(), "tooltip.redplanet.rover_part");
-            BLOCK_HINTS.put(RedPlanetItems.ROVER_CONSOLE.get(), "tooltip.redplanet.rover_part");
+            BLOCK_HINTS.put(RedPlanetItems.ROVER_CONSOLE.get(), "tooltip.redplanet.rover_console");
+            BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.LARGE_ROVER_WHEEL.get().asItem(), "tooltip.redplanet.large_rover_wheel");
+            BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.ROVER_SEAT.get().asItem(), "tooltip.redplanet.rover_seat");
             BLOCK_HINTS.put(RedPlanetItems.ROVER_CABIN.get(), "tooltip.redplanet.rover_cabin");
             BLOCK_HINTS.put(RedPlanetItems.PRESSURISED_ROVER.get(), "tooltip.redplanet.pressurised_rover");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.PRESSURE_DOOR.asItem(), "tooltip.redplanet.pressure_door");

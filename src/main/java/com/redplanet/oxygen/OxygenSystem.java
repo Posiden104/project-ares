@@ -81,9 +81,8 @@ public final class OxygenSystem {
 
         // In a pressurised rover's cabin with air in its tank, the cabin is the room: full, clean air,
         // out of the storm. The rover's tank pays for the breathing (below).
-        com.redplanet.rover.PressurisedRoverEntity cabin =
-                RoverEntity.ridden(player) instanceof com.redplanet.rover.PressurisedRoverEntity closed && closed.cabinAir()
-                        ? closed : null;
+        RoverEntity cabin = RoverEntity.ridden(player) instanceof RoverEntity closed && closed.cabinAir(player)
+                ? closed : null;
         AirReading air = cabin != null ? CABIN_AIR : SealedRoomCheck.player(player);
         boolean sheltered = air.enclosed();
         // Breathing the room's air at all: anything from 40% O2 pressure up.

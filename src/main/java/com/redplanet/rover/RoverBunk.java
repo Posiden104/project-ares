@@ -24,7 +24,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The pressurised rover's bunk as a respawn point. Getting into a pressurised rover makes its bunk
+ * A rover's bunk as a respawn point: the pressurised rover's, or a cryo bunk in a hand-built rover's
+ * sealed cabin. Getting into such a rover makes its bunk
  * the player's respawn point, until they set another (a bed or a cryo bunk). The point follows the
  * rover while they ride it.
  *
@@ -64,7 +65,7 @@ public final class RoverBunk {
         persisted(player).remove(KEY);
     }
 
-    private static void save(ServerPlayer player, PressurisedRoverEntity rover) {
+    private static void save(ServerPlayer player, RoverEntity rover) {
         CompoundTag tag = new CompoundTag();
         tag.putUUID("id", rover.bunkId());
         tag.putString("dim", rover.level().dimension().location().toString());
@@ -75,7 +76,10 @@ public final class RoverBunk {
     }
 
     /** Getting in: the rover's bunk becomes the player's respawn point, saying so if it is new. */
-    static void claim(ServerPlayer player, PressurisedRoverEntity rover) {
+    static void claim(ServerPlayer player, RoverEntity rover) {
+        if (rover.bunkId() == null) {
+            return;
+        }
         CompoundTag old = bunk(player);
         boolean same = old != null && old.hasUUID("id") && old.getUUID("id").equals(rover.bunkId());
         save(player, rover);
@@ -85,7 +89,10 @@ public final class RoverBunk {
     }
 
     /** Riding: the point moves with the rover. */
-    static void follow(ServerPlayer player, PressurisedRoverEntity rover) {
+    static void follow(ServerPlayer player, RoverEntity rover) {
+        if (rover.bunkId() == null) {
+            return;
+        }
         CompoundTag old = bunk(player);
         if (old != null && old.hasUUID("id") && old.getUUID("id").equals(rover.bunkId())) {
             save(player, rover);
@@ -140,8 +147,8 @@ public final class RoverBunk {
             return;
         }
         AABB around = player.getBoundingBox().inflate(12.0);
-        for (PressurisedRoverEntity rover : player.serverLevel().getEntitiesOfClass(PressurisedRoverEntity.class, around,
-                r -> r.isAlive() && r.bunkId().equals(search.bunkId()))) {
+        for (RoverEntity rover : player.serverLevel().getEntitiesOfClass(RoverEntity.class, around,
+                r -> r.isAlive() && search.bunkId().equals(r.bunkId()))) {
             SEARCHES.remove(player.getUUID());
             if (!player.startRiding(rover)) {
                 player.teleportTo(rover.getX(), rover.getY(), rover.getZ());

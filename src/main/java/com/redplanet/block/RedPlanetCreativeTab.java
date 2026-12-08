@@ -114,6 +114,8 @@ public final class RedPlanetCreativeTab {
             RedPlanetItems.ROVER_BATTERY_PACK,
             RedPlanetItems.ROVER_CONSOLE,
             RedPlanetItems.ROVER_CABIN,
+            RedPlanetBlocks.LARGE_ROVER_WHEEL,
+            RedPlanetBlocks.ROVER_SEAT,
             RedPlanetBlocks.CHARGING_PAD,
             RedPlanetBlocks.REGOLITH,
             RedPlanetBlocks.HABITAT_SOIL,

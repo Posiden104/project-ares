@@ -1,0 +1,21 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/titanium",
+      "count": 2
+    },
+    {
+      "tag": "c:ingots/iron",
+      "count": 2
+    },
+    {
+      "item": "redplanet:motor"
+    }
+  ],
+  "result": {
+    "id": "redplanet:large_rover_wheel"
+  },
+  "time": 240,
+  "tier": 2
+}

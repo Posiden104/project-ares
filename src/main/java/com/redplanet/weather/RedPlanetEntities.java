@@ -44,11 +44,22 @@ public final class RedPlanetEntities {
                             .fireImmune()
                             .build("pressurised_rover"));
 
+    /** A rover built by hand from blocks: its size is its frame's, set once it is assembled. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.redplanet.rover.BuiltRoverEntity>> BUILT_ROVER =
+            ENTITY_TYPES.register("built_rover",
+                    () -> EntityType.Builder.<com.redplanet.rover.BuiltRoverEntity>of(
+                                    com.redplanet.rover.BuiltRoverEntity::new, MobCategory.MISC)
+                            .sized(1.0F, 1.0F)
+                            .clientTrackingRange(10)
+                            .fireImmune()
+                            .build("built_rover"));
+
     public static void register(IEventBus modBus) {
         ENTITY_TYPES.register(modBus);
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) -> {
             event.put(ROVER.get(), com.redplanet.rover.RoverEntity.createAttributes().build());
             event.put(PRESSURISED_ROVER.get(), com.redplanet.rover.PressurisedRoverEntity.createPressurisedAttributes().build());
+            event.put(BUILT_ROVER.get(), com.redplanet.rover.RoverEntity.createAttributes().build());
         });
     }
 }

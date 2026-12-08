@@ -44,6 +44,7 @@ public class PressurisedRoverEntity extends RoverEntity {
         return createAttributes()
                 .add(Attributes.MAX_HEALTH, Tuning.PRESSURISED_ROVER_MAX_HEALTH)
                 .add(Attributes.MOVEMENT_SPEED, Tuning.PRESSURISED_ROVER_SPEED)
+                .add(Attributes.STEP_HEIGHT, 2.0)
                 .add(Attributes.ARMOR, 8.0);
     }
 
@@ -77,6 +78,7 @@ public class PressurisedRoverEntity extends RoverEntity {
         return RedPlanetItems.PRESSURISED_ROVER.get();
     }
 
+    @Override
     public UUID bunkId() {
         return bunkId;
     }
@@ -84,6 +86,11 @@ public class PressurisedRoverEntity extends RoverEntity {
     /** Whether the cabin has air to breathe: while the tank holds any. */
     public boolean cabinAir() {
         return air() > 0;
+    }
+
+    @Override
+    public boolean cabinAir(net.minecraft.world.entity.player.Player rider) {
+        return cabinAir();
     }
 
     // --- Riding ---

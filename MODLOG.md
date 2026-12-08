@@ -3603,3 +3603,71 @@ back). Compile and datagen were clean. Screenshots in `run-client-autojoin/scree
 **Not verified in game:** riders in the back seats, the hatch
 exit, storm shelter during an actual storm, a suit being topped up from the cabin, the cabin recipe in a
 fabricator screen, and the new item icons.
+
+### 2026-12-08 — Build-your-own rover
+
+The owner's idea from ideas.md, with the three open questions decided (2026-12-08): a sealed shape is a
+cabin, wheel size sets step height, and the shape gets multi-part hitboxes.
+
+- *Building blocks*:
+  - **Rover Wheel**: the hangar part, now placeable as well. The item is unchanged, so hangar recipes and slots still take it.
+  - **Rover Control Console**: also the hangar part, now placeable. It has a dash and a steering wheel, and faces the way the player looked.
+  - **Large Rover Wheel**: new; tier 2 recipe of 2 titanium, 2 iron and a motor.
+  - **Rover Seat**: new; recipe of a hull plating and 2 tech fabric.
+  - Power and drive come from the existing Battery and Motor Drive blocks.
+  - Wheel axles are turned across the rover when it's assembled, so how a wheel was placed never matters.
+  - New textures: `rover_tire` and `rover_hub`. Models are in the datagen.
+- *Assembly* (`RoverAssembly`): use a wrench on the console. It walks every block joined to it, up to 405 blocks and 9 across × 9 long × 5 high.
+  - Ground isn't counted: the planet's rock and regolith, dirt, sand, stone, ores, gravel, ice and snow. Liquids, loose plants, unbreakable blocks and hangar blocks aren't either.
+  - It needs a seat right behind the console (the driver's), 4 wheels on the bottom layer, a motor drive and a battery. If something is missing, the player is told what.
+  - The blocks are lifted out with no drops or neighbour pops, block entity data and all, into a `BuiltRoverEntity` standing where they were.
+- *What the blocks make it* (`RoverFrame.analyse`):
+  - **Battery**: the batteries' capacity, which follows each battery's health. It starts with their charge.
+  - **Air**: each Storage Tank adds what a tank holds (400 air = 8,000 units). It starts with the tanks' clean air.
+  - **Speed**: the open rover's 0.25 when there are motors enough, 24 blocks per motor. A heavier rover is slower, down to 0.05.
+  - **Power per block**: 10 + 0.5 a block.
+  - **Health**: 1 a block, from 20 to 120.
+  - **Step height**: 2 if every bottom wheel is large, otherwise 1.
+  - **Headlights**: the front-most lamp (ours or a redstone lamp). It lights up while the lights are on.
+  - **Cargo**: chests and barrels keep their contents.
+  - Tuning constants are under `BUILT_ROVER_*`.
+- *Cabin*: a seat is sealed when the air above it, spreading by the room rules (`SealedRoomCheck.carriesAir`), can't get outside the rover's bounds.
+  - Riders in sealed seats breathe the rover's air, with no suit and out of the storm, as in the pressurised rover. Riders in open seats need a suit.
+  - A cryo bunk on board, with a sealed seat and a tank, makes it a respawn point (`RoverBunk` now works for any rover with a `bunkId`).
+- *Using it*:
+  - Clicking a seat sits in that seat; otherwise you get the first free seat, cabin seats first. The rider behind the console drives.
+  - Clicking a chest or barrel opens it.
+  - Sneaking with a wrench takes it apart. The blocks go back where it stands, turned to the nearest quarter, with the remaining charge and air written back into its batteries and tanks. If anything is in the way, it says there's no room.
+  - Hitting it does nothing, in creative too; it tells you to use the wrench.
+  - When it's wrecked, its blocks drop as broken blocks would, and its inventories spill.
+- *Hitboxes* (`RoverPart`, NeoForge multipart, like the ender dragon's): 32 part entities per rover, with ids reserved after the rover's own.
+  - The shape is split into columns, each from its lowest block to its highest, and same-height runs are joined into boxes. Each box is turned with the rover.
+  - The parts are what players bump into and click. The rover's main box (its widest extent, square) is only for driving over the ground.
+  - `BuiltRoverEntity.USE_PARTS = false` switches back to one solid main box.
+  - Because each column fills from bottom to top, the inside of a cabin is solid to players walking. Riders are seated, so it only matters for walking in.
+- *Factory rovers*: the open rover now climbs 1-block steps, and the pressurised rover keeps 2 (owner's call).
+  - `RoverEntity` gained hooks: `needsSuitFor`, `needsSuitToBoard`, `cabinAir(rider)`, `bunkId`, `headlightOrigin`.
+  - `OxygenSystem` asks `cabinAir(player)` of any rover.
+  - The rover HUD hides the air row for a rover with no tank.
+
+**Verified** on `runServer` and `runClientAutoJoin` in `claude_test5` (deleted afterwards; server properties put
+back). Compile and datagen were clean. Screenshots in `run-client-autojoin/screenshots`, `byo_*`.
+- **Open build** (3×5, 25 blocks; small wheels, motor, battery, seat, console, lamp, chest of 7 apples):
+  - The wrench assembled it, and it drew as built.
+  - Ridden and driven, it went 17.8 blocks in 2 seconds, using 674 FE. The lights toggled on.
+  - Clicking the chest through its part opened the chest with the 7 apples. Clicking the floor seated the player.
+  - Sneak-wrench took it apart 18 blocks further on. The chest still held its apples, the battery held the 38,248 FE left, and the console and wheels were in their places.
+- **Sealed build** (5×7×5, 121 blocks; large wheels, hull walls, glass roof, a Storage Tank of 400 air, 2 seats):
+  - It assembled with 8,000 air, at 0.5× walking speed (one motor for 121 blocks).
+  - In survival with no suit in the driver's seat: full health, and the rover's air fell 1 a tick. Seen from outside through the glass roof, the rider sat in the cabin.
+  - It survived a server restart with its air, charge, health and shape.
+  - Sneak-wrench took it apart. The two-block tank was back with the 368.5 air left, and the glass roof and console were in place.
+- A lone console said "It needs a Rover Seat right behind the control console".
+
+**Not verified in game:**
+- driving the large-wheel rover up a 2-block step, or the small-wheel rover failing to
+- the cabin bunk respawn
+- a second rider, and getting out from back seats
+- a rover turned to a diagonal when taken apart
+- a wreck dropping its blocks
+- the new item icons and recipes in a fabricator screen

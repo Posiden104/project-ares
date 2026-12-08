@@ -433,6 +433,7 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         itemModels().basicItem(RedPlanetItems.ROVER_WHEEL.get());
         itemModels().basicItem(RedPlanetItems.ROVER_BATTERY_PACK.get());
         itemModels().basicItem(RedPlanetItems.ROVER_CONSOLE.get());
+        roverBuildingBlocks();
         itemModels().basicItem(RedPlanetItems.FLASHLIGHT.get());
         handheld(RedPlanetItems.TITANIUM_PICKAXE.get());
         handheld(RedPlanetItems.TITANIUM_SHOVEL.get());
@@ -1109,6 +1110,77 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 .element().from(1, 9, 8.5F).to(15, 15, 9)
                 .face(Direction.NORTH).texture("#screen").uvs(1, 1, 15, 7).end()
                 .end();
+    }
+
+    /**
+     * A rover built by hand: wheels (small and large, axle across), the control console with its
+     * steering wheel, and a seat. The console and seat face north, toward the way the rover drives. The
+     * wheel and console items keep their flat hangar-part icons.
+     */
+    private void roverBuildingBlocks() {
+        ModelFile small = wheel("rover_wheel", 6, 12);
+        ModelFile large = wheel("large_rover_wheel", 8, 16);
+        for (var block : java.util.List.of(RedPlanetBlocks.ROVER_WHEEL.get(), RedPlanetBlocks.LARGE_ROVER_WHEEL.get())) {
+            ModelFile model = block == RedPlanetBlocks.ROVER_WHEEL.get() ? small : large;
+            getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder().modelFile(model)
+                    .rotationY(state.getValue(com.redplanet.rover.RoverWheelBlock.AXIS) == Direction.Axis.X ? 0 : 90).build());
+        }
+        itemModels().withExistingParent("large_rover_wheel", modLoc("block/large_rover_wheel"));
+
+        ModelFile console = models().getBuilder("rover_console")
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("casing", modBlock("console_casing"))
+                .texture("keys", modBlock("console_keys"))
+                .texture("screen", modBlock("console_screen"))
+                .texture("tire", modBlock("rover_tire"))
+                .texture("particle", modBlock("console_casing"))
+                // The dash, along the front.
+                .element().from(0, 0, 0).to(16, 12, 6)
+                .allFaces((face, f) -> f.texture(face == Direction.SOUTH ? "#screen" : face == Direction.UP ? "#keys" : "#casing")).end()
+                // The steering column, leaning back to the driver, and the wheel on it.
+                .element().from(7, 6, 6).to(9, 11, 10)
+                .allFaces((face, f) -> f.texture("#casing")).end()
+                .element().from(3, 9, 10).to(13, 15, 11)
+                .allFaces((face, f) -> f.texture("#tire")).end()
+                .element().from(6, 11, 9.5F).to(10, 13, 10)
+                .allFaces((face, f) -> f.texture("#casing")).end();
+        horizontalBlock(RedPlanetBlocks.ROVER_CONSOLE.get(), console);
+
+        ModelFile seat = models().getBuilder("rover_seat")
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("frame", modBlock("hull_plating"))
+                .texture("cushion", modBlock("seat_cushion"))
+                .texture("particle", modBlock("seat_cushion"))
+                .element().from(1, 0, 1).to(15, 3, 15)
+                .allFaces((face, f) -> f.texture("#frame")).end()
+                .element().from(1, 3, 1).to(15, 8, 15)
+                .allFaces((face, f) -> f.texture("#cushion")).end()
+                .element().from(1, 8, 12).to(15, 16, 15)
+                .allFaces((face, f) -> f.texture("#cushion")).end();
+        horizontalBlock(RedPlanetBlocks.ROVER_SEAT.get(), seat);
+        itemModels().withExistingParent("rover_seat", modLoc("block/rover_seat"));
+    }
+
+    /**
+     * A wheel with its axle across (east to west): a tyre of two crossed boxes for a rounder look, and
+     * a hub standing out of both sides, {@code width} across and {@code height} tall (its diameter).
+     */
+    private ModelFile wheel(String name, int width, int height) {
+        float x0 = 8 - width / 2.0F;
+        float x1 = 8 + width / 2.0F;
+        int edge = (16 - height) / 2;
+        int cut = Math.max(1, height / 8);
+        return models().getBuilder(name)
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("tire", modBlock("rover_tire"))
+                .texture("hub", modBlock("rover_hub"))
+                .texture("particle", modBlock("rover_tire"))
+                .element().from(x0, 0, edge + cut).to(x1, height, 16 - edge - cut)
+                .allFaces((face, f) -> f.texture("#tire")).end()
+                .element().from(x0 + 0.01F, cut, edge).to(x1 - 0.01F, height - cut, 16 - edge)
+                .allFaces((face, f) -> f.texture("#tire")).end()
+                .element().from(x0 - 1, height / 2.0F - 2, 6).to(x1 + 1, height / 2.0F + 2, 10)
+                .allFaces((face, f) -> f.texture("#hub")).end();
     }
 
     /** The wrecked seat's four ways of being wrecked ({@code WreckedSeatBlock.DAMAGE}), each turned to its facing. */

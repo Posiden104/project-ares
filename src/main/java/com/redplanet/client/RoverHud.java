@@ -39,8 +39,10 @@ public final class RoverHud {
         graphics.fill(left, top, left + WIDTH, top + (charging ? 74 : 64), COLOUR_PANEL);
 
         int y = top + 4;
-        y = row(graphics, font, left, y, "hud.redplanet.rover.power", rover.energy() / (float) rover.batteryCapacity(), COLOUR_POWER);
-        y = row(graphics, font, left, y, "hud.redplanet.rover.air", rover.air() / (float) rover.airCapacity(), COLOUR_AIR);
+        y = row(graphics, font, left, y, "hud.redplanet.rover.power", rover.energy() / (float) Math.max(1, rover.batteryCapacity()), COLOUR_POWER);
+        if (rover.airCapacity() > 0) {
+            y = row(graphics, font, left, y, "hud.redplanet.rover.air", rover.air() / (float) rover.airCapacity(), COLOUR_AIR);
+        }
         y = row(graphics, font, left, y, "hud.redplanet.rover.hull", rover.getHealth() / rover.getMaxHealth(), COLOUR_HULL);
 
         double speed = Math.sqrt(Mth.square(rover.getX() - rover.xo) + Mth.square(rover.getZ() - rover.zo)) * 20.0;
