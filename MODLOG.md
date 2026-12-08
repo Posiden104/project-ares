@@ -3510,3 +3510,20 @@ datagen were clean, with no recipe errors in the log.
 **Not verified in game** (each needs a player): turning the crank and how its spin looks, placing a motor on top,
 the pressure door's refusal and opening, the workbench's "No air", the bioreactor's 1/2/3 levels, algae as
 fertiliser, the fabricator recipes in a screen, building a rover from the new parts, and the new item icons.
+
+### 2026-12-07 — Shorter front on the open rover
+
+Owner: "shorten the open rover slightly. I like the space from the seats to the back, but now the front is
+too long. Maybe just move the front to be just a bit in front of where the seats and steering wheel are now."
+
+- The tub now starts 22 pixels ahead of the middle (it was 36), just ahead of the dash. Everything from the
+  seats back is unchanged.
+- The front wheels, their fenders, the bull bar and the headlights moved back 14 pixels. The roll cage's
+  front moved back 6, so its pillars stand on the tub. These are named constants now: `FRONT`,
+  `FRONT_AXLE`, `BULL_BAR`.
+- The headlight beam starts 2.1 blocks ahead instead of 3, where the headlights now are.
+
+**Verified** on `runServer` plus `runClientAutoJoin` (screenshot `open_side` in `run-client-autojoin/screenshots`):
+seen from the side, the front now ends just ahead of the seats and the cage's pillars.
+
+**Not verified in game:** where the headlight beam now lands.

@@ -33,7 +33,7 @@ public final class RoverLights {
             return;
         }
         Vec3 flat = Vec3.directionFromRotation(0.0F, rover.getYRot());
-        Vec3 from = rover.position().add(0.0, 0.9, 0.0).add(flat.scale(3.0));
+        Vec3 from = rover.position().add(0.0, 0.9, 0.0).add(flat.scale(2.1)); // the headlights, on the bull bar
         cast(rover, from, rover.getYRot(), BEAM, light);
         cast(rover, from, rover.getYRot() - SPREAD, SIDE_BEAM, light);
         cast(rover, from, rover.getYRot() + SPREAD, SIDE_BEAM, light);
