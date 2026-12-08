@@ -144,6 +144,12 @@ public final class RedPlanetDataComponents {
             "rover_dust",
             builder -> builder.persistent(Codec.intRange(0, 3)).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** The hangar controller a hangar remote or remote panel works. */
+    public static final Supplier<DataComponentType<net.minecraft.core.GlobalPos>> HANGAR_LINK = COMPONENTS.registerComponentType(
+            "hangar_link",
+            builder -> builder.persistent(net.minecraft.core.GlobalPos.CODEC)
+                    .networkSynchronized(net.minecraft.core.GlobalPos.STREAM_CODEC));
+
     public static void register(IEventBus modBus) {
         COMPONENTS.register(modBus);
     }

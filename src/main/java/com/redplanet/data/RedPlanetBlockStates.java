@@ -360,6 +360,22 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         // The hangar door: one model, shut. Open, the block draws nothing (HangarDoorBlock#getRenderShape).
         simpleBlockWithItem(RedPlanetBlocks.HANGAR_DOOR.get(), models().cubeColumn("hangar_door",
                 modLoc("block/hangar_door"), modLoc("block/hangar_door_end")));
+        itemModels().basicItem(com.redplanet.item.RedPlanetItems.HANGAR_REMOTE.get());
+        // The hangar remote panel: a small plate on the wall, like the airlock panel.
+        BlockModelBuilder remotePanel = models().withExistingParent("hangar_remote_panel", mcLoc("block/block"))
+                .texture("particle", modBlock("air_monitor_side"))
+                .texture("front", modBlock("hangar_remote_panel"))
+                .texture("side", modBlock("air_monitor_side"));
+        remotePanel.element().from(4, 4, 15).to(12, 12, 16)
+                .face(Direction.NORTH).texture("#front").uvs(4, 4, 12, 12).end()
+                .face(Direction.SOUTH).texture("#side").cullface(Direction.SOUTH).end()
+                .face(Direction.EAST).texture("#side").end()
+                .face(Direction.WEST).texture("#side").end()
+                .face(Direction.UP).texture("#side").end()
+                .face(Direction.DOWN).texture("#side").end()
+                .end();
+        horizontalBlock(RedPlanetBlocks.HANGAR_REMOTE_PANEL.get(), remotePanel);
+        itemModels().withExistingParent("hangar_remote_panel", modLoc("block/hangar_remote_panel"));
 
         // Prefab kit: a banded crate, its stencilled face toward the player who placed it.
         ModelFile kit = models().withExistingParent("prefab_kit", mcLoc("block/block"))

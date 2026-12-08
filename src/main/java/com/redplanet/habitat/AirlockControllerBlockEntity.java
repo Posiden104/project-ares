@@ -412,7 +412,7 @@ public class AirlockControllerBlockEntity extends BlockEntity {
      * Storage tanks with a face against the airlock, and those on a duct run feeding a supply vent that
      * faces into it.
      */
-    private static List<StorageTankBlockEntity> reachableTanks(ServerLevel level, AirSpace airlock) {
+    public static List<StorageTankBlockEntity> reachableTanks(ServerLevel level, AirSpace airlock) {
         List<StorageTankBlockEntity> found = new ArrayList<>();
         List<BlockPos> seen = new ArrayList<>();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();

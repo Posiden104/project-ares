@@ -951,6 +951,23 @@ public final class RedPlanetBlocks {
     public static final DeferredBlock<Block> ALLOY_PLATING = registerBlock("alloy_plating", Block::new,
             hull().mapColor(MapColor.METAL));
 
+    /** A hangar remote as a wall panel ({@link com.redplanet.machine.hangar.HangarRemotePanelBlock}). */
+    public static final DeferredBlock<com.redplanet.machine.hangar.HangarRemotePanelBlock> HANGAR_REMOTE_PANEL =
+            BLOCKS.registerBlock(
+                    "hangar_remote_panel",
+                    com.redplanet.machine.hangar.HangarRemotePanelBlock::new,
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                            .strength(1.5F, 6.0F)
+                            .noOcclusion()
+                            .sound(SoundType.METAL)
+                            .pushReaction(PushReaction.DESTROY));
+
+    static {
+        ITEMS.register("hangar_remote_panel", () -> new com.redplanet.machine.hangar.HangarRemotePanelItem(
+                HANGAR_REMOTE_PANEL.get(), new Item.Properties()));
+    }
+
     /** A panel of a roll-up hangar door ({@link com.redplanet.machine.hangar.HangarDoorBlock}). */
     public static final DeferredBlock<com.redplanet.machine.hangar.HangarDoorBlock> HANGAR_DOOR = registerBlock(
             "hangar_door",

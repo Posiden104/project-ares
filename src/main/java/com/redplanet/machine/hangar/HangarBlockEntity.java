@@ -455,17 +455,208 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
         }
     }
 
-    /** Opens the bay's door, if it has one, for a rover coming or going. */
+    /**
+     * Opens the bay's door, if it has one, for a rover coming or going. A bay holding air is pumped down
+     * into its tanks first, and the door opens after.
+     */
     private void openDoor() {
-        if (door != null && level != null && level.getBlockState(door).getBlock() instanceof HangarDoorBlock) {
-            HangarDoorBlock.setOpen(level, door, true);
+        if (!(level instanceof ServerLevel server) || !hasDoor(server)) {
+            return;
+        }
+        if (bayHoldsAir(server)) {
+            if (cycle == CYCLE_IDLE) {
+                startPumpDown(server, null);
+            }
+            return;
+        }
+        HangarDoorBlock.setOpen(server, door, true);
+    }
+
+    /** The hangar door across the far end of the bay, as it last checked, or null. */
+    public @Nullable BlockPos door() {
+        return door;
+    }
+
+    private boolean hasDoor(Level level) {
+        return door != null && level.getBlockState(door).getBlock() instanceof HangarDoorBlock;
+    }
+
+    private boolean doorOpen(Level level) {
+        return hasDoor(level) && level.getBlockState(door).getValue(HangarDoorBlock.OPEN);
+    }
+
+    // --- The remote: pumping the bay down to open the door, and shutting it to fill the bay ---
+
+    private static final int CYCLE_IDLE = 0;
+    private static final int CYCLE_PUMP_DOWN = 1;
+    private static final int CYCLE_FILL = 2;
+    /** Waiting for the door to shut and the bay to become a room before filling it. */
+    private static final int CYCLE_SHUTTING = 3;
+
+    private int cycle = CYCLE_IDLE;
+    private int shutting;
+    /** Who pressed the remote, to tell them how it goes. Not saved. */
+    private @Nullable java.util.UUID presser;
+
+    /** A cell in the middle of the bay's floor row: where its air is read. */
+    private BlockPos bayCell() {
+        return cell(Math.max(1, depth / 2), 0, 0);
+    }
+
+    /** The bay's air, if the bay is a sealed room right now. */
+    private @Nullable com.redplanet.habitat.AirSpace bayRoom(ServerLevel level) {
+        BlockPos at = bayCell();
+        if (!level.isLoaded(at)) {
+            return null;
+        }
+        com.redplanet.habitat.AirSpace room = com.redplanet.habitat.AirSpaces.trackedAt(level, at);
+        if (room == null) {
+            room = com.redplanet.habitat.AirSpaces.roomAt(level, at);
+        }
+        return room == null || room.leaking() ? null : room;
+    }
+
+    /** Whether the bay is sealed and holds enough air that opening the door would vent it. */
+    private boolean bayHoldsAir(ServerLevel level) {
+        com.redplanet.habitat.AirSpace room = com.redplanet.habitat.AirSpaces.trackedAt(level, bayCell());
+        return room != null && !room.leaking() && room.pressure() > Tuning.HANGAR_EMPTY_PRESSURE;
+    }
+
+    /** Whether a remote cycle is running: the door stays as it is meanwhile. */
+    public boolean cycling() {
+        return cycle != CYCLE_IDLE;
+    }
+
+    /**
+     * The remote was pressed. A bay holding air is pumped down into its tanks and then its door opens.
+     * Otherwise the door shuts, if it was open, and the bay fills from the tanks. (The door also shuts
+     * itself a little after it was last needed, so an empty bay behind a shut door fills too.)
+     */
+    public void remote(@Nullable Player player) {
+        if (!(level instanceof ServerLevel server)) {
+            return;
+        }
+        if (!hasDoor(server)) {
+            remoteTell(player, "message.redplanet.hangar_remote.no_door", net.minecraft.ChatFormatting.RED);
+            return;
+        }
+        if (cycle != CYCLE_IDLE) {
+            remoteTell(player, "message.redplanet.hangar_remote.busy", net.minecraft.ChatFormatting.GOLD);
+            return;
+        }
+        presser = player == null ? null : player.getUUID();
+        if (bayHoldsAir(server)) {
+            startPumpDown(server, player);
+            return;
+        }
+        if (doorOpen(server)) {
+            List<BlockPos> blocks = HangarDoorBlock.door(server, door);
+            if (HangarDoorBlock.blocked(server, blocks)) {
+                remoteTell(player, "message.redplanet.hangar_remote.doorway_blocked", net.minecraft.ChatFormatting.RED);
+                presser = null;
+                return;
+            }
+            HangarDoorBlock.setOpen(server, door, false);
+            remoteTell(player, "message.redplanet.hangar_remote.closing", net.minecraft.ChatFormatting.AQUA);
+        }
+        cycle = CYCLE_SHUTTING;
+        shutting = Tuning.HANGAR_SHUT_TICKS;
+        setChanged();
+    }
+
+    private void startPumpDown(ServerLevel server, @Nullable Player player) {
+        cycle = CYCLE_PUMP_DOWN;
+        remoteTell(player, "message.redplanet.hangar_remote.depressurising", net.minecraft.ChatFormatting.AQUA);
+        server.playSound(null, worldPosition, com.redplanet.RedPlanetSounds.AIRLOCK_CYCLE.get(), SoundSource.BLOCKS, 1.0F, 0.8F);
+        setChanged();
+    }
+
+    private void tickCycle(ServerLevel server) {
+        if (cycle == CYCLE_SHUTTING) {
+            if (--shutting > 0) {
+                return;
+            }
+            com.redplanet.habitat.AirSpace room = bayRoom(server);
+            if (room == null) {
+                endCycle(server, "message.redplanet.hangar_remote.not_sealed", net.minecraft.ChatFormatting.RED);
+                return;
+            }
+            cycle = CYCLE_FILL;
+            remoteTell(presser(server), "message.redplanet.hangar_remote.pressurising", net.minecraft.ChatFormatting.AQUA);
+            server.playSound(null, worldPosition, com.redplanet.RedPlanetSounds.AIRLOCK_CYCLE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            setChanged();
+            return;
+        }
+        com.redplanet.habitat.AirSpace room = bayRoom(server);
+        if (room == null) {
+            // The bay was opened up some other way: nothing to pump.
+            if (cycle == CYCLE_PUMP_DOWN && hasDoor(server)) {
+                HangarDoorBlock.setOpen(server, door, true);
+            }
+            endCycle(server, null, null);
+            return;
+        }
+        double rate = Math.max(0.5, (double) room.volume() / Tuning.HANGAR_CYCLE_TICKS);
+        List<com.redplanet.habitat.StorageTankBlockEntity> tanks =
+                com.redplanet.habitat.AirlockControllerBlockEntity.reachableTanks(server, room);
+        if (cycle == CYCLE_PUMP_DOWN) {
+            double share = room.co2Fraction();
+            double out = com.redplanet.habitat.AirSpaces.takeAir(server, room, Math.min(rate, room.air()));
+            for (com.redplanet.habitat.StorageTankBlockEntity tank : tanks) {
+                out -= tank.store(out, share);
+            }
+            // Whatever the tanks can't hold is vented.
+            if (room.pressure() < 0.01) {
+                com.redplanet.habitat.AirSpaces.setPressure(server, room, 0.0);
+                if (hasDoor(server)) {
+                    HangarDoorBlock.setOpen(server, door, true);
+                }
+                endCycle(server, "message.redplanet.hangar_remote.opened", net.minecraft.ChatFormatting.GREEN);
+            }
+        } else {
+            double want = Math.min(rate, Math.max(0.0, room.volume() - room.air()));
+            double got = 0.0;
+            for (com.redplanet.habitat.StorageTankBlockEntity tank : tanks) {
+                if (got >= want) {
+                    break;
+                }
+                double share = tank.co2Share();
+                double drawn = tank.draw(want - got);
+                com.redplanet.habitat.AirSpaces.addAir(server, room, drawn, 1.0, share);
+                got += drawn;
+            }
+            if (room.pressure() >= 0.999) {
+                endCycle(server, "message.redplanet.hangar_remote.pressurised", net.minecraft.ChatFormatting.GREEN);
+            } else if (got <= 1.0E-6) {
+                server.playSound(null, worldPosition, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.BLOCKS, 0.6F, 0.6F);
+                endCycle(server, tanks.isEmpty() ? "message.redplanet.hangar_remote.no_tanks"
+                        : "message.redplanet.hangar_remote.out_of_air", net.minecraft.ChatFormatting.GOLD);
+            }
         }
     }
 
-    /** Opens the door for a driven rover near it, inside or out. */
+    private void endCycle(ServerLevel server, @Nullable String key, @Nullable net.minecraft.ChatFormatting colour) {
+        if (key != null) {
+            remoteTell(presser(server), key, colour);
+        }
+        cycle = CYCLE_IDLE;
+        presser = null;
+        setChanged();
+    }
+
+    private @Nullable Player presser(ServerLevel server) {
+        return presser == null ? null : server.getPlayerByUUID(presser);
+    }
+
+    private static void remoteTell(@Nullable Player player, String key, net.minecraft.ChatFormatting colour) {
+        if (player != null) {
+            player.displayClientMessage(Component.translatable(key).withStyle(colour), true);
+        }
+    }
+
+    /** Opens the door for a driven rover near it, inside or out, unless the bay holds air. */
     private void doorForRovers(ServerLevel level) {
-        if (door == null || !(level.getBlockState(door).getBlock() instanceof HangarDoorBlock)
-                || level.getBlockState(door).getValue(HangarDoorBlock.OPEN)) {
+        if (!hasDoor(level) || doorOpen(level) || cycle != CYCLE_IDLE || bayHoldsAir(level)) {
             return;
         }
         AABB near = new AABB(door).inflate(Tuning.HANGAR_DOOR_OPEN_REACH);
@@ -544,6 +735,9 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
         if (Math.floorMod(server.getGameTime() + pos.asLong(), 20) == 0) {
             hangar.check(server);
             hangar.doorForRovers(server);
+        }
+        if (hangar.cycle != CYCLE_IDLE) {
+            hangar.tickCycle(server);
         }
         hangar.drawSolar(server);
         hangar.chargeRovers();
@@ -762,6 +956,8 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
         tag.putBoolean("repairing", repairing);
         tag.putBoolean("alloy", alloy);
         tag.putInt("progress", progress);
+        tag.putInt("cycle", cycle);
+        tag.putInt("shutting", shutting);
     }
 
     @Override
@@ -778,6 +974,8 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
         repairing = tag.getBoolean("repairing");
         alloy = tag.getBoolean("alloy");
         progress = tag.getInt("progress");
+        cycle = tag.getInt("cycle");
+        shutting = tag.getInt("shutting");
         if (tag.contains("status")) {
             status = tag.getInt("status");
         }

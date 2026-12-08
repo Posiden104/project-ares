@@ -193,6 +193,11 @@ public final class DevControl {
                 });
                 RedPlanet.LOGGER.info("[devcontrol] camera {}", mc.options.getCameraType());
             }
+            case "remote" -> {
+                net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.redplanet.network.PlayerActionPayload(
+                        com.redplanet.network.PlayerActionPayload.HANGAR_REMOTE, 0));
+                RedPlanet.LOGGER.info("[devcontrol] remote");
+            }
             case "light" -> {
                 net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.redplanet.network.PlayerActionPayload(
                         com.redplanet.network.PlayerActionPayload.TOGGLE_LIGHT, 0));

@@ -124,6 +124,8 @@ public final class RedPlanetCreativeTab {
             RedPlanetItems.WRECKED_ROVER,
             RedPlanetItems.WRECKED_PRESSURISED_ROVER,
             RedPlanetBlocks.HANGAR_DOOR,
+            RedPlanetItems.HANGAR_REMOTE,
+            RedPlanetBlocks.HANGAR_REMOTE_PANEL,
             RedPlanetBlocks.LARGE_ROVER_WHEEL,
             RedPlanetBlocks.ROVER_SEAT,
             RedPlanetBlocks.CHARGING_PAD,

@@ -984,6 +984,14 @@ public final class Tuning {
     public static final int HANGAR_DOOR_CLOSE_DELAY = 60;
     /** The most hangar door blocks one door opens together. */
     public static final int HANGAR_DOOR_MAX_BLOCKS = 128;
+    /** A hangar remote's reach, in blocks, to the hangar controller it is linked to. */
+    public static final double HANGAR_REMOTE_RANGE = 128.0;
+    /** Ticks to pump a hangar bay down, or fill it, whatever its size (with enough tanks). */
+    public static final int HANGAR_CYCLE_TICKS = 160;
+    /** Ticks after the remote shuts the door before the bay starts filling: for the room to form. */
+    public static final int HANGAR_SHUT_TICKS = 10;
+    /** At or below this pressure the bay counts as empty: its door opens without pumping. */
+    public static final double HANGAR_EMPTY_PRESSURE = 0.05;
 
     // --- Weather station (WeatherStationBlock) ---
 

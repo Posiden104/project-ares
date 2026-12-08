@@ -557,6 +557,35 @@ public class BuiltRoverEntity extends RoverEntity {
         return best;
     }
 
+    /** Whether a hangar remote panel is built into it. */
+    public boolean hasHangarPanel() {
+        if (frame == null) {
+            return false;
+        }
+        for (RoverFrame.Piece piece : frame.pieces) {
+            if (piece.state().getBlock() instanceof com.redplanet.machine.hangar.HangarRemotePanelBlock) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The link of the first linked hangar remote panel built into it, or null. Server side only. */
+    public @org.jetbrains.annotations.Nullable net.minecraft.core.GlobalPos hangarLink() {
+        if (frame == null) {
+            return null;
+        }
+        for (RoverFrame.Piece piece : frame.pieces) {
+            if (piece.state().getBlock() instanceof com.redplanet.machine.hangar.HangarRemotePanelBlock) {
+                net.minecraft.core.GlobalPos link = com.redplanet.machine.hangar.HangarRemote.linkIn(piece.blockEntity());
+                if (link != null) {
+                    return link;
+                }
+            }
+        }
+        return null;
+    }
+
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
@@ -582,6 +611,14 @@ public class BuiltRoverEntity extends RoverEntity {
                             new ChestMenu(chestMenu(rows), id, playerInventory, inventory, rows),
                             piece.state().getBlock().getName()));
                 }
+            }
+            return InteractionResult.sidedSuccess(client);
+        }
+        // A hangar remote panel built in is pressed.
+        if (piece != null && piece.state().getBlock() instanceof com.redplanet.machine.hangar.HangarRemotePanelBlock) {
+            if (level() instanceof ServerLevel server) {
+                com.redplanet.machine.hangar.HangarRemote.press(server,
+                        com.redplanet.machine.hangar.HangarRemote.linkIn(piece.blockEntity()), position(), player);
             }
             return InteractionResult.sidedSuccess(client);
         }

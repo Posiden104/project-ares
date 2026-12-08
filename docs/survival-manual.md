@@ -552,9 +552,17 @@ Bauxite smelts into aluminium for alloy.
 
 ---
 
-## More tips
+## Hangar remote
 
 -# Page 58
+
+Use a Hangar Remote on a hangar controller or its door to link it, then press it (or H) within 128 blocks. A bay full of air is pumped into the storage tanks it touches, then the door opens. Otherwise the door shuts and the bay fills from them.
+
+---
+
+## More tips
+
+-# Page 59
 
 Shut the outer airlock door before you open the inner.
 
@@ -562,7 +570,7 @@ A breach drains a room in seconds and pulls you to the hole: patch it fast. A Ve
 
 ---
 
--# Page 59
+-# Page 60
 
 Running out of air is not instant death. You slow down, feel sick, and take damage until you get back to air.
 
@@ -570,7 +578,7 @@ Sleep in a cryo bunk to skip the night and wake there.
 
 ---
 
--# Page 60
+-# Page 61
 
 Gravity is low: you jump higher, and falls hurt less.
 

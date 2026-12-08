@@ -156,6 +156,10 @@ public final class RedPlanetItems {
     public static final DeferredItem<com.redplanet.rover.TrailerItem> TRAILER = ITEMS.registerItem(
             "trailer", com.redplanet.rover.TrailerItem::new);
 
+    /** Pumps a hangar bay down and opens its door, or shuts it and fills the bay. */
+    public static final DeferredItem<com.redplanet.machine.hangar.HangarRemoteItem> HANGAR_REMOTE = ITEMS.registerItem(
+            "hangar_remote", com.redplanet.machine.hangar.HangarRemoteItem::new);
+
     // --- Aluminium ---
 
     /** From bauxite ore, high in the mesas. */

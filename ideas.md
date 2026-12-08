@@ -120,6 +120,11 @@ The gas system is built, but nothing makes methane yet, and hydrogen has no use 
   - Repair is instant. It could take time and power like a build, or need more parts the worse the wreck.
   - The trailer steers by aiming at a point behind the hitch. Reversing and tight turns were not tested; a proper pivot model at the hitch may be needed.
   - Bauxite generates only in the red plains' rust stone. Check how common it feels before adding it to other biomes.
+- **Hangar remote follow-ups** (2026-12-08):
+  - The hangar screen could show the bay's pressure and the tanks' air, and have its own pump-down and fill buttons.
+  - A factory rover (open or pressurised) has nowhere to put a remote panel; it relies on a remote in hand. A dash slot or an upgrade could carry one.
+  - The door shuts itself 3 seconds after it was last needed, so leaving the bay full of air needs a second press once you're inside. A "fill when shut" setting on the controller could do it by itself.
+  - A pressurised rover could dock in a full bay and let its crew out without suits.
 
 ### Prefabs
 

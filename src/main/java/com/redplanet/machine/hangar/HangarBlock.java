@@ -66,6 +66,16 @@ public class HangarBlock extends BaseEntityBlock {
                 : createTickerHelper(type, RedPlanetBlockEntities.HANGAR.get(), HangarBlockEntity::serverTick);
     }
 
+    /** A hangar remote (or remote panel) clicked on it links to the hangar instead. */
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state,
+            Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        if (stack.getItem() instanceof HangarRemoteItem || stack.getItem() instanceof HangarRemotePanelItem) {
+            return net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        }
+        return super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hitResult) {

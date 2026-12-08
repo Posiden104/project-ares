@@ -92,6 +92,16 @@ public class HangarDoorBlock extends Block {
 
     // --- Opening ---
 
+    /** A hangar remote (or remote panel) clicked on it links to the hangar instead. */
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state,
+            Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        if (stack.getItem() instanceof HangarRemoteItem || stack.getItem() instanceof HangarRemotePanelItem) {
+            return net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        }
+        return super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide) {
@@ -149,6 +159,16 @@ public class HangarDoorBlock extends Block {
                     SoundSource.BLOCKS, 0.8F, 0.6F);
             level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.6F, 0.7F);
         }
+    }
+
+    /** Whether anything stands in the door's gap, so it must not shut. */
+    public static boolean blocked(Level level, List<BlockPos> door) {
+        AABB space = null;
+        for (BlockPos at : door) {
+            space = space == null ? new AABB(at) : space.minmax(new AABB(at));
+        }
+        return space != null
+                && !level.getEntitiesOfClass(Entity.class, space, e -> e.isAlive() && !e.isSpectator()).isEmpty();
     }
 
     /** Whether the door the given blocks make is still needed open. */

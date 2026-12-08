@@ -1,0 +1,24 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:circuit_board"
+    },
+    {
+      "item": "redplanet:copper_wire",
+      "count": 2
+    },
+    {
+      "item": "redplanet:battery_cell"
+    },
+    {
+      "tag": "c:ingots/titanium"
+    }
+  ],
+  "result": {
+    "id": "redplanet:hangar_remote",
+    "count": 1
+  },
+  "time": 100,
+  "tier": 2
+}

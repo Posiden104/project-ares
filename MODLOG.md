@@ -3791,3 +3791,35 @@ hangar bay and door."
 - a hydrogen-only fuel fill
 - the trailer's chest screen, wrench pick-up and plating repair
 - the shortened HUD line ("Panel clean") and hangar line ("Repairs wreck"); the first wording ran past the panels
+
+### 2026-12-08 — Hangar remote: pump the bay down and open the door, or shut it and fill the bay
+
+Owner: "build a hangar remote. It's an item you can hold, or a block that can be placed in the byo rover maybe,
+connecting it to a hangar door, and the hangar connected to an air tank should be able to use the remote to
+depressurize the hangar and open the door, and then also close the hangar door and pressurize the hangar"
+
+- **Hangar Remote** (`HangarRemoteItem`; a circuit board, 2 copper wire, a battery cell, a titanium ingot; tier 2): use it on a Hangar Controller, or on its Hangar Door (the controller whose bay that door closes is found, within 2 chunks), to link it. The link is a dimension and position (`redplanet:hangar_link`, shown in the tooltip). Use it anywhere else to press it. It reaches 128 blocks (`HANGAR_REMOTE_RANGE`), in the same dimension, while the hangar is loaded.
+- **Hangar Remote Panel** (`HangarRemotePanelBlock`, its block entity and item; a circuit board, 2 copper wire, a hull plating): the same as a small wall plate. Link the item the same way, then place it; the panel keeps the link and is pressed by hand or by a redstone signal. Built into a rover made of blocks, the driver presses it by using it or with the hangar key.
+- **Hangar key** (H by default, `LightKey.HANGAR`, `PlayerActionPayload.HANGAR_REMOTE`): presses a remote in either hand, or else the first linked panel built into the rover you ride (`BuiltRoverEntity.hangarLink`).
+- What a press does (`HangarBlockEntity.remote`), decided by the bay's air rather than by the door, since the door shuts itself a few seconds after it was last needed:
+  - **The bay holds air** (sealed, above 0.05 pressure): its air is pumped into the storage tanks that touch the bay or feed it through a supply vent (the airlock's `reachableTanks`, now public), in about 8 seconds (`HANGAR_CYCLE_TICKS`). What the tanks can't hold is vented. Then the door opens.
+  - **Otherwise**: the door shuts if it was open (not if anything stands in the doorway), and half a second later (`HANGAR_SHUT_TICKS`) the bay fills from the same tanks to full pressure. If no tank reaches the bay, or they run dry, it says so and stops.
+  - Messages in the action bar say what it is doing and how it ended; a second press while it cycles says it is busy.
+- The hangar no longer vents its bay by opening the door itself: a driven rover coming near doesn't open the door while the bay holds air or a cycle runs, and Deploy pumps a bay full of air down first and opens the door after. Opening the door by hand or by redstone still opens it at once.
+- Using a remote or remote panel on the controller or the door no longer opens the hangar screen or the door (`useItemOn` lets the item link instead).
+- Survival manual: a Hangar Remote page after the rover pages. Textures from `tools/gen_hangar_remote.py`.
+
+**Verified** on `runServer` and `runClientAutoJoin` in `remotetest` (deleted afterwards; server properties put
+back). A 9×12×4 bay (432 cells of air) behind a hangar door, with two storage tanks of 400 set into its side wall.
+Screenshots `remote_*`, `rover_remote` and `built_*` in `run-client-autojoin/screenshots`.
+- A remote panel on the outside wall, linked by NBT and pressed with a redstone block: the empty bay filled (the tanks gave up 432). Pressed again, the bay pumped down into the tanks (797 of 800 back) and the door opened, then shut itself 3 seconds later.
+- A Hangar Remote used on the door linked to the controller at 6, 150, 30. Used in the air it said "Filling the hangar…" and filled the bay. The H key then said "Pumping the hangar down…", then "Hangar door open", with the door open.
+- A rover built from blocks with a linked panel on its side: with no remote in hand, H while riding it filled the bay.
+- With the bay full, that rover with its driver moved 5 blocks from the door: the door stayed shut. H then pumped the bay down and opened it.
+- The first try at linking on the door opened the door instead; fixed with `useItemOn` on the door and controller, then linked as above.
+
+**Not verified in game:**
+- the "Something is in the doorway" refusal, the out-of-range and lost-link messages, and running out of tank air partway
+- Deploy from a pressurised bay
+- linking by using the remote on the controller itself, and placing a linked panel from its item
+- pressing a panel built into a rover by using it, rather than with H

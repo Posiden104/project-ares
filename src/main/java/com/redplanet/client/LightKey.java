@@ -31,10 +31,15 @@ public final class LightKey {
     public static final KeyMapping GRAVITY = new KeyMapping("key.redplanet.toggle_gravity", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.redplanet");
 
+    /** The hangar key (H by default): presses a hangar remote in hand, or one built into the rover ridden. */
+    public static final KeyMapping HANGAR = new KeyMapping("key.redplanet.hangar_remote", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, "key.categories.redplanet");
+
     @SubscribeEvent
     public static void register(RegisterKeyMappingsEvent event) {
         event.register(TOGGLE);
         event.register(GRAVITY);
+        event.register(HANGAR);
     }
 
     /** Before vanilla reads its keys this tick, so a shared key can be taken from the advancements key. */
@@ -43,6 +48,13 @@ public final class LightKey {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) {
             return;
+        }
+        boolean hangar = false;
+        while (HANGAR.consumeClick()) {
+            hangar = true;
+        }
+        if (hangar) {
+            PacketDistributor.sendToServer(new PlayerActionPayload(PlayerActionPayload.HANGAR_REMOTE, 0));
         }
         boolean gravity = false;
         while (GRAVITY.consumeClick()) {
