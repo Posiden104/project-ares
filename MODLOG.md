@@ -3424,7 +3424,7 @@ The owner's newest items in `issues.md` and `ideas.md`, then a batch from `## Cl
 
 **Not verified in game:** the scrubber's power draw and "No power" state, the wreck's new cable (needs a fresh crash site), the moon mask at night, airlock tank links and the inside marker, the pair recipe, the drill tooltips, the methane generator drawing from ducts and tanks, and the reactor's CO₂ from rooms.
 
-### 2026-12-07 — Airlock controllers shut their doors before cycling, and come in threes
+### 2026-12-07 — Airlock controllers shut their doors before cycling, and come in threes · v0.2.9
 
 Owner: "The new airlock controllers should close all doors before attempting to cycle, also they should be made in sets of 3".
 
@@ -3442,7 +3442,7 @@ Owner: "The new airlock controllers should close all doors before attempting to 
 
 **Not verified in game:** the messages in a client and the new recipe count in the crafting grid.
 
-### 2026-12-07 — Recycler crank and motor drive, pressure door, and the decided ideas
+### 2026-12-07 — Recycler crank and motor drive, pressure door, and the decided ideas · v0.2.9
 
 Owner: "Do the recycler crank and motor, the. Pressure door, then keep working down the list". The list is the
 ideas the owner decided on the same day (each one marked **Decided** in `ideas.md`).
@@ -3511,7 +3511,7 @@ datagen were clean, with no recipe errors in the log.
 the pressure door's refusal and opening, the workbench's "No air", the bioreactor's 1/2/3 levels, algae as
 fertiliser, the fabricator recipes in a screen, building a rover from the new parts, and the new item icons.
 
-### 2026-12-07 — Shorter front on the open rover
+### 2026-12-07 — Shorter front on the open rover · v0.2.9
 
 Owner: "shorten the open rover slightly. I like the space from the seats to the back, but now the front is
 too long. Maybe just move the front to be just a bit in front of where the seats and steering wheel are now."
