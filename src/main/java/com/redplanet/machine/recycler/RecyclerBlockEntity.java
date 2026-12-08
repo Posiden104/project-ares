@@ -5,8 +5,6 @@ import com.redplanet.power.MachineSides;
 import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlockEntities;
 import com.redplanet.machine.RedPlanetRecipes;
-import com.redplanet.power.MachineEnergy;
-import com.redplanet.power.PoweredBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -23,7 +21,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
@@ -39,10 +36,14 @@ import java.util.List;
  * meter; an input with a different result waits until the meter has been emptied, and hoppers and
  * lockers will not feed one in. The screen's Clean button throws the meter away to switch sooner.
  *
+ * <p>It needs no power of its own. Each turn of the crank on its top ({@link #crank}) pays for
+ * {@link Tuning#RECYCLER_CRANK_TICKS} ticks of grinding. A {@link MotorDriveBlock motor drive} set on
+ * top in place of the crank drives it instead, from the motor's power.
+ *
  * <p>This is the way out of a broken pickaxe with no iron found: regolith drops by hand, so a player
- * with a recycler and power can always work their way back to a pickaxe.
+ * with a recycler and a strong arm can always work their way back to a pickaxe.
  */
-public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvider, MachineSides.Holder {
+public class RecyclerBlockEntity extends BlockEntity implements MenuProvider, MachineSides.Holder {
     public static final int INPUT_SLOT = 0;
     public static final int OUTPUT_SLOT = 1;
 
@@ -67,7 +68,13 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
     public static final int DATA_BLOCKED = 7;
     /** FE a grinding tick costs, for the screen's power gauge. */
     public static final int DATA_COST = 8;
-    public static final int DATA_COUNT = 9;
+    /** What drives it: {@link #DRIVE_CRANK} or {@link #DRIVE_MOTOR}. */
+    public static final int DATA_DRIVE = 9;
+    public static final int DATA_COUNT = 10;
+
+    /** Values of {@link #DATA_DRIVE}. With the crank, the gauge is turns stored; with a motor, its power. */
+    public static final int DRIVE_CRANK = 0;
+    public static final int DRIVE_MOTOR = 1;
 
     /** Values of {@link #DATA_BLOCKED}. Only the tier 2 mill is ever held up by these. */
     public static final int BLOCKED_NONE = 0;
@@ -83,8 +90,6 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
             }
         }
     };
-
-    private final MachineEnergy energy;
 
     /** Hoppers and pipes: in to the input, out of the output, nothing else. */
     private final IItemHandler automation = new IItemHandler() {
@@ -131,6 +136,8 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
     private boolean recipeDirty = true;
     /** Why it was held up on its last tick ({@code BLOCKED_*}). */
     private int blocked = BLOCKED_NONE;
+    /** Grinding ticks paid for by turns of the crank and not yet used. */
+    private int crank;
     private @Nullable RecipeHolder<RecyclingRecipe> current;
 
     private final ContainerData data = new ContainerData() {
@@ -139,8 +146,11 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
             return switch (index) {
                 case DATA_PROGRESS -> progress;
                 case DATA_MAX_PROGRESS -> ticksPerItem();
-                case DATA_ENERGY -> energy.getEnergyStored();
-                case DATA_CAPACITY -> energy.getMaxEnergyStored();
+                case DATA_ENERGY -> motor() instanceof MotorDriveBlock.Entity motor
+                        ? motor.buffer().getEnergyStored() : crank;
+                case DATA_CAPACITY -> motor() instanceof MotorDriveBlock.Entity motor
+                        ? motor.buffer().getMaxEnergyStored() : Tuning.RECYCLER_CRANK_MAX;
+                case DATA_DRIVE -> motor() != null ? DRIVE_MOTOR : DRIVE_CRANK;
                 case DATA_METER -> (int) ((long) meter * 1000 / PARTS_PER_OUTPUT);
                 case DATA_COMPACT -> compacting;
                 case DATA_PENDING -> meter > 0 && !pending.isEmpty()
@@ -163,24 +173,47 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
     };
 
     public RecyclerBlockEntity(BlockPos pos, BlockState state) {
-        this(RedPlanetBlockEntities.RECYCLER.get(), pos, state, Tuning.RECYCLER_BUFFER, Tuning.RECYCLER_MAX_INPUT);
+        super(RedPlanetBlockEntities.RECYCLER.get(), pos, state);
     }
 
-    /** For a bigger machine built on this one (the reclamation mill). */
-    protected RecyclerBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type, BlockPos pos,
-            BlockState state, int buffer, int maxInput) {
-        super(type, pos, state);
-        this.energy = new MachineEnergy(buffer, maxInput, 0, this::setChanged);
+    /** The motor drive on top of it, if there is one. */
+    public @Nullable MotorDriveBlock.Entity motor() {
+        return level != null && level.getBlockEntity(worldPosition.above()) instanceof MotorDriveBlock.Entity motor
+                ? motor : null;
     }
 
-    // --- What a bigger machine changes ---
+    /**
+     * A turn of the crank: pays for {@link Tuning#RECYCLER_CRANK_TICKS} more ticks of grinding, up to
+     * {@link Tuning#RECYCLER_CRANK_MAX}. Returns false if it is already wound as far as it goes.
+     */
+    public boolean crank() {
+        if (crank >= Tuning.RECYCLER_CRANK_MAX) {
+            return false;
+        }
+        crank = Math.min(Tuning.RECYCLER_CRANK_MAX, crank + Tuning.RECYCLER_CRANK_TICKS);
+        setChanged();
+        return true;
+    }
+
+    /** Pays for one tick of grinding: from a motor on top if there is one, else from the crank. */
+    private boolean payForTick() {
+        MotorDriveBlock.Entity motor = motor();
+        if (motor != null) {
+            return motor.drive(costPerTick());
+        }
+        if (crank > 0) {
+            crank--;
+            return true;
+        }
+        return false;
+    }
 
     /** Ticks it takes to grind one item. */
     public int ticksPerItem() {
         return Tuning.RECYCLER_TICKS_PER_ITEM;
     }
 
-    /** FE taken on each tick it grinds. */
+    /** FE a motor drive pays on each tick it grinds. */
     public int costPerTick() {
         return Tuning.RECYCLER_COST_PER_TICK;
     }
@@ -204,8 +237,8 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
         return blocked;
     }
 
-    /** Which faces take power in; a wrench can disconnect any of them. */
-    private final MachineSides sides = new MachineSides(this, MachineSides.CONSUMER).items(MachineSides.ALL);
+    /** Item faces only; its power comes through the crank or a motor drive on top. */
+    private final MachineSides sides = new MachineSides(this, MachineSides.NONE).items(MachineSides.ALL);
 
     @Override
     public MachineSides sides() {
@@ -229,11 +262,6 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
 
     public IItemHandler automation() {
         return automation;
-    }
-
-    /** The power store on a face, or nothing on a disconnected one. */
-    public @Nullable IEnergyStorage energy(@Nullable Direction side) {
-        return sides.connected(side) ? energy : null;
     }
 
     public ContainerData data() {
@@ -284,9 +312,23 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
         return (PARTS_PER_OUTPUT + recipe.count() - 1) / recipe.count();
     }
 
+    /** Its face settings go with it when it is picked up, as a powered machine's do. */
     @Override
-    public MachineEnergy buffer() {
-        return energy;
+    protected void applyImplicitComponents(BlockEntity.DataComponentInput components) {
+        super.applyImplicitComponents(components);
+        sides.apply(components.get(com.redplanet.item.RedPlanetDataComponents.MACHINE_SIDES.get()));
+    }
+
+    @Override
+    protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        sides.collect(components);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void removeComponentsFromTag(CompoundTag tag) {
+        MachineSides.removeFrom(tag);
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, RecyclerBlockEntity recycler) {
@@ -338,7 +380,7 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
         if (blocked != BLOCKED_NONE) {
             return false;
         }
-        if (!energy.consume(costPerTick())) {
+        if (!payForTick()) {
             return false;
         }
 
@@ -454,7 +496,7 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
         super.saveAdditional(tag, registries);
         sides.save(tag);
         tag.put("items", items.serializeNBT(registries));
-        tag.putInt("energy", energy.getEnergyStored());
+        tag.putInt("crank", crank);
         tag.putInt("progress", progress);
         tag.putInt("meter", meter);
         tag.putInt("compacting", compacting);
@@ -468,7 +510,7 @@ public class RecyclerBlockEntity extends PoweredBlockEntity implements MenuProvi
         super.loadAdditional(tag, registries);
         sides.load(tag);
         items.deserializeNBT(registries, tag.getCompound("items"));
-        energy.setStored(tag.getInt("energy"));
+        crank = tag.getInt("crank");
         progress = tag.getInt("progress");
         meter = tag.getInt("meter");
         compacting = tag.getInt("compacting");

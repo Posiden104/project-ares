@@ -75,6 +75,23 @@ public class DrillRigBlock extends BaseEntityBlock {
     }
 
     @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack,
+            BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand,
+            BlockHitResult hitResult) {
+        // A bucket fills or empties the coolant tank; anything else opens the rig.
+        if (net.neoforged.neoforge.fluids.FluidUtil.getFluidHandler(stack).isPresent()
+                && level.getBlockEntity(pos) instanceof DrillRigBlockEntity drill) {
+            if (level.isClientSide) {
+                return net.minecraft.world.ItemInteractionResult.SUCCESS;
+            }
+            return net.neoforged.neoforge.fluids.FluidUtil.interactWithFluidHandler(player, hand, drill.coolant())
+                    ? net.minecraft.world.ItemInteractionResult.CONSUME
+                    : net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hitResult) {
         if (level.isClientSide) {

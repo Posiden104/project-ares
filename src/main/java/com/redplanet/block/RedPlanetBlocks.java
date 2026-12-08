@@ -161,6 +161,23 @@ public final class RedPlanetBlocks {
                 SHIP_DOOR.get(), new Item.Properties()));
     }
 
+    /** A ship door that will not open while the air on its two sides differs: for proper airlocks. */
+    public static final DeferredBlock<PressureDoorBlock> PRESSURE_DOOR = BLOCKS.registerBlock(
+            "pressure_door",
+            PressureDoorBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(4.0F, 9.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.DESTROY));
+
+    static {
+        ITEMS.register("pressure_door", () -> new net.minecraft.world.item.DoubleHighBlockItem(
+                PRESSURE_DOOR.get(), new Item.Properties()));
+    }
+
     /**
      * The bulkhead viewport: the ship door with a real window in its upper half, so you can see who is
      * in the airlock before you open it. Holds air like any door.
@@ -519,6 +536,17 @@ public final class RedPlanetBlocks {
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.METAL)
                     .lightLevel(state -> state.getValue(RecyclerBlock.ACTIVE) ? 3 : 0));
+
+    /** An electric motor set on top of a recycler in place of its crank, so it runs from power. */
+    public static final DeferredBlock<com.redplanet.machine.recycler.MotorDriveBlock> MOTOR_DRIVE = registerBlock(
+            "motor_drive",
+            com.redplanet.machine.recycler.MotorDriveBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE)
+                    .strength(2.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion());
 
     /**
      * The fabricator's tier 2: two blocks long, three times as fast, and only in a pressurized room

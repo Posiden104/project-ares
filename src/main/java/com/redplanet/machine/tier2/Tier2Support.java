@@ -87,7 +87,11 @@ public final class Tier2Support {
     }
 
     /** Whether the spaces around both blocks are sealed rooms with enough air in them. */
-    private static boolean pressurized(ServerLevel level, BlockPos head, BlockState state) {
+    /**
+     * Whether every open space touching the machine's two blocks is a sealed room at
+     * {@link Tuning#TIER2_MIN_PRESSURE} or better, with at least one touching it. Reads the rooms afresh.
+     */
+    public static boolean pressurized(ServerLevel level, BlockPos head, BlockState state) {
         if (!RedPlanetDimensions.isAirless(level.dimension())) {
             return true;
         }

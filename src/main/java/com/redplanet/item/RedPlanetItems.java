@@ -115,9 +115,21 @@ public final class RedPlanetItems {
     public static final DeferredItem<Item> NUTRIENT_BAR = ITEMS.registerItem("nutrient_bar", props -> new Item(props
             .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(5).saturationModifier(2.0F).build())));
 
-    /** Algae, grown in an algae bioreactor: a little food, eaten fast. Compostable. */
-    public static final DeferredItem<Item> ALGAE = ITEMS.registerItem("algae", props -> new Item(props
+    /**
+     * Algae, grown in an algae bioreactor: a little food, eaten fast. Compostable. Also fertiliser, fuel
+     * for a methane generator, and bioplastic (see {@link AlgaeItem}).
+     */
+    public static final DeferredItem<Item> ALGAE = ITEMS.registerItem("algae", props -> new AlgaeItem(props
             .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(2).saturationModifier(0.3F).fast().build())));
+
+    /** Bioplastic, pressed from algae in the fabricator: a crafting material (tech fabric). */
+    public static final DeferredItem<Item> BIOPLASTIC = ITEMS.registerSimpleItem("bioplastic");
+
+    /** The four parts a hangar builds a rover from (see HangarBlockEntity.PARTS). */
+    public static final DeferredItem<Item> ROVER_CHASSIS = ITEMS.registerSimpleItem("rover_chassis");
+    public static final DeferredItem<Item> ROVER_WHEEL = ITEMS.registerSimpleItem("rover_wheel");
+    public static final DeferredItem<Item> ROVER_BATTERY_PACK = ITEMS.registerSimpleItem("rover_battery_pack");
+    public static final DeferredItem<Item> ROVER_CONSOLE = ITEMS.registerSimpleItem("rover_console");
 
     // --- Tools ---
 

@@ -23,11 +23,12 @@ import java.util.List;
 
 /**
  * The algae bioreactor: a glowing green tank of algae that breathes in a room's CO2 and gives back
- * usable air, about as much as {@link Tuning#BIOREACTOR_CO2_PER_TICK three people} breathe out. It
- * grows {@link RedPlanetItems#ALGAE algae} as it goes, one a minute, which can be eaten.
+ * usable air. How much depends on its light: daylight alone cleans one person's breath
+ * ({@link Tuning#BIOREACTOR_CO2_PER_PERSON}), and each {@link Tuning#BIOREACTOR_LIGHT_COST_PER_TICK} FE a
+ * tick of grow lights adds another person, up to {@link Tuning#BIOREACTOR_MAX_PEOPLE}. It grows
+ * {@link RedPlanetItems#ALGAE algae} as it goes, faster the more light it has (one a minute at full).
  *
- * <p>It must touch a room, and needs water ({@link Tuning#BIOREACTOR_WATER_PER_TICK} mB a tick) and
- * light: daylight from the sky above it, or its grow lights on power when there is none.
+ * <p>It must touch a room, and needs water ({@link Tuning#BIOREACTOR_WATER_PER_TICK} mB a tick).
  */
 public class AlgaeBioreactorBlockEntity extends WaterMachineBlockEntity {
     /** How often it works on the room's air, in ticks; each time is this many ticks' worth. */
@@ -62,22 +63,28 @@ public class AlgaeBioreactorBlockEntity extends WaterMachineBlockEntity {
         if (water.getFluidAmount() < Tuning.BIOREACTOR_WATER_PER_TICK) {
             return "no_water";
         }
-        if (!daylight(level) && !energy.consume(Tuning.BIOREACTOR_LIGHT_COST_PER_TICK)) {
+        // Daylight is one person's worth; grow lights add a person each, while there is power for them.
+        int people = daylight(level) ? 1 : 0;
+        while (people < Tuning.BIOREACTOR_MAX_PEOPLE && energy.consume(Tuning.BIOREACTOR_LIGHT_COST_PER_TICK)) {
+            people++;
+        }
+        if (people == 0) {
             return "no_light";
         }
         useWater(Tuning.BIOREACTOR_WATER_PER_TICK);
         if (Math.floorMod(level.getGameTime() + worldPosition.asLong(), AIR_INTERVAL) == 0) {
-            double left = Tuning.BIOREACTOR_CO2_PER_TICK * AIR_INTERVAL;
+            double left = Tuning.BIOREACTOR_CO2_PER_PERSON * people * AIR_INTERVAL;
             for (AirSpace room : rooms) {
                 left -= AirSpaces.photosynthesise(level, room, left / rooms.size());
             }
         }
-        if (++growth >= Tuning.BIOREACTOR_ALGAE_TICKS) {
+        growth += people;
+        if (growth >= Tuning.BIOREACTOR_ALGAE_TICKS * Tuning.BIOREACTOR_MAX_PEOPLE) {
             ItemStack left = slots.insertItem(0, new ItemStack(RedPlanetItems.ALGAE.get()), false);
-            growth = left.isEmpty() ? 0 : Tuning.BIOREACTOR_ALGAE_TICKS;
+            growth = left.isEmpty() ? 0 : Tuning.BIOREACTOR_ALGAE_TICKS * Tuning.BIOREACTOR_MAX_PEOPLE;
         }
         setChanged();
-        return "working";
+        return "working_" + people;
     }
 
     /** Daylight on its top: the sky above it, by day. */

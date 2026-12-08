@@ -280,7 +280,9 @@ public final class MachineTooltips {
         };
         return List.of(Component.translatable(key).withStyle(colour),
                 Component.translatable("gui.redplanet.drill_rig.depth", drill.drillY()).withStyle(ChatFormatting.GRAY),
-                Component.translatable("gui.redplanet.drill_rig.mined", drill.mined()).withStyle(ChatFormatting.GRAY));
+                Component.translatable("gui.redplanet.drill_rig.mined", drill.mined()).withStyle(ChatFormatting.GRAY),
+                Component.translatable(drill.cooled() ? "tooltip.redplanet.drill_rig.cooled" : "tooltip.redplanet.drill_rig.uncooled")
+                        .withStyle(drill.cooled() ? ChatFormatting.AQUA : ChatFormatting.GRAY));
     }
 
     public static List<Component> methaneGenerator(BlockState state) {

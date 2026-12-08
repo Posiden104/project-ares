@@ -1,0 +1,18 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:battery_cell",
+      "count": 4
+    },
+    {
+      "item": "redplanet:copper_wire",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "redplanet:rover_battery_pack"
+  },
+  "time": 300,
+  "tier": 2
+}

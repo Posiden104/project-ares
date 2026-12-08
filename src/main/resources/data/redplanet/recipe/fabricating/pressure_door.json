@@ -1,0 +1,10 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    { "item": "redplanet:ship_door" },
+    { "item": "redplanet:air_monitor" },
+    { "item": "redplanet:circuit_board" }
+  ],
+  "result": { "id": "redplanet:pressure_door" },
+  "time": 200
+}

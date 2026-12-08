@@ -67,6 +67,30 @@ public class MethaneGeneratorBlock extends BaseEntityBlock {
                 : createTickerHelper(type, RedPlanetBlockEntities.METHANE_GENERATOR.get(), MethaneGeneratorBlockEntity::serverTick);
     }
 
+    /** Algae in hand is fed in as fuel, one at a time. */
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack,
+            BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand,
+            BlockHitResult hitResult) {
+        if (!stack.is(com.redplanet.item.RedPlanetItems.ALGAE.get())
+                || !(level.getBlockEntity(pos) instanceof MethaneGeneratorBlockEntity generator)) {
+            return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (level.isClientSide) {
+            return net.minecraft.world.ItemInteractionResult.SUCCESS;
+        }
+        if (!generator.feedAlgae()) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    "message.redplanet.methane_generator.full"), true);
+            return net.minecraft.world.ItemInteractionResult.CONSUME;
+        }
+        stack.consume(1, player);
+        level.playSound(null, pos, net.minecraft.sounds.SoundEvents.SLIME_BLOCK_PLACE,
+                net.minecraft.sounds.SoundSource.BLOCKS, 0.6F, 0.8F);
+        player.displayClientMessage(generator.statusMessage(), true);
+        return net.minecraft.world.ItemInteractionResult.CONSUME;
+    }
+
     /** Used empty-handed: says how much methane and power it holds. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,

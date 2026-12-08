@@ -28,6 +28,10 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The recycler: grinds regolith and rust cobblestone down for the trace of iron in them. Slow and
  * wasteful next to mining hematite, but it needs no pickaxe — the way back from a broken one.
+ *
+ * <p>It is driven by hand: using its top turns the crank there (see {@link RecyclerBlockEntity#crank}).
+ * A {@link MotorDriveBlock motor drive} placed on top takes the crank's place and runs it from power.
+ * Using any other face opens its screen.
  */
 public class RecyclerBlock extends BaseEntityBlock {
     public static final MapCodec<RecyclerBlock> CODEC = simpleCodec(RecyclerBlock::new);
@@ -73,11 +77,34 @@ public class RecyclerBlock extends BaseEntityBlock {
                 : createTickerHelper(type, RedPlanetBlockEntities.RECYCLER.get(), RecyclerBlockEntity::serverTick);
     }
 
+    /** A block held against its top is placed there (a motor drive, say) rather than turning the crank. */
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level,
+            BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        if (hit.getDirection() == Direction.UP && stack.getItem() instanceof net.minecraft.world.item.BlockItem) {
+            return net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        }
+        return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
     @Override
     protected InteractionResult useWithoutItem(
             BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        boolean crankSide = hitResult.getDirection() == Direction.UP
+                && !(level.getBlockState(pos.above()).getBlock() instanceof MotorDriveBlock);
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
+        }
+        if (crankSide && level.getBlockEntity(pos) instanceof RecyclerBlockEntity recycler) {
+            if (recycler.crank()) {
+                player.causeFoodExhaustion(com.redplanet.Tuning.RECYCLER_CRANK_EXHAUSTION);
+                level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ITEM_FRAME_ROTATE_ITEM,
+                        net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 0.6F + level.random.nextFloat() * 0.2F);
+            } else {
+                player.displayClientMessage(net.minecraft.network.chat.Component
+                        .translatable("message.redplanet.recycler.wound"), true);
+            }
+            return InteractionResult.CONSUME;
         }
         if (level.getBlockEntity(pos) instanceof RecyclerBlockEntity recycler) {
             // The position goes to the client so its menu can find the same machine.

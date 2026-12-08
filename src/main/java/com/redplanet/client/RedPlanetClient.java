@@ -76,6 +76,7 @@ public final class RedPlanetClient {
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.SUIT_WORKBENCH.get(), SuitWorkbenchRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.HANGAR.get(), HangarRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.RECLAMATION_MILL.get(), Tier2MachineRenderer.Mill::new);
+        event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.RECYCLER.get(), RecyclerCrankRenderer::new);
     }
 
     /** The handheld air monitor and the O2 tank draw live text on their screens. */
@@ -103,6 +104,7 @@ public final class RedPlanetClient {
         event.register(Tier2MachineRenderer.BEAM);
         event.register(Tier2MachineRenderer.ROLLER);
         event.register(Tier2MachineRenderer.FLYWHEEL);
+        event.register(RecyclerCrankRenderer.CRANK);
         event.register(DrillRigRenderer.PIPE);
         event.register(DrillRigRenderer.BIT);
         event.register(DrillRigRenderer.HEAD);
@@ -142,6 +144,15 @@ public final class RedPlanetClient {
     public static void hintsReady(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.AIRLOCK_CONTROLLER.asItem(), "tooltip.redplanet.airlock_controller");
+            BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.MOTOR_DRIVE.asItem(), "tooltip.redplanet.motor_drive");
+            BLOCK_HINTS.put(RedPlanetItems.ALGAE.get(), "tooltip.redplanet.algae");
+            BLOCK_HINTS.put(RedPlanetItems.BIOPLASTIC.get(), "tooltip.redplanet.bioplastic");
+            BLOCK_HINTS.put(RedPlanetItems.ROVER_CHASSIS.get(), "tooltip.redplanet.rover_part");
+            BLOCK_HINTS.put(RedPlanetItems.ROVER_WHEEL.get(), "tooltip.redplanet.rover_part");
+            BLOCK_HINTS.put(RedPlanetItems.ROVER_BATTERY_PACK.get(), "tooltip.redplanet.rover_part");
+            BLOCK_HINTS.put(RedPlanetItems.ROVER_CONSOLE.get(), "tooltip.redplanet.rover_part");
+            BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.PRESSURE_DOOR.asItem(), "tooltip.redplanet.pressure_door");
+            BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.RECYCLER.asItem(), "tooltip.redplanet.recycler");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.PALM_READER.asItem(), "tooltip.redplanet.palm_reader");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.SIGNAL_WIRE.asItem(), "tooltip.redplanet.signal_wire");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.SEALED_SIGNAL_WIRE.asItem(), "tooltip.redplanet.sealed_signal_wire");

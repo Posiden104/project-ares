@@ -2,7 +2,6 @@ package com.redplanet.machine.hangar;
 
 import com.redplanet.Tuning;
 import com.redplanet.block.RedPlanetBlockEntities;
-import com.redplanet.block.RedPlanetBlocks;
 import com.redplanet.item.RedPlanetDataComponents;
 import com.redplanet.item.RedPlanetItems;
 import com.redplanet.machine.SolarPanelBlockEntity;
@@ -31,7 +30,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -74,13 +72,10 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
     public record Part(Supplier<? extends Item> item, int count) {}
 
     public static final List<Part> PARTS = List.of(
-            new Part(() -> RedPlanetItems.TITANIUM_INGOT.get(), 8),
-            new Part(() -> RedPlanetBlocks.HULL_FRAME.get().asItem(), 6),
-            new Part(() -> RedPlanetItems.MOTOR.get(), 4),
-            new Part(() -> RedPlanetItems.BATTERY_CELL.get(), 4),
-            new Part(() -> RedPlanetItems.COPPER_WIRE.get(), 6),
-            new Part(() -> RedPlanetItems.CIRCUIT_BOARD.get(), 2),
-            new Part(() -> Items.GLASS, 2));
+            new Part(() -> RedPlanetItems.ROVER_CHASSIS.get(), 1),
+            new Part(() -> RedPlanetItems.ROVER_WHEEL.get(), 4),
+            new Part(() -> RedPlanetItems.ROVER_BATTERY_PACK.get(), 1),
+            new Part(() -> RedPlanetItems.ROVER_CONSOLE.get(), 1));
 
     public static final int STATUS_READY = 0;
     public static final int STATUS_NO_FLOOR = 1;

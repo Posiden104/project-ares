@@ -28,7 +28,7 @@ Unbuilt ideas and open questions from Claude's designs, one section per topic. W
 ### Electronics
 
 - Machines the copper and silica tier was meant to unlock, still unbuilt: **Ore Scanner** (R12), **Weather Station** (M14) and **Panel Sweeper** (M15). The Advanced Solar Panel (M8) and Drill Rig (M5) are already in the owner's Blocks list above. Each one would take a Machine Block, like every machine.
-- Machine Block: the 80-tick recipe time and the bolted-casing look were guesses and haven't been reviewed.
+- Machine Block: the 80-tick recipe time and the bolted-casing look were guesses and haven't been reviewed. — **Decided** (owner, 2026-12-07): keep the recipe, time and look as they are.
 
 ### Tier 2 machines
 
@@ -36,9 +36,9 @@ Unbuilt ideas and open questions from Claude's designs, one section per topic. W
 - Coolants other than water.
 - A heat model, where a machine without coolant runs slower instead of stopping.
 - A coolant gauge in the Assembler and Mill screens. Right now the level only shows in the Jade and WTHIT tooltips. — **Implemented** ([MODLOG.md:3346](MODLOG.md#L3346))
-- Drill rig follow-ups: Jade and WTHIT tooltips (depth, status), and whether it should need air or coolant like the assembler and mill. Right now it needs only power. It also leaves an open shaft; a ladder or a cap block could close it. — **Implemented** ([MODLOG.md:3403](MODLOG.md#L3403)) (the tooltips; whether it needs air or coolant, and closing the shaft, are still open)
-- Suit workbench: the piece on the rack isn't drawn on the bench (the rack isn't synced to the client). Should fitting need a pressurized room, like the other tier 2 machines? — **Implemented** ([MODLOG.md:3404](MODLOG.md#L3404)) (the piece is drawn; whether fitting needs a pressurized room is still open)
-- Recycler: it still has no motor in its recipe, so it stays the early way to get iron. Decide whether it should need one.
+- Drill rig follow-ups: Jade and WTHIT tooltips (depth, status), and whether it should need air or coolant like the assembler and mill. Right now it needs only power. It also leaves an open shaft; a ladder or a cap block could close it. — **Implemented** ([MODLOG.md:3403](MODLOG.md#L3403)) (the tooltips; whether it needs air or coolant, and closing the shaft, are still open) — **Decided** (owner, 2026-12-07): no air needed. Coolant is optional: piped water makes it dig faster, and without it it still runs at today's speed. — **Implemented** ([MODLOG.md:3471](MODLOG.md#L3471))
+- Suit workbench: the piece on the rack isn't drawn on the bench (the rack isn't synced to the client). Should fitting need a pressurized room, like the other tier 2 machines? — **Implemented** ([MODLOG.md:3404](MODLOG.md#L3404)) (the piece is drawn; whether fitting needs a pressurized room is still open) — **Decided** (owner, 2026-12-07): fitting an upgrade needs a pressurized room, like the other tier 2 machines. — **Implemented** ([MODLOG.md:3477](MODLOG.md#L3477))
+- Recycler: it still has no motor in its recipe, so it stays the early way to get iron. Decide whether it should need one. — **Decided** (owner, 2026-12-07): the recycler stops needing power. It gets a crank on top that the player turns by right-clicking, and each turn makes it work. A new **motor block**, which needs power, can be placed on top in place of the crank, so it runs by itself as it does today. — **Implemented** ([MODLOG.md:3450](MODLOG.md#L3450))
 
 ### Suit upgrades
 
@@ -48,9 +48,9 @@ Unbuilt ideas and open questions from Claude's designs, one section per topic. W
 
 ### Water and air machines
 
-- Should the bioreactor's algae be used for anything besides food, such as a fertiliser or a bio-fuel?
-- Is three people's worth of CO₂ the right size for one bioreactor, or should a base need several?
-- The electrolyzer makes air with no CO₂. Should it be slower than the oxygen generator so the generator still has a reason to exist, or is needing a water supply enough?
+- Should the bioreactor's algae be used for anything besides food, such as a fertiliser or a bio-fuel? — **Decided** (owner, 2026-12-07): yes, all three: a fertiliser (like bone meal, for the bio dome), a bio-fuel (burned for power or made into methane), and a crafting material (bioplastic or fabric, for example in tech fabric or seals). — **Implemented** ([MODLOG.md:3485](MODLOG.md#L3485))
+- Is three people's worth of CO₂ the right size for one bioreactor, or should a base need several? — **Decided** (owner, 2026-12-07): scale it with light and power: daylight alone cleans one person's worth, and grow lights given more power raise it to three. — **Implemented** ([MODLOG.md:3480](MODLOG.md#L3480))
+- The electrolyzer makes air with no CO₂. Should it be slower than the oxygen generator so the generator still has a reason to exist, or is needing a water supply enough? — **Decided** (owner, 2026-12-07): leave both as they are. Needing a water supply is enough of a difference.
 
 ### Gas and fluids
 
@@ -66,17 +66,17 @@ The gas system is built, but nothing makes methane yet, and hydrogen has no use 
 
 ### Oxygen and rooms
 
-- **Pressure door:** a door that won't open until the air pressure on both sides is close to equal, as a reward for building proper airlocks. The Ship Door is called a pressure door, but it opens like any door.
+- **Pressure door:** a door that won't open until the air pressure on both sides is close to equal, as a reward for building proper airlocks. The Ship Door is called a pressure door, but it opens like any door. — **Implemented** ([MODLOG.md:3465](MODLOG.md#L3465))
 - **Plants:** crops slowly turn CO₂ back into breathable air, so the bio dome becomes part of life support. A dome would need many plants to support one player. The algae bioreactor already does this, but crops don't.
 - Balance still to settle: generator output, duct flow, tank capacity, pumping power, the decompression pull, filter life, and how room air compares with suit tank air.
 - Progression: when scrubbers, filters, monitors, ducts and tanks become craftable, relative to each other.
-- **Airlock door links:** a linked door only opens itself at the end of a cycle. It isn't held shut while the airlock cycles, and nothing on the door shows which controller it belongs to except the lines a config-mode wrench draws. Locking linked doors mid-cycle would make them the pressure door above.
+- **Airlock door links:** a linked door only opens itself at the end of a cycle. It isn't held shut while the airlock cycles, and nothing on the door shows which controller it belongs to except the lines a config-mode wrench draws. Locking linked doors mid-cycle would make them the pressure door above. — **Decided** (owner, 2026-12-07): leave linked doors as they are, and build the pressure door as its own block. — **Implemented** ([MODLOG.md:3465](MODLOG.md#L3465))
 - **Leak tracer:** it finds the nearest opening to the sky only. A room open into a big cave, which isn't sky, reads as "too big to trace".
 
 ### Crashed ship
 
 - **Emergency oxygen tank:** it has no gauge and doesn't use a shared oxygen-source API. The spec wanted a synced countdown shown on the block.
-- Should one emergency tank serve several rooms, or only its own room?
+- Should one emergency tank serve several rooms, or only its own room? — **Decided** (owner, 2026-12-07): its own room only. Ducts and supply vents carry air further.
 - **Wrecked seat:** it's a plain box. The spec had a tilted model with an angled hitbox, and sitting on it with right-click.
 - **Torn hull plating:** it's a full cube with a see-through texture. The spec had a jagged shape and a `facing` state. This is polish only.
 - What an airlock is mechanically, beyond closed doors sealing and open ones not.
@@ -86,8 +86,8 @@ The gas system is built, but nothing makes methane yet, and hydrogen has no use 
 - **Craft or find** (decision 3, still open):
   - Find it: the player starts with a rover that crashed apart from the ship, with a beacon on it. Fetching it is the first expedition.
   - Craft it: four parts made in the fabricator and combined into a rover kit: a chassis (hull frames, titanium ingots), four wheels (a titanium ingot, iron and a motor each), a battery pack (battery cells, copper wire) and a control console (circuit boards, glass, a lamp).
-  - Both routes could exist. Until one is chosen the rover has no recipe.
-  - The vehicle hangar now builds rovers from raw materials (titanium, hull frames, motors, battery cells, wire, circuit boards, glass). The four part items above could become what the hangar takes instead.
+  - Both routes could exist. Until one is chosen the rover has no recipe. — **Decided** (owner, 2026-12-07): no crashed rover to find. The hangar is the only way to get one, and it takes the four made parts (chassis, wheels, battery pack, control console) instead of raw materials. — **Implemented** ([MODLOG.md:3491](MODLOG.md#L3491))
+  - The vehicle hangar now builds rovers from raw materials (titanium, hull frames, motors, battery cells, wire, circuit boards, glass). The four part items above could become what the hangar takes instead. — **Implemented** ([MODLOG.md:3491](MODLOG.md#L3491))
 - A broken-rover variant, dropped when a meteor wrecks it. Item icons for the kit and parts, if crafting is chosen.
 - A pushable rover when the battery is flat, and recharging in the field from battery cells carried as cargo.
 - Roof solar panel: a slow trickle charge that gets dusty, like ground panels.
@@ -98,7 +98,7 @@ The gas system is built, but nothing makes methane yet, and hydrogen has no use 
   - Its cabin is a real room: storm shelter, a bunk you can respawn at, and a place to take your suit off. It can carry someone with a broken suit.
   - Against the open rover: 2× walking speed, 45 FE a block, a 240,000 FE battery, a 3×4 body.
   - Recipe after the open rover, needing hab glass, an airlock door and a bunk.
-  - Open question: are storm shelter and the bunk enough reason to have it?
+  - Open question: are storm shelter and the bunk enough reason to have it? — **Decided** (owner, 2026-12-07): yes, build it as designed.
 - **Hangar:**
   - The bay is a fixed 5×8×3 in front of the controller, and nothing shows it in the world. Show its outline while the hangar's screen is open, or with a config-mode wrench. — **Implemented** ([MODLOG.md:3405](MODLOG.md#L3405)) (the outline, while a wrench is held)
   - Bigger bays, or a bay that sizes itself to the room, for the pressurised rover or a trailer.
@@ -108,6 +108,6 @@ The gas system is built, but nothing makes methane yet, and hydrogen has no use 
 
 - Show the building's ghost while the kit is still in hand, before placing it.
 - Load the kit from hoppers or conveyors. Today it's loaded by hand only.
-- The kit could draw power for each block it places, or need a fabricator nearby.
+- The kit could draw power for each block it places, or need a fabricator nearby. — **Decided** (owner, 2026-12-07): keep it free: the blocks are the cost.
 - The owner's own buildings, to replace the placeholder Survey Hut, and a Survival Manual page once real buildings ship.
 - The client forgets prefab bills on logout from `WrenchOverlay`'s logout handler. Move it to a client event class of its own if more client caches appear.

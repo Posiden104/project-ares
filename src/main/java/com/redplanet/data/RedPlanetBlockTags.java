@@ -86,6 +86,7 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.OXYGEN_GENERATOR.get(),
                         RedPlanetBlocks.FABRICATOR.get(),
                         RedPlanetBlocks.RECYCLER.get(),
+                        RedPlanetBlocks.MOTOR_DRIVE.get(),
                         RedPlanetBlocks.ASSEMBLER.get(),
                         RedPlanetBlocks.RECLAMATION_MILL.get(),
                         RedPlanetBlocks.SUIT_WORKBENCH.get(),
@@ -138,7 +139,8 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
         // Thin ground pieces with no seal: a room with one on its floor leaks through that cell.
         tag(RedPlanetTags.LEAKS_AIR).add(RedPlanetBlocks.CABLE_BUNDLE.get(), RedPlanetBlocks.SPARKING_WIRE.get(),
                 RedPlanetBlocks.SHIP_DEBRIS.get(), RedPlanetBlocks.OXYGEN_LEAK_VENT.get());
-        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(RedPlanetBlocks.SHIP_DOOR.get(), RedPlanetBlocks.BULKHEAD_VIEWPORT.get(),
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(RedPlanetBlocks.SHIP_DOOR.get(), RedPlanetBlocks.PRESSURE_DOOR.get(),
+                RedPlanetBlocks.BULKHEAD_VIEWPORT.get(),
                 RedPlanetBlocks.PNEUMATIC_DOOR.get(), RedPlanetBlocks.PNEUMATIC_VIEWPORT.get(),
                 RedPlanetBlocks.AIRLOCK_CONTROLLER.get(), RedPlanetBlocks.PALM_READER.get(),
                 RedPlanetBlocks.SIGNAL_WIRE.get(), RedPlanetBlocks.SEALED_SIGNAL_WIRE.get(),
@@ -147,10 +149,12 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                 RedPlanetBlocks.SILICA_DEPOSIT.get(), RedPlanetBlocks.MACHINE_BLOCK.get());
         tag(Tags.Blocks.ORES).add(RedPlanetBlocks.SILICA_DEPOSIT.get());
         tag(RedPlanetTags.ORES_SILICA_BLOCK).add(RedPlanetBlocks.SILICA_DEPOSIT.get());
-        tag(BlockTags.DOORS).add(RedPlanetBlocks.SHIP_DOOR.get(), RedPlanetBlocks.BULKHEAD_VIEWPORT.get(),
+        tag(BlockTags.DOORS).add(RedPlanetBlocks.SHIP_DOOR.get(), RedPlanetBlocks.PRESSURE_DOOR.get(),
+                RedPlanetBlocks.BULKHEAD_VIEWPORT.get(),
                 RedPlanetBlocks.PNEUMATIC_DOOR.get(), RedPlanetBlocks.PNEUMATIC_VIEWPORT.get());
         tag(BlockTags.BUTTONS).add(RedPlanetBlocks.PALM_READER.get());
-        tag(BlockTags.NEEDS_STONE_TOOL).add(RedPlanetBlocks.SHIP_DOOR.get(), RedPlanetBlocks.BULKHEAD_VIEWPORT.get());
+        tag(BlockTags.NEEDS_STONE_TOOL).add(RedPlanetBlocks.SHIP_DOOR.get(), RedPlanetBlocks.PRESSURE_DOOR.get(),
+                RedPlanetBlocks.BULKHEAD_VIEWPORT.get());
         // Meteor rock: an iron pickaxe or better, and slow even then.
         tag(BlockTags.NEEDS_IRON_TOOL).add(RedPlanetBlocks.DENSE_ROCK.get());
         // Deep stone: what diamond tools can mine, which on this planet means titanium.
@@ -197,7 +201,7 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(RedPlanetBlocks.RUST_STONE.get(), RedPlanetBlocks.RUST_COBBLESTONE.get())
                 .add(RedPlanetBlocks.CRYO_BUNK.get(), RedPlanetBlocks.SUPPLY_LOCKER.get())
-                .add(RedPlanetBlocks.RTG.get(), RedPlanetBlocks.OXYGEN_GENERATOR.get(), RedPlanetBlocks.FABRICATOR.get(), RedPlanetBlocks.RECYCLER.get(), RedPlanetBlocks.SOLAR_PANEL.get(), RedPlanetBlocks.ADVANCED_SOLAR_PANEL.get())
+                .add(RedPlanetBlocks.RTG.get(), RedPlanetBlocks.OXYGEN_GENERATOR.get(), RedPlanetBlocks.FABRICATOR.get(), RedPlanetBlocks.RECYCLER.get(), RedPlanetBlocks.MOTOR_DRIVE.get(), RedPlanetBlocks.SOLAR_PANEL.get(), RedPlanetBlocks.ADVANCED_SOLAR_PANEL.get())
                 .add(RedPlanetBlocks.CABLE.get(), RedPlanetBlocks.COPPER_CABLE.get(), RedPlanetBlocks.BATTERY.get(), RedPlanetBlocks.CHARGE_CONTROLLER.get(), RedPlanetBlocks.LAMP.get(),
                         RedPlanetBlocks.CHARGING_PAD.get(), RedPlanetBlocks.PREFAB_KIT.get())
                 .add(RedPlanetBlocks.ASSEMBLER.get(), RedPlanetBlocks.RECLAMATION_MILL.get(), RedPlanetBlocks.SUIT_WORKBENCH.get(),

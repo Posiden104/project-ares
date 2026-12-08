@@ -113,6 +113,9 @@ public class SuitWorkbenchScreen extends AbstractContainerScreen<SuitWorkbenchMe
         if (piece.isEmpty()) {
             status = Component.translatable("gui.redplanet.suit_workbench.empty");
             colour = DIM;
+        } else if (!menu.pressurized()) {
+            status = Component.translatable("gui.redplanet.tier2.no_air");
+            colour = BAD;
         } else if (!menu.powered()) {
             status = Component.translatable("gui.redplanet.suit_workbench.no_power");
             colour = BAD;

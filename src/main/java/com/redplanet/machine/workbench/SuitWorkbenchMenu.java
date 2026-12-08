@@ -113,6 +113,11 @@ public class SuitWorkbenchMenu extends AbstractContainerMenu {
         return energy() >= Tuning.SUIT_UPGRADE_FIT_COST;
     }
 
+    /** Whether the bench stands in a pressurized room, which fitting needs. */
+    public boolean pressurized() {
+        return data.get(SuitWorkbenchBlockEntity.DATA_AIR) != 0;
+    }
+
     /**
      * Shift-click: the piece and upgrades go to the inventory; from the inventory, a suit piece goes on
      * the rack and an upgrade into the piece, if it fits.
@@ -273,7 +278,7 @@ public class SuitWorkbenchMenu extends AbstractContainerMenu {
         @Override
         public boolean mayPlace(ItemStack stack) {
             SuitUpgrade upgrade = SuitUpgrade.of(stack);
-            return upgrade != null && !hasItem() && powered() && SuitUpgrade.canFit(piece(), upgrade);
+            return upgrade != null && !hasItem() && powered() && pressurized() && SuitUpgrade.canFit(piece(), upgrade);
         }
 
         @Override

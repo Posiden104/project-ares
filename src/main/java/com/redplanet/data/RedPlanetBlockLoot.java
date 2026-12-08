@@ -55,7 +55,8 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         keepsPower(RedPlanetBlocks.RTG.get());
         keepsPower(RedPlanetBlocks.OXYGEN_GENERATOR.get());
         keepsPower(RedPlanetBlocks.FABRICATOR.get());
-        keepsPower(RedPlanetBlocks.RECYCLER.get());
+        keepsSides(RedPlanetBlocks.RECYCLER.get());
+        keepsPower(RedPlanetBlocks.MOTOR_DRIVE.get());
         keepsPower(RedPlanetBlocks.SOLAR_PANEL.get());
         // Only the 2x2 panel's heart drops it; the other three blocks go with it.
         add(RedPlanetBlocks.ADVANCED_SOLAR_PANEL.get(), dropped -> LootTable.lootTable().withPool(applyExplosionCondition(dropped,
@@ -101,6 +102,7 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
                                 .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                                         .include(RedPlanetDataComponents.BLUEPRINT.get()))))));
         add(RedPlanetBlocks.SHIP_DOOR.get(), createDoorTable(RedPlanetBlocks.SHIP_DOOR.get()));
+        add(RedPlanetBlocks.PRESSURE_DOOR.get(), createDoorTable(RedPlanetBlocks.PRESSURE_DOOR.get()));
         add(RedPlanetBlocks.BULKHEAD_VIEWPORT.get(), createDoorTable(RedPlanetBlocks.BULKHEAD_VIEWPORT.get()));
         add(RedPlanetBlocks.PNEUMATIC_DOOR.get(), createDoorTable(RedPlanetBlocks.PNEUMATIC_DOOR.get()));
         add(RedPlanetBlocks.PNEUMATIC_VIEWPORT.get(), createDoorTable(RedPlanetBlocks.PNEUMATIC_VIEWPORT.get()));

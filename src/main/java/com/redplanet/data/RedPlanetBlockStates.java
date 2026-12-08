@@ -269,6 +269,12 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 RedPlanetBlocks.RECYCLER.get(),
                 state -> state.getValue(RecyclerBlock.ACTIVE) ? recyclerOn : recyclerOff);
         itemFromBlockModel(RedPlanetBlocks.RECYCLER.get());
+        // The motor drive (tools/gen_recycler_drive.py): its lamp lights while it drives the recycler.
+        ModelFile motorOff = models().getExistingFile(modLoc("block/motor_drive"));
+        ModelFile motorOn = models().getExistingFile(modLoc("block/motor_drive_on"));
+        horizontalBlock(RedPlanetBlocks.MOTOR_DRIVE.get(),
+                state -> state.getValue(com.redplanet.machine.recycler.MotorDriveBlock.RUNNING) ? motorOn : motorOff);
+        itemModels().withExistingParent("motor_drive", modLoc("block/motor_drive"));
 
         // Tier 2: hand-built models (tools/gen_tier2.py), a head and a tail, facing north. Their item
         // models are hand-built too, showing both halves.
@@ -360,6 +366,10 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         // Ship door (the bulkhead door): a solid steel pressure door; the item shows the whole door.
         doorBlockWithRenderType(RedPlanetBlocks.SHIP_DOOR.get(), modBlock("ship_door_bottom"), modBlock("bulkhead_door_top"),
                 "cutout");
+        // The pressure door: the ship door with a pressure dial above and a hazard band below.
+        doorBlockWithRenderType(RedPlanetBlocks.PRESSURE_DOOR.get(), modBlock("pressure_door_bottom"),
+                modBlock("pressure_door_top"), "cutout");
+        itemModels().singleTexture("pressure_door", mcLoc("item/generated"), "layer0", modLoc("item/pressure_door"));
         // The bulkhead viewport: the same door with a window you can see through, so translucent.
         doorBlockWithRenderType(RedPlanetBlocks.BULKHEAD_VIEWPORT.get(), modBlock("ship_door_bottom"),
                 modBlock("bulkhead_viewport_top"), "translucent");
@@ -416,6 +426,11 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         solidCube(RedPlanetBlocks.LOOSE_REGOLITH);
         itemModels().basicItem(RedPlanetItems.NUTRIENT_BAR.get());
         itemModels().basicItem(RedPlanetItems.ALGAE.get());
+        itemModels().basicItem(RedPlanetItems.BIOPLASTIC.get());
+        itemModels().basicItem(RedPlanetItems.ROVER_CHASSIS.get());
+        itemModels().basicItem(RedPlanetItems.ROVER_WHEEL.get());
+        itemModels().basicItem(RedPlanetItems.ROVER_BATTERY_PACK.get());
+        itemModels().basicItem(RedPlanetItems.ROVER_CONSOLE.get());
         itemModels().basicItem(RedPlanetItems.FLASHLIGHT.get());
         handheld(RedPlanetItems.TITANIUM_PICKAXE.get());
         handheld(RedPlanetItems.TITANIUM_SHOVEL.get());

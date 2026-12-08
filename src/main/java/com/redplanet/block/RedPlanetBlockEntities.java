@@ -46,6 +46,10 @@ public final class RedPlanetBlockEntities {
             "recycler",
             () -> BlockEntityType.Builder.of(RecyclerBlockEntity::new, RedPlanetBlocks.RECYCLER.get()).build(null));
 
+    public static final Supplier<BlockEntityType<com.redplanet.machine.recycler.MotorDriveBlock.Entity>> MOTOR_DRIVE =
+            BLOCK_ENTITY_TYPES.register("motor_drive", () -> BlockEntityType.Builder.of(
+                    com.redplanet.machine.recycler.MotorDriveBlock.Entity::new, RedPlanetBlocks.MOTOR_DRIVE.get()).build(null));
+
     public static final Supplier<BlockEntityType<com.redplanet.machine.tier2.AssemblerBlockEntity>> ASSEMBLER =
             BLOCK_ENTITY_TYPES.register("assembler", () -> BlockEntityType.Builder.of(
                     com.redplanet.machine.tier2.AssemblerBlockEntity::new, RedPlanetBlocks.ASSEMBLER.get()).build(null));

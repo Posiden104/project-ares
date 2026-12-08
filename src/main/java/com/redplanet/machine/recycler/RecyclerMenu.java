@@ -102,6 +102,11 @@ public class RecyclerMenu extends AbstractContainerMenu {
     }
 
     /** Ticks a full meter has spent compacting; 0 when it is not full. */
+    /** What drives it ({@code RecyclerBlockEntity.DRIVE_*}). */
+    public int drive() {
+        return data.get(RecyclerBlockEntity.DATA_DRIVE);
+    }
+
     /** Why it is held up ({@code RecyclerBlockEntity.BLOCKED_*}). */
     public int heldUp() {
         return data.get(RecyclerBlockEntity.DATA_BLOCKED);

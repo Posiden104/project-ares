@@ -1,0 +1,8 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    { "item": "redplanet:algae", "count": 4 }
+  ],
+  "result": { "id": "redplanet:bioplastic", "count": 2 },
+  "time": 120
+}

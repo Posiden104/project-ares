@@ -85,8 +85,8 @@ public final class RedPlanetCapabilities {
 
         event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK,
-                RedPlanetBlockEntities.RECYCLER.get(),
-                (recycler, side) -> recycler.energy(side));
+                RedPlanetBlockEntities.MOTOR_DRIVE.get(),
+                (motor, side) -> motor.energy(side));
 
         // Batteries and charge controllers answer differently on their front (power out) and on
         // their other faces (power in).
@@ -119,6 +119,11 @@ public final class RedPlanetCapabilities {
                 Capabilities.ItemHandler.BLOCK,
                 RedPlanetBlockEntities.DRILL_RIG.get(),
                 (drill, side) -> drill.automation());
+        // Optional coolant: water piped in makes it dig faster. Not through the shaft below.
+        event.registerBlockEntity(
+                Capabilities.FluidHandler.BLOCK,
+                RedPlanetBlockEntities.DRILL_RIG.get(),
+                (drill, side) -> side == net.minecraft.core.Direction.DOWN ? null : drill.coolant());
 
         // Tier 2 machines: both blocks answer for the head, which holds everything.
         event.registerBlock(
@@ -200,6 +205,11 @@ public final class RedPlanetCapabilities {
                 Capabilities.EnergyStorage.BLOCK,
                 RedPlanetBlockEntities.METHANE_GENERATOR.get(),
                 (generator, side) -> generator.energy(side));
+        // Algae as bio-fuel: hoppers can feed it in.
+        event.registerBlockEntity(
+                Capabilities.ItemHandler.BLOCK,
+                RedPlanetBlockEntities.METHANE_GENERATOR.get(),
+                (generator, side) -> generator.algaeInput());
 
         // Water: the machines' tanks by face, and every pipe as a view of its run's buffer. Pipe runs
         // live on the server; clients get nothing rather than a second copy of the run.

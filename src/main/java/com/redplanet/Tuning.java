@@ -128,9 +128,8 @@ public final class Tuning {
     public static final int FABRICATOR_MAX_INPUT = 100;
 
     /**
-     * What the recycler draws while grinding, per tick. Cheap: it is the way back from a broken
-     * pickaxe, so a single RTG must run it comfortably (with the oxygen generator switched off, or
-     * with a solar panel helping by day).
+     * What a motor drive on a recycler draws while it grinds, per tick. Cheap, so a single RTG runs it
+     * comfortably. Without a motor the recycler needs no power: its crank is turned by hand.
      */
     public static final int RECYCLER_COST_PER_TICK = 4;
 
@@ -143,11 +142,23 @@ public final class Tuning {
     /** Ticks a full powder meter spends being pressed into its result (half a second). No power. */
     public static final int RECYCLER_COMPACT_TICKS = 10;
 
-    /** How much power a recycler holds. */
-    public static final int RECYCLER_BUFFER = 4000;
+    /**
+     * Grinding ticks one turn of a recycler's crank pays for: two items of regolith, so 64 regolith (a
+     * raw iron's worth is 128) takes 32 turns.
+     */
+    public static final int RECYCLER_CRANK_TICKS = 16;
 
-    /** The most a recycler accepts from outside per tick. */
-    public static final int RECYCLER_MAX_INPUT = 100;
+    /** The most grinding a recycler's crank can be wound ahead: three turns. */
+    public static final int RECYCLER_CRANK_MAX = 48;
+
+    /** Food exhaustion a turn of the crank costs the player (a sprint jump is 0.2). */
+    public static final float RECYCLER_CRANK_EXHAUSTION = 0.1F;
+
+    /** How much power a motor drive holds. It pays {@link #RECYCLER_COST_PER_TICK} for a recycler. */
+    public static final int MOTOR_DRIVE_BUFFER = 4000;
+
+    /** The most a motor drive accepts from outside per tick. */
+    public static final int MOTOR_DRIVE_MAX_INPUT = 100;
 
     // --- Suit upgrades and the suit workbench ---
 
@@ -200,6 +211,15 @@ public final class Tuning {
 
     public static final int DRILL_BUFFER = 40000;
     public static final int DRILL_MAX_INPUT = 400;
+
+    /** The drill rig's optional coolant tank, in mB. */
+    public static final int DRILL_COOLANT_TANK = 4000;
+
+    /** How many times as fast a drill rig digs with coolant in its tank, for the same power a tick. */
+    public static final int DRILL_COOLED_SPEED = 2;
+
+    /** A cooled drill rig boils off 1 mB every this many ticks of work: 10 mB a second. */
+    public static final int DRILL_COOLANT_TICKS_PER_MB = 2;
 
     // --- Tier 2 machines ---
 
@@ -691,16 +711,23 @@ public final class Tuning {
     public static final int METHANE_GENERATOR_PUSH_PER_TICK = 200;
     /** Methane it holds, in blocks. */
     public static final double METHANE_GENERATOR_TANK = 10.0;
+    /**
+     * Methane one algae digests into in a methane generator, in blocks: 0.2, so 300 FE. A bioreactor
+     * at full light grows one a minute, so algae alone keeps a generator at a trickle, not running.
+     */
+    public static final double ALGAE_METHANE = 0.2;
 
     /** Water an algae bioreactor holds, in mB. */
     public static final int BIOREACTOR_TANK = 2000;
     /** Water an algae bioreactor uses in a tick while growing, in mB. */
     public static final int BIOREACTOR_WATER_PER_TICK = 1;
-    /** Power its grow lights use in a tick when there is no daylight, in FE. */
+    /** Power each step of its grow lights uses in a tick, in FE; each step cleans one more person's CO2. */
     public static final int BIOREACTOR_LIGHT_COST_PER_TICK = 10;
-    /** CO2 it turns back into usable air in a tick, in blocks: about three people's breath. */
-    public static final double BIOREACTOR_CO2_PER_TICK = 3.0 * CO2_PER_TICK;
-    /** Ticks of growing for one algae: a minute. */
+    /** The most people's breath one bioreactor cleans: daylight is one, grow lights add the rest. */
+    public static final int BIOREACTOR_MAX_PEOPLE = 3;
+    /** CO2 it turns back into usable air in a tick for each person's worth of light, in blocks. */
+    public static final double BIOREACTOR_CO2_PER_PERSON = CO2_PER_TICK;
+    /** Ticks of growing for one algae at full light: a minute. At one person's worth, three minutes. */
     public static final int BIOREACTOR_ALGAE_TICKS = 1200;
 
     /** O2 pressure below which a storage tank set to emergency release lets its air out by itself. */
@@ -717,6 +744,12 @@ public final class Tuning {
 
     /** The biggest room an airlock controller will cycle, so it can never empty a whole habitat. */
     public static final int AIRLOCK_MAX_VOLUME = 256;
+
+    /**
+     * The most the air pressure on a pressure door's two sides may differ, in full pressures, for it to
+     * open: 10%. Twice the airlock controller's "matched", so a door it would open always opens.
+     */
+    public static final double PRESSURE_DOOR_MAX_DIFFERENCE = 0.10;
 
     /**
      * A door or vent opened between rooms whose pressures differ by at least this much hisses and

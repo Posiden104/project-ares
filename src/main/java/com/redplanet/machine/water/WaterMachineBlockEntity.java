@@ -82,7 +82,7 @@ public abstract class WaterMachineBlockEntity extends BlockEntity implements Mac
     /** The machine's name in translation keys: {@code ice_melter}, {@code electrolyzer}, {@code algae_bioreactor}. */
     protected abstract String name();
 
-    /** One tick's work. Returns the status key; a status of {@code "working"} lights it up. */
+    /** One tick's work. Returns the status key; a status starting {@code "working"} lights it up. */
     protected abstract String work(ServerLevel level);
 
     protected boolean isItemValid(int slot, ItemStack stack) {
@@ -104,7 +104,7 @@ public abstract class WaterMachineBlockEntity extends BlockEntity implements Mac
             return;
         }
         status = work(server);
-        working = "working".equals(status);
+        working = status.startsWith("working");
         pushWater(server);
         BlockState state = getBlockState();
         if (state.getValue(WaterMachineBlock.WORKING) != working) {
@@ -232,7 +232,7 @@ public abstract class WaterMachineBlockEntity extends BlockEntity implements Mac
         }
         if (tag.contains("status")) {
             status = tag.getString("status");
-            working = "working".equals(status);
+            working = status.startsWith("working");
         }
         sides.load(tag);
     }

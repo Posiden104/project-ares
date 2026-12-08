@@ -1,0 +1,9 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    { "item": "redplanet:bioplastic" },
+    { "item": "redplanet:copper_wire" }
+  ],
+  "result": { "id": "redplanet:tech_fabric", "count": 2 },
+  "time": 100
+}

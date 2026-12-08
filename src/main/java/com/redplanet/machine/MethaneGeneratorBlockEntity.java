@@ -31,6 +31,9 @@ import org.jetbrains.annotations.Nullable;
  * <p>Methane comes in on any face: from a methane tank or a Sabatier reactor against it, or the methane
  * tanks on a duct run joined to it. Power goes out of every face, pushed like the RTG's. It only burns
  * while its store has room, so methane is kept, not wasted, when nothing is drawing power.
+ *
+ * <p>Algae is bio-fuel for it: each one fed in, by hand or by hopper, digests into
+ * {@link Tuning#ALGAE_METHANE} blocks of methane, if the tank has room.
  */
 public class MethaneGeneratorBlockEntity extends PoweredBlockEntity implements MachineSides.Holder {
     /** How often it draws methane in, in ticks. */
@@ -162,6 +165,67 @@ public class MethaneGeneratorBlockEntity extends PoweredBlockEntity implements M
                 return GasStack.EMPTY;
             }
         };
+    }
+
+    /** Digests one algae into methane, if there is room for it. Returns whether it took it. */
+    public boolean feedAlgae() {
+        if (Tuning.METHANE_GENERATOR_TANK - methane < Tuning.ALGAE_METHANE - 1.0E-9) {
+            return false;
+        }
+        methane += Tuning.ALGAE_METHANE;
+        setChanged();
+        return true;
+    }
+
+    /** What hoppers and pipes see: a slot that takes algae and turns it straight into methane. */
+    private final net.neoforged.neoforge.items.IItemHandler algaeInput = new net.neoforged.neoforge.items.IItemHandler() {
+        @Override
+        public int getSlots() {
+            return 1;
+        }
+
+        @Override
+        public net.minecraft.world.item.ItemStack getStackInSlot(int slot) {
+            return net.minecraft.world.item.ItemStack.EMPTY;
+        }
+
+        @Override
+        public net.minecraft.world.item.ItemStack insertItem(int slot, net.minecraft.world.item.ItemStack stack,
+                boolean simulate) {
+            if (!isItemValid(slot, stack)) {
+                return stack;
+            }
+            int room = (int) Math.floor((Tuning.METHANE_GENERATOR_TANK - methane) / Tuning.ALGAE_METHANE + 1.0E-9);
+            int taken = Math.min(room, stack.getCount());
+            if (taken <= 0) {
+                return stack;
+            }
+            if (!simulate) {
+                for (int i = 0; i < taken; i++) {
+                    feedAlgae();
+                }
+            }
+            return stack.copyWithCount(stack.getCount() - taken);
+        }
+
+        @Override
+        public net.minecraft.world.item.ItemStack extractItem(int slot, int amount, boolean simulate) {
+            return net.minecraft.world.item.ItemStack.EMPTY;
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return 64;
+        }
+
+        @Override
+        public boolean isItemValid(int slot, net.minecraft.world.item.ItemStack stack) {
+            return stack.is(com.redplanet.item.RedPlanetItems.ALGAE.get());
+        }
+    };
+
+    public net.neoforged.neoforge.items.IItemHandler algaeInput() {
+        return algaeInput;
     }
 
     public Component statusMessage() {

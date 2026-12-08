@@ -48,6 +48,10 @@ import java.util.List;
  * rock, slag) and throws the rest of the rock away; the screen switches it to keep everything. Full, it
  * stops until it is emptied. Each half second it pushes its output into any inventory beside it or on
  * top, and pipes and hoppers can pull from it.
+ *
+ * <p>It needs no coolant, but water in its tank (by pipe or bucket) makes it dig
+ * {@link Tuning#DRILL_COOLED_SPEED} times as fast for the same power a tick, boiling off 1 mB every
+ * {@link Tuning#DRILL_COOLANT_TICKS_PER_MB} ticks of work.
  */
 public class DrillRigBlockEntity extends PoweredBlockEntity implements MenuProvider {
     public static final int OUTPUT_SLOTS = 9;
@@ -63,12 +67,28 @@ public class DrillRigBlockEntity extends PoweredBlockEntity implements MenuProvi
     public static final int DATA_DEPTH = 3;
     public static final int DATA_KEEP_ALL = 4;
     public static final int DATA_MINED = 5;
-    public static final int DATA_COUNT = 6;
+    public static final int DATA_COOLANT = 6;
+    public static final int DATA_COOLANT_CAPACITY = 7;
+    public static final int DATA_COUNT = 8;
 
     /** The shaft's cells around the rig, in the order it digs them: the middle, then the ring. */
     private static final int[][] CELLS = {{0, 0}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}};
 
     private final MachineEnergy energy = new MachineEnergy(Tuning.DRILL_BUFFER, Tuning.DRILL_MAX_INPUT, 0, this::setChanged);
+
+    /** Optional water: it digs faster while there is some. Never boils (the tank is heated). */
+    private final net.neoforged.neoforge.fluids.capability.templates.FluidTank coolant =
+            new net.neoforged.neoforge.fluids.capability.templates.FluidTank(Tuning.DRILL_COOLANT_TANK,
+                    stack -> stack.is(net.minecraft.world.level.material.Fluids.WATER)) {
+                @Override
+                protected void onContentsChanged() {
+                    setChanged();
+                }
+            };
+    /** Working ticks since coolant was last taken. */
+    private int heat;
+    /** Whether it had coolant on its last tick: for the look-at tooltips. */
+    private boolean cooled;
 
     private final ItemStackHandler output = new ItemStackHandler(OUTPUT_SLOTS) {
         @Override
@@ -131,6 +151,8 @@ public class DrillRigBlockEntity extends PoweredBlockEntity implements MenuProvi
                 case DATA_DEPTH -> worldPosition.getY() - layer;
                 case DATA_KEEP_ALL -> keepAll ? 1 : 0;
                 case DATA_MINED -> mined;
+                case DATA_COOLANT -> coolant.getFluidAmount();
+                case DATA_COOLANT_CAPACITY -> coolant.getCapacity();
                 default -> 0;
             };
         }
@@ -155,6 +177,16 @@ public class DrillRigBlockEntity extends PoweredBlockEntity implements MenuProvi
 
     public IEnergyStorage energy(@Nullable Direction side) {
         return energy;
+    }
+
+    /** Its coolant tank, for pipes and buckets. */
+    public net.neoforged.neoforge.fluids.capability.templates.FluidTank coolant() {
+        return coolant;
+    }
+
+    /** Whether it had coolant on its last tick. On the client, as last synced. */
+    public boolean cooled() {
+        return cooled;
     }
 
     public ItemStackHandler output() {
@@ -189,11 +221,13 @@ public class DrillRigBlockEntity extends PoweredBlockEntity implements MenuProvi
         int before = drill.layer;
         int statusBefore = drill.status;
         int minedBefore = drill.mined;
+        boolean cooledBefore = drill.cooled;
         boolean working = drill.work(server, pos);
         if (state.getValue(DrillRigBlock.ACTIVE) != working) {
             server.setBlock(pos, state.setValue(DrillRigBlock.ACTIVE, working), Block.UPDATE_CLIENTS);
         }
-        if (drill.layer != before || drill.status != statusBefore || drill.mined != minedBefore) {
+        if (drill.layer != before || drill.status != statusBefore || drill.mined != minedBefore
+                || drill.cooled != cooledBefore) {
             // The renderer's drill string follows the layer; the look-at tooltips show status and count.
             server.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
         }
@@ -227,9 +261,15 @@ public class DrillRigBlockEntity extends PoweredBlockEntity implements MenuProvi
             return false;
         }
         status = STATUS_WORKING;
+        cooled = !coolant.isEmpty();
+        if (cooled && ++heat >= Tuning.DRILL_COOLANT_TICKS_PER_MB) {
+            heat = 0;
+            coolant.drain(1, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+        }
         float hardness = rock.getDestroySpeed(level, target);
         int needed = Math.max(Tuning.DRILL_MIN_TICKS, Math.round(hardness * Tuning.DRILL_TICKS_PER_HARDNESS));
-        if (++progress < needed) {
+        progress += cooled ? Tuning.DRILL_COOLED_SPEED : 1;
+        if (progress < needed) {
             setChanged();
             return true;
         }
@@ -329,6 +369,8 @@ public class DrillRigBlockEntity extends PoweredBlockEntity implements MenuProvi
         tag.putInt("progress", progress);
         tag.putBoolean("keep_all", keepAll);
         tag.putInt("mined", mined);
+        tag.put("coolant", coolant.writeToNBT(registries, new CompoundTag()));
+        tag.putInt("heat", heat);
     }
 
     @Override
@@ -347,6 +389,11 @@ public class DrillRigBlockEntity extends PoweredBlockEntity implements MenuProvi
         progress = tag.getInt("progress");
         keepAll = tag.getBoolean("keep_all");
         mined = tag.getInt("mined");
+        if (tag.contains("coolant")) {
+            coolant.readFromNBT(registries, tag.getCompound("coolant"));
+        }
+        heat = tag.getInt("heat");
+        cooled = tag.getBoolean("cooled");
         if (tag.contains("status")) {
             status = tag.getInt("status");
         }
@@ -359,6 +406,7 @@ public class DrillRigBlockEntity extends PoweredBlockEntity implements MenuProvi
         tag.putInt("layer", layer);
         tag.putInt("mined", mined);
         tag.putInt("status", status);
+        tag.putBoolean("cooled", cooled);
         return tag;
     }
 

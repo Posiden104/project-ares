@@ -23,13 +23,20 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The suit workbench's head: a rack holding one space suit piece, and a power store. Fitting an upgrade
- * into the piece on the rack costs {@link Tuning#SUIT_UPGRADE_FIT_COST} FE; taking one out is free. The
+ * into the piece on the rack costs {@link Tuning#SUIT_UPGRADE_FIT_COST} FE and, like the other tier 2
+ * machines, needs a pressurized room around the bench; taking one out is free and works anywhere. The
  * work is done by the menu ({@link SuitWorkbenchMenu}); this only keeps the piece and the power.
  */
 public class SuitWorkbenchBlockEntity extends PoweredBlockEntity implements MenuProvider {
     public static final int DATA_ENERGY = 0;
     public static final int DATA_CAPACITY = 1;
-    public static final int DATA_COUNT = 2;
+    /** 1 while the bench stands in a pressurized room. */
+    public static final int DATA_AIR = 2;
+    public static final int DATA_COUNT = 3;
+
+    /** The room check, cached for a second: reading a room it has not seen can mean a flood fill. */
+    private boolean pressurized;
+    private long nextAirCheck = Long.MIN_VALUE;
 
     private final MachineEnergy energy = new MachineEnergy(Tuning.SUIT_WORKBENCH_BUFFER,
             Tuning.SUIT_WORKBENCH_MAX_INPUT, 0, this::setChanged);
@@ -61,6 +68,7 @@ public class SuitWorkbenchBlockEntity extends PoweredBlockEntity implements Menu
             return switch (index) {
                 case DATA_ENERGY -> energy.getEnergyStored();
                 case DATA_CAPACITY -> energy.getMaxEnergyStored();
+                case DATA_AIR -> pressurized() ? 1 : 0;
                 default -> 0;
             };
         }
@@ -96,9 +104,18 @@ public class SuitWorkbenchBlockEntity extends PoweredBlockEntity implements Menu
         return data;
     }
 
-    /** Spends the cost of fitting one upgrade, if there is that much power. */
+    /** Whether the bench stands in a pressurized room, as of the last check (at most a second old). */
+    boolean pressurized() {
+        if (level instanceof net.minecraft.server.level.ServerLevel server && server.getGameTime() >= nextAirCheck) {
+            nextAirCheck = server.getGameTime() + 20;
+            pressurized = com.redplanet.machine.tier2.Tier2Support.pressurized(server, worldPosition, getBlockState());
+        }
+        return pressurized;
+    }
+
+    /** Spends the cost of fitting one upgrade, if there is that much power and the room holds air. */
     boolean payForFitting() {
-        return energy.consume(Tuning.SUIT_UPGRADE_FIT_COST);
+        return pressurized() && energy.consume(Tuning.SUIT_UPGRADE_FIT_COST);
     }
 
     @Override

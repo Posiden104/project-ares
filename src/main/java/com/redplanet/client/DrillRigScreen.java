@@ -29,7 +29,10 @@ public class DrillRigScreen extends AbstractContainerScreen<DrillRigMenu> {
     private static final int GOOD = 0xFF4FC3F7;
     private static final int WARN = 0xFFF2C230;
 
-    private static final int ENERGY_X = 156, GAUGE_Y = 17, GAUGE_W = 12, GAUGE_H = 54;
+    private static final int ENERGY_X = 162, GAUGE_Y = 17, GAUGE_W = 11, GAUGE_H = 54;
+    /** The coolant gauge, left of the power one. */
+    private static final int COOLANT_X = 152, COOLANT_W = 8;
+    private static final int WATER = 0xFF3A7BD5;
 
     private Button keep;
 
@@ -70,6 +73,12 @@ public class DrillRigScreen extends AbstractContainerScreen<DrillRigMenu> {
                     Component.translatable("gui.redplanet.fabricator.draw", Tuning.DRILL_COST_PER_TICK)),
                     mouseX, mouseY);
         }
+        if (isHovering(COOLANT_X, GAUGE_Y, COOLANT_W, GAUGE_H, mouseX, mouseY)) {
+            graphics.renderComponentTooltip(font, List.of(
+                    Component.translatable("gui.redplanet.drill_rig.coolant", menu.coolant(), menu.coolantCapacity()),
+                    Component.translatable("gui.redplanet.drill_rig.coolant_hint", Tuning.DRILL_COOLED_SPEED)),
+                    mouseX, mouseY);
+        }
         if (keep.isHovered()) {
             graphics.renderComponentTooltip(font, List.of(Component.translatable(menu.keepAll()
                     ? "gui.redplanet.drill_rig.keep_all.hint" : "gui.redplanet.drill_rig.keep_ore.hint")), mouseX, mouseY);
@@ -95,6 +104,12 @@ public class DrillRigScreen extends AbstractContainerScreen<DrillRigMenu> {
         if (menu.capacity() > 0 && menu.energy() > 0) {
             int filled = Math.max(1, menu.energy() * GAUGE_H / menu.capacity());
             graphics.fill(gx + 1, gy + GAUGE_H - filled, gx + GAUGE_W - 1, gy + GAUGE_H, ENERGY);
+        }
+        int cx = x + COOLANT_X;
+        graphics.fill(cx, gy, cx + COOLANT_W, gy + GAUGE_H, TRACK);
+        if (menu.coolantCapacity() > 0 && menu.coolant() > 0) {
+            int filled = Math.max(1, menu.coolant() * GAUGE_H / menu.coolantCapacity());
+            graphics.fill(cx + 1, gy + GAUGE_H - filled, cx + COOLANT_W - 1, gy + GAUGE_H, WATER);
         }
     }
 

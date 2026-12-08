@@ -36,6 +36,8 @@ public class RecyclerScreen extends AbstractContainerScreen<RecyclerMenu> {
     /** The powder while it is being pressed: darker, denser. */
     private static final int COMPACT = 0xFF7A3626;
     private static final int ENERGY = 0xFFD8453A;
+    /** The gauge while the crank drives it: turns wound ahead. */
+    private static final int CRANK = 0xFFC8CCD2;
     private static final int LABEL = 0xFFC8CCD2;
 
     public static final int ARROW_X = 74, ARROW_Y = 35, ARROW_W = 30, ARROW_H = 8;
@@ -63,9 +65,14 @@ public class RecyclerScreen extends AbstractContainerScreen<RecyclerMenu> {
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
         if (isHovering(GAUGE_X, GAUGE_Y, GAUGE_W, GAUGE_H, mouseX, mouseY)) {
-            graphics.renderComponentTooltip(font, List.of(
-                    Component.translatable("gui.redplanet.energy", menu.energy(), menu.capacity()),
-                    Component.translatable("gui.redplanet.fabricator.draw", menu.cost())),
+            graphics.renderComponentTooltip(font, menu.drive() == RecyclerBlockEntity.DRIVE_MOTOR
+                    ? List.of(
+                            Component.translatable("gui.redplanet.recycler.motor"),
+                            Component.translatable("gui.redplanet.energy", menu.energy(), menu.capacity()),
+                            Component.translatable("gui.redplanet.fabricator.draw", menu.cost()))
+                    : List.of(
+                            Component.translatable("gui.redplanet.recycler.crank"),
+                            Component.translatable("gui.redplanet.recycler.crank_hint")),
                     mouseX, mouseY);
         }
         if (isHovering(METER_X, METER_Y - 11, METER_W, METER_H + 13, mouseX, mouseY)) {
@@ -171,7 +178,8 @@ public class RecyclerScreen extends AbstractContainerScreen<RecyclerMenu> {
         if (capacity > 0 && menu.energy() > 0) {
             int filled = Math.max(1, menu.energy() * GAUGE_H / capacity);
             graphics.fill(x + GAUGE_X + 1, y + GAUGE_Y + GAUGE_H - filled,
-                    x + GAUGE_X + GAUGE_W - 1, y + GAUGE_Y + GAUGE_H, ENERGY);
+                    x + GAUGE_X + GAUGE_W - 1, y + GAUGE_Y + GAUGE_H,
+                    menu.drive() == RecyclerBlockEntity.DRIVE_MOTOR ? ENERGY : CRANK);
         }
     }
 

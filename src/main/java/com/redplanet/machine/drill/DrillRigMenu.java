@@ -87,6 +87,14 @@ public class DrillRigMenu extends AbstractContainerMenu {
         return data.get(DrillRigBlockEntity.DATA_KEEP_ALL) != 0;
     }
 
+    public int coolant() {
+        return data.get(DrillRigBlockEntity.DATA_COOLANT);
+    }
+
+    public int coolantCapacity() {
+        return data.get(DrillRigBlockEntity.DATA_COOLANT_CAPACITY);
+    }
+
     public int mined() {
         return data.get(DrillRigBlockEntity.DATA_MINED);
     }

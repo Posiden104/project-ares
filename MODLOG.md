@@ -3441,3 +3441,72 @@ Owner: "The new airlock controllers should close all doors before attempting to 
 - With the outer door open, a press shut it, filled the airlock to 100% from the habitat, and left the inner door shut. The habitat was at 87% with no generator, so the two sides didn't match.
 
 **Not verified in game:** the messages in a client and the new recipe count in the crafting grid.
+
+### 2026-12-07 — Recycler crank and motor drive, pressure door, and the decided ideas
+
+Owner: "Do the recycler crank and motor, the. Pressure door, then keep working down the list". The list is the
+ideas the owner decided on the same day (each one marked **Decided** in `ideas.md`).
+
+- *Recycler crank* (`RecyclerBlock`, `RecyclerBlockEntity`, `client/RecyclerCrankRenderer`, `tools/gen_recycler_drive.py`):
+  - The recycler no longer takes power. A crank on its top turns when right-clicked: each turn stores
+    `RECYCLER_CRANK_TICKS` (16) ticks of work, up to `RECYCLER_CRANK_MAX` (48). Each turn costs a little hunger
+    (`RECYCLER_CRANK_EXHAUSTION`). When it's already wound, it says so.
+  - Right-clicking the other faces opens the screen as before. A block held against the top face is placed instead.
+  - The screen's gauge shows the crank's wind (grey), or the motor's power when one is fitted.
+  - The crank spins while the machine works. It is drawn by a block entity renderer, which hides it when a motor
+    sits on top.
+  - Item sides only now (no power sides). A recycler broken with a wrench keeps its sides. Saves `crank` instead
+    of `energy`.
+- *Motor Drive* (new block, `machine/recycler/MotorDriveBlock`; recipe: motor, 2 iron ingots, 2 copper wire):
+  - Set on a recycler's top, it replaces the crank. It takes power by cable (`MOTOR_DRIVE_BUFFER` 4,000 FE,
+    `MOTOR_DRIVE_MAX_INPUT` 100 FE/t) and pays the recycler's old per-tick cost, so a powered recycler runs as it
+    did before.
+  - Its lamp lights while it drives. It keeps its charge when picked up with a wrench.
+- *Pressure Door* (new block, `block/PressureDoorBlock`, `tools/gen_pressure_door.py`; recipe: ship door, air
+  monitor, circuit board):
+  - A ship door that won't open while the air on its two sides differs by more than
+    `PRESSURE_DOOR_MAX_DIFFERENCE` (10%). Clicking it then says the pressure doesn't match, with both sides' readings, and clunks.
+    Redstone won't open it either. It always closes.
+  - Linked airlock doors are unchanged, as decided.
+- *Drill rig coolant* (`DrillRigBlockEntity`, menu, screen, tooltips):
+  - The drill never needed air, and still doesn't. It now has a 4,000 mB coolant tank (water only), filled by
+    bucket, pipe or any fluid handler on any face but the bottom.
+  - With coolant it digs twice as fast (`DRILL_COOLED_SPEED`), using 1 mB every 2 ticks. Without coolant it runs
+    at the old speed.
+  - The screen has a coolant gauge beside the power gauge. The look-at tooltip says cooled or uncooled.
+- *Suit workbench needs air* (`SuitWorkbenchBlockEntity`, menu, screen): an upgrade can only be fitted in a
+  pressurised room, checked every second with the same test the tier 2 machines use (now public in
+  `Tier2Support.pressurized`). Without air the upgrade slots won't take items and the screen says "Needs a pressurized room".
+- *Bioreactor scales with light* (`AlgaeBioreactorBlockEntity`, `WaterMachineBlockEntity`):
+  - Daylight on the reactor cleans one person's CO₂. Its grow lights can add up to two more people
+    (`BIOREACTOR_MAX_PEOPLE` 3), each costing `BIOREACTOR_LIGHT_COST_PER_TICK` of power. Algae grows faster
+    the more people it serves.
+  - The look-at tooltip says how many people's CO₂ it is cleaning. The manual's algae page says so.
+- *Algae uses* (`item/AlgaeItem`, `MethaneGeneratorBlock(Entity)`, `tools/gen_bioplastic.py`):
+  - Fertiliser: algae used on a crop or sapling works like bone meal. It goes through the bone meal event, so
+    the indoor growing rule still applies. It can still be eaten.
+  - Fuel: a methane generator takes algae by hand or by hopper. Each one adds `ALGAE_METHANE` (0.2) methane.
+  - Bioplastic (new item): 4 algae make 2 in the fabricator. Bioplastic and copper wire make 2 tech fabric.
+  - A new manual page, "Using Algae", follows the algae page.
+- *Rover parts for the hangar* (`HangarBlockEntity.PARTS`, `tools/gen_rover_parts.py`):
+  - Four new items, each made in a tier 2 fabricator:
+    - Rover Chassis: 4 hull frames, 4 titanium.
+    - Rover Wheel: titanium, 2 iron, a motor.
+    - Rover Battery Pack: 4 battery cells, 4 copper wire.
+    - Rover Control Console: 2 circuit boards, 2 glass, a lamp.
+  - The hangar now builds a rover from a chassis, 4 wheels, a battery pack and a console. It no longer takes raw
+    materials. In total this costs about what it did before, plus 8 iron and a lamp.
+  - There is no crashed rover to find, as decided.
+- Datagen output was added for the motor drive, the pressure door and the five new items.
+
+**Verified** on a dedicated server in `claude_test3` (deleted afterwards; server properties put back). Compile and
+datagen were clean, with no recipe errors in the log.
+- A recycler with a powered motor drive and a hopper of 32 wheat turned all of it into 4 bone meal in 12
+  seconds, using about 1,000 FE. A recycler with no motor and nothing cranked didn't move.
+- Two drill rigs on regolith with 40,000 FE each: the one with 4,000 mB of water mined 119 blocks in 10
+  seconds and used 119 mB. The dry one mined 59.
+- A methane generator took 5 algae from a hopper and made 1,480 FE from them.
+
+**Not verified in game** (each needs a player): turning the crank and how its spin looks, placing a motor on top,
+the pressure door's refusal and opening, the workbench's "No air", the bioreactor's 1/2/3 levels, algae as
+fertiliser, the fabricator recipes in a screen, building a rover from the new parts, and the new item icons.

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=east,running=false": {
+      "model": "redplanet:block/motor_drive",
+      "y": 90
+    },
+    "facing=east,running=true": {
+      "model": "redplanet:block/motor_drive_on",
+      "y": 90
+    },
+    "facing=north,running=false": {
+      "model": "redplanet:block/motor_drive"
+    },
+    "facing=north,running=true": {
+      "model": "redplanet:block/motor_drive_on"
+    },
+    "facing=south,running=false": {
+      "model": "redplanet:block/motor_drive",
+      "y": 180
+    },
+    "facing=south,running=true": {
+      "model": "redplanet:block/motor_drive_on",
+      "y": 180
+    },
+    "facing=west,running=false": {
+      "model": "redplanet:block/motor_drive",
+      "y": 270
+    },
+    "facing=west,running=true": {
+      "model": "redplanet:block/motor_drive_on",
+      "y": 270
+    }
+  }
+}
