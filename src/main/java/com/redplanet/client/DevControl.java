@@ -142,8 +142,24 @@ public final class DevControl {
                             ? press(screen, x, y, button) | release(screen, x, y, button)
                             : screen.mouseScrolled(x, y, 0, Double.parseDouble(args[3]));
                     RedPlanet.LOGGER.info("[devcontrol] {} {} {} -> {}", args[0], args[1], args[2], handled);
+                } else if (mc.screen != null && args[0].equals("click")) {
+                    // Any other screen: x and y are window pixels, as on a screenshot.
+                    double scale = mc.getWindow().getGuiScale();
+                    double x = Double.parseDouble(args[1]) / scale;
+                    double y = Double.parseDouble(args[2]) / scale;
+                    boolean handled = mc.screen.mouseClicked(x, y, 0) | mc.screen.mouseReleased(x, y, 0);
+                    RedPlanet.LOGGER.info("[devcontrol] click {} {} (gui {} {}) -> {}", args[1], args[2], x, y, handled);
                 } else {
                     RedPlanet.LOGGER.info("[devcontrol] {}: no container screen open ({})", args[0], mc.screen);
+                }
+            }
+            case "type" -> {
+                // Types text into the focused box of the open screen.
+                if (mc.screen != null) {
+                    for (char c : String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length)).toCharArray()) {
+                        mc.screen.charTyped(c, 0);
+                    }
+                    RedPlanet.LOGGER.info("[devcontrol] typed");
                 }
             }
             case "shot" -> {

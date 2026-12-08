@@ -125,6 +125,12 @@ The gas system is built, but nothing makes methane yet, and hydrogen has no use 
   - A factory rover (open or pressurised) has nowhere to put a remote panel; it relies on a remote in hand. A dash slot or an upgrade could carry one.
   - The door shuts itself 3 seconds after it was last needed, so leaving the bay full of air needs a second press once you're inside. A "fill when shut" setting on the controller could do it by itself.
   - A pressurised rover could dock in a full bay and let its crew out without suits.
+- **Display panel follow-ups** (2026-12-08):
+  - More readings from Red Planet's own machines: a machine's progress, the fabricator's queue, the hangar bay's pressure, a drill rig's depth, the weather station's forecast.
+  - Sums across blocks (all batteries' charge together), and a line that compares a reading with a number and lights a colour, or gives a redstone signal like the air monitor.
+  - Breaking a screen's top-left panel loses its setup: the next master starts empty. It could hand the setup on instead.
+  - Draw the links while a config wrench is held, as the airlock controller's are.
+  - Big text for a single line on a big screen, and a graph of a reading over time.
 
 ### Prefabs
 

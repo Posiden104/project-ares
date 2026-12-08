@@ -126,6 +126,7 @@ public final class RedPlanetCreativeTab {
             RedPlanetBlocks.HANGAR_DOOR,
             RedPlanetItems.HANGAR_REMOTE,
             RedPlanetBlocks.HANGAR_REMOTE_PANEL,
+            RedPlanetBlocks.DISPLAY_PANEL,
             RedPlanetBlocks.LARGE_ROVER_WHEEL,
             RedPlanetBlocks.ROVER_SEAT,
             RedPlanetBlocks.CHARGING_PAD,

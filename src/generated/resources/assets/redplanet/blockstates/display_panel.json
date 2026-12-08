@@ -1,0 +1,244 @@
+{
+  "variants": {
+    "down=false,facing=east,left=false,right=false,up=false": {
+      "model": "redplanet:block/display_panel_",
+      "y": 90
+    },
+    "down=false,facing=east,left=false,right=false,up=true": {
+      "model": "redplanet:block/display_panel_u",
+      "y": 90
+    },
+    "down=false,facing=east,left=false,right=true,up=false": {
+      "model": "redplanet:block/display_panel_r",
+      "y": 90
+    },
+    "down=false,facing=east,left=false,right=true,up=true": {
+      "model": "redplanet:block/display_panel_ur",
+      "y": 90
+    },
+    "down=false,facing=east,left=true,right=false,up=false": {
+      "model": "redplanet:block/display_panel_l",
+      "y": 90
+    },
+    "down=false,facing=east,left=true,right=false,up=true": {
+      "model": "redplanet:block/display_panel_ul",
+      "y": 90
+    },
+    "down=false,facing=east,left=true,right=true,up=false": {
+      "model": "redplanet:block/display_panel_lr",
+      "y": 90
+    },
+    "down=false,facing=east,left=true,right=true,up=true": {
+      "model": "redplanet:block/display_panel_ulr",
+      "y": 90
+    },
+    "down=false,facing=north,left=false,right=false,up=false": {
+      "model": "redplanet:block/display_panel_"
+    },
+    "down=false,facing=north,left=false,right=false,up=true": {
+      "model": "redplanet:block/display_panel_u"
+    },
+    "down=false,facing=north,left=false,right=true,up=false": {
+      "model": "redplanet:block/display_panel_r"
+    },
+    "down=false,facing=north,left=false,right=true,up=true": {
+      "model": "redplanet:block/display_panel_ur"
+    },
+    "down=false,facing=north,left=true,right=false,up=false": {
+      "model": "redplanet:block/display_panel_l"
+    },
+    "down=false,facing=north,left=true,right=false,up=true": {
+      "model": "redplanet:block/display_panel_ul"
+    },
+    "down=false,facing=north,left=true,right=true,up=false": {
+      "model": "redplanet:block/display_panel_lr"
+    },
+    "down=false,facing=north,left=true,right=true,up=true": {
+      "model": "redplanet:block/display_panel_ulr"
+    },
+    "down=false,facing=south,left=false,right=false,up=false": {
+      "model": "redplanet:block/display_panel_",
+      "y": 180
+    },
+    "down=false,facing=south,left=false,right=false,up=true": {
+      "model": "redplanet:block/display_panel_u",
+      "y": 180
+    },
+    "down=false,facing=south,left=false,right=true,up=false": {
+      "model": "redplanet:block/display_panel_r",
+      "y": 180
+    },
+    "down=false,facing=south,left=false,right=true,up=true": {
+      "model": "redplanet:block/display_panel_ur",
+      "y": 180
+    },
+    "down=false,facing=south,left=true,right=false,up=false": {
+      "model": "redplanet:block/display_panel_l",
+      "y": 180
+    },
+    "down=false,facing=south,left=true,right=false,up=true": {
+      "model": "redplanet:block/display_panel_ul",
+      "y": 180
+    },
+    "down=false,facing=south,left=true,right=true,up=false": {
+      "model": "redplanet:block/display_panel_lr",
+      "y": 180
+    },
+    "down=false,facing=south,left=true,right=true,up=true": {
+      "model": "redplanet:block/display_panel_ulr",
+      "y": 180
+    },
+    "down=false,facing=west,left=false,right=false,up=false": {
+      "model": "redplanet:block/display_panel_",
+      "y": 270
+    },
+    "down=false,facing=west,left=false,right=false,up=true": {
+      "model": "redplanet:block/display_panel_u",
+      "y": 270
+    },
+    "down=false,facing=west,left=false,right=true,up=false": {
+      "model": "redplanet:block/display_panel_r",
+      "y": 270
+    },
+    "down=false,facing=west,left=false,right=true,up=true": {
+      "model": "redplanet:block/display_panel_ur",
+      "y": 270
+    },
+    "down=false,facing=west,left=true,right=false,up=false": {
+      "model": "redplanet:block/display_panel_l",
+      "y": 270
+    },
+    "down=false,facing=west,left=true,right=false,up=true": {
+      "model": "redplanet:block/display_panel_ul",
+      "y": 270
+    },
+    "down=false,facing=west,left=true,right=true,up=false": {
+      "model": "redplanet:block/display_panel_lr",
+      "y": 270
+    },
+    "down=false,facing=west,left=true,right=true,up=true": {
+      "model": "redplanet:block/display_panel_ulr",
+      "y": 270
+    },
+    "down=true,facing=east,left=false,right=false,up=false": {
+      "model": "redplanet:block/display_panel_d",
+      "y": 90
+    },
+    "down=true,facing=east,left=false,right=false,up=true": {
+      "model": "redplanet:block/display_panel_ud",
+      "y": 90
+    },
+    "down=true,facing=east,left=false,right=true,up=false": {
+      "model": "redplanet:block/display_panel_dr",
+      "y": 90
+    },
+    "down=true,facing=east,left=false,right=true,up=true": {
+      "model": "redplanet:block/display_panel_udr",
+      "y": 90
+    },
+    "down=true,facing=east,left=true,right=false,up=false": {
+      "model": "redplanet:block/display_panel_dl",
+      "y": 90
+    },
+    "down=true,facing=east,left=true,right=false,up=true": {
+      "model": "redplanet:block/display_panel_udl",
+      "y": 90
+    },
+    "down=true,facing=east,left=true,right=true,up=false": {
+      "model": "redplanet:block/display_panel_dlr",
+      "y": 90
+    },
+    "down=true,facing=east,left=true,right=true,up=true": {
+      "model": "redplanet:block/display_panel_udlr",
+      "y": 90
+    },
+    "down=true,facing=north,left=false,right=false,up=false": {
+      "model": "redplanet:block/display_panel_d"
+    },
+    "down=true,facing=north,left=false,right=false,up=true": {
+      "model": "redplanet:block/display_panel_ud"
+    },
+    "down=true,facing=north,left=false,right=true,up=false": {
+      "model": "redplanet:block/display_panel_dr"
+    },
+    "down=true,facing=north,left=false,right=true,up=true": {
+      "model": "redplanet:block/display_panel_udr"
+    },
+    "down=true,facing=north,left=true,right=false,up=false": {
+      "model": "redplanet:block/display_panel_dl"
+    },
+    "down=true,facing=north,left=true,right=false,up=true": {
+      "model": "redplanet:block/display_panel_udl"
+    },
+    "down=true,facing=north,left=true,right=true,up=false": {
+      "model": "redplanet:block/display_panel_dlr"
+    },
+    "down=true,facing=north,left=true,right=true,up=true": {
+      "model": "redplanet:block/display_panel_udlr"
+    },
+    "down=true,facing=south,left=false,right=false,up=false": {
+      "model": "redplanet:block/display_panel_d",
+      "y": 180
+    },
+    "down=true,facing=south,left=false,right=false,up=true": {
+      "model": "redplanet:block/display_panel_ud",
+      "y": 180
+    },
+    "down=true,facing=south,left=false,right=true,up=false": {
+      "model": "redplanet:block/display_panel_dr",
+      "y": 180
+    },
+    "down=true,facing=south,left=false,right=true,up=true": {
+      "model": "redplanet:block/display_panel_udr",
+      "y": 180
+    },
+    "down=true,facing=south,left=true,right=false,up=false": {
+      "model": "redplanet:block/display_panel_dl",
+      "y": 180
+    },
+    "down=true,facing=south,left=true,right=false,up=true": {
+      "model": "redplanet:block/display_panel_udl",
+      "y": 180
+    },
+    "down=true,facing=south,left=true,right=true,up=false": {
+      "model": "redplanet:block/display_panel_dlr",
+      "y": 180
+    },
+    "down=true,facing=south,left=true,right=true,up=true": {
+      "model": "redplanet:block/display_panel_udlr",
+      "y": 180
+    },
+    "down=true,facing=west,left=false,right=false,up=false": {
+      "model": "redplanet:block/display_panel_d",
+      "y": 270
+    },
+    "down=true,facing=west,left=false,right=false,up=true": {
+      "model": "redplanet:block/display_panel_ud",
+      "y": 270
+    },
+    "down=true,facing=west,left=false,right=true,up=false": {
+      "model": "redplanet:block/display_panel_dr",
+      "y": 270
+    },
+    "down=true,facing=west,left=false,right=true,up=true": {
+      "model": "redplanet:block/display_panel_udr",
+      "y": 270
+    },
+    "down=true,facing=west,left=true,right=false,up=false": {
+      "model": "redplanet:block/display_panel_dl",
+      "y": 270
+    },
+    "down=true,facing=west,left=true,right=false,up=true": {
+      "model": "redplanet:block/display_panel_udl",
+      "y": 270
+    },
+    "down=true,facing=west,left=true,right=true,up=false": {
+      "model": "redplanet:block/display_panel_dlr",
+      "y": 270
+    },
+    "down=true,facing=west,left=true,right=true,up=true": {
+      "model": "redplanet:block/display_panel_udlr",
+      "y": 270
+    }
+  }
+}

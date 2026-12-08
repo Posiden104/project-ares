@@ -53,6 +53,7 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropSelf(RedPlanetBlocks.ALLOY_PLATING.get());
         dropSelf(RedPlanetBlocks.HANGAR_DOOR.get());
         dropSelf(RedPlanetBlocks.HANGAR_REMOTE_PANEL.get());
+        dropSelf(RedPlanetBlocks.DISPLAY_PANEL.get());
         add(RedPlanetBlocks.PERMAFROST.get(), block -> createSingleItemTableWithSilkTouch(block, Items.ICE));
         // Contents are spilled by the block itself when broken; the table only drops the locker.
         dropSelf(RedPlanetBlocks.SUPPLY_LOCKER.get());

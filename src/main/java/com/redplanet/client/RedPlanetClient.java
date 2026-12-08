@@ -75,6 +75,7 @@ public final class RedPlanetClient {
         event.registerEntityRenderer(com.redplanet.weather.RedPlanetEntities.BUILT_ROVER.get(), BuiltRoverRenderer::new);
         event.registerEntityRenderer(com.redplanet.weather.RedPlanetEntities.TRAILER.get(), TrailerRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.AIR_MONITOR.get(), AirMonitorRenderer::new);
+        event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.DISPLAY_PANEL.get(), DisplayPanelRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.PREFAB_KIT.get(), PrefabGhostRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.ASSEMBLER.get(), Tier2MachineRenderer.Assembler::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.DRILL_RIG.get(), DrillRigRenderer::new);
@@ -163,6 +164,7 @@ public final class RedPlanetClient {
             BLOCK_HINTS.put(RedPlanetItems.ROVER_CABIN.get(), "tooltip.redplanet.rover_cabin");
             BLOCK_HINTS.put(RedPlanetItems.ALLOY_ROVER_CHASSIS.get(), "tooltip.redplanet.alloy_rover_chassis");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.HANGAR_DOOR.get().asItem(), "tooltip.redplanet.hangar_door");
+            BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.DISPLAY_PANEL.get().asItem(), "tooltip.redplanet.display_panel");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.ALLOY_PLATING.get().asItem(), "tooltip.redplanet.alloy_plating");
             BLOCK_HINTS.put(RedPlanetItems.PRESSURISED_ROVER.get(), "tooltip.redplanet.pressurised_rover");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.PRESSURE_DOOR.asItem(), "tooltip.redplanet.pressure_door");

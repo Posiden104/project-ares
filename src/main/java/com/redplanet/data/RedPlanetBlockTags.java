@@ -179,7 +179,7 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(RedPlanetBlocks.HEMATITE_ORE.get(), RedPlanetBlocks.ILMENITE_ORE.get(), RedPlanetBlocks.PERMAFROST.get())
                 .add(RedPlanetBlocks.BAUXITE_ORE.get(), RedPlanetBlocks.ALLOY_PLATING.get(), RedPlanetBlocks.HANGAR_DOOR.get(),
-                        RedPlanetBlocks.HANGAR_REMOTE_PANEL.get());
+                        RedPlanetBlocks.HANGAR_REMOTE_PANEL.get(), RedPlanetBlocks.DISPLAY_PANEL.get());
         tag(BlockTags.NEEDS_STONE_TOOL).add(RedPlanetBlocks.HEMATITE_ORE.get(), RedPlanetBlocks.BAUXITE_ORE.get());
         tag(BlockTags.NEEDS_IRON_TOOL).add(RedPlanetBlocks.ILMENITE_ORE.get());
 

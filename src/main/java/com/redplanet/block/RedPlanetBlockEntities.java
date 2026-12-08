@@ -146,6 +146,10 @@ public final class RedPlanetBlockEntities {
             BLOCK_ENTITY_TYPES.register("storage_tank", () -> BlockEntityType.Builder.of(
                     com.redplanet.habitat.StorageTankBlockEntity::new, RedPlanetBlocks.STORAGE_TANK.get()).build(null));
 
+    public static final Supplier<BlockEntityType<com.redplanet.display.DisplayPanelBlockEntity>> DISPLAY_PANEL =
+            BLOCK_ENTITY_TYPES.register("display_panel", () -> BlockEntityType.Builder.of(
+                    com.redplanet.display.DisplayPanelBlockEntity::new, RedPlanetBlocks.DISPLAY_PANEL.get()).build(null));
+
     public static final Supplier<BlockEntityType<com.redplanet.machine.hangar.HangarRemotePanelBlockEntity>> HANGAR_REMOTE_PANEL =
             BLOCK_ENTITY_TYPES.register("hangar_remote_panel", () -> BlockEntityType.Builder.of(
                     com.redplanet.machine.hangar.HangarRemotePanelBlockEntity::new, RedPlanetBlocks.HANGAR_REMOTE_PANEL.get()).build(null));

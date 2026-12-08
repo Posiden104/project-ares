@@ -984,6 +984,18 @@ public final class Tuning {
     public static final int HANGAR_DOOR_CLOSE_DELAY = 60;
     /** The most hangar door blocks one door opens together. */
     public static final int HANGAR_DOOR_MAX_BLOCKS = 128;
+    /** How far, in blocks, a display screen's linked blocks may be from its master panel. */
+    public static final double DISPLAY_LINK_RANGE = 32.0;
+    /** The most blocks one display screen links to. */
+    public static final int DISPLAY_MAX_LINKS = 16;
+    /** The most lines one display screen shows. */
+    public static final int DISPLAY_MAX_LINES = 16;
+    /** The longest title or line label. */
+    public static final int DISPLAY_MAX_TEXT = 32;
+    /** The most panels a display screen is, across and down. */
+    public static final int DISPLAY_MAX_SIZE = 12;
+    /** Ticks between a display reading its linked blocks. */
+    public static final int DISPLAY_INTERVAL = 20;
     /** A hangar remote's reach, in blocks, to the hangar controller it is linked to. */
     public static final double HANGAR_REMOTE_RANGE = 128.0;
     /** Ticks to pump a hangar bay down, or fill it, whatever its size (with enough tanks). */

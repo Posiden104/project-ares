@@ -213,6 +213,9 @@ public class WrenchItem extends Item {
         if (com.redplanet.habitat.AirlockLinks.wrench(level, pos, state, player, face, stack)) {
             return;
         }
+        if (com.redplanet.display.DisplayLinks.wrench(level, pos, state, player)) {
+            return;
+        }
         player.displayClientMessage(Component.translatable("message.redplanet.wrench.config_none",
                 state.getBlock().getName()), true);
     }

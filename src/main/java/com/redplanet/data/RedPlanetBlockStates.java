@@ -361,6 +361,7 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         simpleBlockWithItem(RedPlanetBlocks.HANGAR_DOOR.get(), models().cubeColumn("hangar_door",
                 modLoc("block/hangar_door"), modLoc("block/hangar_door_end")));
         itemModels().basicItem(com.redplanet.item.RedPlanetItems.HANGAR_REMOTE.get());
+        displayPanel();
         // The hangar remote panel: a small plate on the wall, like the airlock panel.
         BlockModelBuilder remotePanel = models().withExistingParent("hangar_remote_panel", mcLoc("block/block"))
                 .texture("particle", modBlock("air_monitor_side"))
@@ -894,6 +895,63 @@ public class RedPlanetBlockStates extends BlockStateProvider {
      * The airlock panel: a small plate on the wall with an upright gauge. The gauge's lit column is
      * its own element, as high as the airlock is full, green or red; dark with no airlock.
      */
+    /**
+     * The display panel: a full-size plate two pixels deep against the wall, its screen to the north, with
+     * a raised frame strip along each edge that doesn't join another panel of the same screen. Left and
+     * right are as seen from in front (looking south at a north-facing panel, left is east).
+     */
+    private void displayPanel() {
+        java.util.Map<String, ModelFile> made = new java.util.HashMap<>();
+        horizontalBlock(RedPlanetBlocks.DISPLAY_PANEL.get(), state -> {
+            boolean up = state.getValue(com.redplanet.display.DisplayPanelBlock.UP);
+            boolean down = state.getValue(com.redplanet.display.DisplayPanelBlock.DOWN);
+            boolean left = state.getValue(com.redplanet.display.DisplayPanelBlock.LEFT);
+            boolean right = state.getValue(com.redplanet.display.DisplayPanelBlock.RIGHT);
+            String name = "display_panel_" + (up ? "u" : "") + (down ? "d" : "") + (left ? "l" : "") + (right ? "r" : "");
+            return made.computeIfAbsent(name, k -> displayPanelModel(k, up, down, left, right));
+        });
+        itemModels().withExistingParent("display_panel", modLoc("block/display_panel_"));
+    }
+
+    private ModelFile displayPanelModel(String name, boolean up, boolean down, boolean left, boolean right) {
+        BlockModelBuilder builder = models().withExistingParent(name, mcLoc("block/block"))
+                .texture("particle", modBlock("air_monitor_side"))
+                .texture("screen", modBlock("display_screen"))
+                .texture("frame", modBlock("air_monitor_side"));
+        builder.element().from(0, 0, 14).to(16, 16, 16)
+                .face(Direction.NORTH).texture("#screen").end()
+                .face(Direction.SOUTH).texture("#frame").cullface(Direction.SOUTH).end()
+                .face(Direction.EAST).texture("#frame").end()
+                .face(Direction.WEST).texture("#frame").end()
+                .face(Direction.UP).texture("#frame").end()
+                .face(Direction.DOWN).texture("#frame").end()
+                .end();
+        if (!up) {
+            frameStrip(builder, 0, 15, 16, 16);
+        }
+        if (!down) {
+            frameStrip(builder, 0, 0, 16, 1);
+        }
+        if (!left) {
+            frameStrip(builder, 15, 0, 16, 16);
+        }
+        if (!right) {
+            frameStrip(builder, 0, 0, 1, 16);
+        }
+        return builder;
+    }
+
+    /** A strip of frame a pixel wide, standing half a pixel proud of the screen. */
+    private static void frameStrip(BlockModelBuilder builder, float x0, float y0, float x1, float y1) {
+        builder.element().from(x0, y0, 13.5F).to(x1, y1, 14)
+                .face(Direction.NORTH).texture("#frame").uvs(x0, 16 - y1, x1, 16 - y0).end()
+                .face(Direction.EAST).texture("#frame").end()
+                .face(Direction.WEST).texture("#frame").end()
+                .face(Direction.UP).texture("#frame").end()
+                .face(Direction.DOWN).texture("#frame").end()
+                .end();
+    }
+
     private void airlockController() {
         var status = com.redplanet.habitat.AirlockControllerBlock.STATUS;
         var gauge = com.redplanet.habitat.AirlockControllerBlock.GAUGE;

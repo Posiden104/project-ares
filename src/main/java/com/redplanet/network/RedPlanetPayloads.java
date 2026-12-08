@@ -41,6 +41,8 @@ public final class RedPlanetPayloads {
         registrar.playToServer(
                 AirMonitorConfigPayload.TYPE, AirMonitorConfigPayload.STREAM_CODEC, RedPlanetPayloads::receiveAirMonitorConfig);
         registrar.playToServer(
+                DisplayConfigPayload.TYPE, DisplayConfigPayload.STREAM_CODEC, RedPlanetPayloads::receiveDisplayConfig);
+        registrar.playToServer(
                 StorageTankConfigPayload.TYPE, StorageTankConfigPayload.STREAM_CODEC, RedPlanetPayloads::receiveStorageTankConfig);
         registrar.playToServer(
                 PlayerActionPayload.TYPE, PlayerActionPayload.STREAM_CODEC, RedPlanetPayloads::receivePlayerAction);
@@ -76,6 +78,18 @@ public final class RedPlanetPayloads {
     }
 
     /** Only acts on a loaded monitor within reach of the sender. */
+    /** Only acts on a loaded display panel within reach of the sender. */
+    private static void receiveDisplayConfig(DisplayConfigPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            var player = context.player();
+            if (player.level().isLoaded(payload.pos())
+                    && player.canInteractWithBlock(payload.pos(), 4.0)
+                    && player.level().getBlockEntity(payload.pos()) instanceof com.redplanet.display.DisplayPanelBlockEntity panel) {
+                panel.configure(payload.action(), payload.index(), payload.text());
+            }
+        });
+    }
+
     private static void receiveAirMonitorConfig(AirMonitorConfigPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             var player = context.player();

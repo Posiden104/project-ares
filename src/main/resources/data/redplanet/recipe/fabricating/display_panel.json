@@ -1,0 +1,24 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "minecraft:glass_pane",
+      "count": 2
+    },
+    {
+      "item": "redplanet:circuit_board"
+    },
+    {
+      "item": "redplanet:copper_wire",
+      "count": 2
+    },
+    {
+      "item": "redplanet:hull_plating"
+    }
+  ],
+  "result": {
+    "id": "redplanet:display_panel",
+    "count": 2
+  },
+  "time": 100
+}

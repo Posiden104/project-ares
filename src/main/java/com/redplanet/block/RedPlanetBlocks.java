@@ -951,6 +951,18 @@ public final class RedPlanetBlocks {
     public static final DeferredBlock<Block> ALLOY_PLATING = registerBlock("alloy_plating", Block::new,
             hull().mapColor(MapColor.METAL));
 
+    /** A screen showing readings from linked blocks; joins others into big screens. See {@link com.redplanet.display.DisplayPanelBlock}. */
+    public static final DeferredBlock<com.redplanet.display.DisplayPanelBlock> DISPLAY_PANEL = registerBlock(
+            "display_panel",
+            com.redplanet.display.DisplayPanelBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(1.5F, 6.0F)
+                    .noOcclusion()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> 4)
+                    .pushReaction(PushReaction.DESTROY));
+
     /** A hangar remote as a wall panel ({@link com.redplanet.machine.hangar.HangarRemotePanelBlock}). */
     public static final DeferredBlock<com.redplanet.machine.hangar.HangarRemotePanelBlock> HANGAR_REMOTE_PANEL =
             BLOCKS.registerBlock(

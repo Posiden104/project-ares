@@ -4,7 +4,7 @@ This is just a list of issues that I've noted as I'm playtesting. If you happen 
 
 ## Start
 
-- update the starting ship to include a few of the new decoration blocks and have a beacon below the antenna like structure made of hull scaffold — **Fixed** ([MODLOG.md:3317](MODLOG.md#L3317))
+- the co2 scrubber should be next to the rtg so theres not cable running across the floors
 
 ## Red Planet
 
