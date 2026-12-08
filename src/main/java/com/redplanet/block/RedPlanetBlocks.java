@@ -934,6 +934,35 @@ public final class RedPlanetBlocks {
                     .sound(SoundType.STONE));
 
     /** Titanium ore. Rarer and deeper than hematite, and needs an iron pickaxe. */
+    /** Bauxite: aluminium ore, found high up inside the mesas. */
+    public static final DeferredBlock<Block> BAUXITE_ORE = registerBlock(
+            "bauxite_ore",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_ORANGE)
+                    .strength(3.0F, 3.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.STONE));
+
+    /**
+     * Alloy plating: a light hull block of aluminium alloy. Built into a rover by hand, it weighs half
+     * what other blocks do ({@link com.redplanet.Tuning#BUILT_ROVER_ALLOY_WEIGHT}).
+     */
+    public static final DeferredBlock<Block> ALLOY_PLATING = registerBlock("alloy_plating", Block::new,
+            hull().mapColor(MapColor.METAL));
+
+    /** A panel of a roll-up hangar door ({@link com.redplanet.machine.hangar.HangarDoorBlock}). */
+    public static final DeferredBlock<com.redplanet.machine.hangar.HangarDoorBlock> HANGAR_DOOR = registerBlock(
+            "hangar_door",
+            com.redplanet.machine.hangar.HangarDoorBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(5.0F, 9.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .isRedstoneConductor(RedPlanetBlocks::never)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+
     public static final DeferredBlock<Block> ILMENITE_ORE = registerBlock(
             "ilmenite_ore",
             Block::new,

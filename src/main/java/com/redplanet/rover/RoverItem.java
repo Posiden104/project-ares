@@ -110,6 +110,24 @@ public class RoverItem extends Item {
         if (stack.has(net.minecraft.core.component.DataComponents.CONTAINER)) {
             lines.add(Component.translatable("tooltip.redplanet.rover.cargo").withStyle(ChatFormatting.GRAY));
         }
+        upgradeLines(stack, lines);
+    }
+
+    /** A line for each upgrade on a rover or wreck item, and the fuel cell's tank. */
+    public static void upgradeLines(ItemStack stack, List<Component> lines) {
+        int upgrades = stack.getOrDefault(RedPlanetDataComponents.ROVER_UPGRADES.get(), 0);
+        for (RoverUpgrade upgrade : RoverUpgrade.values()) {
+            if (upgrade.in(upgrades)) {
+                lines.add(Component.translatable("tooltip.redplanet.rover.upgrade."
+                        + upgrade.name().toLowerCase(java.util.Locale.ROOT)).withStyle(ChatFormatting.DARK_AQUA));
+            }
+        }
+        com.redplanet.gas.GasStack fuel = stack.get(RedPlanetDataComponents.ROVER_FUEL.get());
+        if (RoverUpgrade.FUEL_CELL.in(upgrades) && fuel != null && !fuel.isEmpty()) {
+            com.redplanet.gas.Gas gas = fuel.get(com.redplanet.gas.Gas.CH4) > 0 ? com.redplanet.gas.Gas.CH4 : com.redplanet.gas.Gas.H2;
+            lines.add(Component.translatable("tooltip.redplanet.rover.fuel", gas.kindLabel(),
+                    percent(fuel.get(gas), Tuning.ROVER_FUEL_CAPACITY)).withStyle(ChatFormatting.GRAY));
+        }
     }
 
     private static int percent(double value, double whole) {

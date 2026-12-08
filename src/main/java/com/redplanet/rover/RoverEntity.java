@@ -73,6 +73,23 @@ public class RoverEntity extends LivingEntity {
             SynchedEntityData.defineId(RoverEntity.class, EntityDataSerializers.BOOLEAN);
     /** Ticks left before {@link #CHARGING} goes off, unless a pad marks it again (server). */
     private int chargingTicks;
+    /** Its upgrades, as {@link RoverUpgrade} bits. */
+    private static final EntityDataAccessor<Integer> UPGRADES =
+            SynchedEntityData.defineId(RoverEntity.class, EntityDataSerializers.INT);
+    /** Dust on its roof panel, 0 to {@link Tuning#SOLAR_DUST_MAX}. */
+    private static final EntityDataAccessor<Integer> DUST =
+            SynchedEntityData.defineId(RoverEntity.class, EntityDataSerializers.INT);
+    /** Gas in the fuel cell's tank, in blocks, and which gas: 0 none, 1 hydrogen, 2 methane. */
+    private static final EntityDataAccessor<Float> FUEL =
+            SynchedEntityData.defineId(RoverEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> FUEL_GAS =
+            SynchedEntityData.defineId(RoverEntity.class, EntityDataSerializers.INT);
+    /** What the roof panel made last time it looked, per tick (server). */
+    private float solarRate;
+    /** Ticks of dust settled toward the next level (server). */
+    private int dustProgress;
+    /** Power made by the panel or the fuel cell but not yet a whole FE (server). */
+    private double powerMade;
 
     private final Cargo cargo = new Cargo();
 
@@ -109,6 +126,125 @@ public class RoverEntity extends LivingEntity {
         builder.define(AIR, 0);
         builder.define(LIGHTS, false);
         builder.define(CHARGING, false);
+        builder.define(UPGRADES, 0);
+        builder.define(DUST, 0);
+        builder.define(FUEL, 0.0F);
+        builder.define(FUEL_GAS, 0);
+    }
+
+    // --- Upgrades ---
+
+    public int upgrades() {
+        return entityData.get(UPGRADES);
+    }
+
+    public boolean has(RoverUpgrade upgrade) {
+        return upgrade.in(upgrades());
+    }
+
+    public void setUpgrades(int bits) {
+        entityData.set(UPGRADES, bits);
+        applySpeed();
+    }
+
+    /** Whether upgrade items can be fitted: the factory rovers. A rover built by hand takes blocks instead. */
+    protected boolean acceptsUpgrades() {
+        return true;
+    }
+
+    /** Top speed before the alloy chassis. */
+    protected double baseSpeed() {
+        return Tuning.ROVER_SPEED;
+    }
+
+    /** Sets the speed attribute from the chassis it was built on. */
+    protected void applySpeed() {
+        net.minecraft.world.entity.ai.attributes.AttributeInstance speed = getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed != null) {
+            speed.setBaseValue(baseSpeed() * (has(RoverUpgrade.ALLOY) ? Tuning.ROVER_ALLOY_SPEED : 1.0));
+        }
+    }
+
+    /** The roof panel's clear-midday output per tick, or 0 with none. */
+    public int solarPeak() {
+        return has(RoverUpgrade.SOLAR) ? Tuning.ROVER_SOLAR_PEAK_PER_TICK : 0;
+    }
+
+    public int dust() {
+        return entityData.get(DUST);
+    }
+
+    /** Wipes the roof panel; returns whether there was dust to wipe. */
+    public boolean wipe() {
+        if (dust() == 0) {
+            return false;
+        }
+        entityData.set(DUST, 0);
+        dustProgress = 0;
+        return true;
+    }
+
+    /** What the roof panel made per tick at its last look (server). */
+    public float solarRate() {
+        return solarRate;
+    }
+
+    public double fuel() {
+        return entityData.get(FUEL);
+    }
+
+    /** The gas in the fuel tank, or null while it is empty. */
+    public @Nullable com.redplanet.gas.Gas fuelGas() {
+        return switch (entityData.get(FUEL_GAS)) {
+            case 1 -> com.redplanet.gas.Gas.H2;
+            case 2 -> com.redplanet.gas.Gas.CH4;
+            default -> null;
+        };
+    }
+
+    private void setFuel(@Nullable com.redplanet.gas.Gas gas, double amount) {
+        if (gas == null || amount <= 1.0E-6) {
+            entityData.set(FUEL, 0.0F);
+            entityData.set(FUEL_GAS, 0);
+        } else {
+            entityData.set(FUEL, (float) Math.min(amount, Tuning.ROVER_FUEL_CAPACITY));
+            entityData.set(FUEL_GAS, gas == com.redplanet.gas.Gas.H2 ? 1 : 2);
+        }
+    }
+
+    /** Whether the fuel tank takes this gas now: hydrogen or methane, and not mixed with the other. */
+    public boolean takesFuel(com.redplanet.gas.Gas gas) {
+        return has(RoverUpgrade.FUEL_CELL) && (gas == com.redplanet.gas.Gas.H2 || gas == com.redplanet.gas.Gas.CH4)
+                && (fuelGas() == null || fuelGas() == gas) && fuel() < Tuning.ROVER_FUEL_CAPACITY - 1.0E-3;
+    }
+
+    /** Puts up to {@code amount} of {@code gas} in the fuel tank; returns how much went in. */
+    public double addFuel(com.redplanet.gas.Gas gas, double amount) {
+        if (!takesFuel(gas)) {
+            return 0.0;
+        }
+        double added = Math.max(0.0, Math.min(amount, Tuning.ROVER_FUEL_CAPACITY - fuel()));
+        setFuel(gas, fuel() + added);
+        return added;
+    }
+
+    /** From its middle to its tow hitch at the back, in blocks. */
+    public double hitchBack() {
+        return 1.95;
+    }
+
+    /** It does not bump into its own trailer. */
+    @Override
+    public boolean canCollideWith(Entity other) {
+        if (other instanceof TrailerEntity trailer && trailer.rover() == this) {
+            return false;
+        }
+        return super.canCollideWith(other);
+    }
+
+    /** Power owed for towing, added to what driving costs (the trailer pays it through here). */
+    public void addTowCost(double fe) {
+        powerOwed += fe;
     }
 
     /** Whether a charging pad is filling it right now. */
@@ -429,7 +565,7 @@ public class RoverEntity extends LivingEntity {
         }
 
         if (getControllingPassenger() != null && moved > 0.0) {
-            powerOwed += moved * costPerBlock();
+            powerOwed += moved * costPerBlock() * (has(RoverUpgrade.ALLOY) ? Tuning.ROVER_ALLOY_COST : 1.0);
         }
         // The headlights shine only while someone drives (RoverLights), so only then do they draw.
         if (lightsOn() && getControllingPassenger() != null) {
@@ -446,6 +582,7 @@ public class RoverEntity extends LivingEntity {
             hurt(damageSources().flyIntoWall(), (float) (lastSpeed - Tuning.ROVER_CRASH_SPEED) * Tuning.ROVER_CRASH_DAMAGE);
         }
         lastSpeed = moved;
+        tickPower(level);
         tickCabin(level);
 
         // The open rover is outside: nobody rides it without a whole suit.
@@ -454,6 +591,40 @@ public class RoverEntity extends LivingEntity {
                 player.stopRiding();
                 player.displayClientMessage(Component.translatable("message.redplanet.rover.need_suit"), true);
             }
+        }
+    }
+
+    /** The roof panel's trickle and the fuel cell, into the battery; dust settling on the panel. */
+    private void tickPower(ServerLevel level) {
+        int peak = solarPeak();
+        if (peak > 0 && (tickCount + getId()) % 20 == 0) {
+            BlockPos roof = BlockPos.containing(getX(), getBoundingBox().maxY - 0.5, getZ());
+            float clean = com.redplanet.machine.SolarPanelBlockEntity.outputAt(level, roof) * peak / Tuning.SOLAR_PEAK_PER_TICK;
+            solarRate = clean * (1.0F - Tuning.SOLAR_DUST_PENALTY * dust());
+            if (dust() < Tuning.SOLAR_DUST_MAX && level.canSeeSky(roof.above())) {
+                dustProgress += 20 * (1 + (int) (com.redplanet.weather.DustStorm.intensity(level) * Tuning.SOLAR_DUST_STORM_MULTIPLIER));
+                if (dustProgress >= Tuning.SOLAR_DUST_TICKS_PER_LEVEL) {
+                    dustProgress = 0;
+                    entityData.set(DUST, dust() + 1);
+                }
+            }
+        } else if (peak == 0) {
+            solarRate = 0.0F;
+        }
+        if (energy() < batteryCapacity()) {
+            powerMade += solarRate;
+            com.redplanet.gas.Gas gas = fuelGas();
+            if (gas != null && has(RoverUpgrade.FUEL_CELL)) {
+                int perBlock = gas == com.redplanet.gas.Gas.CH4 ? Tuning.ROVER_FUEL_FE_PER_METHANE : Tuning.ROVER_FUEL_FE_PER_HYDROGEN;
+                double made = Math.min(Tuning.ROVER_FUEL_CELL_PER_TICK, Math.min(batteryCapacity() - energy(), fuel() * perBlock));
+                setFuel(gas, fuel() - made / perBlock);
+                powerMade += made;
+            }
+        }
+        int whole = (int) powerMade;
+        if (whole > 0) {
+            powerMade -= whole;
+            charge(whole);
         }
     }
 
@@ -485,6 +656,23 @@ public class RoverEntity extends LivingEntity {
                 player.openMenu(new SimpleMenuProvider(
                         (id, inventory, who) -> new ChestMenu(MenuType.GENERIC_9x2, id, inventory, cargo, 2),
                         getDisplayName()));
+            }
+            return InteractionResult.sidedSuccess(client);
+        }
+        if (held.getItem() instanceof RoverUpgradeItem upgradeItem) {
+            if (!client) {
+                fit(player, held, upgradeItem.upgrade());
+            }
+            return InteractionResult.sidedSuccess(client);
+        }
+        if (held.is(net.minecraft.world.item.Items.BRUSH) && solarPeak() > 0) {
+            if (!client) {
+                if (wipe()) {
+                    held.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+                    level().playSound(null, blockPosition(), SoundEvents.BRUSH_SAND, SoundSource.NEUTRAL, 0.8F, 1.0F);
+                } else {
+                    player.displayClientMessage(Component.translatable("message.redplanet.rover.panel_clean"), true);
+                }
             }
             return InteractionResult.sidedSuccess(client);
         }
@@ -527,6 +715,21 @@ public class RoverEntity extends LivingEntity {
         return InteractionResult.sidedSuccess(client);
     }
 
+    /** Fits an upgrade item, if this rover takes it and does not have it yet. */
+    private void fit(Player player, ItemStack held, RoverUpgrade upgrade) {
+        if (!acceptsUpgrades() || upgrade == RoverUpgrade.ALLOY) {
+            player.displayClientMessage(Component.translatable("message.redplanet.rover.upgrade_not_here"), true);
+        } else if (has(upgrade)) {
+            player.displayClientMessage(Component.translatable("message.redplanet.rover.upgrade_already"), true);
+        } else {
+            Component name = held.getHoverName();
+            setUpgrades(upgrades() | upgrade.bit);
+            held.consume(1, player);
+            level().playSound(null, blockPosition(), SoundEvents.ANVIL_USE, SoundSource.NEUTRAL, 0.5F, 1.6F);
+            player.displayClientMessage(Component.translatable("message.redplanet.rover.upgrade_fitted", name), true);
+        }
+    }
+
     /** Into the item, with its charge, air, health and cargo; riders are put off first. */
     private void pickUp(Player player) {
         ejectPassengers();
@@ -552,6 +755,16 @@ public class RoverEntity extends LivingEntity {
         if (!cargo.isEmpty()) {
             item.set(net.minecraft.core.component.DataComponents.CONTAINER, ItemContainerContents.fromItems(cargo.getItems()));
         }
+        if (upgrades() != 0) {
+            item.set(RedPlanetDataComponents.ROVER_UPGRADES.get(), upgrades());
+        }
+        if (fuelGas() != null) {
+            item.set(RedPlanetDataComponents.ROVER_FUEL.get(),
+                    new com.redplanet.gas.GasStack(java.util.Map.of(fuelGas(), fuel())));
+        }
+        if (dust() > 0) {
+            item.set(RedPlanetDataComponents.ROVER_DUST.get(), dust());
+        }
         return item;
     }
 
@@ -559,6 +772,13 @@ public class RoverEntity extends LivingEntity {
     public void fromItem(ItemStack item) {
         setEnergy(item.getOrDefault(RedPlanetDataComponents.STORED_ENERGY.get(), batteryCapacity()));
         setAir(item.getOrDefault(RedPlanetDataComponents.ROVER_AIR.get(), 0));
+        setUpgrades(item.getOrDefault(RedPlanetDataComponents.ROVER_UPGRADES.get(), 0));
+        com.redplanet.gas.GasStack fuel = item.get(RedPlanetDataComponents.ROVER_FUEL.get());
+        if (fuel != null) {
+            com.redplanet.gas.Gas gas = fuel.get(com.redplanet.gas.Gas.CH4) > 0 ? com.redplanet.gas.Gas.CH4 : com.redplanet.gas.Gas.H2;
+            setFuel(gas, fuel.get(gas));
+        }
+        entityData.set(DUST, item.getOrDefault(RedPlanetDataComponents.ROVER_DUST.get(), 0));
         setHealth(item.getOrDefault(RedPlanetDataComponents.ROVER_HEALTH.get(), getMaxHealth()));
         ItemContainerContents contents = item.get(net.minecraft.core.component.DataComponents.CONTAINER);
         if (contents != null) {
@@ -602,12 +822,17 @@ public class RoverEntity extends LivingEntity {
         return super.hurt(source, amount);
     }
 
-    /** Wrecked: the cargo spills, and the rover leaves scrap. */
+    /** What it leaves when wrecked, to be repaired in a hangar. */
+    protected net.minecraft.world.item.Item wreckType() {
+        return RedPlanetItems.WRECKED_ROVER.get();
+    }
+
+    /** Wrecked: the cargo spills, and the rover leaves its wreck (upgrades and all) and some scrap. */
     @Override
     protected void dropAllDeathLoot(ServerLevel level, DamageSource source) {
         Containers.dropContents(level, this, cargo);
-        spawnAtLocation(new ItemStack(RedPlanetItems.SCRAP_METAL.get(), 4 + random.nextInt(4)));
-        spawnAtLocation(new ItemStack(RedPlanetItems.MOTOR.get(), 1 + random.nextInt(2)));
+        spawnAtLocation(WreckedRoverItem.of(wreckType(), this));
+        spawnAtLocation(new ItemStack(RedPlanetItems.SCRAP_METAL.get(), 2 + random.nextInt(3)));
     }
 
     @Override
@@ -665,6 +890,11 @@ public class RoverEntity extends LivingEntity {
         tag.putInt("energy", energy());
         tag.putInt("rover_air", air());
         tag.putBoolean("lights", lightsOn());
+        tag.putInt("upgrades", upgrades());
+        tag.putInt("dust", dust());
+        tag.putInt("dust_progress", dustProgress);
+        tag.putFloat("fuel", (float) fuel());
+        tag.putInt("fuel_gas", entityData.get(FUEL_GAS));
         tag.put("cargo", net.minecraft.world.ContainerHelper.saveAllItems(new CompoundTag(), cargo.getItems(), registryAccess()));
     }
 
@@ -674,6 +904,11 @@ public class RoverEntity extends LivingEntity {
         setEnergy(tag.getInt("energy"));
         setAir(tag.getInt("rover_air"));
         entityData.set(LIGHTS, tag.getBoolean("lights"));
+        setUpgrades(tag.getInt("upgrades"));
+        entityData.set(DUST, Mth.clamp(tag.getInt("dust"), 0, Tuning.SOLAR_DUST_MAX));
+        dustProgress = tag.getInt("dust_progress");
+        entityData.set(FUEL, tag.getFloat("fuel"));
+        entityData.set(FUEL_GAS, tag.getInt("fuel_gas"));
         net.minecraft.world.ContainerHelper.loadAllItems(tag.getCompound("cargo"), cargo.getItems(), registryAccess());
     }
 

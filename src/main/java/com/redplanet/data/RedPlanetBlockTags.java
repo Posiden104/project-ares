@@ -68,6 +68,7 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
         tag(RedPlanetTags.SHIP_HULL)
                 .add(
                         RedPlanetBlocks.HULL_PLATING.get(),
+                        RedPlanetBlocks.ALLOY_PLATING.get(),
                         RedPlanetBlocks.HULL_PLATING_STAIRS.get(),
                         RedPlanetBlocks.HULL_PLATING_SLAB.get(),
                         RedPlanetBlocks.HULL_PLATING_WALL.get(),
@@ -176,12 +177,17 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
         // regolith is not, so the planet's own surface stays barren.
         tag(BlockTags.DIRT).add(RedPlanetBlocks.HABITAT_SOIL.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
-                .add(RedPlanetBlocks.HEMATITE_ORE.get(), RedPlanetBlocks.ILMENITE_ORE.get(), RedPlanetBlocks.PERMAFROST.get());
-        tag(BlockTags.NEEDS_STONE_TOOL).add(RedPlanetBlocks.HEMATITE_ORE.get());
+                .add(RedPlanetBlocks.HEMATITE_ORE.get(), RedPlanetBlocks.ILMENITE_ORE.get(), RedPlanetBlocks.PERMAFROST.get())
+                .add(RedPlanetBlocks.BAUXITE_ORE.get(), RedPlanetBlocks.ALLOY_PLATING.get(), RedPlanetBlocks.HANGAR_DOOR.get());
+        tag(BlockTags.NEEDS_STONE_TOOL).add(RedPlanetBlocks.HEMATITE_ORE.get(), RedPlanetBlocks.BAUXITE_ORE.get());
         tag(BlockTags.NEEDS_IRON_TOOL).add(RedPlanetBlocks.ILMENITE_ORE.get());
 
         // Shared tags, so ore-processing mods (Mekanism's enrichment, any grinder) know what these are.
-        tag(Tags.Blocks.ORES).add(RedPlanetBlocks.HEMATITE_ORE.get(), RedPlanetBlocks.ILMENITE_ORE.get());
+        tag(Tags.Blocks.ORES).add(RedPlanetBlocks.HEMATITE_ORE.get(), RedPlanetBlocks.ILMENITE_ORE.get(),
+                RedPlanetBlocks.BAUXITE_ORE.get());
+        tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "ores/aluminum")))
+                .add(RedPlanetBlocks.BAUXITE_ORE.get());
         tag(Tags.Blocks.ORES_IRON).add(RedPlanetBlocks.HEMATITE_ORE.get());
         tag(RedPlanetTags.ORES_TITANIUM_BLOCK).add(RedPlanetBlocks.ILMENITE_ORE.get());
 
@@ -192,6 +198,7 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.SCORCHED_REGOLITH.get(),
                         RedPlanetBlocks.HEMATITE_ORE.get(),
                         RedPlanetBlocks.ILMENITE_ORE.get(),
+                        RedPlanetBlocks.BAUXITE_ORE.get(),
                         RedPlanetBlocks.COPPER_ORE.get(),
                         RedPlanetBlocks.STAINED_RUST_STONE.get(),
                         RedPlanetBlocks.SILICA_DEPOSIT.get(),

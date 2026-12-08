@@ -1,0 +1,16 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/aluminum"
+    },
+    {
+      "item": "redplanet:alloy_ingot"
+    }
+  ],
+  "result": {
+    "id": "redplanet:alloy_plating",
+    "count": 4
+  },
+  "time": 80
+}

@@ -37,6 +37,7 @@ public class RoverRenderer extends EntityRenderer<RoverEntity> {
             float slump = Math.min(1.0F, (rover.deathTime + partialTick) / 10.0F);
             poseStack.mulPose(Axis.ZP.rotationDegrees(slump * 25.0F));
         }
+        RoverExtras.render(rover, RoverExtras.OPEN, poseStack, buffers, packedLight);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         poseStack.translate(0.0F, -1.501F, 0.0F);
         model.setWheelSpin(Mth.lerp(partialTick, rover.wheelSpinO, rover.wheelSpin));

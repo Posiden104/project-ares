@@ -42,6 +42,17 @@ public class RedPlanetItemTags extends ItemTagsProvider {
         tag(RedPlanetTags.INGOTS_TITANIUM).add(RedPlanetItems.TITANIUM_INGOT.get());
         tag(Tags.Items.INGOTS).addTag(RedPlanetTags.INGOTS_TITANIUM);
 
+        // Aluminium goes by the shared tags' American spelling.
+        var rawAluminum = net.minecraft.tags.ItemTags.create(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "raw_materials/aluminum"));
+        var ingotsAluminum = net.minecraft.tags.ItemTags.create(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "ingots/aluminum"));
+        tag(rawAluminum).add(RedPlanetItems.RAW_BAUXITE.get());
+        tag(Tags.Items.RAW_MATERIALS).addTag(rawAluminum);
+        tag(ingotsAluminum).add(RedPlanetItems.ALUMINIUM_INGOT.get());
+        tag(Tags.Items.INGOTS).addTag(ingotsAluminum);
+        copy(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
+                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "ores/aluminum")),
+                net.minecraft.tags.ItemTags.create(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "ores/aluminum")));
+
         // The tag every tech mod's wrench carries, so wrenches are interchangeable across mods.
         tag(Tags.Items.TOOLS_WRENCH).add(RedPlanetItems.WRENCH.get());
         tag(Tags.Items.TOOLS).addTag(Tags.Items.TOOLS_WRENCH);

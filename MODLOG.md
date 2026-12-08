@@ -3753,3 +3753,41 @@ back). Screenshots `s_*` and `ui_*` in `run-client-autojoin/screenshots`.
 - a spent scanner with no cell in the inventory
 - a sweep that runs out of power partway through and picks up again
 - shift-clicking into and out of the scanner's slot
+
+### 2026-12-08 — Rover roof panel, fuel cell, trailer, wrecks, aluminium and alloy, bigger hangar and its door
+
+Owner: "Build the rover stuff Rover: roof solar panel, fuel cells, trailer, wreck drops, aluminium parts, bigger
+hangar bay and door."
+
+- *Upgrades* (`RoverUpgrade`, `RoverUpgradeItem`): items you use on a factory rover (open or pressurised) to fit them. They are kept on the entity as a bitmask (`upgrades` in NBT, `redplanet:rover_upgrades` on the item) and listed in the rover's tooltip.
+  - **Rover Solar Roof** (2 solar panels, 2 copper wire, a titanium ingot): charges up to 4 FE a tick at noon (`ROVER_SOLAR_PEAK_PER_TICK`), using the same sun curve as ground panels. Dust settles on it in storms like ground panels (`dust`, 0 to 3, each step losing a quarter). A brush used on the rover wipes it, and a Panel Sweeper in reach wipes rovers too. A built rover's solar panels already charge it (`RoverFrame.solarPeak`), so it takes no upgrades.
+  - **Rover Fuel Cell** (a hydrogen tank, 2 circuit boards, 4 copper wire, 2 titanium; tier 2): a 40-unit gas tank (`ROVER_FUEL_CAPACITY`) that turns methane (1800 FE a unit) or hydrogen (300 FE) into up to 12 FE a tick whenever the battery isn't full. A charging pad fills it from gas tanks next to the pad's dock or on ducts joined to it, methane first (`ChargingPadBlock.fillFuel`, 0.5 a tick). `tanks()` now finds plain gas tanks and duct runs' tanks too.
+  - Both draw on the rover: the roof panel block on top (with its dust) and a small hydrogen tank at the back (`RoverExtras`). The HUD has a fuel bar and a panel dust line when they're fitted.
+- *Aluminium*: **Bauxite Ore** in the red plains' rust stone, y 100 to 200, 10 veins a chunk (`bauxite_ore` feature). It drops **Raw Bauxite**, which smelts, blasts or fabricates into an **Aluminium Ingot**. 3 aluminium and a titanium fabricate into 4 **Alloy Ingots**. Tagged `c:ores/aluminum`, `c:raw_materials/aluminum`, `c:ingots/aluminum`.
+  - **Alloy Rover Chassis** (2 hull frames, 6 alloy ingots): the hangar takes it in place of a rover chassis. The rover it builds is 1.3× as fast and spends 0.8× the power a block (`ROVER_ALLOY_SPEED`, `ROVER_ALLOY_COST`, kept as the `ALLOY` upgrade bit).
+  - **Alloy Plating** (block, 4 from the fabricator): a ship-hull block that counts half weight in a built rover's frame (`BUILT_ROVER_ALLOY_WEIGHT`).
+- *Wrecks*: a rover broken by damage now drops a **Wrecked Rover** or **Wrecked Pressurised Rover** (keeping its name, upgrades and custom data) and 2 to 4 scrap metal, instead of the rover item. Put a wreck in the hangar's rover slot with 8 hull plating and 2 motors (`ROVER_REPAIR_PLATING`, `ROVER_REPAIR_MOTORS`) and Build repairs it: a rover with its name and upgrades back, and a flat battery. The screen's parts list shows the repair parts instead.
+- *Trailer* (`TrailerEntity`, `TrailerItem`; 2 rover wheels, 2 hull frames, a chest, 2 titanium): a 27-slot cart.
+  - Use it with a rover within 3.5 blocks to hitch it; use again to let go.
+  - Hitched, it follows 2.2 blocks behind the hitch at the rover's back, and every block towed costs the rover 6 FE.
+  - If it gets more than 4 blocks from where it should be, the hitch lets go. A rover doesn't bump into its own trailer.
+  - Sneak-use opens it; sneak-use with a wrench picks it up (it drops its load). Hull plating mends it. It has 30 health.
+- *Hangar bay*: the bay is now at least 5 wide, 8 deep and 3 high, and grows to fill the room up to 11×16×6 (`checkBay`, one row, side or layer at a time while every cell is clear). The screen's ready line shows the size. The pressurised rover fits a bigger bay better; the old 5×8×3 bay still works.
+  - **Hangar Door** (4 hull plating, 2 iron, a motor make 8): a block wall at the far end of the bay. All joined door blocks open together, by hand, by redstone, or when a driven rover comes within 8 blocks. Deploy opens it too. An open door has no shape and isn't drawn; it closes 3 seconds after nothing needs it, never on an entity. A closed door is sealed, an open one lets air through (`SealedRoomCheck`), so the bay can be a pressurised garage. The bay doesn't count door blocks as clear.
+- Survival manual: three new pages after the drill rig (rovers and the hangar, upgrades, trailers, wrecks and bauxite).
+- Textures from `tools/gen_rover_extras.py`.
+
+**Verified** on `runServer` and `runClientAutoJoin` in `rovertest` (deleted afterwards; server properties put back).
+- An open rover with the solar roof at noon gained about 4.4 FE a tick. With the fuel cell, standing on a charging pad beside a methane tank, it filled to 40 methane; driven off the pad with a part-empty battery it gained about 12 FE a tick and burned fuel.
+- Both rovers drew the roof panel (a dusty one showed dust) and the fuel cell.
+- A wrecked rover dropped a Wrecked Rover with upgrades 3 and its name.
+- A 9×13×5 room built round a hangar controller read "Bay ready: 9×12×4" with the door at the far end. With "Phoenix"'s wreck, 8 hull plating and 2 motors loaded, Build made "Phoenix" again with upgrades 3, and the parts and slot were empty.
+- A trailer hitched to a driven rover followed it, about 4 blocks behind its centre, through a drive and a turn. The first try drove off a platform edge: the rover was wrecked and the trailer let go, as it should.
+- The door: a redstone block behind it opened all 36 door blocks, and they closed when it was taken away. A rover with a driver moved 6 blocks from the door opened it; moved away, it closed.
+
+**Not verified in game:**
+- bauxite generating in a new world, and the alloy chassis build and its speed
+- wiping a roof with a brush, and the sweeper wiping a rover
+- a hydrogen-only fuel fill
+- the trailer's chest screen, wrench pick-up and plating repair
+- the shortened HUD line ("Panel clean") and hangar line ("Repairs wreck"); the first wording ran past the panels

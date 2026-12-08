@@ -128,6 +128,22 @@ public final class RedPlanetDataComponents {
             "scanner_charge",
             builder -> builder.persistent(Codec.intRange(0, Integer.MAX_VALUE)).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** A rover item's upgrades, as {@link com.redplanet.rover.RoverUpgrade} bits. Absent is none. */
+    public static final Supplier<DataComponentType<Integer>> ROVER_UPGRADES = COMPONENTS.registerComponentType(
+            "rover_upgrades",
+            builder -> builder.persistent(Codec.intRange(0, Integer.MAX_VALUE)).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** The gas in a rover item's fuel cell tank. Absent is empty. */
+    public static final Supplier<DataComponentType<com.redplanet.gas.GasStack>> ROVER_FUEL = COMPONENTS.registerComponentType(
+            "rover_fuel",
+            builder -> builder.persistent(com.redplanet.gas.GasStack.CODEC)
+                    .networkSynchronized(com.redplanet.gas.GasStack.STREAM_CODEC));
+
+    /** The dust on a rover item's roof panel, 0 to 3. Absent is clean. */
+    public static final Supplier<DataComponentType<Integer>> ROVER_DUST = COMPONENTS.registerComponentType(
+            "rover_dust",
+            builder -> builder.persistent(Codec.intRange(0, 3)).networkSynchronized(ByteBufCodecs.VAR_INT));
+
     public static void register(IEventBus modBus) {
         COMPONENTS.register(modBus);
     }

@@ -209,6 +209,28 @@ public class BuiltRoverEntity extends RoverEntity {
     }
 
     @Override
+    public double hitchBack() {
+        return frame == null ? 0.55 : frame.sizeZ / 2.0 + 0.05;
+    }
+
+    /** Its solar panel blocks are its roof panels. */
+    @Override
+    public int solarPeak() {
+        return frame == null ? 0 : frame.solarPeak;
+    }
+
+    /** Upgrades come as blocks: solar panels in the frame. */
+    @Override
+    protected boolean acceptsUpgrades() {
+        return false;
+    }
+
+    /** Its speed is its frame's ({@link #useFrame}). */
+    @Override
+    protected void applySpeed() {
+    }
+
+    @Override
     protected double costPerBlock() {
         return frame == null ? 30.0 : frame.costPerBlock;
     }

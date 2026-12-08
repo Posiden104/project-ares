@@ -1,0 +1,25 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:hydrogen_tank"
+    },
+    {
+      "item": "redplanet:circuit_board",
+      "count": 2
+    },
+    {
+      "item": "redplanet:copper_wire",
+      "count": 4
+    },
+    {
+      "tag": "c:ingots/titanium",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:rover_fuel_cell"
+  },
+  "time": 300,
+  "tier": 2
+}

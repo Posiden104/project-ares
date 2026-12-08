@@ -69,6 +69,21 @@ public class PressurisedRoverEntity extends RoverEntity {
     }
 
     @Override
+    public double hitchBack() {
+        return 2.05;
+    }
+
+    @Override
+    protected double baseSpeed() {
+        return Tuning.PRESSURISED_ROVER_SPEED;
+    }
+
+    @Override
+    protected Item wreckType() {
+        return RedPlanetItems.WRECKED_PRESSURISED_ROVER.get();
+    }
+
+    @Override
     public boolean needsSuit() {
         return false;
     }
@@ -149,7 +164,8 @@ public class PressurisedRoverEntity extends RoverEntity {
     @Override
     public ItemStack toItem() {
         ItemStack item = super.toItem();
-        CompoundTag tag = new CompoundTag();
+        CustomData existing = item.get(DataComponents.CUSTOM_DATA);
+        CompoundTag tag = existing == null ? new CompoundTag() : existing.copyTag();
         tag.putUUID("bunk_id", bunkId);
         item.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         return item;

@@ -3,6 +3,7 @@
     "redplanet:silica_deposit",
     "redplanet:copper_ore",
     "redplanet:hematite_ore",
-    "redplanet:ilmenite_ore"
+    "redplanet:ilmenite_ore",
+    "redplanet:bauxite_ore"
   ]
 }

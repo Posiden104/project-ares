@@ -199,6 +199,22 @@ public class PanelSweeperBlock extends BaseEntityBlock {
                     swept++;
                 }
             }
+            // Rovers parked in reach with a panel on the roof get wiped too.
+            int r = Tuning.SWEEPER_REACH;
+            net.minecraft.world.phys.AABB area = new net.minecraft.world.phys.AABB(
+                    pos.offset(-r, -Tuning.SWEEPER_REACH_DOWN, -r).getCenter(),
+                    pos.offset(r, Tuning.SWEEPER_REACH_UP, r).getCenter()).inflate(0.5);
+            for (com.redplanet.rover.RoverEntity rover : level.getEntitiesOfClass(com.redplanet.rover.RoverEntity.class, area,
+                    rover -> rover.isAlive() && rover.dust() > 0)) {
+                if (energy.getEnergyStored() < Tuning.SWEEPER_COST_PER_PANEL) {
+                    done = false;
+                    break;
+                }
+                if (rover.wipe()) {
+                    energy.consume(Tuning.SWEEPER_COST_PER_PANEL);
+                    swept++;
+                }
+            }
             if (swept > 0) {
                 level.playSound(null, pos, SoundEvents.BRUSH_SAND, SoundSource.BLOCKS, 0.6F, 0.8F);
             }

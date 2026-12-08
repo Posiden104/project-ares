@@ -346,6 +346,20 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         itemModels().basicItem(com.redplanet.item.RedPlanetItems.ROVER.get());
         itemModels().basicItem(com.redplanet.item.RedPlanetItems.PRESSURISED_ROVER.get());
         itemModels().basicItem(com.redplanet.item.RedPlanetItems.ROVER_CABIN.get());
+        itemModels().basicItem(com.redplanet.item.RedPlanetItems.ALLOY_ROVER_CHASSIS.get());
+        itemModels().basicItem(com.redplanet.item.RedPlanetItems.ROVER_SOLAR_ROOF.get());
+        itemModels().basicItem(com.redplanet.item.RedPlanetItems.ROVER_FUEL_CELL.get());
+        itemModels().basicItem(com.redplanet.item.RedPlanetItems.TRAILER.get());
+        itemModels().basicItem(com.redplanet.item.RedPlanetItems.WRECKED_ROVER.get());
+        itemModels().basicItem(com.redplanet.item.RedPlanetItems.WRECKED_PRESSURISED_ROVER.get());
+        itemModels().basicItem(com.redplanet.item.RedPlanetItems.RAW_BAUXITE.get());
+        itemModels().basicItem(com.redplanet.item.RedPlanetItems.ALUMINIUM_INGOT.get());
+        itemModels().basicItem(com.redplanet.item.RedPlanetItems.ALLOY_INGOT.get());
+        solidCube(RedPlanetBlocks.BAUXITE_ORE);
+        solidCube(RedPlanetBlocks.ALLOY_PLATING);
+        // The hangar door: one model, shut. Open, the block draws nothing (HangarDoorBlock#getRenderShape).
+        simpleBlockWithItem(RedPlanetBlocks.HANGAR_DOOR.get(), models().cubeColumn("hangar_door",
+                modLoc("block/hangar_door"), modLoc("block/hangar_door_end")));
 
         // Prefab kit: a banded crate, its stencilled face toward the player who placed it.
         ModelFile kit = models().withExistingParent("prefab_kit", mcLoc("block/block"))

@@ -67,16 +67,23 @@ public class HangarScreen extends AbstractContainerScreen<HangarMenu> {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
-        for (int i = 0; i < HangarBlockEntity.PARTS.size(); i++) {
+        List<HangarBlockEntity.Part> parts = parts();
+        for (int i = 0; i < parts.size(); i++) {
             int px = leftPos + LIST_X + (i % 2) * LIST_COLUMN;
             int py = topPos + LIST_Y + (i / 2) * 18;
             if (mouseX >= px && mouseX < px + 16 && mouseY >= py && mouseY < py + 16) {
-                graphics.renderTooltip(font, new ItemStack(HangarBlockEntity.PARTS.get(i).item().get()), mouseX, mouseY);
+                Item item = parts.get(i).item().get();
+                if (item == com.redplanet.item.RedPlanetItems.ROVER_CHASSIS.get()) {
+                    graphics.renderComponentTooltip(font, List.of(item.getDescription(),
+                            Component.translatable("gui.redplanet.hangar.alloy_hint")), mouseX, mouseY);
+                } else {
+                    graphics.renderTooltip(font, new ItemStack(item), mouseX, mouseY);
+                }
             }
         }
         int cx = leftPos + LIST_X + cabinIndex() % 2 * LIST_COLUMN;
         int cy = topPos + LIST_Y + cabinIndex() / 2 * 18;
-        if (mouseX >= cx && mouseX < cx + 16 && mouseY >= cy && mouseY < cy + 16) {
+        if (!wreck() && mouseX >= cx && mouseX < cx + 16 && mouseY >= cy && mouseY < cy + 16) {
             graphics.renderComponentTooltip(font, List.of(HangarBlockEntity.CABIN.item().get().getDescription(),
                     Component.translatable("gui.redplanet.hangar.cabin_hint")), mouseX, mouseY);
         }
@@ -102,16 +109,25 @@ public class HangarScreen extends AbstractContainerScreen<HangarMenu> {
             graphics.fill(sx, sy, sx + 17, sy + 17, PANEL_EDGE_LIGHT);
             graphics.fill(sx, sy, sx + 16, sy + 16, SLOT);
         }
-        // What a rover takes, and how many of each are loaded.
-        for (int i = 0; i < HangarBlockEntity.PARTS.size(); i++) {
-            HangarBlockEntity.Part part = HangarBlockEntity.PARTS.get(i);
+        // What a rover takes (or a wreck's repair), and how many of each are loaded.
+        List<HangarBlockEntity.Part> parts = parts();
+        for (int i = 0; i < parts.size(); i++) {
+            HangarBlockEntity.Part part = parts.get(i);
             Item item = part.item().get();
             int px = x + LIST_X + (i % 2) * LIST_COLUMN;
             int py = y + LIST_Y + (i / 2) * 18;
-            graphics.renderItem(new ItemStack(item), px, py);
-            int have = loaded(item);
+            boolean alloy = item == com.redplanet.item.RedPlanetItems.ROVER_CHASSIS.get()
+                    && loaded(HangarBlockEntity.ALLOY_CHASSIS.item().get()) > 0;
+            graphics.renderItem(new ItemStack(alloy ? HangarBlockEntity.ALLOY_CHASSIS.item().get() : item), px, py);
+            int have = HangarBlockEntity.loaded(part, this::loaded);
             graphics.drawString(font, Math.min(have, 999) + "/" + part.count(), px + 18, py + 5,
                     have >= part.count() ? GOOD : DIM, false);
+        }
+        if (wreck()) {
+            graphics.drawString(font, Component.translatable("gui.redplanet.hangar.repair"), x + LIST_X,
+                    y + LIST_Y + 2 * 18 + 5, CABIN_READY, false);
+            drawProgress(graphics, x, y);
+            return;
         }
         // The cabin: optional, and with it the build is the pressurised rover.
         Item cabin = HangarBlockEntity.CABIN.item().get();
@@ -121,6 +137,19 @@ public class HangarScreen extends AbstractContainerScreen<HangarMenu> {
         int cabins = loaded(cabin);
         graphics.drawString(font, Math.min(cabins, 999) + "/" + HangarBlockEntity.CABIN.count(), cpx + 18, cpy + 5,
                 cabins >= HangarBlockEntity.CABIN.count() ? CABIN_READY : DIM, false);
+        drawProgress(graphics, x, y);
+    }
+
+    /** What the list shows: a wreck's repair, or a rover's parts. */
+    private List<HangarBlockEntity.Part> parts() {
+        return wreck() ? HangarBlockEntity.REPAIR : HangarBlockEntity.PARTS;
+    }
+
+    private boolean wreck() {
+        return menu.getSlot(HangarBlockEntity.ROVER_SLOT).getItem().getItem() instanceof com.redplanet.rover.WreckedRoverItem;
+    }
+
+    private void drawProgress(GuiGraphics graphics, int x, int y) {
         // The build's progress.
         graphics.fill(x + 8, y + BAR_Y, x + imageWidth - 8, y + BAR_Y + 4, TRACK);
         int progress = menu.get(HangarBlockEntity.DATA_PROGRESS);
@@ -178,7 +207,9 @@ public class HangarScreen extends AbstractContainerScreen<HangarMenu> {
                 colour = BAD;
             }
             default -> {
-                status = Component.translatable("gui.redplanet.hangar.status.ready");
+                status = Component.translatable("gui.redplanet.hangar.status.ready_size",
+                        menu.get(HangarBlockEntity.DATA_WIDTH), menu.get(HangarBlockEntity.DATA_DEPTH),
+                        menu.get(HangarBlockEntity.DATA_HEIGHT));
                 colour = GOOD;
             }
         }

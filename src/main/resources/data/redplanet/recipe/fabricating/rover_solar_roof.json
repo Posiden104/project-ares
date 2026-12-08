@@ -1,0 +1,21 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:solar_panel",
+      "count": 2
+    },
+    {
+      "item": "redplanet:copper_wire",
+      "count": 2
+    },
+    {
+      "tag": "c:ingots/titanium"
+    }
+  ],
+  "result": {
+    "id": "redplanet:rover_solar_roof"
+  },
+  "time": 200,
+  "tier": 2
+}

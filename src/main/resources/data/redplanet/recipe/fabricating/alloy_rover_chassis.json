@@ -1,0 +1,18 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:hull_frame",
+      "count": 2
+    },
+    {
+      "item": "redplanet:alloy_ingot",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "redplanet:alloy_rover_chassis"
+  },
+  "time": 400,
+  "tier": 2
+}

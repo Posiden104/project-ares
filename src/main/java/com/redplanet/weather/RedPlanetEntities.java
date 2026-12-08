@@ -54,12 +54,24 @@ public final class RedPlanetEntities {
                             .fireImmune()
                             .build("built_rover"));
 
+    /** A rover's cargo trailer: two wheels and a tow bar. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.redplanet.rover.TrailerEntity>> TRAILER =
+            ENTITY_TYPES.register("trailer",
+                    () -> EntityType.Builder.<com.redplanet.rover.TrailerEntity>of(
+                                    com.redplanet.rover.TrailerEntity::new, MobCategory.MISC)
+                            .sized(1.6F, 1.0F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .fireImmune()
+                            .build("trailer"));
+
     public static void register(IEventBus modBus) {
         ENTITY_TYPES.register(modBus);
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) -> {
             event.put(ROVER.get(), com.redplanet.rover.RoverEntity.createAttributes().build());
             event.put(PRESSURISED_ROVER.get(), com.redplanet.rover.PressurisedRoverEntity.createPressurisedAttributes().build());
             event.put(BUILT_ROVER.get(), com.redplanet.rover.RoverEntity.createAttributes().build());
+            event.put(TRAILER.get(), com.redplanet.rover.TrailerEntity.createAttributes().build());
         });
     }
 }

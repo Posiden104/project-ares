@@ -1,0 +1,25 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:rover_wheel",
+      "count": 2
+    },
+    {
+      "item": "redplanet:hull_frame",
+      "count": 2
+    },
+    {
+      "item": "minecraft:chest"
+    },
+    {
+      "tag": "c:ingots/titanium",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:trailer"
+  },
+  "time": 300,
+  "tier": 2
+}

@@ -59,9 +59,10 @@ import org.jetbrains.annotations.Nullable;
  * </ul>
  */
 public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvider {
-    public static final int WIDTH = 5;
-    public static final int DEPTH = 8;
-    public static final int HEIGHT = 3;
+    /** The smallest bay. It grows into a bigger room, up to {@link Tuning#HANGAR_MAX_WIDTH} and the rest ({@link #size}). */
+    public static final int WIDTH = Tuning.HANGAR_MIN_WIDTH;
+    public static final int DEPTH = Tuning.HANGAR_MIN_DEPTH;
+    public static final int HEIGHT = Tuning.HANGAR_MIN_HEIGHT;
     /** How far above the bay's top the roof may be. */
     private static final int ROOF_REACH = 4;
 
@@ -81,6 +82,14 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
     /** Loaded with the parts above, a cabin makes the build a pressurised rover. */
     public static final Part CABIN = new Part(() -> RedPlanetItems.ROVER_CABIN.get(), 1);
 
+    /** In place of the chassis: the rover comes out on an alloy chassis, lighter and faster. */
+    public static final Part ALLOY_CHASSIS = new Part(() -> RedPlanetItems.ALLOY_ROVER_CHASSIS.get(), 1);
+
+    /** What repairing a wreck in the rover slot takes, instead of the parts. */
+    public static final List<Part> REPAIR = List.of(
+            new Part(() -> com.redplanet.block.RedPlanetBlocks.HULL_PLATING.get().asItem(), Tuning.ROVER_REPAIR_PLATING),
+            new Part(() -> RedPlanetItems.MOTOR.get(), Tuning.ROVER_REPAIR_MOTORS));
+
     public static final int STATUS_READY = 0;
     public static final int STATUS_NO_FLOOR = 1;
     public static final int STATUS_NO_ROOF = 2;
@@ -96,7 +105,10 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
     public static final int DATA_PANELS = 5;
     public static final int DATA_ROVERS = 6;
     public static final int DATA_PROBLEMS = 7;
-    public static final int DATA_COUNT = 8;
+    public static final int DATA_WIDTH = 8;
+    public static final int DATA_DEPTH = 9;
+    public static final int DATA_HEIGHT = 10;
+    public static final int DATA_COUNT = 11;
     /** Energy goes to the screen in hundreds of FE: a container data value is 16 bits. */
     public static final int ENERGY_UNIT = 100;
 
@@ -110,7 +122,7 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return slot == ROVER_SLOT ? stack.getItem() instanceof RoverItem : isPart(stack);
+            return slot == ROVER_SLOT ? fitsRoverSlot(stack) : isPart(stack);
         }
 
         @Override
@@ -129,6 +141,14 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
     private boolean pressurised;
     private int solarLastTick;
     private int panels;
+    /** What is being built is a repair of the wreck in the rover slot. */
+    private boolean repairing;
+    /** The bay's size as it last checked: across, along and up. Synced, for the outline. */
+    private int width = WIDTH;
+    private int depth = DEPTH;
+    private int height = HEIGHT;
+    /** A hangar door across the far end of the bay, or null. */
+    private @Nullable BlockPos door;
 
     private final ContainerData data = new ContainerData() {
         @Override
@@ -142,6 +162,9 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
                 case DATA_PANELS -> panels;
                 case DATA_ROVERS -> roversInBay().size();
                 case DATA_PROBLEMS -> problems;
+                case DATA_WIDTH -> width;
+                case DATA_DEPTH -> depth;
+                case DATA_HEIGHT -> height;
                 default -> 0;
             };
         }
@@ -196,7 +219,7 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
     }
 
     public static boolean isPart(ItemStack stack) {
-        if (stack.is(CABIN.item().get())) {
+        if (stack.is(CABIN.item().get()) || stack.is(ALLOY_CHASSIS.item().get())) {
             return true;
         }
         for (Part part : PARTS) {
@@ -204,7 +227,22 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
                 return true;
             }
         }
+        for (Part part : REPAIR) {
+            if (stack.is(part.item().get())) {
+                return true;
+            }
+        }
         return false;
+    }
+
+    /** The rover slot takes a rover to store, or a wreck to repair. */
+    public static boolean fitsRoverSlot(ItemStack stack) {
+        return stack.getItem() instanceof RoverItem || stack.getItem() instanceof com.redplanet.rover.WreckedRoverItem;
+    }
+
+    /** Whether the rover slot holds a wreck, so Build repairs it. */
+    public boolean hasWreck() {
+        return items.getStackInSlot(ROVER_SLOT).getItem() instanceof com.redplanet.rover.WreckedRoverItem;
     }
 
     /** How many of an item the part slots hold. */
@@ -219,9 +257,18 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
         return total;
     }
 
-    private boolean hasParts() {
-        for (Part part : PARTS) {
-            if (count(part.item().get()) < part.count()) {
+    /** How many of a part are loaded: for the chassis, an alloy chassis counts too. */
+    public static int loaded(Part part, java.util.function.ToIntFunction<Item> count) {
+        int have = count.applyAsInt(part.item().get());
+        if (part.item().get() == RedPlanetItems.ROVER_CHASSIS.get()) {
+            have += count.applyAsInt(ALLOY_CHASSIS.item().get());
+        }
+        return have;
+    }
+
+    private boolean hasParts(List<Part> parts) {
+        for (Part part : parts) {
+            if (loaded(part, this::count) < part.count()) {
                 return false;
             }
         }
@@ -232,11 +279,21 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
         return count(CABIN.item().get()) >= CABIN.count();
     }
 
-    private void takeParts(boolean withCabin) {
-        List<Part> parts = new java.util.ArrayList<>(PARTS);
+    /** Takes the parts for a build; returns whether an alloy chassis went in place of the plain one. */
+    private boolean takeParts(boolean withCabin) {
+        List<Part> parts = new java.util.ArrayList<>();
+        boolean alloy = count(ALLOY_CHASSIS.item().get()) >= 1;
+        for (Part part : PARTS) {
+            parts.add(alloy && part.item().get() == RedPlanetItems.ROVER_CHASSIS.get() ? ALLOY_CHASSIS : part);
+        }
         if (withCabin) {
             parts.add(CABIN);
         }
+        take(parts);
+        return alloy;
+    }
+
+    private void take(List<Part> parts) {
         for (Part part : parts) {
             int left = part.count();
             for (int i = 0; i < PART_SLOTS && left > 0; i++) {
@@ -265,9 +322,22 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
 
     /** The bay's space, for finding rovers in it and for the renderer. */
     public AABB bay() {
-        BlockPos a = cell(1, -WIDTH / 2, 0);
-        BlockPos b = cell(DEPTH, WIDTH / 2, HEIGHT - 1);
+        BlockPos a = cell(1, -width / 2, 0);
+        BlockPos b = cell(depth, width / 2, height - 1);
         return new AABB(a).minmax(new AABB(b));
+    }
+
+    /** The bay's size: across, along and up. On the client, as last synced. */
+    public int width() {
+        return width;
+    }
+
+    public int depth() {
+        return depth;
+    }
+
+    public int height() {
+        return height;
     }
 
     /** Where a rover stands in the bay: the middle of its floor. */
@@ -284,31 +354,145 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
     /** Checks the bay, its floor and its roof; sets {@link #status} and {@link #problems}; counts roof panels. */
     private void check(ServerLevel level) {
         int before = status;
+        long size = (long) width << 16 | depth << 8 | height;
         checkBay(level);
-        if (status != before) {
+        if (status != before || size != ((long) width << 16 | depth << 8 | height)) {
             // Clients colour the bay's outline by it.
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
         }
     }
 
     private void checkBay(ServerLevel level) {
+        // The smallest bay first: it must be whole before the bay looks for more room.
+        width = WIDTH;
+        depth = DEPTH;
+        height = HEIGHT;
+        checkSize(level);
+        if (status == STATUS_READY || status == STATUS_BUILDING) {
+            grow(level);
+            checkSize(level);
+        }
+        findDoor(level);
+    }
+
+    /** A cell the bay can use: clear, and not a hangar door (open or shut, a door is the bay's end). */
+    private static boolean clear(Level level, BlockPos at) {
+        BlockState state = level.getBlockState(at);
+        return state.getCollisionShape(level, at).isEmpty() && !(state.getBlock() instanceof HangarDoorBlock);
+    }
+
+    /** A column the bay can take in: floor under it, clear for the bay's height, a roof over it. */
+    private boolean column(Level level, int along, int across) {
+        BlockPos floor = cell(along, across, -1);
+        if (!level.isLoaded(floor) || level.getBlockState(floor).getCollisionShape(level, floor).isEmpty()) {
+            return false;
+        }
+        for (int up = 0; up < height; up++) {
+            if (!clear(level, cell(along, across, up))) {
+                return false;
+            }
+        }
+        return roofOver(level, cell(along, across, height)) != null;
+    }
+
+    /**
+     * Grows the bay into the room it stands in: longer, while each row across is clear and roofed;
+     * then wider, a column each side at a time; then taller, while the layer above is clear and still
+     * roofed. Never past {@link Tuning#HANGAR_MAX_WIDTH} and the rest.
+     */
+    private void grow(ServerLevel level) {
+        while (depth < Tuning.HANGAR_MAX_DEPTH && row(level, depth + 1)) {
+            depth++;
+        }
+        while (width + 2 <= Tuning.HANGAR_MAX_WIDTH && side(level, width / 2 + 1) && side(level, -(width / 2 + 1))) {
+            width += 2;
+        }
+        while (height < Tuning.HANGAR_MAX_HEIGHT && layer(level, height)) {
+            height++;
+        }
+    }
+
+    private boolean row(Level level, int along) {
+        for (int across = -width / 2; across <= width / 2; across++) {
+            if (!column(level, along, across)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean side(Level level, int across) {
+        for (int along = 1; along <= depth; along++) {
+            if (!column(level, along, across)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Whether the bay can rise to take in layer {@code up}: all of it clear, a roof still over each column. */
+    private boolean layer(Level level, int up) {
+        for (int along = 1; along <= depth; along++) {
+            for (int across = -width / 2; across <= width / 2; across++) {
+                if (!clear(level, cell(along, across, up)) || roofOver(level, cell(along, across, up + 1)) == null) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Finds a hangar door across the far end of the bay, if there is one. */
+    private void findDoor(Level level) {
+        door = null;
+        for (int across = -width / 2 - 1; across <= width / 2 + 1 && door == null; across++) {
+            for (int up = 0; up <= height && door == null; up++) {
+                BlockPos at = cell(depth + 1, across, up);
+                if (level.getBlockState(at).getBlock() instanceof HangarDoorBlock) {
+                    door = at.immutable();
+                }
+            }
+        }
+    }
+
+    /** Opens the bay's door, if it has one, for a rover coming or going. */
+    private void openDoor() {
+        if (door != null && level != null && level.getBlockState(door).getBlock() instanceof HangarDoorBlock) {
+            HangarDoorBlock.setOpen(level, door, true);
+        }
+    }
+
+    /** Opens the door for a driven rover near it, inside or out. */
+    private void doorForRovers(ServerLevel level) {
+        if (door == null || !(level.getBlockState(door).getBlock() instanceof HangarDoorBlock)
+                || level.getBlockState(door).getValue(HangarDoorBlock.OPEN)) {
+            return;
+        }
+        AABB near = new AABB(door).inflate(Tuning.HANGAR_DOOR_OPEN_REACH);
+        if (!level.getEntitiesOfClass(RoverEntity.class, near,
+                rover -> rover.isAlive() && rover.getControllingPassenger() != null).isEmpty()) {
+            openDoor();
+        }
+    }
+
+    private void checkSize(ServerLevel level) {
         int blocked = 0;
         int noFloor = 0;
         int noRoof = 0;
         panels = 0;
-        for (int along = 1; along <= DEPTH; along++) {
-            for (int across = -WIDTH / 2; across <= WIDTH / 2; across++) {
+        for (int along = 1; along <= depth; along++) {
+            for (int across = -width / 2; across <= width / 2; across++) {
                 BlockPos floor = cell(along, across, -1);
                 if (!level.isLoaded(floor) || level.getBlockState(floor).getCollisionShape(level, floor).isEmpty()) {
                     noFloor++;
                 }
-                for (int up = 0; up < HEIGHT; up++) {
+                for (int up = 0; up < height; up++) {
                     BlockPos at = cell(along, across, up);
-                    if (!level.getBlockState(at).getCollisionShape(level, at).isEmpty()) {
+                    if (!clear(level, at)) {
                         blocked++;
                     }
                 }
-                BlockPos roof = roofOver(level, cell(along, across, HEIGHT));
+                BlockPos roof = roofOver(level, cell(along, across, height));
                 if (roof == null) {
                     noRoof++;
                 } else if (level.getBlockEntity(roof.above()) instanceof SolarPanelBlockEntity) {
@@ -359,6 +543,7 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
         ServerLevel server = (ServerLevel) level;
         if (Math.floorMod(server.getGameTime() + pos.asLong(), 20) == 0) {
             hangar.check(server);
+            hangar.doorForRovers(server);
         }
         hangar.drawSolar(server);
         hangar.chargeRovers();
@@ -371,9 +556,9 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
     private void drawSolar(ServerLevel level) {
         int drawn = 0;
         if (formed() && panels > 0) {
-            for (int along = 1; along <= DEPTH; along++) {
-                for (int across = -WIDTH / 2; across <= WIDTH / 2; across++) {
-                    BlockPos roof = roofOver(level, cell(along, across, HEIGHT));
+            for (int along = 1; along <= depth; along++) {
+                for (int across = -width / 2; across <= width / 2; across++) {
+                    BlockPos roof = roofOver(level, cell(along, across, height));
                     if (roof != null && level.getBlockEntity(roof.above()) instanceof SolarPanelBlockEntity panel) {
                         int room = energy.getMaxEnergyStored() - energy.getEnergyStored();
                         if (room <= 0) {
@@ -431,7 +616,20 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
                     SoundSource.BLOCKS, 0.4F, 1.2F + level.random.nextFloat() * 0.4F);
         }
         if (progress >= Tuning.HANGAR_BUILD_TICKS) {
-            RoverEntity rover = spawnRover(level, new ItemStack(pressurised ? RedPlanetItems.PRESSURISED_ROVER.get() : RedPlanetItems.ROVER.get()));
+            ItemStack made;
+            ItemStack wreck = items.getStackInSlot(ROVER_SLOT);
+            if (repairing && wreck.getItem() instanceof com.redplanet.rover.WreckedRoverItem kind) {
+                made = kind.repaired(wreck);
+                items.setStackInSlot(ROVER_SLOT, ItemStack.EMPTY);
+            } else {
+                made = new ItemStack(pressurised ? RedPlanetItems.PRESSURISED_ROVER.get() : RedPlanetItems.ROVER.get());
+                if (alloy) {
+                    made.set(RedPlanetDataComponents.ROVER_UPGRADES.get(), com.redplanet.rover.RoverUpgrade.ALLOY.bit);
+                }
+            }
+            RoverEntity rover = spawnRover(level, made);
+            repairing = false;
+            alloy = false;
             building = false;
             progress = 0;
             status = STATUS_READY;
@@ -474,11 +672,24 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
             tell(player, "message.redplanet.hangar.not_formed");
         } else if (!roversInBay().isEmpty()) {
             tell(player, "message.redplanet.hangar.bay_occupied");
-        } else if (!hasParts()) {
+        } else if (hasWreck()) {
+            if (!hasParts(REPAIR)) {
+                tell(player, "message.redplanet.hangar.no_repair_parts");
+                return;
+            }
+            take(REPAIR);
+            repairing = true;
+            pressurised = items.getStackInSlot(ROVER_SLOT).is(RedPlanetItems.WRECKED_PRESSURISED_ROVER.get());
+            building = true;
+            progress = 0;
+            status = STATUS_BUILDING;
+            setChanged();
+            sync();
+        } else if (!hasParts(PARTS)) {
             tell(player, "message.redplanet.hangar.no_parts");
         } else {
             pressurised = hasCabin();
-            takeParts(pressurised);
+            alloy = takeParts(pressurised);
             building = true;
             progress = 0;
             status = STATUS_BUILDING;
@@ -486,6 +697,9 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
             sync();
         }
     }
+
+    /** The rover being built is going on an alloy chassis. */
+    private boolean alloy;
 
     void store(Player player) {
         if (!items.getStackInSlot(ROVER_SLOT).isEmpty()) {
@@ -511,10 +725,15 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
         if (stored.isEmpty() || !(level instanceof ServerLevel server)) {
             return;
         }
+        if (stored.getItem() instanceof com.redplanet.rover.WreckedRoverItem) {
+            tell(player, "message.redplanet.hangar.wreck_needs_repair");
+            return;
+        }
         if (!formed() || building || !roversInBay().isEmpty()) {
             tell(player, "message.redplanet.hangar.bay_occupied");
             return;
         }
+        openDoor();
         if (spawnRover(server, stored) != null) {
             items.setStackInSlot(ROVER_SLOT, ItemStack.EMPTY);
             server.playSound(null, worldPosition, SoundEvents.NETHERITE_BLOCK_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
@@ -540,6 +759,8 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
         tag.putInt("energy", energy.getEnergyStored());
         tag.putBoolean("building", building);
         tag.putBoolean("pressurised", pressurised);
+        tag.putBoolean("repairing", repairing);
+        tag.putBoolean("alloy", alloy);
         tag.putInt("progress", progress);
     }
 
@@ -554,9 +775,16 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
         }
         building = tag.getBoolean("building");
         pressurised = tag.getBoolean("pressurised");
+        repairing = tag.getBoolean("repairing");
+        alloy = tag.getBoolean("alloy");
         progress = tag.getInt("progress");
         if (tag.contains("status")) {
             status = tag.getInt("status");
+        }
+        if (tag.contains("width")) {
+            width = tag.getInt("width");
+            depth = tag.getInt("depth");
+            height = tag.getInt("height");
         }
     }
 
@@ -567,6 +795,9 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
         tag.putBoolean("pressurised", pressurised);
         tag.putInt("progress", progress);
         tag.putInt("status", status);
+        tag.putInt("width", width);
+        tag.putInt("depth", depth);
+        tag.putInt("height", height);
         return tag;
     }
 

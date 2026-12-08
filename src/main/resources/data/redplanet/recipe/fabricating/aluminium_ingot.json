@@ -1,0 +1,13 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:raw_materials/aluminum"
+    }
+  ],
+  "result": {
+    "id": "redplanet:aluminium_ingot"
+  },
+  "time": 160,
+  "automatic": true
+}

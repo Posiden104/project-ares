@@ -1,0 +1,18 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/aluminum",
+      "count": 3
+    },
+    {
+      "tag": "c:ingots/titanium"
+    }
+  ],
+  "result": {
+    "id": "redplanet:alloy_ingot",
+    "count": 4
+  },
+  "time": 200,
+  "tier": 2
+}

@@ -71,6 +71,8 @@ public final class RoverFrame {
     public double speed;
     public double stepHeight;
     public double costPerBlock;
+    /** Its solar panels' clear-midday output per tick, all together. */
+    public int solarPeak;
     public float maxHealth;
     public int wheels;
     public int motors;
@@ -110,6 +112,9 @@ public final class RoverFrame {
             at.put(piece.pos(), piece.state());
         }
         int blocks = pieces.size();
+        // What it weighs, in blocks: alloy plating is lighter than the rest.
+        double weight = 0.0;
+        solarPeak = 0;
         boolean allLarge = true;
         wheels = motors = batteries = 0;
         batteryCapacity = storedEnergy = airCapacity = storedAir = 0;
@@ -119,6 +124,10 @@ public final class RoverFrame {
         for (Piece piece : pieces) {
             BlockState state = piece.state();
             CompoundTag data = piece.blockEntity();
+            weight += state.is(com.redplanet.block.RedPlanetBlocks.ALLOY_PLATING.get()) ? Tuning.BUILT_ROVER_ALLOY_WEIGHT : 1.0;
+            if (state.getBlock() instanceof com.redplanet.machine.SolarPanelBlock panel) {
+                solarPeak += panel.peak();
+            }
             if (state.getBlock() instanceof RoverWheelBlock wheel && piece.pos().getY() == 0) {
                 wheels++;
                 allLarge &= wheel.large();
@@ -146,9 +155,9 @@ public final class RoverFrame {
         }
         storedAir = Math.min(storedAir, airCapacity);
         stepHeight = wheels > 0 && allLarge ? 2.0 : 1.0;
-        double pull = motors * Tuning.BUILT_ROVER_BLOCKS_PER_MOTOR / (double) Math.max(1, blocks);
+        double pull = motors * Tuning.BUILT_ROVER_BLOCKS_PER_MOTOR / Math.max(1.0, weight);
         speed = Math.max(Tuning.BUILT_ROVER_MIN_SPEED, Tuning.BUILT_ROVER_TOP_SPEED * Math.min(1.0, pull));
-        costPerBlock = Tuning.BUILT_ROVER_BASE_COST_PER_BLOCK + blocks * Tuning.BUILT_ROVER_COST_PER_BLOCK_EACH;
+        costPerBlock = Tuning.BUILT_ROVER_BASE_COST_PER_BLOCK + weight * Tuning.BUILT_ROVER_COST_PER_BLOCK_EACH;
         maxHealth = Mth.clamp(blocks, Tuning.BUILT_ROVER_MIN_HEALTH, Tuning.BUILT_ROVER_MAX_HEALTH);
 
         // The driver's seat first, then the rest front to back, left to right.
@@ -303,6 +312,7 @@ public final class RoverFrame {
         tag.putDouble("speed", speed);
         tag.putDouble("step", stepHeight);
         tag.putDouble("cost", costPerBlock);
+        tag.putInt("solar", solarPeak);
         tag.putFloat("health", maxHealth);
         tag.putBoolean("bunk", bunk);
         if (headlight != null) {
@@ -330,6 +340,7 @@ public final class RoverFrame {
         frame.speed = tag.getDouble("speed");
         frame.stepHeight = tag.getDouble("step");
         frame.costPerBlock = tag.getDouble("cost");
+        frame.solarPeak = tag.getInt("solar");
         frame.maxHealth = tag.getFloat("health");
         frame.bunk = tag.getBoolean("bunk");
         frame.headlight = tag.contains("lx") ? new Vec3(tag.getDouble("lx"), tag.getDouble("ly"), tag.getDouble("lz")) : null;

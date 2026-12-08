@@ -49,6 +49,9 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         // Ores drop their raw material, with Fortune, and themselves with Silk Touch — like vanilla's.
         add(RedPlanetBlocks.HEMATITE_ORE.get(), block -> createOreDrop(block, Items.RAW_IRON));
         add(RedPlanetBlocks.ILMENITE_ORE.get(), block -> createOreDrop(block, RedPlanetItems.RAW_TITANIUM.get()));
+        add(RedPlanetBlocks.BAUXITE_ORE.get(), block -> createOreDrop(block, RedPlanetItems.RAW_BAUXITE.get()));
+        dropSelf(RedPlanetBlocks.ALLOY_PLATING.get());
+        dropSelf(RedPlanetBlocks.HANGAR_DOOR.get());
         add(RedPlanetBlocks.PERMAFROST.get(), block -> createSingleItemTableWithSilkTouch(block, Items.ICE));
         // Contents are spilled by the block itself when broken; the table only drops the locker.
         dropSelf(RedPlanetBlocks.SUPPLY_LOCKER.get());

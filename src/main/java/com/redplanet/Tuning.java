@@ -921,6 +921,70 @@ public final class Tuning {
     /** The air one storage tank adds to a hand-built rover, in suit-tank units: what the tank holds. */
     public static final int BUILT_ROVER_AIR_PER_TANK = (int) (STORAGE_TANK_CAPACITY * TANK_UNITS_PER_AIR);
 
+    /** An alloy plating block weighs this share of an ordinary block in a hand-built rover. */
+    public static final double BUILT_ROVER_ALLOY_WEIGHT = 0.5;
+
+    // --- Rover upgrades: roof solar panel, fuel cell, alloy chassis ---
+
+    /**
+     * The rover's roof panel at clear midday, per tick: half a basic panel, since it is small and lies
+     * flat. About a quarter of the open rover's battery in a planet day, a trickle, not a recharge.
+     */
+    public static final int ROVER_SOLAR_PEAK_PER_TICK = 4;
+
+    /**
+     * The fuel cell's tank, in blocks of gas. Methane is the long-range fuel: a full tank is
+     * 40 x 1,800 = 72,000 FE, over half the open rover's battery again. Hydrogen is light and goes a
+     * quarter as far, the same 40 blocks giving 12,000 FE.
+     */
+    public static final double ROVER_FUEL_CAPACITY = 40.0;
+    /** Power the fuel cell makes from a block of methane: more than the methane generator's 1,500. */
+    public static final int ROVER_FUEL_FE_PER_METHANE = 1800;
+    /** Power the fuel cell makes from a block of hydrogen: less than the 300 FE it cost to split. */
+    public static final int ROVER_FUEL_FE_PER_HYDROGEN = 300;
+    /** The most the fuel cell puts into the battery in a tick: a little over what driving flat out uses. */
+    public static final int ROVER_FUEL_CELL_PER_TICK = 12;
+    /** Gas a charging pad puts in a rover's fuel tank in a tick, in blocks. */
+    public static final double CHARGING_PAD_FUEL_PER_TICK = 0.5;
+
+    /** A rover on an alloy chassis is this much faster, and costs this share of the power per block. */
+    public static final double ROVER_ALLOY_SPEED = 1.3;
+    public static final double ROVER_ALLOY_COST = 0.8;
+
+    /** Repairing a wrecked rover in the hangar: this many hull plating and motors, and half a build's time. */
+    public static final int ROVER_REPAIR_PLATING = 8;
+    public static final int ROVER_REPAIR_MOTORS = 2;
+
+    // --- Trailer ---
+
+    /** The trailer's cargo: three rows, a chest's worth. */
+    public static final int TRAILER_SLOTS = 27;
+    /** From the rover's back to the trailer's middle, in blocks, along the tow bar. */
+    public static final double TRAILER_TOW_BAR = 2.2;
+    /** Extra power per block the rover pays while towing. */
+    public static final double TRAILER_COST_PER_BLOCK = 6.0;
+    /** How far from a rover's back a trailer can be hitched, in blocks. */
+    public static final double TRAILER_HITCH_REACH = 3.5;
+    /** If the trailer is caught this far behind where it should be, the hitch lets go. */
+    public static final double TRAILER_BREAK_DISTANCE = 4.0;
+    public static final float TRAILER_MAX_HEALTH = 30.0F;
+
+    // --- The hangar's bay, and hangar doors ---
+
+    /** The smallest bay, and the biggest it grows to into a bigger room: across, along and up. */
+    public static final int HANGAR_MIN_WIDTH = 5;
+    public static final int HANGAR_MIN_DEPTH = 8;
+    public static final int HANGAR_MIN_HEIGHT = 3;
+    public static final int HANGAR_MAX_WIDTH = 11;
+    public static final int HANGAR_MAX_DEPTH = 16;
+    public static final int HANGAR_MAX_HEIGHT = 6;
+    /** A driven rover this close to a hangar's doors, inside or out, opens them. */
+    public static final double HANGAR_DOOR_OPEN_REACH = 8.0;
+    /** Open doors close this long after the last rover has gone, in ticks. */
+    public static final int HANGAR_DOOR_CLOSE_DELAY = 60;
+    /** The most hangar door blocks one door opens together. */
+    public static final int HANGAR_DOOR_MAX_BLOCKS = 128;
+
     // --- Weather station (WeatherStationBlock) ---
 
     /** How long before a dust storm or meteor shower the station raises its warning, in ticks: 3 minutes. */

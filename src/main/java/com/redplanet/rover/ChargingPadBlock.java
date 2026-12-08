@@ -268,6 +268,9 @@ public class ChargingPadBlock extends BaseEntityBlock {
                 if (pad.fillAir(level, pos, rover)) {
                     active = true;
                 }
+                if (pad.fillFuel(level, pos, rover)) {
+                    active = true;
+                }
                 if (active) {
                     rover.markCharging();
                 }
@@ -288,7 +291,7 @@ public class ChargingPadBlock extends BaseEntityBlock {
             }
             double wanted = Math.min(Tuning.CHARGING_PAD_AIR_PER_TICK, (double) room / Tuning.TANK_UNITS_PER_AIR);
             double got = 0.0;
-            for (GasHandler tank : tanks(level, pos)) {
+            for (GasHandler tank : tanks(level, pos, com.redplanet.gas.Gas.O2)) {
                 if (got >= wanted) {
                     break;
                 }
@@ -307,8 +310,36 @@ public class ChargingPadBlock extends BaseEntityBlock {
             return true;
         }
 
-        /** The air tanks beside the pad, and on any duct run touching it. */
-        private static List<GasHandler> tanks(Level level, BlockPos heart) {
+        /**
+         * Fills a rover's fuel cell from the hydrogen or methane tanks this pad reaches: whichever gas is
+         * already in it, or methane before hydrogen into an empty one. True if any went in.
+         */
+        private boolean fillFuel(Level level, BlockPos pos, RoverEntity rover) {
+            if (!rover.has(RoverUpgrade.FUEL_CELL)) {
+                return false;
+            }
+            for (com.redplanet.gas.Gas gas : List.of(com.redplanet.gas.Gas.CH4, com.redplanet.gas.Gas.H2)) {
+                if (!rover.takesFuel(gas)) {
+                    continue;
+                }
+                double wanted = Math.min(Tuning.CHARGING_PAD_FUEL_PER_TICK, Tuning.ROVER_FUEL_CAPACITY - rover.fuel());
+                double got = 0.0;
+                for (GasHandler tank : tanks(level, pos, gas)) {
+                    if (got >= wanted) {
+                        break;
+                    }
+                    got += tank.extract(wanted - got, false).get(gas);
+                }
+                if (got > 0.0) {
+                    rover.addFuel(gas, got);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /** The tanks of a gas (air, as {@link com.redplanet.gas.Gas#O2}) beside the pad, and on any duct run touching it. */
+        private static List<GasHandler> tanks(Level level, BlockPos heart, com.redplanet.gas.Gas kind) {
             Set<BlockPos> found = new LinkedHashSet<>();
             for (BlockPos pos : parts(heart)) for (Direction side : Direction.values()) {
                 if (side == Direction.UP) {
@@ -318,18 +349,21 @@ public class ChargingPadBlock extends BaseEntityBlock {
                 if (level.getBlockState(next).getBlock() instanceof ChargingPadBlock) {
                     continue;
                 }
-                if (StorageTankBlock.tankAt(level, next) != null) {
+                if (StorageTankBlock.tankAt(level, next) != null
+                        || level.getBlockEntity(next) instanceof com.redplanet.habitat.GasTankBlockEntity) {
                     found.add(next);
                 } else if (DuctNetworks.isDuct(level.getBlockState(next))
                         && DuctNetworks.gasFace(level, next, level.getBlockState(next), side.getOpposite())) {
                     found.addAll(DuctNetworks.get(level, next).tanks());
+                    found.addAll(DuctNetworks.get(level, next).gasTanks());
                 }
             }
             List<GasHandler> tanks = new ArrayList<>();
             for (BlockPos at : found) {
                 StorageTankBlockEntity tank = StorageTankBlock.tankAt(level, at);
-                GasHandler handler = tank == null ? null : tank.gas(null);
-                if (handler != null && handler.kind() == com.redplanet.gas.Gas.O2) {
+                GasHandler handler = tank != null ? tank.gas(null)
+                        : level.getBlockEntity(at) instanceof com.redplanet.habitat.GasTankBlockEntity gasTank ? gasTank : null;
+                if (handler != null && handler.kind() == kind) {
                     tanks.add(handler);
                 }
             }

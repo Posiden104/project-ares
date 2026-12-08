@@ -143,6 +143,26 @@ public final class RedPlanetItems {
             () -> new net.minecraft.world.item.BlockItem(com.redplanet.block.RedPlanetBlocks.ROVER_CONSOLE.get(), new Item.Properties()));
     /** Added to the four parts, the hangar builds the pressurised rover instead. */
     public static final DeferredItem<Item> ROVER_CABIN = ITEMS.registerSimpleItem("rover_cabin");
+    /** In place of the chassis, the hangar builds a lighter, faster rover ({@link com.redplanet.rover.RoverUpgrade#ALLOY}). */
+    public static final DeferredItem<Item> ALLOY_ROVER_CHASSIS = ITEMS.registerSimpleItem("alloy_rover_chassis");
+
+    /** Rover upgrades: use on an open or pressurised rover to fit. */
+    public static final DeferredItem<com.redplanet.rover.RoverUpgradeItem> ROVER_SOLAR_ROOF = ITEMS.registerItem(
+            "rover_solar_roof", props -> new com.redplanet.rover.RoverUpgradeItem(props, com.redplanet.rover.RoverUpgrade.SOLAR));
+    public static final DeferredItem<com.redplanet.rover.RoverUpgradeItem> ROVER_FUEL_CELL = ITEMS.registerItem(
+            "rover_fuel_cell", props -> new com.redplanet.rover.RoverUpgradeItem(props, com.redplanet.rover.RoverUpgrade.FUEL_CELL));
+
+    /** A two-wheeled cargo trailer, folded up. */
+    public static final DeferredItem<com.redplanet.rover.TrailerItem> TRAILER = ITEMS.registerItem(
+            "trailer", com.redplanet.rover.TrailerItem::new);
+
+    // --- Aluminium ---
+
+    /** From bauxite ore, high in the mesas. */
+    public static final DeferredItem<Item> RAW_BAUXITE = ITEMS.registerSimpleItem("raw_bauxite");
+    public static final DeferredItem<Item> ALUMINIUM_INGOT = ITEMS.registerSimpleItem("aluminium_ingot");
+    /** Aluminium hardened with titanium, in the fabricator: light rover parts. */
+    public static final DeferredItem<Item> ALLOY_INGOT = ITEMS.registerSimpleItem("alloy_ingot");
 
     // --- Tools ---
 
@@ -185,6 +205,12 @@ public final class RedPlanetItems {
     /** The pressurised rover, folded up: a cabin with air, seats for four and a bunk. */
     public static final DeferredItem<com.redplanet.rover.RoverItem> PRESSURISED_ROVER = ITEMS.registerItem(
             "pressurised_rover", com.redplanet.rover.RoverItem::pressurised);
+
+    /** What a wrecked rover leaves: a hangar repairs it. */
+    public static final DeferredItem<com.redplanet.rover.WreckedRoverItem> WRECKED_ROVER = ITEMS.registerItem(
+            "wrecked_rover", props -> new com.redplanet.rover.WreckedRoverItem(props, () -> ROVER.get()));
+    public static final DeferredItem<com.redplanet.rover.WreckedRoverItem> WRECKED_PRESSURISED_ROVER = ITEMS.registerItem(
+            "wrecked_pressurised_rover", props -> new com.redplanet.rover.WreckedRoverItem(props, () -> PRESSURISED_ROVER.get()));
 
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);

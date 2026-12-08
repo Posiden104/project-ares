@@ -43,7 +43,7 @@ public class HangarMenu extends AbstractContainerMenu {
             @Override
             public boolean isItemValid(int slot, ItemStack stack) {
                 return slot == HangarBlockEntity.ROVER_SLOT
-                        ? stack.is(com.redplanet.item.RedPlanetItems.ROVER.get()) : HangarBlockEntity.isPart(stack);
+                        ? HangarBlockEntity.fitsRoverSlot(stack) : HangarBlockEntity.isPart(stack);
             }
 
             @Override

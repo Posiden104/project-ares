@@ -1,0 +1,22 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:hull_plating",
+      "count": 4
+    },
+    {
+      "tag": "c:ingots/iron",
+      "count": 2
+    },
+    {
+      "item": "redplanet:motor"
+    }
+  ],
+  "result": {
+    "id": "redplanet:hangar_door",
+    "count": 8
+  },
+  "time": 200,
+  "tier": 2
+}

@@ -23,6 +23,7 @@ public final class RoverHud {
     private static final int COLOUR_POWER = 0xFFFFD54F;
     private static final int COLOUR_AIR = 0xFF4FC3F7;
     private static final int COLOUR_HULL = 0xFF9CCC65;
+    private static final int COLOUR_FUEL = 0xFFFF8A50;
     private static final int COLOUR_TEXT = 0xFFE0E0E0;
     private static final int COLOUR_DIM = 0xFF8A8F96;
 
@@ -36,7 +37,10 @@ public final class RoverHud {
         int left = graphics.guiWidth() - WIDTH - 6;
         int top = graphics.guiHeight() / 2 + 8;
         boolean charging = rover.charging();
-        graphics.fill(left, top, left + WIDTH, top + (charging ? 74 : 64), COLOUR_PANEL);
+        boolean fuelCell = rover.has(com.redplanet.rover.RoverUpgrade.FUEL_CELL);
+        boolean solar = rover.solarPeak() > 0;
+        int height = 64 + (charging ? 10 : 0) + (fuelCell ? 12 : 0) + (solar ? 10 : 0) - (rover.airCapacity() > 0 ? 0 : 12);
+        graphics.fill(left, top, left + WIDTH, top + height, COLOUR_PANEL);
 
         int y = top + 4;
         y = row(graphics, font, left, y, "hud.redplanet.rover.power", rover.energy() / (float) Math.max(1, rover.batteryCapacity()), COLOUR_POWER);
@@ -44,6 +48,17 @@ public final class RoverHud {
             y = row(graphics, font, left, y, "hud.redplanet.rover.air", rover.air() / (float) rover.airCapacity(), COLOUR_AIR);
         }
         y = row(graphics, font, left, y, "hud.redplanet.rover.hull", rover.getHealth() / rover.getMaxHealth(), COLOUR_HULL);
+        if (fuelCell) {
+            com.redplanet.gas.Gas gas = rover.fuelGas();
+            y = row(graphics, font, left, y, "hud.redplanet.rover.fuel", (float) (rover.fuel() / Tuning.ROVER_FUEL_CAPACITY),
+                    gas == com.redplanet.gas.Gas.H2 ? 0xFFE0F0FF : COLOUR_FUEL);
+        }
+        if (solar) {
+            int dust = rover.dust();
+            graphics.drawString(font, Component.translatable(dust == 0 ? "hud.redplanet.rover.panel_clean"
+                    : "hud.redplanet.rover.panel_dusty", dust), left + 4, y, dust == 0 ? COLOUR_DIM : 0xFFE0A050, false);
+            y += 10;
+        }
 
         double speed = Math.sqrt(Mth.square(rover.getX() - rover.xo) + Mth.square(rover.getZ() - rover.zo)) * 20.0;
         graphics.drawString(font, Component.translatable("hud.redplanet.rover.speed", String.format("%.1f", speed)),

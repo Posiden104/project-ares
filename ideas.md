@@ -62,7 +62,7 @@ The gas system is built, but nothing makes methane yet, and hydrogen has no use 
 - The capacity of hydrogen and methane tanks (100, a quarter of air's 400) is a placeholder until those two machines show how much a base needs.
 - Sabatier and methane balance is unplayed: 0.01 CO₂ a tick, the sky intake at the same rate as rooms, 1,500 FE per methane against about 2,200 to make it. A methane generator touching the reactor also powers it, which is fine but may surprise.
 - The Sabatier reactor's faces are fixed (hydrogen back, methane top). The electrolyzer has wrench-set faces; the reactor could too.
-- Methane as rover fuel (the fuel-cell idea under Rover) would give it a use beyond the generator.
+- Methane as rover fuel (the fuel-cell idea under Rover) would give it a use beyond the generator. — **Implemented** ([MODLOG.md:3764](MODLOG.md#L3764))
 
 ### Oxygen and rooms
 
@@ -88,12 +88,12 @@ The gas system is built, but nothing makes methane yet, and hydrogen has no use 
   - Craft it: four parts made in the fabricator and combined into a rover kit: a chassis (hull frames, titanium ingots), four wheels (a titanium ingot, iron and a motor each), a battery pack (battery cells, copper wire) and a control console (circuit boards, glass, a lamp).
   - Both routes could exist. Until one is chosen the rover has no recipe. — **Decided** (owner, 2026-12-07): no crashed rover to find. The hangar is the only way to get one, and it takes the four made parts (chassis, wheels, battery pack, control console) instead of raw materials. — **Implemented** ([MODLOG.md:3491](MODLOG.md#L3491))
   - The vehicle hangar now builds rovers from raw materials (titanium, hull frames, motors, battery cells, wire, circuit boards, glass). The four part items above could become what the hangar takes instead. — **Implemented** ([MODLOG.md:3491](MODLOG.md#L3491))
-- A broken-rover variant, dropped when a meteor wrecks it. Item icons for the kit and parts, if crafting is chosen.
+- A broken-rover variant, dropped when a meteor wrecks it. Item icons for the kit and parts, if crafting is chosen. — **Implemented** ([MODLOG.md:3769](MODLOG.md#L3769))
 - A pushable rover when the battery is flat, and recharging in the field from battery cells carried as cargo.
-- Roof solar panel: a slow trickle charge that gets dusty, like ground panels.
-- Fuel-cell power from hydrogen or methane tanks, for long range.
-- A trailer for more cargo, or a towed mining drill.
-- Aluminum parts, once bauxite exists (content-ideas O7, R8): a lighter, faster rover.
+- Roof solar panel: a slow trickle charge that gets dusty, like ground panels. — **Implemented** ([MODLOG.md:3763](MODLOG.md#L3763))
+- Fuel-cell power from hydrogen or methane tanks, for long range. — **Implemented** ([MODLOG.md:3764](MODLOG.md#L3764))
+- A trailer for more cargo, or a towed mining drill. — **Implemented** ([MODLOG.md:3770](MODLOG.md#L3770))
+- Aluminum parts, once bauxite exists (content-ideas O7, R8): a lighter, faster rover. — **Implemented** ([MODLOG.md:3766](MODLOG.md#L3766))
 - **Pressurised rover:** — **Implemented** ([MODLOG.md:3537](MODLOG.md#L3537))
   - Its cabin is a real room: storm shelter, a bunk you can respawn at, and a place to take your suit off. It can carry someone with a broken suit. — **Implemented** ([MODLOG.md:3537](MODLOG.md#L3537))
   - Against the open rover: 2× walking speed, 45 FE a block, a 240,000 FE battery, a 3×4 body. — **Implemented** ([MODLOG.md:3537](MODLOG.md#L3537))
@@ -111,8 +111,15 @@ The gas system is built, but nothing makes methane yet, and hydrogen has no use 
   - This is a large piece of work (the moving-structure renderer and assembly), so it should be a separate step after the pressurised rover.
 - **Hangar:**
   - The bay is a fixed 5×8×3 in front of the controller, and nothing shows it in the world. Show its outline while the hangar's screen is open, or with a config-mode wrench. — **Implemented** ([MODLOG.md:3405](MODLOG.md#L3405)) (the outline, while a wrench is held)
-  - Bigger bays, or a bay that sizes itself to the room, for the pressurised rover or a trailer.
-  - A hangar door block the controller opens for Deploy would let the bay be a sealed, pressurised garage.
+  - Bigger bays, or a bay that sizes itself to the room, for the pressurised rover or a trailer. — **Implemented** ([MODLOG.md:3775](MODLOG.md#L3775))
+  - A hangar door block the controller opens for Deploy would let the bay be a sealed, pressurised garage. — **Implemented** ([MODLOG.md:3776](MODLOG.md#L3776))
+- **After the rover upgrades** (2026-12-08):
+  - A towed mining drill for the trailer hitch. Only the cargo trailer was built.
+  - Built rovers take no upgrades: a fuel-cell block for the frame would give them the long-range option too.
+  - The hangar can store rovers but not trailers. A trailer could go in its own slot, or be picked up with the rover.
+  - Repair is instant. It could take time and power like a build, or need more parts the worse the wreck.
+  - The trailer steers by aiming at a point behind the hitch. Reversing and tight turns were not tested; a proper pivot model at the hitch may be needed.
+  - Bauxite generates only in the red plains' rust stone. Check how common it feels before adding it to other biomes.
 
 ### Prefabs
 
