@@ -46,7 +46,7 @@ import org.jetbrains.annotations.Nullable;
  * ({@link #GAUGE}), and a light in the top corner, green when that matches the air on the panel's own
  * side of the wall (safe to open the door beside it), red when it does not; both dark when it finds no
  * airlock. Doors linked to it with a config-mode wrench ({@link AirlockLinks}) open by themselves at the
- * end of a cycle if their two sides match. A redstone pulse
+ * end of a cycle if their two sides match, and are shut first when it is pressed. A redstone pulse
  * presses it too. See {@link AirlockControllerBlockEntity} for where
  * the air goes.
  */

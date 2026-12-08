@@ -38,6 +38,9 @@ import org.jetbrains.annotations.Nullable;
  *       long as that room stays breathable. With neither, it says so and stops.</li>
  * </ul>
  *
+ * <p>Pressed, it first shuts any of its linked doors that stand open, and starts the cycle
+ * {@link Tuning#AIRLOCK_CLOSE_TICKS} later, once they are closed.
+ *
  * <p>With the wrench in config mode ({@link AirlockLinks}) it can be told which storage tanks to use
  * (then it uses only those, while air has a way between them and the airlock) and where the airlock is:
  * the top of a block inside it. Without that it takes the room behind the wall it is on, or its own.
@@ -49,8 +52,12 @@ public class AirlockControllerBlockEntity extends BlockEntity {
     /** How close, in full pressures, the two sides must be to count as matched. */
     private static final double MATCHED = 0.05;
 
-    /** 0 idle; 1 pumping down; 2 filling. */
+    /** 0 idle; 1 pumping down; 2 filling; 3 waiting for its doors to shut before it starts. */
     private int cycle;
+    /** While {@link #cycle} is 3: ticks left before the cycle starts. */
+    private int closing;
+    /** Who pressed it while it shuts its doors, to tell them how the cycle starts. Not saved. */
+    private @Nullable java.util.UUID presser;
     /** A cell of the airlock, found when the cycle started. */
     private long airlockCell;
     /** Doors linked with the wrench ({@link AirlockLinks}): their lower halves. */
@@ -177,6 +184,36 @@ public class AirlockControllerBlockEntity extends BlockEntity {
         }
     }
 
+    /**
+     * Before a cycle: shuts every linked door that stands open. Returns whether any were open. Doors that
+     * were removed are forgotten.
+     */
+    private boolean closeDoors(ServerLevel level) {
+        boolean shut = false;
+        boolean changed = false;
+        for (java.util.Iterator<BlockPos> it = doors.iterator(); it.hasNext(); ) {
+            BlockPos door = it.next();
+            if (!level.isLoaded(door)) {
+                continue;
+            }
+            BlockState state = level.getBlockState(door);
+            if (!(state.getBlock() instanceof DoorBlock block)) {
+                it.remove();
+                changed = true;
+                continue;
+            }
+            if (state.getValue(DoorBlock.OPEN)) {
+                block.setOpen(null, level, state, door, false);
+                shut = true;
+            }
+        }
+        if (changed) {
+            setChanged();
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+        return shut;
+    }
+
     private static double pressureAt(ServerLevel level, BlockPos pos) {
         AirReading air = AirSpaces.read(level, pos);
         return air == null ? 0.0 : air.pressure();
@@ -221,6 +258,20 @@ public class AirlockControllerBlockEntity extends BlockEntity {
             tell(player, "message.redplanet.airlock.busy", ChatFormatting.GOLD);
             return;
         }
+        if (closeDoors(server)) {
+            // Start once the doors are shut and the airlock is a room of its own again.
+            cycle = 3;
+            closing = Tuning.AIRLOCK_CLOSE_TICKS;
+            presser = player == null ? null : player.getUUID();
+            tell(player, "message.redplanet.airlock.closing", ChatFormatting.AQUA);
+            setChanged();
+            return;
+        }
+        start(server, player);
+    }
+
+    /** Begins pumping down or filling, whichever the airlock needs. */
+    private void start(ServerLevel server, @Nullable Player player) {
         AirSpace airlock = findAirlock(server);
         if (airlock == null) {
             tell(player, "message.redplanet.airlock.none", ChatFormatting.RED);
@@ -253,6 +304,15 @@ public class AirlockControllerBlockEntity extends BlockEntity {
     }
 
     private void tickCycle(ServerLevel level) {
+        if (cycle == 3) {
+            if (--closing <= 0) {
+                cycle = 0;
+                start(level, presser == null ? null : level.getPlayerByUUID(presser));
+                presser = null;
+                setChanged();
+            }
+            return;
+        }
         AirSpace airlock = AirSpaces.trackedAt(level, BlockPos.of(airlockCell));
         if (airlock == null) {
             airlock = AirSpaces.roomAt(level, BlockPos.of(airlockCell));
@@ -400,6 +460,7 @@ public class AirlockControllerBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt("cycle", cycle);
+        tag.putInt("closing", closing);
         tag.putLong("airlock", airlockCell);
         ListTag list = new ListTag();
         for (BlockPos door : doors) {
@@ -432,6 +493,7 @@ public class AirlockControllerBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         cycle = tag.getInt("cycle");
+        closing = tag.getInt("closing");
         airlockCell = tag.getLong("airlock");
         doors.clear();
         for (Tag entry : tag.getList("doors", Tag.TAG_LONG)) {

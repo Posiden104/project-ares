@@ -709,6 +709,12 @@ public final class Tuning {
     /** How long an airlock controller takes to pump its airlock down or fill it: three seconds. */
     public static final int AIRLOCK_CYCLE_TICKS = 60;
 
+    /**
+     * How long an airlock controller waits after shutting its open linked doors before it starts
+     * cycling, so the doors are closed and the rooms have split before any air moves: half a second.
+     */
+    public static final int AIRLOCK_CLOSE_TICKS = 10;
+
     /** The biggest room an airlock controller will cycle, so it can never empty a whole habitat. */
     public static final int AIRLOCK_MAX_VOLUME = 256;
 

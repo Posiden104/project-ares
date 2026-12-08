@@ -3423,3 +3423,21 @@ The owner's newest items in `issues.md` and `ideas.md`, then a batch from `## Cl
 - The analyzer outdoors read "Air 1%, O₂ 0%, CO₂ 95%".
 
 **Not verified in game:** the scrubber's power draw and "No power" state, the wreck's new cable (needs a fresh crash site), the moon mask at night, airlock tank links and the inside marker, the pair recipe, the drill tooltips, the methane generator drawing from ducts and tanks, and the reactor's CO₂ from rooms.
+
+### 2026-12-07 — Airlock controllers shut their doors before cycling, and come in threes
+
+Owner: "The new airlock controllers should close all doors before attempting to cycle, also they should be made in sets of 3".
+
+- *Shut doors first* (`AirlockControllerBlockEntity.closeDoors`):
+  - When pressed by hand or by redstone, the controller shuts every linked door that stands open. It says "Shutting airlock doors" and waits `AIRLOCK_CLOSE_TICKS` (10 ticks, half a second) in a new cycle state 3, so the rooms split before it picks a direction.
+  - Then it starts as before, pumping down or filling, and tells the player who pressed it. With no linked door open it starts at once, as it did before.
+  - Pressing during the wait says it is busy. The wait is saved (`closing`). Doors that were removed are forgotten here too.
+  - Only *linked* doors are shut. Doors the wrench never linked aren't known to the controller.
+  - The tooltip now says it shuts its linked doors first.
+- *Sets of 3*: the hand recipe (air monitor, cable, iron ingot) makes 3, up from 2.
+
+**Verified** on a dedicated server in `claude_test3` (deleted afterwards; server properties put back). The test was a 74-block habitat at 100% and a 12-block airlock beside it, with its inner and outer doors both linked.
+- With the inner door open (habitat and airlock one 89-block room), a redstone press put it in state 3 and shut the door in the same tick. It then pumped down only the airlock, into the habitat, and opened the outer door. Before this change, that press pumped down the whole 89-block room. That happened in this test's first run, when the links hadn't loaded.
+- With the outer door open, a press shut it, filled the airlock to 100% from the habitat, and left the inner door shut. The habitat was at 87% with no generator, so the two sides didn't match.
+
+**Not verified in game:** the messages in a client and the new recipe count in the crafting grid.
