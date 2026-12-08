@@ -200,7 +200,8 @@ public class WrenchItem extends Item {
 
     /**
      * Config mode on a block: an electrolyzer's face steps through oxygen, hydrogen and nothing; an
-     * airlock controller and then a door link them ({@link com.redplanet.habitat.AirlockLinks}).
+     * airlock controller, then doors, tanks or a block top inside the airlock, link them
+     * ({@link com.redplanet.habitat.AirlockLinks}).
      */
     private static void configure(Level level, BlockPos pos, BlockState state, Player player, Direction face, ItemStack stack) {
         if (level.getBlockEntity(pos) instanceof com.redplanet.machine.water.ElectrolyzerBlockEntity electrolyzer) {
@@ -209,7 +210,7 @@ public class WrenchItem extends Item {
             player.displayClientMessage(configLine(face, gasLabel(gas)), true);
             return;
         }
-        if (com.redplanet.habitat.AirlockLinks.wrench(level, pos, state, player, stack)) {
+        if (com.redplanet.habitat.AirlockLinks.wrench(level, pos, state, player, face, stack)) {
             return;
         }
         player.displayClientMessage(Component.translatable("message.redplanet.wrench.config_none",

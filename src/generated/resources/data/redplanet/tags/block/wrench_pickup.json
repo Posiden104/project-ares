@@ -34,6 +34,8 @@
     "redplanet:sealed_fluid_pipe",
     "redplanet:ice_melter",
     "redplanet:electrolyzer",
-    "redplanet:algae_bioreactor"
+    "redplanet:algae_bioreactor",
+    "redplanet:sabatier_reactor",
+    "redplanet:methane_generator"
   ]
 }

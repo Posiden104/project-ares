@@ -187,12 +187,14 @@ public class DrillRigBlockEntity extends PoweredBlockEntity implements MenuProvi
             drill.eject(server, pos);
         }
         int before = drill.layer;
+        int statusBefore = drill.status;
+        int minedBefore = drill.mined;
         boolean working = drill.work(server, pos);
         if (state.getValue(DrillRigBlock.ACTIVE) != working) {
             server.setBlock(pos, state.setValue(DrillRigBlock.ACTIVE, working), Block.UPDATE_CLIENTS);
         }
-        if (drill.layer != before) {
-            // The renderer's drill string follows the layer.
+        if (drill.layer != before || drill.status != statusBefore || drill.mined != minedBefore) {
+            // The renderer's drill string follows the layer; the look-at tooltips show status and count.
             server.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
         }
     }
@@ -345,14 +347,28 @@ public class DrillRigBlockEntity extends PoweredBlockEntity implements MenuProvi
         progress = tag.getInt("progress");
         keepAll = tag.getBoolean("keep_all");
         mined = tag.getInt("mined");
+        if (tag.contains("status")) {
+            status = tag.getInt("status");
+        }
     }
 
-    /** Clients get the layer only, for the drill string. */
+    /** Clients get the layer, for the drill string, and the status and count, for the look-at tooltips. */
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.putInt("layer", layer);
+        tag.putInt("mined", mined);
+        tag.putInt("status", status);
         return tag;
+    }
+
+    /** For the look-at tooltips: on the client, as last synced. */
+    public int status() {
+        return status;
+    }
+
+    public int mined() {
+        return mined;
     }
 
     @Override

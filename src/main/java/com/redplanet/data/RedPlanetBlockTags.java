@@ -116,11 +116,14 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.SEALED_FLUID_PIPE.get(),
                         RedPlanetBlocks.ICE_MELTER.get(),
                         RedPlanetBlocks.ELECTROLYZER.get(),
-                        RedPlanetBlocks.ALGAE_BIOREACTOR.get());
+                        RedPlanetBlocks.ALGAE_BIOREACTOR.get(),
+                        RedPlanetBlocks.SABATIER_REACTOR.get(),
+                        RedPlanetBlocks.METHANE_GENERATOR.get());
 
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(RedPlanetBlocks.FLUID_PIPE.get(), RedPlanetBlocks.SEALED_FLUID_PIPE.get(), RedPlanetBlocks.ICE_MELTER.get(),
-                        RedPlanetBlocks.ELECTROLYZER.get(), RedPlanetBlocks.ALGAE_BIOREACTOR.get());
+                        RedPlanetBlocks.ELECTROLYZER.get(), RedPlanetBlocks.ALGAE_BIOREACTOR.get(),
+                        RedPlanetBlocks.SABATIER_REACTOR.get(), RedPlanetBlocks.METHANE_GENERATOR.get());
 
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(RedPlanetBlocks.VENT.get(), RedPlanetBlocks.AIR_MONITOR.get(), RedPlanetBlocks.CO2_SCRUBBER.get(), RedPlanetBlocks.DUCT.get(), RedPlanetBlocks.SEALED_DUCT.get(), RedPlanetBlocks.SUPPLY_VENT.get(), RedPlanetBlocks.STORAGE_TANK.get(), RedPlanetBlocks.HYDROGEN_TANK.get(), RedPlanetBlocks.METHANE_TANK.get(), RedPlanetBlocks.BROKEN_RTG.get(), RedPlanetBlocks.RESISTOR.get(),

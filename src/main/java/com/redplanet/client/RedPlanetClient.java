@@ -73,6 +73,7 @@ public final class RedPlanetClient {
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.PREFAB_KIT.get(), PrefabGhostRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.ASSEMBLER.get(), Tier2MachineRenderer.Assembler::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.DRILL_RIG.get(), DrillRigRenderer::new);
+        event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.SUIT_WORKBENCH.get(), SuitWorkbenchRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.HANGAR.get(), HangarRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.RECLAMATION_MILL.get(), Tier2MachineRenderer.Mill::new);
     }
@@ -207,6 +208,12 @@ public final class RedPlanetClient {
         } else if (event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.ELECTROLYZER.asItem())) {
             event.getToolTip().add(Component.translatable("tooltip.redplanet.electrolyzer",
                     com.redplanet.Tuning.ELECTROLYZER_COST_PER_TICK).withStyle(ChatFormatting.GRAY));
+        } else if (event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.SABATIER_REACTOR.asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.redplanet.sabatier_reactor",
+                    com.redplanet.Tuning.SABATIER_COST_PER_TICK).withStyle(ChatFormatting.GRAY));
+        } else if (event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.METHANE_GENERATOR.asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.redplanet.methane_generator",
+                    com.redplanet.Tuning.METHANE_GENERATOR_OUTPUT_PER_TICK).withStyle(ChatFormatting.GRAY));
         } else if (event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.ALGAE_BIOREACTOR.asItem())) {
             event.getToolTip().add(Component.translatable("tooltip.redplanet.algae_bioreactor",
                     com.redplanet.Tuning.BIOREACTOR_LIGHT_COST_PER_TICK).withStyle(ChatFormatting.GRAY));

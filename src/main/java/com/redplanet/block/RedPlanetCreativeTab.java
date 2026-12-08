@@ -66,6 +66,8 @@ public final class RedPlanetCreativeTab {
             RedPlanetBlocks.ICE_MELTER,
             RedPlanetBlocks.ELECTROLYZER,
             RedPlanetBlocks.ALGAE_BIOREACTOR,
+            RedPlanetBlocks.SABATIER_REACTOR,
+            RedPlanetBlocks.METHANE_GENERATOR,
             RedPlanetItems.CO2_FILTER,
             RedPlanetBlocks.MACHINE_BLOCK,
             RedPlanetItems.COPPER_WIRE,

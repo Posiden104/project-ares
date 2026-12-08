@@ -189,7 +189,8 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         pipe("fluid_pipe", RedPlanetBlocks.FLUID_PIPE.get(), 5);
         simpleBlockWithItem(RedPlanetBlocks.SEALED_FLUID_PIPE.get(),
                 models().cubeAll("sealed_fluid_pipe", modBlock("sealed_fluid_pipe")));
-        for (var machine : java.util.List.of(RedPlanetBlocks.ICE_MELTER, RedPlanetBlocks.ELECTROLYZER, RedPlanetBlocks.ALGAE_BIOREACTOR)) {
+        for (var machine : java.util.List.of(RedPlanetBlocks.ICE_MELTER, RedPlanetBlocks.ELECTROLYZER, RedPlanetBlocks.ALGAE_BIOREACTOR,
+                RedPlanetBlocks.SABATIER_REACTOR)) {
             String name = machine.getId().getPath();
             ModelFile idle = models().orientable(name, modBlock(name + "_side"), modBlock(name + "_front"), modBlock(name + "_top"));
             ModelFile on = models().orientable(name + "_on", modBlock(name + "_side"), modBlock(name + "_front_on"), modBlock(name + "_top"));
@@ -399,6 +400,14 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         // Trapped gas is an air block, never drawn: an empty model keeps the loader quiet.
         simpleBlock(RedPlanetBlocks.TRAPPED_GAS.get(), models().getBuilder("trapped_gas")
                 .texture("particle", modBlock("rust_stone")));
+        // The methane generator: a burner window on the front, lit while it burns.
+        ModelFile methaneIdle = models().orientable("methane_generator", modBlock("methane_generator_side"),
+                modBlock("methane_generator_front"), modBlock("methane_generator_top"));
+        ModelFile methaneOn = models().orientable("methane_generator_on", modBlock("methane_generator_side"),
+                modBlock("methane_generator_front_on"), modBlock("methane_generator_top"));
+        horizontalBlock(RedPlanetBlocks.METHANE_GENERATOR.get(),
+                state -> state.getValue(com.redplanet.machine.MethaneGeneratorBlock.LIT) ? methaneOn : methaneIdle);
+        itemFromBlockModel(RedPlanetBlocks.METHANE_GENERATOR.get());
         for (var gasTank : java.util.List.of(RedPlanetBlocks.HYDROGEN_TANK, RedPlanetBlocks.METHANE_TANK)) {
             String name = gasTank.getId().getPath();
             simpleBlockWithItem(gasTank.get(), models().cubeColumn(name, modBlock(name + "_side"), modBlock("gas_tank_top")));

@@ -14,6 +14,8 @@ These are just ideas I've had while playtesting. Do not implement them unless yo
 ### Blocks
 
 - there needs to be a multi-block vehicle hangar, it can be used to store the rover and its also where the rover is crafted. it needs to be pretty big, and able to walk and drive inside, it needs to have an inventory so it can hold the rover parts. it needs to have a button to "build rover" and have animations of the rover being built. Any solar panels on the roof would feed it power directly — **Implemented** ([MODLOG.md:3355](MODLOG.md#L3355))
+- airlock controllers should be able to be linked to a specific airtank if theres a path for the air to enter/exit the airlock to that tank. and they should also be able to be linked to the top of any block, that is where the airlock controller should consider the inside of the airlock to be. — **Implemented** ([MODLOG.md:3395](MODLOG.md#L3395))
+- Airlock controllers should be made in pairs — **Implemented** ([MODLOG.md:3400](MODLOG.md#L3400))
 
 ### Environment/survival
 
@@ -33,15 +35,15 @@ Unbuilt ideas and open questions from Claude's designs, one section per topic. W
 - Recipes only tier 2 can make. Fabricating recipes would need a `tier` field, and only the Precision Assembler would make tier 2 items. This ties in with the owner's recipe-rework idea above. — **Implemented** ([MODLOG.md:3272](MODLOG.md#L3272))
 - Coolants other than water.
 - A heat model, where a machine without coolant runs slower instead of stopping.
-- A coolant gauge in the Assembler and Mill screens. Right now the level only shows in the Jade and WTHIT tooltips.
-- Drill rig follow-ups: Jade and WTHIT tooltips (depth, status), and whether it should need air or coolant like the assembler and mill. Right now it needs only power. It also leaves an open shaft; a ladder or a cap block could close it.
-- Suit workbench: the piece on the rack isn't drawn on the bench (the rack isn't synced to the client). Should fitting need a pressurized room, like the other tier 2 machines?
+- A coolant gauge in the Assembler and Mill screens. Right now the level only shows in the Jade and WTHIT tooltips. — **Implemented** ([MODLOG.md:3346](MODLOG.md#L3346))
+- Drill rig follow-ups: Jade and WTHIT tooltips (depth, status), and whether it should need air or coolant like the assembler and mill. Right now it needs only power. It also leaves an open shaft; a ladder or a cap block could close it. — **Implemented** ([MODLOG.md:3403](MODLOG.md#L3403)) (the tooltips; whether it needs air or coolant, and closing the shaft, are still open)
+- Suit workbench: the piece on the rack isn't drawn on the bench (the rack isn't synced to the client). Should fitting need a pressurized room, like the other tier 2 machines? — **Implemented** ([MODLOG.md:3404](MODLOG.md#L3404)) (the piece is drawn; whether fitting needs a pressurized room is still open)
 - Recycler: it still has no motor in its recipe, so it stays the early way to get iron. Decide whether it should need one.
 
 ### Suit upgrades
 
 - More upgrades that could fit the three slots: a jump jet for the boots, a heads-up compass or map for the helmet, a suit heater for cold nights, a magnetic pickup for the chest.
-- The air analyzer reads 0% outdoors, because the air model only covers rooms. It could read the planet's own thin CO₂ air outside.
+- The air analyzer reads 0% outdoors, because the air model only covers rooms. It could read the planet's own thin CO₂ air outside. — **Implemented** ([MODLOG.md:3406](MODLOG.md#L3406))
 - Upgrade balance hasn't been played: the 4,000 FE fitting cost, the rebreather's 25%, servo +20% speed, plating +2 armor.
 
 ### Water and air machines
@@ -54,10 +56,13 @@ Unbuilt ideas and open questions from Claude's designs, one section per topic. W
 
 The gas system is built, but nothing makes methane yet, and hydrogen has no use yet.
 
-- **Sabatier reactor** (M10): hydrogen and CO₂ in, methane and water out.
-- **Methane generator** (M11): burns methane for power.
+- **Sabatier reactor** (M10): hydrogen and CO₂ in, methane and water out. — **Implemented** ([MODLOG.md:3407](MODLOG.md#L3407))
+- **Methane generator** (M11): burns methane for power. — **Implemented** ([MODLOG.md:3414](MODLOG.md#L3414))
 - More fluid types, such as brine. Only water exists today.
 - The capacity of hydrogen and methane tanks (100, a quarter of air's 400) is a placeholder until those two machines show how much a base needs.
+- Sabatier and methane balance is unplayed: 0.01 CO₂ a tick, the sky intake at the same rate as rooms, 1,500 FE per methane against about 2,200 to make it. A methane generator touching the reactor also powers it, which is fine but may surprise.
+- The Sabatier reactor's faces are fixed (hydrogen back, methane top). The electrolyzer has wrench-set faces; the reactor could too.
+- Methane as rover fuel (the fuel-cell idea under Rover) would give it a use beyond the generator.
 
 ### Oxygen and rooms
 
@@ -95,7 +100,7 @@ The gas system is built, but nothing makes methane yet, and hydrogen has no use 
   - Recipe after the open rover, needing hab glass, an airlock door and a bunk.
   - Open question: are storm shelter and the bunk enough reason to have it?
 - **Hangar:**
-  - The bay is a fixed 5×8×3 in front of the controller, and nothing shows it in the world. Show its outline while the hangar's screen is open, or with a config-mode wrench.
+  - The bay is a fixed 5×8×3 in front of the controller, and nothing shows it in the world. Show its outline while the hangar's screen is open, or with a config-mode wrench. — **Implemented** ([MODLOG.md:3405](MODLOG.md#L3405)) (the outline, while a wrench is held)
   - Bigger bays, or a bay that sizes itself to the room, for the pressurised rover or a trailer.
   - A hangar door block the controller opens for Deploy would let the bay be a sealed, pressurised garage.
 

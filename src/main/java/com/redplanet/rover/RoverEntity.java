@@ -211,7 +211,8 @@ public class RoverEntity extends LivingEntity {
     protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float partialTick) {
         int seat = Math.max(getPassengers().indexOf(entity), 0);
         double side = seat == 0 ? 0.32 : -0.32;
-        return new Vec3(side, 0.9, 0.0).yRot(-getYRot() * Mth.DEG_TO_RAD);
+        // Mid-deck, where the model's seats are (6 pixels forward of the middle).
+        return new Vec3(side, 0.9, 0.375).yRot(-getYRot() * Mth.DEG_TO_RAD);
     }
 
     /** Riders sit facing the way the rover faces. */

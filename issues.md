@@ -27,6 +27,7 @@ This is just a list of issues that I've noted as I'm playtesting. If you happen 
 - airlocks should be able to fill/empty if there is an airvent connected to a storage tank through air ducts — **Fixed** ([MODLOG.md:3331](MODLOG.md#L3331))
 - airlock monitor be able to be connected to a door with the wrench in a new "config" mode. right click on monitor, right click on door. when the airlock is finished cycling, if the pressure on either side of the connected door is the same, the door opens. when its connected, and i'm holding the wrench in config mode, it should show a line between all connected doors and airlock monitors — **Fixed** ([MODLOG.md:3332](MODLOG.md#L3332))
 - t2 solar panel should be bigger: 2x2 — **Fixed** ([MODLOG.md:3333](MODLOG.md#L3333))
+- co2 scrubber should require power — **Fixed** ([MODLOG.md:3386](MODLOG.md#L3386))
 
 ## Machines
 
@@ -58,7 +59,8 @@ This is just a list of issues that I've noted as I'm playtesting. If you happen 
 - the top of the signal beacon should kinda look like solar panels — **Fixed** ([MODLOG.md:3365](MODLOG.md#L3365))
 - when the chestpiece has the 2x o2 tank upgrade, have 2 o2 tank bars on the ui — **Fixed** ([MODLOG.md:3366](MODLOG.md#L3366))
 
-- rover rollcage needs to extend to the front of the rover, and the seats need to be more in the middle
+- rover rollcage needs to extend to the front of the rover, and the seats need to be more in the middle — **Fixed** ([MODLOG.md:3393](MODLOG.md#L3393))
+- moons need to be in front of stars — **Fixed** ([MODLOG.md:3394](MODLOG.md#L3394))
 
 ## Tuning
 

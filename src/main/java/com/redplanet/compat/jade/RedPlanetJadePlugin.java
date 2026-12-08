@@ -56,6 +56,25 @@ public class RedPlanetJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(GasTankProvider.INSTANCE, com.redplanet.habitat.GasTankBlock.class);
         registration.registerBlockComponent(WaterProvider.INSTANCE, com.redplanet.machine.water.WaterMachineBlock.class);
         registration.registerBlockComponent(Tier2Provider.INSTANCE, com.redplanet.machine.tier2.LongMachineBlock.class);
+        registration.registerBlockComponent(DrillProvider.INSTANCE, com.redplanet.machine.drill.DrillRigBlock.class);
+        registration.registerBlockComponent(new Lines(RedPlanet.id("methane_generator"), MachineTooltips::methaneGenerator),
+                com.redplanet.machine.MethaneGeneratorBlock.class);
+    }
+
+    private enum DrillProvider implements IBlockComponentProvider {
+        INSTANCE;
+
+        private static final ResourceLocation UID = RedPlanet.id("drill_rig");
+
+        @Override
+        public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            MachineTooltips.drillRig(accessor.getBlockEntity()).forEach(tooltip::add);
+        }
+
+        @Override
+        public ResourceLocation getUid() {
+            return UID;
+        }
     }
 
     private enum GasTankProvider implements IBlockComponentProvider {

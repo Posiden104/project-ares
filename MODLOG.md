@@ -3377,3 +3377,49 @@ Every item in `issues.md` and the owner's `## Mine` in `ideas.md`, done in one p
 - Leak tracer: the handheld monitor in an open room said "Not sealed: follow the light to the leak", and the light set off.
 
 **Not verified in game:** the trim modes, the airlock gauge and light, door links and their lines, airlock filling from storage, the plating and tech fabric recipes, the gravity key, rover snap-down and its new length, the mill and assembler rework, the resistor slider, the electrolyzer screen and faces, the cable looks at the drill and workbench, the charging pad in hand, the beacon top and the twin HUD bars.
+
+### 2026-12-07 — Powered scrubber, airlock tank and inside links, rover cage, moons over stars; Sabatier reactor and methane generator · v0.2.8
+
+The owner's newest items in `issues.md` and `ideas.md`, then a batch from `## Claude` (the owner said to go ahead with those too).
+
+**Owner's items**
+- *CO₂ scrubber needs power* (`Co2ScrubberBlockEntity` is now a `PoweredBlockEntity`):
+  - It draws 2 FE/t (`SCRUBBER_COST_PER_TICK`), charged only for intervals in which it actually took CO₂ out. Buffer 4,000 FE, 20 FE/t in.
+  - New state `powered`. The tooltips and status message say "No power".
+  - Loot now keeps power and faces (`keepsPower`).
+  - Scrubbers already placed in old worlds start empty and stop until they get power.
+  - *Wreck*: its scrubber moved down a block to `(-8,1,3)` and starts with a full store. A cable runs across the utility-room floor from the RTG to it.
+  - The RTG now gives 12 FE/t, up from 10, so it runs the generator and the scrubber together.
+- *Rover*: the roll cage runs from over the front wheels to behind the seats (`CAGE_FRONT` −22.5 to `CAGE_BACK` 12 in model pixels). The roof bars are three lengths of one texture box, so the rover texture is unchanged. The seats, dash and steering wheel moved forward to the middle of the cage (`SEAT_Z` −6), and the rider's seat position moved with them (0.375 blocks forward).
+- *Moons in front of stars* (`Moons`): each moon is first drawn as a mask that darkens the sky behind its disc, by as much as the stars are showing, then drawn as light on top. By day the stars are gone and the mask does nothing.
+- *Airlock links* (`AirlockLinks`, `AirlockControllerBlockEntity`). Pick a controller with the wrench in config mode, then:
+  - *Use the wrench on a storage tank* to link it or unlink it. A controller with linked tanks fills and empties the airlock from those tanks only, and only while air has a way to them: touching the airlock, or on a duct run to a supply vent facing in. Linking says whether it has that way right now.
+  - *Use it on the top of any other block* to make the space above it the airlock's inside; use it there again to clear it. The controller then cycles the room around that spot instead of looking behind its wall. Its "other side" for the status light is its own side, or the far side of the wall when it sits inside the airlock.
+  - The config-wrench lines now show tanks in amber and the inside as a green square.
+  - Saved as `tanks` and `inside`, and synced to clients for the lines.
+- *Airlock controllers come in pairs*: the hand recipe makes 2.
+
+**From `## Claude`**
+- *Drill rig tooltips* (Jade and WTHIT, `MachineTooltips.drillRig`): status, the bit's depth and blocks dug. The block entity now syncs its status and count when they change.
+- *Suit workbench draws its piece* (`SuitWorkbenchRenderer`): the piece on the rack lies on the head end's mat, under the tool arm. The rack is synced to clients.
+- *Hangar bay outline* (`HangarRenderer.outline`): while the player holds a wrench, a box shows the bay, green when it is ready or building and red otherwise. The status is synced when it changes.
+- *Air analyzer outdoors*: with no room around it, it reads the planet's own air: 1% pressure, 0% O₂, 95% CO₂ (`PLANET_AIR_PRESSURE`, `PLANET_AIR_CO2`; display only).
+- *Sabatier reactor* (`machine/water/SabatierReactorBlock(Entity)`, a water machine; recipe: machine block, 2 titanium, 2 ducts, 2 copper wire, a circuit board):
+  - It runs CO₂ + 4 H₂ → CH₄ + 2 H₂O, at most 0.01 CO₂ a tick, for 10 FE/t.
+  - *Hydrogen* comes in at the back: from an electrolyzer or hydrogen tank against it, or from the hydrogen tanks on a duct run there.
+  - *CO₂* comes from the rooms touching its other faces, and, on the Red Planet with its front open to the sky, from the planet's air at the same rate.
+  - *Methane* leaves by the top: into a methane tank or generator against it, or the methane tanks on a duct run there.
+  - *Water* goes into its own 4,000 mB tank, 100 mB per CO₂ (half of what the electrolyzer split to make the hydrogen). Pipes and buckets take it out.
+  - Its faces are fixed, with no wrench config. `DuctNetworks.gasFace`/`kindOf` know its hydrogen back and methane top.
+- *Methane generator* (`machine/MethaneGenerator*`; recipe: machine block, 2 titanium, a motor, 4 copper wire, a duct):
+  - It burns methane from any face (tanks, ducts, or a reactor against it) for 40 FE/t. Each block of methane gives 1,500 FE, about two thirds of the ~2,200 FE it took to make. Methane is a fuel to store, not free power.
+  - It pushes power out of every face like the RTG. It only burns while its 20,000 FE store has room.
+  - It lights up while burning.
+- Both machines are in the creative tab and have Survival Manual pages after the electrolyzer. Their art is in the new `tools/gen_gas_machines.py`, which reuses `gen_textures.py`'s pieces and writes only its own eight files.
+
+**Verified** in `claude_test2` (server properties put back afterwards). Compile and datagen were clean. Screenshots: `gas_chain`, `bench_rack`, `rover_cage`, `hangar_outline`, `analyzer_out`.
+- Gas chain: a reactor facing open sky was given 40 hydrogen and 2,000 FE, with a generator on top. 8 seconds later it had used 6.4 hydrogen, made 160 mB of water, and passed its methane up. The generator held 640 FE and was pushing power back down into the reactor. The look-at tooltip showed "Making methane", the water, and H₂/CH₄.
+- The workbench drew a helmet flat on its mat. The rover's cage reaches the front wheels with the seats mid-deck. The hangar outline showed green around a ready bay while a wrench was held.
+- The analyzer outdoors read "Air 1%, O₂ 0%, CO₂ 95%".
+
+**Not verified in game:** the scrubber's power draw and "No power" state, the wreck's new cable (needs a fresh crash site), the moon mask at night, airlock tank links and the inside marker, the pair recipe, the drill tooltips, the methane generator drawing from ducts and tanks, and the reactor's CO₂ from rooms.

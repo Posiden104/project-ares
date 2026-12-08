@@ -65,16 +65,32 @@ public final class Moons {
         }
         double days = (level.getDayTime() + (double) partialTick) / 24000.0;
 
+        float phobos = angle(days, PHOBOS_TURNS_PER_DAY, 40.0);
+        float deimos = angle(days, DEIMOS_TURNS_PER_DAY, 205.0);
+
         RenderSystem.enableBlend();
-        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE,
-                GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
 
-        draw(event, PHOBOS, angle(days, PHOBOS_TURNS_PER_DAY, 40.0), 18.0F, 9.0F);
-        draw(event, DEIMOS, angle(days, DEIMOS_TURNS_PER_DAY, 205.0), -9.0F, 3.0F);
+        // First the moons' shapes blot out the stars behind them (owner's call, issues.md): the sky
+        // under each disc is darkened by the disc's alpha, as much as the stars are showing. By day the
+        // stars are gone and this does nothing, so a daytime moon still glows over a bright sky.
+        float stars = level.getStarBrightness(partialTick) * alpha;
+        if (stars > 0.0F) {
+            RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                    GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, Math.min(1.0F, stars * 2.0F));
+            draw(event, PHOBOS, phobos, 18.0F, 9.0F);
+            draw(event, DEIMOS, deimos, -9.0F, 3.0F);
+        }
+
+        // Then the moons themselves, added on as light.
+        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE,
+                GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
+        draw(event, PHOBOS, phobos, 18.0F, 9.0F);
+        draw(event, DEIMOS, deimos, -9.0F, 3.0F);
 
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.enableCull();

@@ -127,6 +127,18 @@ public final class WrenchOverlay {
                 continue;
             }
             Vec3 from = Vec3.atCenterOf(controller.getBlockPos());
+            // Tanks in amber, the airlock's inside as a green square on the block under it.
+            for (BlockPos tank : controller.linkedTanks()) {
+                line(lines, last, from, new Vec3(tank.getX() + 0.5, tank.getY() + 1.0, tank.getZ() + 0.5), 1.0F, 0.75F, 0.2F);
+                LevelRenderer.renderLineBox(pose, lines, new AABB(tank).expandTowards(0, 1, 0).inflate(0.02),
+                        1.0F, 0.75F, 0.2F, 1.0F);
+            }
+            BlockPos inside = controller.inside();
+            if (inside != null) {
+                line(lines, last, from, new Vec3(inside.getX() + 0.5, inside.getY() + 0.05, inside.getZ() + 0.5), 0.4F, 1.0F, 0.4F);
+                LevelRenderer.renderLineBox(pose, lines, new AABB(inside.getX() + 0.1, inside.getY() + 0.01, inside.getZ() + 0.1,
+                        inside.getX() + 0.9, inside.getY() + 0.1, inside.getZ() + 0.9), 0.4F, 1.0F, 0.4F, 1.0F);
+            }
             for (BlockPos door : controller.doors()) {
                 Vec3 to = new Vec3(door.getX() + 0.5, door.getY() + 1.0, door.getZ() + 0.5);
                 Vec3 n = to.subtract(from).normalize();
@@ -140,6 +152,15 @@ public final class WrenchOverlay {
         }
         buffers.endBatch(RenderType.lines());
         pose.popPose();
+    }
+
+    private static void line(com.mojang.blaze3d.vertex.VertexConsumer lines, PoseStack.Pose last, Vec3 from, Vec3 to,
+            float r, float g, float b) {
+        Vec3 n = to.subtract(from).normalize();
+        lines.addVertex(last, (float) from.x, (float) from.y, (float) from.z)
+                .setColor(r, g, b, 1.0F).setNormal(last, (float) n.x, (float) n.y, (float) n.z);
+        lines.addVertex(last, (float) to.x, (float) to.y, (float) to.z)
+                .setColor(r, g, b, 1.0F).setNormal(last, (float) n.x, (float) n.y, (float) n.z);
     }
 
     @SubscribeEvent

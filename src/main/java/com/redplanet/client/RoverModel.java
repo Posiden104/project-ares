@@ -66,6 +66,11 @@ public class RoverModel extends EntityModel<RoverEntity> {
     private static final net.minecraft.client.model.geom.builders.CubeDeformation THIN =
             new net.minecraft.client.model.geom.builders.CubeDeformation(-0.06F);
 
+    /** Where the roll cage's roof starts and ends along the deck, and where the seats sit (pixels; front is -z). */
+    private static final float CAGE_FRONT = -22.5F;
+    private static final float CAGE_BACK = 12.0F;
+    static final float SEAT_Z = -6.0F;
+
     private static PartPose tilt(float x, float y, float z, float xRot) {
         return PartPose.offsetAndRotation(x, y, z, xRot, 0.0F, 0.0F);
     }
@@ -81,10 +86,11 @@ public class RoverModel extends EntityModel<RoverEntity> {
                 .texOffs(0, 0).addBox(-10.0F, 12.0F, 0.0F, 20.0F, 6.0F, 36.0F), PartPose.ZERO);
         root.addOrReplaceChild("nose", CubeListBuilder.create().texOffs(182, 0)
                 .addBox(-8.0F, 0.0F, -10.0F, 16.0F, 2.0F, 10.0F), tilt(0.0F, 12.0F, -36.0F, 0.35F));
+        // The cockpit sits mid-deck, under the middle of the roll cage (owner's call, issues.md).
         root.addOrReplaceChild("dash", CubeListBuilder.create().texOffs(116, 64)
-                .addBox(-9.0F, -4.0F, 0.0F, 18.0F, 4.0F, 3.0F), PartPose.offset(0.0F, 12.0F, -11.0F));
+                .addBox(-9.0F, -4.0F, 0.0F, 18.0F, 4.0F, 3.0F), PartPose.offset(0.0F, 12.0F, -17.0F));
         root.addOrReplaceChild("steering_wheel", CubeListBuilder.create().texOffs(100, 64)
-                .addBox(-3.0F, -3.0F, -0.5F, 6.0F, 6.0F, 1.0F), tilt(5.0F, 5.0F, -7.0F, -0.5F));
+                .addBox(-3.0F, -3.0F, -0.5F, 6.0F, 6.0F, 1.0F), tilt(5.0F, 5.0F, -13.0F, -0.5F));
 
         for (int side : new int[] {-1, 1}) {
             String name = side < 0 ? "right" : "left";
@@ -104,20 +110,24 @@ public class RoverModel extends EntityModel<RoverEntity> {
 
             // Bucket seats, backs leaning back.
             root.addOrReplaceChild("seat_" + name, CubeListBuilder.create().texOffs(182, 12)
-                    .addBox(-4.0F, 0.0F, -4.0F, 8.0F, 3.0F, 8.0F), PartPose.offset(5.0F * side, 9.0F, 0.0F));
+                    .addBox(-4.0F, 0.0F, -4.0F, 8.0F, 3.0F, 8.0F), PartPose.offset(5.0F * side, 9.0F, SEAT_Z));
             root.addOrReplaceChild("seat_back_" + name, CubeListBuilder.create().texOffs(214, 12)
-                    .addBox(-4.0F, -10.0F, 0.0F, 8.0F, 10.0F, 2.0F), tilt(5.0F * side, 10.0F, 3.5F, -0.2F));
+                    .addBox(-4.0F, -10.0F, 0.0F, 8.0F, 10.0F, 2.0F), tilt(5.0F * side, 10.0F, SEAT_Z + 3.5F, -0.2F));
 
-            // The roll cage: main hoop behind the seats, A-pillars at the front, a bar along each side
-            // of the roof, and braces from the hoop down to the rear deck.
+            // The roll cage, from over the front wheels to behind the seats (owner's call, issues.md):
+            // A-pillars at the front, the main hoop behind the seats, a bar along each side of the roof
+            // in three lengths (one texture box), and braces from the hoop down to the rear deck.
             root.addOrReplaceChild("hoop_" + name, CubeListBuilder.create().texOffs(234, 0)
-                    .addBox(-1.0F, -26.0F, -1.0F, 2.0F, 26.0F, 2.0F), PartPose.offset(10.0F * side, 13.0F, 7.0F));
+                    .addBox(-1.0F, -26.0F, -1.0F, 2.0F, 26.0F, 2.0F), PartPose.offset(10.0F * side, 13.0F, CAGE_BACK));
             root.addOrReplaceChild("pillar_" + name, CubeListBuilder.create().texOffs(242, 0)
-                    .addBox(-1.0F, -25.0F, -1.0F, 2.0F, 25.0F, 2.0F), tilt(10.0F * side, 13.0F, -9.0F, -0.15F));
+                    .addBox(-1.0F, -25.0F, -1.0F, 2.0F, 25.0F, 2.0F), tilt(10.0F * side, 13.0F, CAGE_FRONT - 3.5F, -0.15F));
             root.addOrReplaceChild("roof_bar_" + name, CubeListBuilder.create().texOffs(0, 44)
-                    .addBox(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 14.0F, FAT), PartPose.offset(10.0F * side, -12.0F, -6.0F));
+                    .addBox(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 14.0F, FAT)
+                    .texOffs(0, 44).addBox(-1.0F, -1.0F, 14.0F, 2.0F, 2.0F, 14.0F, FAT)
+                    .texOffs(0, 44).addBox(-1.0F, -1.0F, 28.0F, 2.0F, 2.0F, CAGE_BACK - CAGE_FRONT - 27.5F, FAT),
+                    PartPose.offset(10.0F * side, -12.0F, CAGE_FRONT - 0.5F));
             root.addOrReplaceChild("brace_" + name, CubeListBuilder.create().texOffs(234, 0)
-                    .addBox(-1.0F, 0.0F, -1.0F, 2.0F, 26.0F, 2.0F), tilt(9.0F * side, -12.0F, 7.0F, 0.43F));
+                    .addBox(-1.0F, 0.0F, -1.0F, 2.0F, 26.0F, 2.0F), tilt(9.0F * side, -12.0F, CAGE_BACK, 0.43F));
 
             // Bull bar uprights, and the headlights on it.
             root.addOrReplaceChild("bull_post_" + name, CubeListBuilder.create().texOffs(206, 40)
@@ -128,16 +138,16 @@ public class RoverModel extends EntityModel<RoverEntity> {
         root.addOrReplaceChild("bull_bar", CubeListBuilder.create().texOffs(44, 64)
                 .addBox(-10.0F, 0.0F, -1.0F, 20.0F, 2.0F, 2.0F), PartPose.offset(0.0F, 10.0F, -46.0F));
         root.addOrReplaceChild("roof_front", CubeListBuilder.create().texOffs(40, 44)
-                .addBox(-11.0F, -1.0F, -1.0F, 22.0F, 2.0F, 2.0F, THIN), PartPose.offset(0.0F, -12.0F, -5.5F));
+                .addBox(-11.0F, -1.0F, -1.0F, 22.0F, 2.0F, 2.0F, THIN), PartPose.offset(0.0F, -12.0F, CAGE_FRONT));
         root.addOrReplaceChild("roof_back", CubeListBuilder.create().texOffs(40, 44)
-                .addBox(-11.0F, -1.0F, -1.0F, 22.0F, 2.0F, 2.0F, THIN), PartPose.offset(0.0F, -12.0F, 7.0F));
+                .addBox(-11.0F, -1.0F, -1.0F, 22.0F, 2.0F, 2.0F, THIN), PartPose.offset(0.0F, -12.0F, CAGE_BACK));
 
         // Light bar on the front of the roof, with four lamps.
         root.addOrReplaceChild("light_bar", CubeListBuilder.create().texOffs(0, 64)
-                .addBox(-8.0F, -2.0F, -1.0F, 16.0F, 2.0F, 2.0F), PartPose.offset(0.0F, -13.0F, -5.5F));
+                .addBox(-8.0F, -2.0F, -1.0F, 16.0F, 2.0F, 2.0F), PartPose.offset(0.0F, -13.0F, CAGE_FRONT));
         for (int i = 0; i < 4; i++) {
             root.addOrReplaceChild("roof_lamp_" + i, CubeListBuilder.create().texOffs(90, 64)
-                    .addBox(-1.5F, -1.0F, -0.5F, 3.0F, 2.0F, 1.0F), PartPose.offset(-6.0F + 4.0F * i, -14.0F, -7.0F));
+                    .addBox(-1.5F, -1.0F, -0.5F, 3.0F, 2.0F, 1.0F), PartPose.offset(-6.0F + 4.0F * i, -14.0F, CAGE_FRONT - 1.5F));
         }
 
         // Rear deck: the battery pack, the air tank across it.

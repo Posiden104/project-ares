@@ -48,6 +48,17 @@ public class RedPlanetWthitPlugin implements IWailaClientPlugin {
         registrar.body(GasTankProvider.INSTANCE, com.redplanet.habitat.GasTankBlock.class);
         registrar.body(WaterProvider.INSTANCE, com.redplanet.machine.water.WaterMachineBlock.class);
         registrar.body(Tier2Provider.INSTANCE, com.redplanet.machine.tier2.LongMachineBlock.class);
+        registrar.body(DrillProvider.INSTANCE, com.redplanet.machine.drill.DrillRigBlock.class);
+        registrar.body(new Lines(MachineTooltips::methaneGenerator), com.redplanet.machine.MethaneGeneratorBlock.class);
+    }
+
+    private enum DrillProvider implements IBlockComponentProvider {
+        INSTANCE;
+
+        @Override
+        public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
+            MachineTooltips.drillRig(accessor.getBlockEntity()).forEach(tooltip::addLine);
+        }
     }
 
     /** A tier 2 machine, from either block: the head holds what it shows. */

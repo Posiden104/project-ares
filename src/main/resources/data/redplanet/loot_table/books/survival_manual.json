@@ -145,6 +145,12 @@
                   "translate": "book.redplanet.survival_manual.electrolyzer"
                 },
                 {
+                  "translate": "book.redplanet.survival_manual.sabatier"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.methane_generator"
+                },
+                {
                   "translate": "book.redplanet.survival_manual.algae"
                 },
                 {

@@ -120,6 +120,14 @@ public final class RedPlanetBlockEntities {
             BLOCK_ENTITY_TYPES.register("electrolyzer", () -> BlockEntityType.Builder.of(
                     com.redplanet.machine.water.ElectrolyzerBlockEntity::new, RedPlanetBlocks.ELECTROLYZER.get()).build(null));
 
+    public static final Supplier<BlockEntityType<com.redplanet.machine.water.SabatierReactorBlockEntity>> SABATIER_REACTOR =
+            BLOCK_ENTITY_TYPES.register("sabatier_reactor", () -> BlockEntityType.Builder.of(
+                    com.redplanet.machine.water.SabatierReactorBlockEntity::new, RedPlanetBlocks.SABATIER_REACTOR.get()).build(null));
+
+    public static final Supplier<BlockEntityType<com.redplanet.machine.MethaneGeneratorBlockEntity>> METHANE_GENERATOR =
+            BLOCK_ENTITY_TYPES.register("methane_generator", () -> BlockEntityType.Builder.of(
+                    com.redplanet.machine.MethaneGeneratorBlockEntity::new, RedPlanetBlocks.METHANE_GENERATOR.get()).build(null));
+
     public static final Supplier<BlockEntityType<com.redplanet.machine.water.AlgaeBioreactorBlockEntity>> ALGAE_BIOREACTOR =
             BLOCK_ENTITY_TYPES.register("algae_bioreactor", () -> BlockEntityType.Builder.of(
                     com.redplanet.machine.water.AlgaeBioreactorBlockEntity::new, RedPlanetBlocks.ALGAE_BIOREACTOR.get()).build(null));

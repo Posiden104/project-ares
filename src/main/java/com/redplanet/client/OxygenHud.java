@@ -141,6 +141,12 @@ public final class OxygenHud {
         float pressure = ClientOxygenState.pressure();
         float o2 = ClientOxygenState.o2Pressure();
         float co2 = ClientOxygenState.co2Fraction();
+        if (!ClientOxygenState.sheltered() && !ClientOxygenState.atmosphere() && pressure <= 0.0F) {
+            // Out in the open the room model has nothing; read the planet's own thin air instead.
+            pressure = (float) com.redplanet.Tuning.PLANET_AIR_PRESSURE;
+            o2 = 0.0F;
+            co2 = (float) com.redplanet.Tuning.PLANET_AIR_CO2;
+        }
         int o2Colour = o2 >= 0.7F ? COLOUR_OK : o2 >= 0.4F ? COLOUR_LOW : COLOUR_CRITICAL;
         int co2Colour = co2 >= com.redplanet.Tuning.CO2_HARMFUL ? COLOUR_CRITICAL
                 : co2 >= com.redplanet.Tuning.CO2_NAUSEA ? COLOUR_LOW : COLOUR_OK;
@@ -150,7 +156,7 @@ public final class OxygenHud {
         graphics.drawString(font, net.minecraft.network.chat.Component.translatable("hud.redplanet.analyzer.o2",
                 Math.round(o2 * 100)), LEFT - 2, top + 10, o2Colour, true);
         graphics.drawString(font, net.minecraft.network.chat.Component.translatable("hud.redplanet.analyzer.co2",
-                String.format(java.util.Locale.ROOT, "%.1f", co2 * 100)), LEFT - 2, top + 20, co2Colour, true);
+                String.format(java.util.Locale.ROOT, co2 >= 0.1F ? "%.0f" : "%.1f", co2 * 100)), LEFT - 2, top + 20, co2Colour, true);
     }
 
     /**

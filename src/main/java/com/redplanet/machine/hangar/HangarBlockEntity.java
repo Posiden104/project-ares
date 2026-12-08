@@ -176,6 +176,11 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
     }
 
     /** Building, and how far along: for the renderer, as last synced. */
+    /** The bay's status: on the client, as last synced, for the outline's colour. */
+    public int status() {
+        return status;
+    }
+
     public boolean building() {
         return building;
     }
@@ -261,6 +266,15 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
 
     /** Checks the bay, its floor and its roof; sets {@link #status} and {@link #problems}; counts roof panels. */
     private void check(ServerLevel level) {
+        int before = status;
+        checkBay(level);
+        if (status != before) {
+            // Clients colour the bay's outline by it.
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        }
+    }
+
+    private void checkBay(ServerLevel level) {
         int blocked = 0;
         int noFloor = 0;
         int noRoof = 0;
@@ -517,6 +531,9 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
         }
         building = tag.getBoolean("building");
         progress = tag.getInt("progress");
+        if (tag.contains("status")) {
+            status = tag.getInt("status");
+        }
     }
 
     @Override
@@ -524,6 +541,7 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
         CompoundTag tag = super.getUpdateTag(registries);
         tag.putBoolean("building", building);
         tag.putInt("progress", progress);
+        tag.putInt("status", status);
         return tag;
     }
 

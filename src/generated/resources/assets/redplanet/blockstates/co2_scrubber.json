@@ -1,62 +1,122 @@
 {
   "variants": {
-    "facing=east,filter=false,working=false": {
+    "facing=east,filter=false,powered=false,working=false": {
       "model": "redplanet:block/co2_scrubber_empty",
       "y": 90
     },
-    "facing=east,filter=false,working=true": {
+    "facing=east,filter=false,powered=false,working=true": {
       "model": "redplanet:block/co2_scrubber_empty",
       "y": 90
     },
-    "facing=east,filter=true,working=false": {
+    "facing=east,filter=false,powered=true,working=false": {
+      "model": "redplanet:block/co2_scrubber_empty",
+      "y": 90
+    },
+    "facing=east,filter=false,powered=true,working=true": {
+      "model": "redplanet:block/co2_scrubber_empty",
+      "y": 90
+    },
+    "facing=east,filter=true,powered=false,working=false": {
       "model": "redplanet:block/co2_scrubber",
       "y": 90
     },
-    "facing=east,filter=true,working=true": {
+    "facing=east,filter=true,powered=false,working=true": {
       "model": "redplanet:block/co2_scrubber_on",
       "y": 90
     },
-    "facing=north,filter=false,working=false": {
+    "facing=east,filter=true,powered=true,working=false": {
+      "model": "redplanet:block/co2_scrubber",
+      "y": 90
+    },
+    "facing=east,filter=true,powered=true,working=true": {
+      "model": "redplanet:block/co2_scrubber_on",
+      "y": 90
+    },
+    "facing=north,filter=false,powered=false,working=false": {
       "model": "redplanet:block/co2_scrubber_empty"
     },
-    "facing=north,filter=false,working=true": {
+    "facing=north,filter=false,powered=false,working=true": {
       "model": "redplanet:block/co2_scrubber_empty"
     },
-    "facing=north,filter=true,working=false": {
+    "facing=north,filter=false,powered=true,working=false": {
+      "model": "redplanet:block/co2_scrubber_empty"
+    },
+    "facing=north,filter=false,powered=true,working=true": {
+      "model": "redplanet:block/co2_scrubber_empty"
+    },
+    "facing=north,filter=true,powered=false,working=false": {
       "model": "redplanet:block/co2_scrubber"
     },
-    "facing=north,filter=true,working=true": {
+    "facing=north,filter=true,powered=false,working=true": {
       "model": "redplanet:block/co2_scrubber_on"
     },
-    "facing=south,filter=false,working=false": {
+    "facing=north,filter=true,powered=true,working=false": {
+      "model": "redplanet:block/co2_scrubber"
+    },
+    "facing=north,filter=true,powered=true,working=true": {
+      "model": "redplanet:block/co2_scrubber_on"
+    },
+    "facing=south,filter=false,powered=false,working=false": {
       "model": "redplanet:block/co2_scrubber_empty",
       "y": 180
     },
-    "facing=south,filter=false,working=true": {
+    "facing=south,filter=false,powered=false,working=true": {
       "model": "redplanet:block/co2_scrubber_empty",
       "y": 180
     },
-    "facing=south,filter=true,working=false": {
+    "facing=south,filter=false,powered=true,working=false": {
+      "model": "redplanet:block/co2_scrubber_empty",
+      "y": 180
+    },
+    "facing=south,filter=false,powered=true,working=true": {
+      "model": "redplanet:block/co2_scrubber_empty",
+      "y": 180
+    },
+    "facing=south,filter=true,powered=false,working=false": {
       "model": "redplanet:block/co2_scrubber",
       "y": 180
     },
-    "facing=south,filter=true,working=true": {
+    "facing=south,filter=true,powered=false,working=true": {
       "model": "redplanet:block/co2_scrubber_on",
       "y": 180
     },
-    "facing=west,filter=false,working=false": {
+    "facing=south,filter=true,powered=true,working=false": {
+      "model": "redplanet:block/co2_scrubber",
+      "y": 180
+    },
+    "facing=south,filter=true,powered=true,working=true": {
+      "model": "redplanet:block/co2_scrubber_on",
+      "y": 180
+    },
+    "facing=west,filter=false,powered=false,working=false": {
       "model": "redplanet:block/co2_scrubber_empty",
       "y": 270
     },
-    "facing=west,filter=false,working=true": {
+    "facing=west,filter=false,powered=false,working=true": {
       "model": "redplanet:block/co2_scrubber_empty",
       "y": 270
     },
-    "facing=west,filter=true,working=false": {
+    "facing=west,filter=false,powered=true,working=false": {
+      "model": "redplanet:block/co2_scrubber_empty",
+      "y": 270
+    },
+    "facing=west,filter=false,powered=true,working=true": {
+      "model": "redplanet:block/co2_scrubber_empty",
+      "y": 270
+    },
+    "facing=west,filter=true,powered=false,working=false": {
       "model": "redplanet:block/co2_scrubber",
       "y": 270
     },
-    "facing=west,filter=true,working=true": {
+    "facing=west,filter=true,powered=false,working=true": {
+      "model": "redplanet:block/co2_scrubber_on",
+      "y": 270
+    },
+    "facing=west,filter=true,powered=true,working=false": {
+      "model": "redplanet:block/co2_scrubber",
+      "y": 270
+    },
+    "facing=west,filter=true,powered=true,working=true": {
       "model": "redplanet:block/co2_scrubber_on",
       "y": 270
     }

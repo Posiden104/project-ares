@@ -47,11 +47,13 @@ public class Co2ScrubberBlock extends BaseEntityBlock {
     public static final BooleanProperty FILTER = BooleanProperty.create("filter");
     /** Removing CO2 right now. */
     public static final BooleanProperty WORKING = BooleanProperty.create("working");
+    /** It had the power for its last interval. */
+    public static final BooleanProperty POWERED = BooleanProperty.create("powered");
 
     public Co2ScrubberBlock(BlockBehaviour.Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(FILTER, false)
-                .setValue(WORKING, false));
+                .setValue(WORKING, false).setValue(POWERED, true));
     }
 
     @Override
@@ -61,7 +63,7 @@ public class Co2ScrubberBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, FILTER, WORKING);
+        builder.add(FACING, FILTER, WORKING, POWERED);
     }
 
     @Override

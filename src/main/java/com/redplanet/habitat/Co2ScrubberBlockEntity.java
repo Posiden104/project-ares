@@ -29,17 +29,34 @@ import java.util.List;
  * through a duct touching it, up to a limit shared between them. The CO2 goes with the air it was part of, so the room's pressure drops a little and the
  * generator eventually makes it up. The filter wears by how much CO2 it took; when it is spent it
  * breaks and scrubbing stops until another is fitted.
+ *
+ * <p>It runs on power ({@link Tuning#SCRUBBER_COST_PER_TICK}), drawn only for the intervals it
+ * actually takes CO2 out, so an idle scrubber costs nothing.
  */
-public class Co2ScrubberBlockEntity extends BlockEntity implements com.redplanet.power.MachineSides.Holder {
+public class Co2ScrubberBlockEntity extends com.redplanet.power.PoweredBlockEntity
+        implements com.redplanet.power.MachineSides.Holder {
     /** Ticks between scrubs; each scrub is this many ticks' worth. */
     private static final int SCRUB_INTERVAL = 20;
     /** CO2 one durability point stands for, in blocks of air. */
     private static final double CO2_PER_POINT = Tuning.FILTER_CAPACITY / Tuning.FILTER_DURABILITY;
 
-    /** Its faces: no power, and a filter slot hoppers can fill (or not, if a wrench disconnects it). */
+    /** Its faces: power in, and a filter slot hoppers can fill (or not, if a wrench disconnects it). */
     private final com.redplanet.power.MachineSides sides =
-            new com.redplanet.power.MachineSides(this, com.redplanet.power.MachineSides.NONE)
+            new com.redplanet.power.MachineSides(this, com.redplanet.power.MachineSides.CONSUMER)
                     .items(com.redplanet.power.MachineSides.INPUT_ONLY);
+
+    private final com.redplanet.power.MachineEnergy energy = new com.redplanet.power.MachineEnergy(
+            Tuning.SCRUBBER_BUFFER, Tuning.SCRUBBER_MAX_INPUT, 0, this::setChanged);
+
+    @Override
+    public com.redplanet.power.MachineEnergy buffer() {
+        return energy;
+    }
+
+    /** The power store on a face, or nothing on a disconnected one. */
+    public net.neoforged.neoforge.energy.IEnergyStorage energy(Direction side) {
+        return sides.connected(side) ? energy : null;
+    }
 
     @Override
     public com.redplanet.power.MachineSides sides() {
@@ -114,6 +131,8 @@ public class Co2ScrubberBlockEntity extends BlockEntity implements com.redplanet
     private double wear;
     /** Whether the last scrub removed anything: the bright light. */
     private boolean working;
+    /** Whether it had the power for its last interval. */
+    private boolean powered = true;
 
     public Co2ScrubberBlockEntity(BlockPos pos, BlockState state) {
         super(RedPlanetBlockEntities.CO2_SCRUBBER.get(), pos, state);
@@ -123,9 +142,12 @@ public class Co2ScrubberBlockEntity extends BlockEntity implements com.redplanet
         if (Math.floorMod(level.getGameTime() + pos.asLong(), SCRUB_INTERVAL) != 0) {
             return;
         }
-        double removed = scrubber.hasFilter() ? scrubber.scrub((ServerLevel) level, pos) : 0.0;
+        int cost = Tuning.SCRUBBER_COST_PER_TICK * SCRUB_INTERVAL;
+        scrubber.powered = scrubber.energy.getEnergyStored() >= cost;
+        double removed = scrubber.hasFilter() && scrubber.powered ? scrubber.scrub((ServerLevel) level, pos) : 0.0;
         scrubber.working = removed > 0.0;
         if (removed > 0.0) {
+            scrubber.energy.consume(cost);
             scrubber.wearFilter(removed);
         }
         scrubber.updateLooks();
@@ -218,9 +240,11 @@ public class Co2ScrubberBlockEntity extends BlockEntity implements com.redplanet
         }
         boolean fitted = hasFilter();
         boolean on = fitted && working;
-        if (state.getValue(Co2ScrubberBlock.FILTER) != fitted || state.getValue(Co2ScrubberBlock.WORKING) != on) {
+        if (state.getValue(Co2ScrubberBlock.FILTER) != fitted || state.getValue(Co2ScrubberBlock.WORKING) != on
+                || state.getValue(Co2ScrubberBlock.POWERED) != powered) {
             level.setBlock(worldPosition, state.setValue(Co2ScrubberBlock.FILTER, fitted)
-                    .setValue(Co2ScrubberBlock.WORKING, on), Block.UPDATE_ALL);
+                    .setValue(Co2ScrubberBlock.WORKING, on)
+                    .setValue(Co2ScrubberBlock.POWERED, powered), Block.UPDATE_ALL);
         }
     }
 
@@ -288,6 +312,9 @@ public class Co2ScrubberBlockEntity extends BlockEntity implements com.redplanet
         if (!hasFilter()) {
             return Component.translatable("message.redplanet.co2_scrubber.no_filter", co2);
         }
+        if (!powered) {
+            return Component.translatable("message.redplanet.co2_scrubber.no_power", co2);
+        }
         return Component.translatable("message.redplanet.co2_scrubber.filter", Math.round(filterLeft() * 100.0F), co2);
     }
 
@@ -298,6 +325,7 @@ public class Co2ScrubberBlockEntity extends BlockEntity implements com.redplanet
         super.saveAdditional(tag, registries);
         tag.put("filter", filter.serializeNBT(registries));
         tag.putDouble("wear", wear);
+        tag.putInt("energy", energy.getEnergyStored());
         sides.save(tag);
     }
 
@@ -308,27 +336,12 @@ public class Co2ScrubberBlockEntity extends BlockEntity implements com.redplanet
             filter.deserializeNBT(registries, tag.getCompound("filter"));
         }
         wear = tag.getDouble("wear");
+        energy.setStored(tag.getInt("energy"));
         sides.load(tag);
     }
 
-    // --- Face settings ride on the item ---
-
-    @Override
-    protected void applyImplicitComponents(BlockEntity.DataComponentInput components) {
-        super.applyImplicitComponents(components);
-        sides.apply(components.get(com.redplanet.item.RedPlanetDataComponents.MACHINE_SIDES.get()));
-    }
-
-    @Override
-    protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.Builder components) {
-        super.collectImplicitComponents(components);
-        sides.collect(components);
-    }
-
-    @Override
-    @SuppressWarnings("deprecation")
-    public void removeComponentsFromTag(CompoundTag tag) {
-        super.removeComponentsFromTag(tag);
-        com.redplanet.power.MachineSides.removeFrom(tag);
+    /** Fills its store: the wreck's scrubber starts with a charge, before the RTG is mended. */
+    public void charge() {
+        energy.setStored(energy.getMaxEnergyStored());
     }
 }

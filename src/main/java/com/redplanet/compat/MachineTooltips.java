@@ -213,6 +213,9 @@ public final class MachineTooltips {
         if (!state.getValue(com.redplanet.habitat.Co2ScrubberBlock.FILTER)) {
             return List.of(Component.translatable("tooltip.redplanet.co2_scrubber.no_filter").withStyle(ChatFormatting.RED));
         }
+        if (!state.getValue(com.redplanet.habitat.Co2ScrubberBlock.POWERED)) {
+            return List.of(Component.translatable("tooltip.redplanet.co2_scrubber.no_power").withStyle(ChatFormatting.RED));
+        }
         return List.of(state.getValue(com.redplanet.habitat.Co2ScrubberBlock.WORKING)
                 ? Component.translatable("tooltip.redplanet.co2_scrubber.working").withStyle(ChatFormatting.GREEN)
                 : Component.translatable("tooltip.redplanet.co2_scrubber.idle").withStyle(ChatFormatting.GRAY));
@@ -255,6 +258,35 @@ public final class MachineTooltips {
             lines.add(Component.translatable("tooltip.redplanet.gas_tank.blocked").withStyle(ChatFormatting.RED));
         }
         return lines;
+    }
+
+    /** The drill rig: what it is doing, where its bit is, and how much it has dug. */
+    public static List<Component> drillRig(@Nullable BlockEntity blockEntity) {
+        if (!(blockEntity instanceof com.redplanet.machine.drill.DrillRigBlockEntity drill)) {
+            return List.of();
+        }
+        int status = drill.status();
+        String key = switch (status) {
+            case com.redplanet.machine.drill.DrillRigBlockEntity.STATUS_NO_POWER -> "gui.redplanet.drill_rig.status.no_power";
+            case com.redplanet.machine.drill.DrillRigBlockEntity.STATUS_FULL -> "gui.redplanet.drill_rig.status.full";
+            case com.redplanet.machine.drill.DrillRigBlockEntity.STATUS_DONE -> "gui.redplanet.drill_rig.status.done";
+            default -> "gui.redplanet.drill_rig.status.working";
+        };
+        ChatFormatting colour = switch (status) {
+            case com.redplanet.machine.drill.DrillRigBlockEntity.STATUS_NO_POWER,
+                    com.redplanet.machine.drill.DrillRigBlockEntity.STATUS_FULL -> ChatFormatting.RED;
+            case com.redplanet.machine.drill.DrillRigBlockEntity.STATUS_DONE -> ChatFormatting.GRAY;
+            default -> ChatFormatting.GREEN;
+        };
+        return List.of(Component.translatable(key).withStyle(colour),
+                Component.translatable("gui.redplanet.drill_rig.depth", drill.drillY()).withStyle(ChatFormatting.GRAY),
+                Component.translatable("gui.redplanet.drill_rig.mined", drill.mined()).withStyle(ChatFormatting.GRAY));
+    }
+
+    public static List<Component> methaneGenerator(BlockState state) {
+        return List.of(state.getValue(com.redplanet.machine.MethaneGeneratorBlock.LIT)
+                ? Component.translatable("tooltip.redplanet.methane_generator.burning").withStyle(ChatFormatting.GREEN)
+                : Component.translatable("tooltip.redplanet.methane_generator.idle").withStyle(ChatFormatting.GRAY));
     }
 
     public static List<Component> rtg() {

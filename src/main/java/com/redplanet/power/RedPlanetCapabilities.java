@@ -42,6 +42,11 @@ public final class RedPlanetCapabilities {
                 RedPlanetBlockEntities.OXYGEN_GENERATOR.get(),
                 (generator, side) -> generator.sides().items(generator.automation(), side));
 
+        event.registerBlockEntity(
+                Capabilities.EnergyStorage.BLOCK,
+                RedPlanetBlockEntities.CO2_SCRUBBER.get(),
+                (scrubber, side) -> scrubber.energy(side));
+
         // Its filter slot: a hopper can fit a new filter once the old one has broken.
         event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,
@@ -183,10 +188,23 @@ public final class RedPlanetCapabilities {
                 RedPlanetBlockEntities.ELECTROLYZER.get(),
                 (electrolyzer, side) -> electrolyzer.gas(side));
 
+        event.registerBlockEntity(
+                com.redplanet.gas.GasHandler.BLOCK,
+                RedPlanetBlockEntities.SABATIER_REACTOR.get(),
+                (reactor, side) -> reactor.gas(side));
+        event.registerBlockEntity(
+                com.redplanet.gas.GasHandler.BLOCK,
+                RedPlanetBlockEntities.METHANE_GENERATOR.get(),
+                (generator, side) -> generator.gas(side));
+        event.registerBlockEntity(
+                Capabilities.EnergyStorage.BLOCK,
+                RedPlanetBlockEntities.METHANE_GENERATOR.get(),
+                (generator, side) -> generator.energy(side));
+
         // Water: the machines' tanks by face, and every pipe as a view of its run's buffer. Pipe runs
         // live on the server; clients get nothing rather than a second copy of the run.
         for (var type : java.util.List.of(RedPlanetBlockEntities.ICE_MELTER.get(), RedPlanetBlockEntities.ELECTROLYZER.get(),
-                RedPlanetBlockEntities.ALGAE_BIOREACTOR.get())) {
+                RedPlanetBlockEntities.ALGAE_BIOREACTOR.get(), RedPlanetBlockEntities.SABATIER_REACTOR.get())) {
             event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, type, (machine, side) -> machine.energy(side));
             event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, type, (machine, side) -> machine.fluids(side));
             event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, type, (machine, side) -> machine.items(side));

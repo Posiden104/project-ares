@@ -105,6 +105,13 @@ public final class DuctNetworks {
         if (state.getBlock() instanceof Co2ScrubberBlock) {
             return true;
         }
+        // Fixed faces: the Sabatier reactor's hydrogen back and methane top; a methane generator all round.
+        if (state.getBlock() instanceof com.redplanet.machine.water.SabatierReactorBlock) {
+            return com.redplanet.machine.water.SabatierReactorBlock.gasAt(state, face) != null;
+        }
+        if (state.getBlock() instanceof com.redplanet.machine.MethaneGeneratorBlock) {
+            return true;
+        }
         if (level.getBlockEntity(pos) instanceof com.redplanet.machine.water.ElectrolyzerBlockEntity electrolyzer
                 && electrolyzer.gasOut(face) == null) {
             return false; // set to give out nothing here (wrench, config mode)
@@ -139,6 +146,12 @@ public final class DuctNetworks {
         }
         if (state.getBlock() instanceof com.redplanet.machine.water.ElectrolyzerBlock) {
             return com.redplanet.machine.water.ElectrolyzerBlock.gasOut(state, face);
+        }
+        if (state.getBlock() instanceof com.redplanet.machine.water.SabatierReactorBlock) {
+            return com.redplanet.machine.water.SabatierReactorBlock.gasAt(state, face);
+        }
+        if (state.getBlock() instanceof com.redplanet.machine.MethaneGeneratorBlock) {
+            return com.redplanet.gas.Gas.CH4;
         }
         return kindOf(state);
     }

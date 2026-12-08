@@ -36,7 +36,11 @@ public final class HangarRenderer implements BlockEntityRenderer<HangarBlockEnti
     @Override
     public void render(HangarBlockEntity hangar, float partialTick, PoseStack pose, MultiBufferSource buffers,
             int light, int overlay) {
-        if (!hangar.building() || hangar.getLevel() == null) {
+        if (hangar.getLevel() == null) {
+            return;
+        }
+        outline(hangar, pose, buffers);
+        if (!hangar.building()) {
             return;
         }
         RoverEntity rover = dummies.computeIfAbsent(hangar, h -> RedPlanetEntities.ROVER.get().create(h.getLevel()));
@@ -72,6 +76,22 @@ public final class HangarRenderer implements BlockEntityRenderer<HangarBlockEnti
             hangar.getLevel().addParticle(ParticleTypes.ELECTRIC_SPARK, sx, centre.y + RISE * done, sz,
                     0.0, 0.05, 0.0);
         }
+    }
+
+    /**
+     * The bay's outline while the player holds a wrench: green when it is ready (or building), red when
+     * something is wrong with it, so a hangar can be laid out before anything is loaded into it.
+     */
+    private static void outline(HangarBlockEntity hangar, PoseStack pose, MultiBufferSource buffers) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || !(mc.player.getMainHandItem().getItem() instanceof com.redplanet.item.WrenchItem)) {
+            return;
+        }
+        BlockPos pos = hangar.getBlockPos();
+        AABB bay = hangar.bay().move(-pos.getX(), -pos.getY(), -pos.getZ()).deflate(0.02);
+        boolean ok = hangar.status() == HangarBlockEntity.STATUS_READY || hangar.status() == HangarBlockEntity.STATUS_BUILDING;
+        LevelRenderer.renderLineBox(pose, buffers.getBuffer(RenderType.lines()), bay,
+                ok ? 0.3F : 1.0F, ok ? 1.0F : 0.3F, ok ? 0.4F : 0.3F, 1.0F);
     }
 
     @Override

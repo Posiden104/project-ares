@@ -339,6 +339,23 @@ public final class RedPlanetBlocks {
             com.redplanet.machine.water.ElectrolyzerBlock::new,
             waterMachine(5));
 
+    /** Hydrogen and CO2 into methane and water. */
+    public static final DeferredBlock<com.redplanet.machine.water.SabatierReactorBlock> SABATIER_REACTOR = registerBlock(
+            "sabatier_reactor",
+            com.redplanet.machine.water.SabatierReactorBlock::new,
+            waterMachine(4));
+
+    /** Burns methane for power. */
+    public static final DeferredBlock<com.redplanet.machine.MethaneGeneratorBlock> METHANE_GENERATOR = registerBlock(
+            "methane_generator",
+            com.redplanet.machine.MethaneGeneratorBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(com.redplanet.machine.MethaneGeneratorBlock.LIT) ? 7 : 0));
+
     /** A glowing tank of algae: eats a room's CO2, gives back air, grows food. */
     public static final DeferredBlock<com.redplanet.machine.water.AlgaeBioreactorBlock> ALGAE_BIOREACTOR = registerBlock(
             "algae_bioreactor",

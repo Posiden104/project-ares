@@ -37,6 +37,10 @@ import org.jetbrains.annotations.Nullable;
  *   <li><b>Filling</b>, air comes out of those storage tanks, then from the room the panel is in, as
  *       long as that room stays breathable. With neither, it says so and stops.</li>
  * </ul>
+ *
+ * <p>With the wrench in config mode ({@link AirlockLinks}) it can be told which storage tanks to use
+ * (then it uses only those, while air has a way between them and the airlock) and where the airlock is:
+ * the top of a block inside it. Without that it takes the room behind the wall it is on, or its own.
  */
 public class AirlockControllerBlockEntity extends BlockEntity {
     private static final int STATUS_INTERVAL = 20;
@@ -51,6 +55,10 @@ public class AirlockControllerBlockEntity extends BlockEntity {
     private long airlockCell;
     /** Doors linked with the wrench ({@link AirlockLinks}): their lower halves. */
     private final List<BlockPos> doors = new ArrayList<>();
+    /** Storage tanks linked with the wrench (their lower halves). Empty: any tank air can reach. */
+    private final List<BlockPos> linkedTanks = new ArrayList<>();
+    /** The air cell set with the wrench as the inside of the airlock, or null to find it itself. */
+    private @Nullable BlockPos inside;
 
     /** Controllers loaded on the client, for drawing their links while a config wrench is held. */
     public static final java.util.Set<AirlockControllerBlockEntity> CLIENT_LOADED =
@@ -63,6 +71,51 @@ public class AirlockControllerBlockEntity extends BlockEntity {
     /** The doors linked to it. */
     public List<BlockPos> doors() {
         return doors;
+    }
+
+    /** The storage tanks linked to it. */
+    public List<BlockPos> linkedTanks() {
+        return linkedTanks;
+    }
+
+    /** The cell set as the airlock's inside, or null. */
+    public @Nullable BlockPos inside() {
+        return inside;
+    }
+
+    /** Links the tank (its lower half), or unlinks it if it was; returns whether it is now linked. */
+    public boolean toggleTank(BlockPos tank) {
+        boolean linked = toggle(linkedTanks, tank);
+        changedLinks();
+        return linked;
+    }
+
+    /** Sets the airlock's inside to this cell, or clears it if it was already; returns whether it is set. */
+    public boolean toggleInside(BlockPos cell) {
+        inside = cell.equals(inside) ? null : cell.immutable();
+        changedLinks();
+        return inside != null;
+    }
+
+    /** Whether air has a way between this tank and the airlock as things stand: for the wrench's warning. */
+    public boolean reaches(ServerLevel level, BlockPos tank) {
+        AirSpace airlock = findAirlock(level);
+        return airlock != null && reachableTanks(level, airlock).stream().anyMatch(t -> t.getBlockPos().equals(tank));
+    }
+
+    private static boolean toggle(List<BlockPos> list, BlockPos pos) {
+        if (list.remove(pos)) {
+            return false;
+        }
+        list.add(pos.immutable());
+        return true;
+    }
+
+    private void changedLinks() {
+        setChanged();
+        if (level != null) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
     }
 
     /** Links the door, or unlinks it if it was; returns whether it is now linked. */
@@ -134,10 +187,13 @@ public class AirlockControllerBlockEntity extends BlockEntity {
     }
 
     /**
-     * The airlock: the room beyond the wall the panel is on, else the room the panel is in; and only a
-     * room small enough to be an airlock.
+     * The airlock: the room around the inside set with the wrench, if there is one; else the room beyond
+     * the wall the panel is on, else the room the panel is in. Only a room small enough to be an airlock.
      */
     private @Nullable AirSpace findAirlock(ServerLevel level) {
+        if (inside != null) {
+            return level.isLoaded(inside) ? small(AirSpaces.roomAt(level, inside)) : null;
+        }
         BlockPos beyond = worldPosition.relative(facing().getOpposite(), 2);
         AirSpace room = small(AirSpaces.roomAt(level, beyond));
         if (room == null) {
@@ -272,8 +328,9 @@ public class AirlockControllerBlockEntity extends BlockEntity {
             setStatus(AirlockControllerBlock.Status.NONE, 0);
             return;
         }
+        // The other side: the far side of the wall when the panel is in the airlock, else the panel's own.
         BlockPos beyond = worldPosition.relative(facing().getOpposite(), 2);
-        BlockPos otherSide = airlock == AirSpaces.roomAt(level, beyond) ? worldPosition : beyond;
+        BlockPos otherSide = airlock == AirSpaces.roomAt(level, worldPosition) ? beyond : worldPosition;
         AirReading other = AirSpaces.read(level, otherSide);
         double otherPressure = other == null ? 0.0 : other.pressure();
         double pressure = airlock.pressure();
@@ -282,11 +339,20 @@ public class AirlockControllerBlockEntity extends BlockEntity {
                 ? AirlockControllerBlock.Status.MATCHED : AirlockControllerBlock.Status.UNMATCHED, gauge);
     }
 
+    /** The tanks a cycle uses: the linked ones air can reach, or every one it can if none are linked. */
+    private List<StorageTankBlockEntity> tanks(ServerLevel level, AirSpace airlock) {
+        List<StorageTankBlockEntity> found = reachableTanks(level, airlock);
+        if (!linkedTanks.isEmpty()) {
+            found.removeIf(tank -> !linkedTanks.contains(tank.getBlockPos()));
+        }
+        return found;
+    }
+
     /**
      * Storage tanks with a face against the airlock, and those on a duct run feeding a supply vent that
      * faces into it.
      */
-    private static List<StorageTankBlockEntity> tanks(ServerLevel level, AirSpace airlock) {
+    private static List<StorageTankBlockEntity> reachableTanks(ServerLevel level, AirSpace airlock) {
         List<StorageTankBlockEntity> found = new ArrayList<>();
         List<BlockPos> seen = new ArrayList<>();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
@@ -340,6 +406,14 @@ public class AirlockControllerBlockEntity extends BlockEntity {
             list.add(LongTag.valueOf(door.asLong()));
         }
         tag.put("doors", list);
+        ListTag tanks = new ListTag();
+        for (BlockPos tank : linkedTanks) {
+            tanks.add(LongTag.valueOf(tank.asLong()));
+        }
+        tag.put("tanks", tanks);
+        if (inside != null) {
+            tag.putLong("inside", inside.asLong());
+        }
     }
 
     @Override
@@ -363,5 +437,10 @@ public class AirlockControllerBlockEntity extends BlockEntity {
         for (Tag entry : tag.getList("doors", Tag.TAG_LONG)) {
             doors.add(BlockPos.of(((LongTag) entry).getAsLong()));
         }
+        linkedTanks.clear();
+        for (Tag entry : tag.getList("tanks", Tag.TAG_LONG)) {
+            linkedTanks.add(BlockPos.of(((LongTag) entry).getAsLong()));
+        }
+        inside = tag.contains("inside") ? BlockPos.of(tag.getLong("inside")) : null;
     }
 }

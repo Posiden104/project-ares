@@ -48,6 +48,10 @@ public class SuitWorkbenchBlockEntity extends PoweredBlockEntity implements Menu
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
+            // Clients draw the piece on the bench.
+            if (level != null && !level.isClientSide) {
+                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+            }
         }
     };
 
@@ -114,10 +118,25 @@ public class SuitWorkbenchBlockEntity extends PoweredBlockEntity implements Menu
         tag.put("rack", rack.serializeNBT(registries));
     }
 
+    /** Clients get the rack, so the renderer can draw the piece on the bench. */
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        tag.put("rack", rack.serializeNBT(registries));
+        return tag;
+    }
+
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        energy.setStored(tag.getInt("energy"));
+        if (tag.contains("energy")) {
+            energy.setStored(tag.getInt("energy"));
+        }
         if (tag.contains("rack")) {
             rack.deserializeNBT(registries, tag.getCompound("rack"));
         }

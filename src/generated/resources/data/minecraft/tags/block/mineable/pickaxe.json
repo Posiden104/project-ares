@@ -5,6 +5,8 @@
     "redplanet:ice_melter",
     "redplanet:electrolyzer",
     "redplanet:algae_bioreactor",
+    "redplanet:sabatier_reactor",
+    "redplanet:methane_generator",
     "redplanet:vent",
     "redplanet:air_monitor",
     "redplanet:co2_scrubber",

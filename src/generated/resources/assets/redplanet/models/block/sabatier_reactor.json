@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "redplanet:block/sabatier_reactor_front",
+    "side": "redplanet:block/sabatier_reactor_side",
+    "top": "redplanet:block/sabatier_reactor_top"
+  }
+}

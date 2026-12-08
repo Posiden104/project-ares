@@ -127,8 +127,7 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropSelf(RedPlanetBlocks.MACHINE_BLOCK.get());
         dropSelf(RedPlanetBlocks.VENT.get());
         dropSelf(RedPlanetBlocks.AIR_MONITOR.get());
-        // No power to keep, but its face settings ride on the item like every machine's.
-        keepsSides(RedPlanetBlocks.CO2_SCRUBBER.get());
+        keepsPower(RedPlanetBlocks.CO2_SCRUBBER.get());
         dropSelf(RedPlanetBlocks.DUCT.get());
         filledPanel(RedPlanetBlocks.SEALED_DUCT.get(), RedPlanetBlocks.DUCT.asItem());
         dropSelf(RedPlanetBlocks.FLUID_PIPE.get());
@@ -137,6 +136,8 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         keepsSides(RedPlanetBlocks.ICE_MELTER.get());
         keepsSides(RedPlanetBlocks.ELECTROLYZER.get());
         keepsSides(RedPlanetBlocks.ALGAE_BIOREACTOR.get());
+        keepsSides(RedPlanetBlocks.SABATIER_REACTOR.get());
+        keepsPower(RedPlanetBlocks.METHANE_GENERATOR.get());
         dropSelf(RedPlanetBlocks.SUPPLY_VENT.get());
         // Hydrogen and methane tanks keep their gas and their face settings.
         for (net.minecraft.world.level.block.Block tank : java.util.List.of(RedPlanetBlocks.HYDROGEN_TANK.get(), RedPlanetBlocks.METHANE_TANK.get())) {

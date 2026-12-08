@@ -68,7 +68,8 @@ public final class Tuning {
      * because an RTG does not care about the weather, it is also what keeps that one room breathing
      * through a dust storm.
      */
-    public static final int RTG_OUTPUT_PER_TICK = 10;
+    /** 12, not 10: the oxygen generator's 10 and the CO2 scrubber's 2 together. */
+    public static final int RTG_OUTPUT_PER_TICK = 12;
 
     /** How much an RTG can store before its output has nowhere to go. */
     public static final int RTG_BUFFER = 4000;
@@ -489,6 +490,13 @@ public final class Tuning {
      */
     public static final double THIN_O2_PRESSURE = 0.40;
 
+    /**
+     * The planet's own air, as the helmet's air analyzer reads it outdoors: a trace of pressure that is
+     * nearly all CO2, with no oxygen to speak of. Display only; nothing breathes it.
+     */
+    public static final double PLANET_AIR_PRESSURE = 0.01;
+    public static final double PLANET_AIR_CO2 = 0.95;
+
     /** In thin air one unit of oxygen is spent every this many ticks: half the normal rate. */
     public static final int THIN_AIR_DRAIN_INTERVAL = 2;
 
@@ -541,6 +549,14 @@ public final class Tuning {
 
     /** Most CO2 one scrubber removes in a tick, in blocks of air: enough for eight players. */
     public static final double SCRUBBER_MAX_PER_TICK = 8.0 * CO2_PER_TICK;
+
+    /**
+     * The scrubber's power, drawn only while it is taking CO2 out (owner's call, issues.md). Small, so
+     * the wreck's RTG still runs the oxygen generator and the scrubber together.
+     */
+    public static final int SCRUBBER_COST_PER_TICK = 2;
+    public static final int SCRUBBER_BUFFER = 4000;
+    public static final int SCRUBBER_MAX_INPUT = 20;
 
     /**
      * CO2 one filter can take before it breaks, in blocks of air: about five Minecraft days for one
@@ -643,6 +659,38 @@ public final class Tuning {
     public static final double ELECTROLYZER_O2_BUFFER = 50.0;
     /** "Dump excess" vents what goes over this share of a gas tank, so the electrolyzer never stops. */
     public static final double ELECTROLYZER_DUMP_EXCESS_AT = 0.9;
+
+    /**
+     * The Sabatier reactor (CO2 + 4 H2 -> CH4 + 2 H2O). At most this much CO2 a tick, in blocks, which
+     * needs four times as much hydrogen: 40% of one electrolyzer's output.
+     */
+    public static final double SABATIER_CO2_PER_TICK = 0.01;
+    /** Power it uses while reacting, in FE a tick. */
+    public static final int SABATIER_COST_PER_TICK = 10;
+    /** Hydrogen and methane it holds, in blocks. */
+    public static final double SABATIER_HYDROGEN_BUFFER = 40.0;
+    public static final double SABATIER_METHANE_BUFFER = 20.0;
+    /** Water it holds, in mB. */
+    public static final int SABATIER_TANK = 4000;
+    /**
+     * Water it makes from each block of CO2, in mB: two waters for the four the electrolyzer split to
+     * make its hydrogen, so half that water comes back (the electrolyzer makes 20 hydrogen a bucket).
+     */
+    public static final double SABATIER_WATER_PER_CO2 = 4.0 * (1000.0 / (2.0 * ELECTROLYZER_O2_PER_BUCKET)) / 2.0;
+    /** CO2 it draws from the planet's thin air with its front open to the sky, in blocks a tick. */
+    public static final double SABATIER_INTAKE_CO2_PER_TICK = SABATIER_CO2_PER_TICK;
+
+    /**
+     * The methane generator. Each block of methane gives this much power: a methane costs about 2,200 FE
+     * to make (four hydrogen at 300 FE each from the electrolyzer, and 1,000 in the reactor), so burning
+     * it gives back about two thirds. Methane is a fuel to store, not free power.
+     */
+    public static final int METHANE_FE_PER_BLOCK = 1500;
+    public static final int METHANE_GENERATOR_OUTPUT_PER_TICK = 40;
+    public static final int METHANE_GENERATOR_BUFFER = 20000;
+    public static final int METHANE_GENERATOR_PUSH_PER_TICK = 200;
+    /** Methane it holds, in blocks. */
+    public static final double METHANE_GENERATOR_TANK = 10.0;
 
     /** Water an algae bioreactor holds, in mB. */
     public static final int BIOREACTOR_TANK = 2000;
