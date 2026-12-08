@@ -3528,7 +3528,7 @@ seen from the side, the front now ends just ahead of the seats and the cage's pi
 
 **Not verified in game:** where the headlight beam now lands.
 
-### 2026-12-07 — The pressurised rover
+### 2026-12-07 — The pressurised rover · v0.2.10
 
 Owner: "Then start building the pressure rover. It would be cool if there was a standard rover and one that
 the player could build themselves however they want, as long as it had a seat, steering wheel, 4 wheels,
@@ -3604,7 +3604,7 @@ back). Compile and datagen were clean. Screenshots in `run-client-autojoin/scree
 exit, storm shelter during an actual storm, a suit being topped up from the cabin, the cabin recipe in a
 fabricator screen, and the new item icons.
 
-### 2026-12-08 — Build-your-own rover
+### 2026-12-08 — Build-your-own rover · v0.2.10
 
 The owner's idea from ideas.md, with the three open questions decided (2026-12-08): a sealed shape is a
 cabin, wheel size sets step height, and the shape gets multi-part hitboxes.
@@ -3672,7 +3672,7 @@ back). Compile and datagen were clean. Screenshots in `run-client-autojoin/scree
 - a wreck dropping its blocks
 - the new item icons and recipes in a fabricator screen
 
-### 2026-12-08 — Weather station, panel sweeper, ore scanner, suit upgrades, plants that clean the air
+### 2026-12-08 — Weather station, panel sweeper, ore scanner, suit upgrades, plants that clean the air · v0.2.10
 
 The owner asked for the three unbuilt copper-and-silica machines (Ore Scanner R12, Weather Station M14,
 Panel Sweeper M15), more suit upgrades, and crops that clean CO₂ (ideas.md). The numbers below are first
@@ -3724,7 +3724,7 @@ back). Compile and datagen were clean. Screenshots in `run-client-autojoin/scree
 **Known:** Jade's (and WTHIT's) look-at box sits at the top centre by default, so it covers the visor compass while
 you look at a block. Jade's own settings can move it.
 
-### 2026-12-08 — Sweeper schedule, scanner cells and slot, HUD markers moved down
+### 2026-12-08 — Sweeper schedule, scanner cells and slot, HUD markers moved down · v0.2.10
 
 Owner's changes to the entry above, before playtesting.
 
@@ -3754,7 +3754,7 @@ back). Screenshots `s_*` and `ui_*` in `run-client-autojoin/screenshots`.
 - a sweep that runs out of power partway through and picks up again
 - shift-clicking into and out of the scanner's slot
 
-### 2026-12-08 — Rover roof panel, fuel cell, trailer, wrecks, aluminium and alloy, bigger hangar and its door
+### 2026-12-08 — Rover roof panel, fuel cell, trailer, wrecks, aluminium and alloy, bigger hangar and its door · v0.2.10
 
 Owner: "Build the rover stuff Rover: roof solar panel, fuel cells, trailer, wreck drops, aluminium parts, bigger
 hangar bay and door."
@@ -3792,7 +3792,7 @@ hangar bay and door."
 - the trailer's chest screen, wrench pick-up and plating repair
 - the shortened HUD line ("Panel clean") and hangar line ("Repairs wreck"); the first wording ran past the panels
 
-### 2026-12-08 — Hangar remote: pump the bay down and open the door, or shut it and fill the bay
+### 2026-12-08 — Hangar remote: pump the bay down and open the door, or shut it and fill the bay · v0.2.10
 
 Owner: "build a hangar remote. It's an item you can hold, or a block that can be placed in the byo rover maybe,
 connecting it to a hangar door, and the hangar connected to an air tank should be able to use the remote to
@@ -3823,3 +3823,41 @@ Screenshots `remote_*`, `rover_remote` and `built_*` in `run-client-autojoin/scr
 - Deploy from a pressurised bay
 - linking by using the remote on the controller itself, and placing a linked panel from its item
 - pressing a panel built into a rover by using it, rather than with H
+
+### 2026-12-08 — Display panel: readings from linked blocks, joined into big screens · v0.2.10
+
+Owner: "make a display panel? It should look like the pressure gauge, but it's configurable. Link it to other
+blocks and then in its ui you can select what information is displayed from the blocks, kinda like how the mod
+integrated dynamics works. Also, this block should form a multi block with other panels in a rectangle so you can
+have a large screen"
+
+- **Display Panel** (`display/DisplayPanelBlock`, its block entity; 2 glass panes, a circuit board, 2 copper wire, a hull plating make 2): a wall plate like the Air Monitor (the "pressure gauge"), but full-size and two pixels deep, with a dark glass screen (`tools/gen_display_panel.py`) and a raised frame. Lit text, as on the monitor. Gives off a little light.
+- **Big screens** (`DisplayScreens`): panels touching edge to edge on a wall, facing the same way, that fill their bounding rectangle exactly (up to 12×12, `DISPLAY_MAX_SIZE`) are one screen. Any other shape: each panel stands alone. Worked out a tick after any panel is placed or broken. The frame runs round the outside only (block-state properties `up`, `down`, `left`, `right` say which edges join; 16 models made in datagen). The top-left panel as seen from in front is the master: it holds the setup and draws across the whole screen. When screens join, the master keeps its setup, or takes the first one it finds among the others.
+- **Linking** (`DisplayLinks`): with the wrench in config mode, use it on a display (any panel of a screen) to pick it, then on any block within 32 blocks (`DISPLAY_LINK_RANGE`) to link it, or unlink it if it was. Up to 16 blocks (`DISPLAY_MAX_LINKS`). Use it on the display again to put it down.
+- **Readings** (`DisplayReadings`), offered by what the block is, found through NeoForge capabilities (inside, else any face), so they work on any mod's blocks:
+  - always: name, redstone (the strongest signal into the block, 0 to 15)
+  - energy storage: energy (stored / capacity FE), charge (%)
+  - items: items (total count), slots used, most of (the biggest stack)
+  - fluids: fluid (mB and the fluid), fluid level (%)
+  - Red Planet gas: gas (amount / capacity and kind), gas level (%)
+  - air (on airless worlds; the block's own cell, or the worst room touching it): O₂, CO₂, pressure, coloured like the monitor's, "NO SEAL" outdoors, "BREACH" when leaking
+  Values are read on the server once a second (`DISPLAY_INTERVAL`) and sent with the master's block-entity update; "—" when the block is gone or not loaded.
+- **The setup screen** (`client/DisplayPanelScreen`; use any panel): a title; the linked blocks (click to pick, × to unlink and drop its lines); what the picked block can show ("+" adds a line); and the lines, each with a label box (empty: the reading's name), B/T for bar or text, ↑ to move up, × to take off. Up to 16 lines. Every change is sent at once (`DisplayConfigPayload`); the lists are laid out again from the server's answer. "Screen: 3 × 2" shows the size; with nothing linked it explains how to link.
+- **Drawing** (`client/DisplayPanelRenderer`): the title centred, then each line with its label on the left and value on the right, or with a bar under them. Rows share the screen's height, up to three quarters of a block each, and text shrinks to fit the width. With no lines, "No data: use to set up".
+- `DevControl`: `click x y` now works on any screen (window pixels), and `type <text>` types into the focused box.
+- Survival manual: a Display Panel page after the hangar remote's.
+
+**Verified** on `runServer` and `runClientAutoJoin` in `displaytest` (deleted afterwards; server properties put
+back). Screenshots `display*` and `link*` in `run-client-autojoin/screenshots`.
+- Six panels placed as a 3×2 wall formed one screen: the master at the top-left, 3 × 2, with the frame edges set to match (a middle bottom panel joined up, left and right; the top-left joined down and right).
+- With a battery, a storage tank of 300 air and a chest of 40 apples and 12 iron linked, the screen read "Base status", Battery 75% with a bar, Energy 30,000 / 40,000 FE, Air tank 300 / 400 with a bar, Pantry 52, Most of 40 Apple. A redstone block by the battery made a "Signal" bar read 15, full.
+- The setup screen listed the three blocks; the battery offered name, energy, charge, O₂, CO₂, pressure and redstone. Clicking "+ Redstone" added a line; B/T made it a bar; typing in its label box named it "Signal". All three changes reached the server.
+- A config-mode wrench on a lone panel said "Display picked (0 linked)…"; then on the battery "Linked Capacitor Bank to the display", and the link was saved. The lone panel showed its full frame and the "No data" hint.
+- Breaking the middle bottom panel split the screen: every panel stood alone with a full frame, and the top-left kept the setup. Putting it back re-formed the 3×2 screen with its setup.
+- The bars first drew only their dark background: the fill was at the same depth and lost. Fixed by drawing the fill a little further out.
+
+**Not verified in game:**
+- fluid and gas-handler readings on blocks other than the storage tank; air readings on a monitored room
+- screens joining with two setups (only the master's is kept; the other panel's is left unused)
+- the ▲ ▼ pages of a long list, ↑ and × on lines, unlinking from the screen
+- a 12×12 screen, and readings from a block more than 32 blocks off or in an unloaded chunk
