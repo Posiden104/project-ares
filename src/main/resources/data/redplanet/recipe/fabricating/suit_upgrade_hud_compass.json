@@ -1,0 +1,23 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "minecraft:compass"
+    },
+    {
+      "item": "minecraft:glass"
+    },
+    {
+      "item": "redplanet:circuit_board"
+    },
+    {
+      "item": "redplanet:copper_wire",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:suit_upgrade_hud_compass"
+  },
+  "time": 200,
+  "tier": 2
+}

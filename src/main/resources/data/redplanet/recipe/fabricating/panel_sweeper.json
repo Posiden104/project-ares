@@ -1,0 +1,22 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:machine_block"
+    },
+    {
+      "item": "redplanet:motor"
+    },
+    {
+      "tag": "c:ingots/iron",
+      "count": 2
+    },
+    {
+      "item": "redplanet:tech_fabric"
+    }
+  ],
+  "result": {
+    "id": "redplanet:panel_sweeper"
+  },
+  "time": 200
+}

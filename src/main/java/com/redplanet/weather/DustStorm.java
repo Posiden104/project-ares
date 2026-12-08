@@ -133,6 +133,15 @@ public final class DustStorm extends SavedData {
         broadcast(level);
     }
 
+    /** Calm now, with the next storm due in {@code ticks}. For the command and tests. */
+    public void calmFor(ServerLevel level, int ticks) {
+        phase = Phase.CALM;
+        length = Math.max(1, ticks);
+        remaining = length;
+        setDirty();
+        broadcast(level);
+    }
+
     private static void announce(ServerLevel level, Phase phase) {
         String key = switch (phase) {
             case RISING -> "message.redplanet.storm.rising";

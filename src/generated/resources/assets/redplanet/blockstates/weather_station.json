@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "alert=active,facing=east": {
+      "model": "redplanet:block/weather_station_active",
+      "y": 90
+    },
+    "alert=active,facing=north": {
+      "model": "redplanet:block/weather_station_active"
+    },
+    "alert=active,facing=south": {
+      "model": "redplanet:block/weather_station_active",
+      "y": 180
+    },
+    "alert=active,facing=west": {
+      "model": "redplanet:block/weather_station_active",
+      "y": 270
+    },
+    "alert=clear,facing=east": {
+      "model": "redplanet:block/weather_station_clear",
+      "y": 90
+    },
+    "alert=clear,facing=north": {
+      "model": "redplanet:block/weather_station_clear"
+    },
+    "alert=clear,facing=south": {
+      "model": "redplanet:block/weather_station_clear",
+      "y": 180
+    },
+    "alert=clear,facing=west": {
+      "model": "redplanet:block/weather_station_clear",
+      "y": 270
+    },
+    "alert=off,facing=east": {
+      "model": "redplanet:block/weather_station",
+      "y": 90
+    },
+    "alert=off,facing=north": {
+      "model": "redplanet:block/weather_station"
+    },
+    "alert=off,facing=south": {
+      "model": "redplanet:block/weather_station",
+      "y": 180
+    },
+    "alert=off,facing=west": {
+      "model": "redplanet:block/weather_station",
+      "y": 270
+    },
+    "alert=warning,facing=east": {
+      "model": "redplanet:block/weather_station_warning",
+      "y": 90
+    },
+    "alert=warning,facing=north": {
+      "model": "redplanet:block/weather_station_warning"
+    },
+    "alert=warning,facing=south": {
+      "model": "redplanet:block/weather_station_warning",
+      "y": 180
+    },
+    "alert=warning,facing=west": {
+      "model": "redplanet:block/weather_station_warning",
+      "y": 270
+    }
+  }
+}

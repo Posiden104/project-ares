@@ -343,6 +343,19 @@ public final class OxygenSystem {
     }
 
     /**
+     * Takes {@code amount} from the worn suit tank for something other than breathing (the jump jet).
+     * Returns false, taking nothing, if the tank holds less than that.
+     */
+    public static boolean spendTankAir(ServerPlayer player, int amount) {
+        PlayerOxygen oxygen = player.getData(RedPlanetAttachments.OXYGEN);
+        if (tankLevel(oxygen, SpaceSuit.tankedChest(player)) < amount) {
+            return false;
+        }
+        oxygen.addTankDebt(amount);
+        return true;
+    }
+
+    /**
      * An empty tank is a slow decline, not a kill. The effects land first and are the warning; the
      * damage is paced so a player always has time to get back inside.
      */

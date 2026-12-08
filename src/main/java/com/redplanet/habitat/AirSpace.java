@@ -41,6 +41,11 @@ public final class AirSpace {
         this.co2 = Math.max(0.0, Math.min(this.air, co2));
     }
 
+    /** The cells it fills, packed positions. Read only. */
+    public it.unimi.dsi.fastutil.longs.LongSet cells() {
+        return it.unimi.dsi.fastutil.longs.LongSets.unmodifiable(cells);
+    }
+
     public int volume() {
         return cells.size();
     }

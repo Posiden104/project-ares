@@ -14,6 +14,7 @@ public record PlayerActionPayload(int action, int containerId) implements Custom
     public static final int TOGGLE_LIGHT = 0;
     public static final int OPEN_LINKED_LOCKER = 1;
     public static final int TOGGLE_GRAVITY = 2;
+    public static final int JUMP_JET = 3;
 
     public static final CustomPacketPayload.Type<PlayerActionPayload> TYPE =
             new CustomPacketPayload.Type<>(RedPlanet.id("player_action"));

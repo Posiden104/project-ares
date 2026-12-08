@@ -79,6 +79,8 @@
     "redplanet:lamp",
     "redplanet:charging_pad",
     "redplanet:prefab_kit",
+    "redplanet:weather_station",
+    "redplanet:panel_sweeper",
     "redplanet:assembler",
     "redplanet:reclamation_mill",
     "redplanet:suit_workbench",

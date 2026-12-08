@@ -115,6 +115,13 @@ public final class MeteorShower extends SavedData {
         }
     }
 
+    /** No shower now, with the next one due in {@code ticks}. For the command and tests. */
+    public void calmFor(int ticks) {
+        active = false;
+        remaining = Math.max(1, ticks);
+        setDirty();
+    }
+
     /** A meteor that burns up high over the plains, somewhere the player can see it. */
     private static void streak(ServerLevel level, ServerPlayer player, RandomSource rng, double heading) {
         double angle = rng.nextDouble() * Math.PI * 2;

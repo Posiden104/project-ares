@@ -158,6 +158,12 @@ public final class DevControl {
                 RedPlanet.LOGGER.info("[devcontrol] close");
             }
             case "wait" -> waiting = Integer.parseInt(args[1]);
+            case "pos" -> {
+                if (mc.player != null) {
+                    RedPlanet.LOGGER.info("[devcontrol] pos {} {} {} ground={}", mc.player.getX(), mc.player.getY(),
+                            mc.player.getZ(), mc.player.onGround());
+                }
+            }
             case "sneak" -> {
                 // Holds the sneak key down (or lets it go), as the player's own input sees it.
                 boolean down = args.length > 1 && args[1].equals("on");
@@ -170,6 +176,7 @@ public final class DevControl {
                     case "back" -> mc.options.keyDown;
                     case "left" -> mc.options.keyLeft;
                     case "right" -> mc.options.keyRight;
+                    case "jump" -> mc.options.keyJump;
                     default -> null;
                 };
                 boolean down = args.length > 2 && args[2].equals("on");

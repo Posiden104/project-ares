@@ -27,7 +27,7 @@ Unbuilt ideas and open questions from Claude's designs, one section per topic. W
 
 ### Electronics
 
-- Machines the copper and silica tier was meant to unlock, still unbuilt: **Ore Scanner** (R12), **Weather Station** (M14) and **Panel Sweeper** (M15). The Advanced Solar Panel (M8) and Drill Rig (M5) are already in the owner's Blocks list above. Each one would take a Machine Block, like every machine.
+- Machines the copper and silica tier was meant to unlock, still unbuilt: **Ore Scanner** (R12), **Weather Station** (M14) and **Panel Sweeper** (M15). The Advanced Solar Panel (M8) and Drill Rig (M5) are already in the owner's Blocks list above. Each one would take a Machine Block, like every machine. — **Implemented** ([MODLOG.md:3675](MODLOG.md#L3675))
 - Machine Block: the 80-tick recipe time and the bolted-casing look were guesses and haven't been reviewed. — **Decided** (owner, 2026-12-07): keep the recipe, time and look as they are.
 
 ### Tier 2 machines
@@ -42,7 +42,7 @@ Unbuilt ideas and open questions from Claude's designs, one section per topic. W
 
 ### Suit upgrades
 
-- More upgrades that could fit the three slots: a jump jet for the boots, a heads-up compass or map for the helmet, a suit heater for cold nights, a magnetic pickup for the chest.
+- More upgrades that could fit the three slots: a jump jet for the boots, a heads-up compass or map for the helmet, a suit heater for cold nights, a magnetic pickup for the chest. — **Implemented** ([MODLOG.md:3695](MODLOG.md#L3695)) (the jump jet, the compass and the magnetic pickup; the suit heater is still open, because nothing on the planet is cold yet)
 - The air analyzer reads 0% outdoors, because the air model only covers rooms. It could read the planet's own thin CO₂ air outside. — **Implemented** ([MODLOG.md:3406](MODLOG.md#L3406))
 - Upgrade balance hasn't been played: the 4,000 FE fitting cost, the rebreather's 25%, servo +20% speed, plating +2 armor.
 
@@ -67,7 +67,7 @@ The gas system is built, but nothing makes methane yet, and hydrogen has no use 
 ### Oxygen and rooms
 
 - **Pressure door:** a door that won't open until the air pressure on both sides is close to equal, as a reward for building proper airlocks. The Ship Door is called a pressure door, but it opens like any door. — **Implemented** ([MODLOG.md:3465](MODLOG.md#L3465))
-- **Plants:** crops slowly turn CO₂ back into breathable air, so the bio dome becomes part of life support. A dome would need many plants to support one player. The algae bioreactor already does this, but crops don't.
+- **Plants:** crops slowly turn CO₂ back into breathable air, so the bio dome becomes part of life support. A dome would need many plants to support one player. The algae bioreactor already does this, but crops don't. — **Implemented** ([MODLOG.md:3701](MODLOG.md#L3701))
 - Balance still to settle: generator output, duct flow, tank capacity, pumping power, the decompression pull, filter life, and how room air compares with suit tank air.
 - Progression: when scrubbers, filters, monitors, ducts and tanks become craftable, relative to each other.
 - **Airlock door links:** a linked door only opens itself at the end of a cycle. It isn't held shut while the airlock cycles, and nothing on the door shows which controller it belongs to except the lines a config-mode wrench draws. Locking linked doors mid-cycle would make them the pressure door above. — **Decided** (owner, 2026-12-07): leave linked doors as they are, and build the pressure door as its own block. — **Implemented** ([MODLOG.md:3465](MODLOG.md#L3465))

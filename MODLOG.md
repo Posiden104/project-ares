@@ -3671,3 +3671,85 @@ back). Compile and datagen were clean. Screenshots in `run-client-autojoin/scree
 - a rover turned to a diagonal when taken apart
 - a wreck dropping its blocks
 - the new item icons and recipes in a fabricator screen
+
+### 2026-12-08 — Weather station, panel sweeper, ore scanner, suit upgrades, plants that clean the air
+
+The owner asked for the three unbuilt copper-and-silica machines (Ore Scanner R12, Weather Station M14,
+Panel Sweeper M15), more suit upgrades, and crops that clean CO₂ (ideas.md). The numbers below are first
+guesses; all are in `Tuning`.
+
+- *Weather Station* (`WeatherStationBlock`): faces the player and draws 1 FE a tick.
+  - 3 minutes (`WEATHER_STATION_LEAD`) before a dust storm or a meteor shower, its screen turns amber, it gives a redstone signal of 8, and everyone within 64 blocks hears a chime and is told which is coming and in how many minutes.
+  - While a storm blows (any phase but calm) or a shower falls, the screen is red and the signal is 15. Clear is green with 0; no power, or off the planet, is dark with 0.
+  - Using it prints the forecast: the storm's phase and minutes to the next (or left), and the same for meteors.
+  - Recipe: machine block, circuit board, 2 copper wire, glass, 2 iron. It keeps its charge when picked up, and the wrench picks it up whole.
+  - New commands for testing: `/redplanet storm in <seconds>` and `/redplanet meteors in <seconds>` set the next one's countdown.
+- *Panel Sweeper* (`PanelSweeperBlock`): every 5 seconds it wipes each dusty solar panel (either kind) within 4 blocks each way, from 1 below to 2 above it, for 200 FE a panel, as far as its 4,000 FE buffer goes.
+  - Using it says how many panels it reaches and how many are dusty. Its side lamp shows whether it has power for a sweep.
+  - Recipe: machine block, motor, 2 iron, tech fabric (the brush). `SolarPanelBlock.wipe` is now public for it.
+- *Ore Scanner* (`OreScannerItem`, handheld, no power): use it to find the nearest ore (`c:ores`) within 24 blocks.
+  - It says on the action bar what it found, how far, the compass point and how far up or down, chimes higher the closer it is, and draws a short line of sparks toward it for the scanning player only.
+  - Sneak-use on any block sets that block as the target (kept on the item as `redplanet:scanner_target`, shown in the tooltip). Sneak-use in the air goes back to any ore.
+  - Two-second cooldown. The search skips chunk sections that can't hold the target, so it's cheap.
+  - Recipe: circuit board, 2 titanium, 2 copper wire, glass.
+- *Suit upgrades*, all tier 2 recipes, fitted at the suit workbench like the others:
+  - **Jump Jet** (boots): press jump again in mid-air for an upward kick of 0.55, once per jump, for 60 units of suit tank air. The client gives the kick (movement is the client's) and sends `PlayerActionPayload.JUMP_JET`; the server (`SuitPerks.jumpJet`) charges the tank through the new `OxygenSystem.spendTankAir`, resets the fall, and puffs a cloud. Without the air it doesn't fire. Recipe: 2 ducts, an oxygen tank, a motor, a circuit board.
+  - **Visor Compass** (helmet, `CompassHud`): a compass strip across the top of the screen with the 8 points, a tick every 15°, and the heading in degrees and block coordinates under it. Signal beacon markers move down below it while it shows. Recipe: a compass, glass, a circuit board, 2 copper wire.
+  - **Magnetic Pickup** (chest, `SuitPerks`): every other tick, loose items within 6 blocks drift to the wearer at 0.35 blocks a tick. Sneaking stops it. Recipe: 8 copper wire, 2 iron, a battery cell, a circuit board.
+  - The suit heater wasn't built: nothing on the planet is cold yet, so it would have nothing to do. It stays in ideas.md.
+  - The survival manual's upgrade page lists the new three.
+- *Plants clean the air* (`PlantAir`): every 10 seconds each room on the planet counts the plants touching its air (anything `PlantDeath.isPlant` takes: crops, saplings, flowers, leaves, cane, cactus, vines) with light 9 or more beside them, and turns `count × PLANT_CO2_PER_TICK × 200` of its CO₂ back into air.
+  - One plant cleans a 32nd of one person's breath, so a person needs a field of 32.
+  - Every block seals air here, plants too, so a plant is never one of the room's cells: it's counted from the cells beside it, once however many cells it touches.
+  - Rooms take turns across the 10 seconds instead of all on one tick. `AirSpace.cells()` is now public (read only).
+- Art: `tools/gen_planet_tools.py` draws the station's four screens, side and anemometer top, the sweeper's brush-arm top and sides, and the four item icons.
+
+**Verified** on `runServer` and `runClientAutoJoin` in `claude_test6` (deleted afterwards; server properties put
+back). Compile and datagen were clean. Screenshots in `run-client-autojoin/screenshots`, `scan_*`.
+- **Plants**: two sealed 7×7 glass rooms, glowstone ceilings, both at 100% pressure and 5% CO₂. One had 49 wheat on farmland, the other nothing. Over about two minutes the wheat room's CO₂ fell from 4.90 to 4.29 blocks, 0.61, which is what 49 plants should clean. The empty room stayed at 7.35.
+- **Weather station**, powered by an RTG with a redstone lamp beside it: `storm in 120` turned it to warning at once and lit the lamp. When the storm rose it went to active.
+- **Panel sweeper**, powered by an RTG among 80 panels at full dust: all 80 within reach were clean within a minute, and a dusty panel 6 blocks away was left alone.
+- **Ore scanner**: with an ilmenite ore placed 5 east and 2 up, it said "Ilmenite Ore: 5 blocks east, 2 up". Sneak-used on the stone floor and used again, it found the stone under the player.
+- **Jump jet**: a plain jump peaked 2.6 blocks up; jump, then jump again in the air, peaked 7.1 blocks up, and landing did no harm.
+- **Magnetic pickup**: 8 apples dropped 4 and 6 blocks away were pulled into the inventory; bread 8.5 blocks away was left.
+- **Visor compass**: it drew the strip with S under the centre, 180°, and the coordinates, with the player facing south.
+
+**Not verified in game:**
+- the scanner's new "straight down" wording (changed after the test; it compiles)
+- the station's chat warning text and chime, and the forecast printed on use
+- the meteor-shower side of the station
+- the station and sweeper models in the world, and any recipe in a fabricator screen
+- fitting the new upgrades at the suit workbench (they were given ready-fitted)
+
+**Known:** Jade's (and WTHIT's) look-at box sits at the top centre by default, so it covers the visor compass while
+you look at a block. Jade's own settings can move it.
+
+### 2026-12-08 — Sweeper schedule, scanner cells and slot, HUD markers moved down
+
+Owner's changes to the entry above, before playtesting.
+
+- *Panel Sweeper* now sweeps on a schedule instead of every 5 seconds:
+  - Every morning: when the planet's day count ticks over at dawn (`dayTime / 24000`). Placing it doesn't count as a morning. `/time set` to an earlier time counts as a new day too.
+  - After a dust storm, if a working weather station (powered, on the planet) stands within 64 blocks: when the storm goes from any phase back to calm. Stations keep a list of themselves per dimension for this (`WeatherStationBlock.workingNear`).
+  - A sweep that runs short of power carries on as power comes in, until every panel in reach is clean. The day, the storm it last saw and an unfinished sweep are saved.
+  - It checks once a second (`SWEEPER_INTERVAL` is now 20). Using it now also says whether it sweeps after storms.
+- *Ore Scanner*:
+  - **Capacitor cells**: 25 scans a cell (`ORE_SCANNER_SCANS_PER_CELL`), kept on the item as `redplanet:scanner_charge` and shown as a cyan bar and in the tooltip. A new scanner comes charged. When the cell is spent, the next use swaps in a capacitor cell from the inventory, as flashlights do, or says one is needed. Creative players spend nothing. Each scan's message says how many scans are left.
+  - **A slot** (`OreScannerMenu`, `OreScannerScreen`): sneak-use in the air opens it. Put a raw ore (or any item; one at a time) there and it looks only for ores (`c:ores`) that drop that item when mined with a pickaxe, worked out once per ore block from its loot table. Empty, it looks for any ore. The slot is kept on the scanner as the vanilla `minecraft:container` component. The scanner in hand is locked while the screen is open. The screen shows the target and the cell's scans as text and a bar.
+  - Sneak-using on a block to pick the target is gone (the slot replaces it), and so is the `scanner_target` component.
+- *Visor compass and beacon markers* moved from the top of the screen to just above where action-bar messages appear, over the health and hunger bars. The compass sits 2 pixels above the action bar; the beacon markers sit above the compass, or in its place without one. This also takes them out from under Jade's look-at box.
+
+**Verified** on `runServer` and `runClientAutoJoin` in `claude_test7` (deleted afterwards; server properties put
+back). Screenshots `s_*` and `ui_*` in `run-client-autojoin/screenshots`.
+- Two powered sweepers among 8 dusty panels each, one 20 blocks from a powered weather station and one 160 blocks away:
+  - Neither swept on being placed.
+  - During a storm both fields stayed dusty. When the storm ended, the one near the station swept all 8 and the far one swept none.
+  - At dawn (time moved to 23,905 and allowed to run past 24,000) both swept all 8.
+- The scanner with 1 scan left found the nearest ore and was empty. The next use took the capacitor cell from the hotbar, refilled to 25 and scanned (24). Sneak-use opened the screen; clicking raw iron then the slot put 1 raw iron in (2 left in the stack), and the screen said so with "Cell: 24/25". Closed and used again, it skipped a copper ore 4 blocks away and reported "Hematite Ore: 7 blocks away, west, level with you (23 scans left)". The item then held charge 23 and raw iron in its container.
+- The compass sat just above that action-bar message, with a signal beacon's marker and distance just above the compass.
+
+**Not verified in game:**
+- the screen's shortened target line ("Finds ore for Raw Iron"; the first wording ran past the panel's edges)
+- a spent scanner with no cell in the inventory
+- a sweep that runs out of power partway through and picks up again
+- shift-clicking into and out of the scanner's slot

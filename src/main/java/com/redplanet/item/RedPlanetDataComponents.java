@@ -123,6 +123,11 @@ public final class RedPlanetDataComponents {
             "trim_mode",
             builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** Scans left in an ore scanner's capacitor cell. Absent means a full cell, as it comes from the fabricator. */
+    public static final Supplier<DataComponentType<Integer>> SCANNER_CHARGE = COMPONENTS.registerComponentType(
+            "scanner_charge",
+            builder -> builder.persistent(Codec.intRange(0, Integer.MAX_VALUE)).networkSynchronized(ByteBufCodecs.VAR_INT));
+
     public static void register(IEventBus modBus) {
         COMPONENTS.register(modBus);
     }

@@ -91,6 +91,12 @@ public final class RedPlanetBlockEntities {
             "prefab_kit",
             () -> BlockEntityType.Builder.of(com.redplanet.prefab.PrefabKitBlockEntity::new, RedPlanetBlocks.PREFAB_KIT.get()).build(null));
 
+    public static final Supplier<BlockEntityType<com.redplanet.machine.WeatherStationBlock.Entity>> WEATHER_STATION =
+            BLOCK_ENTITY_TYPES.register("weather_station", () -> BlockEntityType.Builder.of(
+                    com.redplanet.machine.WeatherStationBlock.Entity::new, RedPlanetBlocks.WEATHER_STATION.get()).build(null));
+    public static final Supplier<BlockEntityType<com.redplanet.machine.PanelSweeperBlock.Entity>> PANEL_SWEEPER =
+            BLOCK_ENTITY_TYPES.register("panel_sweeper", () -> BlockEntityType.Builder.of(
+                    com.redplanet.machine.PanelSweeperBlock.Entity::new, RedPlanetBlocks.PANEL_SWEEPER.get()).build(null));
     public static final Supplier<BlockEntityType<LampBlock.Entity>> LAMP = BLOCK_ENTITY_TYPES.register(
             "lamp",
             () -> BlockEntityType.Builder.of(LampBlock.Entity::new, RedPlanetBlocks.LAMP.get()).build(null));

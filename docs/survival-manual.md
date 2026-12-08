@@ -487,10 +487,10 @@ A Suit Workbench (two blocks long, power only) fits upgrades into suit pieces. P
 
 -# Page 51
 
-Helmet: lamps, air analyzer.  
-Chest: twin tanks, rebreather.  
+Helmet: lamps, air analyzer, visor compass.  
+Chest: twin tanks, rebreather, magnetic pickup.  
 Legs: servo joints.  
-Boots: gravity boots, shock absorbers.  
+Boots: gravity boots, shock absorbers, jump jet.  
 Any piece: armor plating, grit seals.
 
 Each upgrade's tooltip says what it does.

@@ -404,6 +404,29 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         itemModels().basicItem(RedPlanetItems.UPGRADE_GRIT_SEALS.get());
         itemModels().basicItem(RedPlanetItems.UPGRADE_ABLATIVE_PLATING.get());
         itemModels().basicItem(RedPlanetItems.UPGRADE_LATTICE_PLATING.get());
+        itemModels().basicItem(RedPlanetItems.UPGRADE_JUMP_JET.get());
+        itemModels().basicItem(RedPlanetItems.UPGRADE_HUD_COMPASS.get());
+        itemModels().basicItem(RedPlanetItems.UPGRADE_MAGNETIC_PICKUP.get());
+        itemModels().basicItem(RedPlanetItems.ORE_SCANNER.get());
+        // The weather station: its screen shows the alert, dark without power.
+        java.util.Map<com.redplanet.machine.WeatherStationBlock.Alert, ModelFile> stationModels = new java.util.EnumMap<>(
+                com.redplanet.machine.WeatherStationBlock.Alert.class);
+        for (var alert : com.redplanet.machine.WeatherStationBlock.Alert.values()) {
+            String suffix = alert == com.redplanet.machine.WeatherStationBlock.Alert.OFF ? "" : "_" + alert.getSerializedName();
+            stationModels.put(alert, models().orientable("weather_station" + suffix, modBlock("weather_station_side"),
+                    modBlock("weather_station_front" + suffix), modBlock("weather_station_top")));
+        }
+        horizontalBlock(RedPlanetBlocks.WEATHER_STATION.get(),
+                state -> stationModels.get(state.getValue(com.redplanet.machine.WeatherStationBlock.ALERT)));
+        itemFromBlockModel(RedPlanetBlocks.WEATHER_STATION.get());
+        // The panel sweeper: a brush arm on top, its motor light on while it has power.
+        ModelFile sweeperIdle = models().cubeBottomTop("panel_sweeper", modBlock("panel_sweeper_side"),
+                modBlock("machine_block"), modBlock("panel_sweeper_top"));
+        ModelFile sweeperOn = models().cubeBottomTop("panel_sweeper_on", modBlock("panel_sweeper_side_on"),
+                modBlock("machine_block"), modBlock("panel_sweeper_top"));
+        getVariantBuilder(RedPlanetBlocks.PANEL_SWEEPER.get()).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(com.redplanet.machine.PanelSweeperBlock.POWERED) ? sweeperOn : sweeperIdle).build());
+        itemFromBlockModel(RedPlanetBlocks.PANEL_SWEEPER.get());
         itemModels().basicItem(RedPlanetItems.TECH_FABRIC.get());
         solidCube(RedPlanetBlocks.DENSE_ROCK);
         solidCube(RedPlanetBlocks.DENSE_STONE);

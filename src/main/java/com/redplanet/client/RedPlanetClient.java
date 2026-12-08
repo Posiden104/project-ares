@@ -122,6 +122,7 @@ public final class RedPlanetClient {
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(RedPlanetMenus.FABRICATOR.get(), FabricatorScreen::new);
+        event.register(RedPlanetMenus.ORE_SCANNER.get(), OreScannerScreen::new);
         event.register(RedPlanetMenus.RECYCLER.get(), RecyclerScreen::new);
         event.register(RedPlanetMenus.OXYGEN_GENERATOR.get(), OxygenGeneratorScreen::new);
         event.register(RedPlanetMenus.RESISTOR.get(), ResistorScreen::new);
@@ -136,6 +137,7 @@ public final class RedPlanetClient {
     public static void registerGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.AIR_LEVEL, RedPlanet.id("oxygen_gauge"), OxygenHud::render);
         event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, RedPlanet.id("beacon_markers"), BeaconHud::render);
+        event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, RedPlanet.id("visor_compass"), CompassHud::render);
         event.registerAbove(VanillaGuiLayers.AIR_LEVEL, RedPlanet.id("rover_dashboard"), RoverHud::render);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, RedPlanet.id("prefab_materials"), PrefabHud::render);
     }
@@ -165,6 +167,9 @@ public final class RedPlanetClient {
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.SEALED_SIGNAL_WIRE.asItem(), "tooltip.redplanet.sealed_signal_wire");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.SEALED_ACCESS_PANEL.asItem(), "tooltip.redplanet.sealed_access_panel");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.SOLAR_SCAFFOLD.asItem(), "tooltip.redplanet.solar_scaffold");
+            BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.WEATHER_STATION.asItem(), "tooltip.redplanet.weather_station");
+            BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.PANEL_SWEEPER.asItem(), "tooltip.redplanet.panel_sweeper");
+            BLOCK_HINTS.put(RedPlanetItems.ORE_SCANNER.get(), "tooltip.redplanet.ore_scanner");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.SOLAR_TRACKER.asItem(), "tooltip.redplanet.solar_tracker");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.SIGNAL_BEACON.asItem(), "tooltip.redplanet.signal_beacon");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.HANGAR_CONTROLLER.asItem(), "tooltip.redplanet.hangar_controller");

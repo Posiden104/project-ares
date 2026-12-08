@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "redplanet:block/panel_sweeper"
+    },
+    "powered=true": {
+      "model": "redplanet:block/panel_sweeper_on"
+    }
+  }
+}

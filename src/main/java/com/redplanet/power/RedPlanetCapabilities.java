@@ -102,6 +102,14 @@ public final class RedPlanetCapabilities {
                 Capabilities.EnergyStorage.BLOCK,
                 RedPlanetBlockEntities.LAMP.get(),
                 (lamp, side) -> lamp.energy(side));
+        event.registerBlockEntity(
+                Capabilities.EnergyStorage.BLOCK,
+                RedPlanetBlockEntities.WEATHER_STATION.get(),
+                (station, side) -> station.energy(side));
+        event.registerBlockEntity(
+                Capabilities.EnergyStorage.BLOCK,
+                RedPlanetBlockEntities.PANEL_SWEEPER.get(),
+                (sweeper, side) -> sweeper.energy(side));
 
         event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK,

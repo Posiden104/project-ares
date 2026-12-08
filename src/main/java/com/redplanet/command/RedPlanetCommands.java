@@ -78,11 +78,17 @@ public final class RedPlanetCommands {
                                 .then(Commands.literal("end")
                                         .executes(ctx -> setStorm(ctx, DustStorm.Phase.FADING)))
                                 .then(Commands.literal("clear")
-                                        .executes(ctx -> setStorm(ctx, DustStorm.Phase.CALM))))
+                                        .executes(ctx -> setStorm(ctx, DustStorm.Phase.CALM)))
+                                .then(Commands.literal("in").then(Commands.argument("seconds",
+                                                com.mojang.brigadier.arguments.IntegerArgumentType.integer(1))
+                                        .executes(ctx -> calmFor(ctx, false)))))
                         .then(Commands.literal("meteors")
                                 .then(Commands.literal("status").executes(RedPlanetCommands::meteorStatus))
                                 .then(Commands.literal("start").executes(ctx -> setMeteors(ctx, true)))
                                 .then(Commands.literal("end").executes(ctx -> setMeteors(ctx, false)))
+                                .then(Commands.literal("in").then(Commands.argument("seconds",
+                                                com.mojang.brigadier.arguments.IntegerArgumentType.integer(1))
+                                        .executes(ctx -> calmFor(ctx, true))))
                                 .then(Commands.literal("strike")
                                         .executes(RedPlanetCommands::meteorStrike)
                                         .then(Commands.literal("at")
@@ -116,6 +122,24 @@ public final class RedPlanetCommands {
         }
         DustStorm.get(level).enter(level, phase, level.getRandom());
         ctx.getSource().sendSuccess(() -> Component.literal("Dust storm set to " + phase + "."), true);
+        return 1;
+    }
+
+    /** Calm now, with the next storm (or meteor shower) due in so many seconds. */
+    private static int calmFor(CommandContext<CommandSourceStack> ctx, boolean meteors) {
+        ServerLevel level = planet(ctx);
+        if (level == null) {
+            ctx.getSource().sendFailure(Component.literal("This world has no Red Planet."));
+            return 0;
+        }
+        int seconds = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "seconds");
+        if (meteors) {
+            MeteorShower.get(level).calmFor(seconds * 20);
+        } else {
+            DustStorm.get(level).calmFor(level, seconds * 20);
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal((meteors ? "Next meteor shower" : "Next dust storm")
+                + " in " + seconds + " s."), true);
         return 1;
     }
 

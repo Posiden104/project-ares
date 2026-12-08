@@ -27,6 +27,10 @@ import java.util.function.Supplier;
  *       ({@link SpaceSuitItem#getDefaultAttributeModifiers}). A piece takes one plating only.
  *   <li>{@link #GRAVITY_BOOTS}: {@code PlanetGravity} leaves the wearer at full gravity.
  *   <li>{@link #GRIT_SEALS}: dust storms do not wear the piece ({@code OxygenSystem}).
+ *   <li>{@link #JUMP_JET}: {@code client.JumpJet} kicks the wearer up and asks the server to pay
+ *       ({@link SuitPerks#jumpJet}).
+ *   <li>{@link #HUD_COMPASS}: {@code client.CompassHud} draws it.
+ *   <li>{@link #MAGNETIC_PICKUP}: {@link SuitPerks} pulls the items in.
  * </ul>
  */
 public enum SuitUpgrade implements StringRepresentable {
@@ -44,7 +48,13 @@ public enum SuitUpgrade implements StringRepresentable {
     /** Fits any piece: plating's second tier, at least netherite on its own. */
     ABLATIVE_PLATING("ablative_plating", RedPlanetItems.UPGRADE_ABLATIVE_PLATING, null),
     /** Fits any piece: plating's third tier, past netherite. */
-    LATTICE_PLATING("lattice_plating", RedPlanetItems.UPGRADE_LATTICE_PLATING, null);
+    LATTICE_PLATING("lattice_plating", RedPlanetItems.UPGRADE_LATTICE_PLATING, null),
+    /** Jump again in mid-air for a kick upward, burning suit tank air. */
+    JUMP_JET("jump_jet", RedPlanetItems.UPGRADE_JUMP_JET, ArmorItem.Type.BOOTS),
+    /** A compass strip and coordinates on the helmet's visor. */
+    HUD_COMPASS("hud_compass", RedPlanetItems.UPGRADE_HUD_COMPASS, ArmorItem.Type.HELMET),
+    /** Pulls loose items nearby to the wearer, unless sneaking. */
+    MAGNETIC_PICKUP("magnetic_pickup", RedPlanetItems.UPGRADE_MAGNETIC_PICKUP, ArmorItem.Type.CHESTPLATE);
 
     /** How many upgrades one piece holds. */
     public static final int SLOTS = 3;

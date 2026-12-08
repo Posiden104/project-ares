@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "redplanet:block/machine_block",
+    "side": "redplanet:block/panel_sweeper_side_on",
+    "top": "redplanet:block/panel_sweeper_top"
+  }
+}

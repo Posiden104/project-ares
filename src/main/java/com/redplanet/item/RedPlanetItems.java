@@ -72,6 +72,10 @@ public final class RedPlanetItems {
     public static final DeferredItem<HandheldAirMonitorItem> HANDHELD_AIR_MONITOR = ITEMS.registerItem(
             "handheld_air_monitor", props -> new HandheldAirMonitorItem(props.stacksTo(1)));
 
+    /** Points the way to the nearest block of a chosen ore. */
+    public static final DeferredItem<OreScannerItem> ORE_SCANNER = ITEMS.registerItem(
+            "ore_scanner", props -> new OreScannerItem(props.stacksTo(1)));
+
     /** Fits in a CO2 scrubber; wears as it takes CO2 out of the air, and breaks when spent. */
     public static final DeferredItem<Item> CO2_FILTER = ITEMS.registerItem(
             "co2_filter", props -> new Item(props.durability(com.redplanet.Tuning.FILTER_DURABILITY)));
@@ -101,6 +105,9 @@ public final class RedPlanetItems {
     public static final DeferredItem<SuitUpgradeItem> UPGRADE_GRIT_SEALS = upgrade("suit_upgrade_grit_seals");
     public static final DeferredItem<SuitUpgradeItem> UPGRADE_ABLATIVE_PLATING = upgrade("suit_upgrade_ablative_plating");
     public static final DeferredItem<SuitUpgradeItem> UPGRADE_LATTICE_PLATING = upgrade("suit_upgrade_lattice_plating");
+    public static final DeferredItem<SuitUpgradeItem> UPGRADE_JUMP_JET = upgrade("suit_upgrade_jump_jet");
+    public static final DeferredItem<SuitUpgradeItem> UPGRADE_HUD_COMPASS = upgrade("suit_upgrade_hud_compass");
+    public static final DeferredItem<SuitUpgradeItem> UPGRADE_MAGNETIC_PICKUP = upgrade("suit_upgrade_magnetic_pickup");
 
     private static DeferredItem<SuitUpgradeItem> upgrade(String name) {
         return ITEMS.registerItem(name, props -> new SuitUpgradeItem(props.stacksTo(16)));

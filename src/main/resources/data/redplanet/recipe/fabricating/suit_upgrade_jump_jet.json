@@ -1,0 +1,23 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:duct",
+      "count": 2
+    },
+    {
+      "item": "redplanet:oxygen_tank"
+    },
+    {
+      "item": "redplanet:motor"
+    },
+    {
+      "item": "redplanet:circuit_board"
+    }
+  ],
+  "result": {
+    "id": "redplanet:suit_upgrade_jump_jet"
+  },
+  "time": 300,
+  "tier": 2
+}

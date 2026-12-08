@@ -107,6 +107,7 @@ public final class RedPlanetPayloads {
             switch (payload.action()) {
                 case PlayerActionPayload.TOGGLE_LIGHT -> com.redplanet.item.Flashlights.toggleKey(player);
                 case PlayerActionPayload.TOGGLE_GRAVITY -> com.redplanet.item.SuitUpgrade.toggleGravity(player);
+                case PlayerActionPayload.JUMP_JET -> com.redplanet.item.SuitPerks.jumpJet(player);
                 case PlayerActionPayload.OPEN_LINKED_LOCKER -> {
                     if (player.containerMenu instanceof FabricatorMenu menu
                             && menu.containerId == payload.containerId() && menu.stillValid(player)

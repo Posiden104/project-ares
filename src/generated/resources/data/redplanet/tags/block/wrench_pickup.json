@@ -37,6 +37,8 @@
     "redplanet:electrolyzer",
     "redplanet:algae_bioreactor",
     "redplanet:sabatier_reactor",
-    "redplanet:methane_generator"
+    "redplanet:methane_generator",
+    "redplanet:weather_station",
+    "redplanet:panel_sweeper"
   ]
 }

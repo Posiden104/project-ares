@@ -45,6 +45,9 @@ public final class RedPlanetMenus {
     public static final Supplier<MenuType<com.redplanet.machine.water.ElectrolyzerMenu>> ELECTROLYZER =
             MENUS.register("electrolyzer", () -> IMenuTypeExtension.create(com.redplanet.machine.water.ElectrolyzerMenu::fromNetwork));
 
+    public static final Supplier<MenuType<com.redplanet.item.OreScannerMenu>> ORE_SCANNER =
+            MENUS.register("ore_scanner", () -> IMenuTypeExtension.create(com.redplanet.item.OreScannerMenu::fromNetwork));
+
     public static void register(IEventBus modBus) {
         MENUS.register(modBus);
     }

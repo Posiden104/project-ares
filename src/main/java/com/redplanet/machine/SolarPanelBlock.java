@@ -216,7 +216,7 @@ public class SolarPanelBlock extends BaseEntityBlock {
     }
 
     /** Clears one panel's dust, with a puff of it. Returns false if it was already clean. */
-    private static boolean wipe(BlockState state, Level level, BlockPos pos) {
+    public static boolean wipe(BlockState state, Level level, BlockPos pos) {
         if (state.getValue(DUST) == 0) {
             return false;
         }

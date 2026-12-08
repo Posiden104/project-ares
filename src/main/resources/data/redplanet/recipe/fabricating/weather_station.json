@@ -1,0 +1,26 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:machine_block"
+    },
+    {
+      "item": "redplanet:circuit_board"
+    },
+    {
+      "item": "redplanet:copper_wire",
+      "count": 2
+    },
+    {
+      "item": "minecraft:glass"
+    },
+    {
+      "tag": "c:ingots/iron",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:weather_station"
+  },
+  "time": 200
+}

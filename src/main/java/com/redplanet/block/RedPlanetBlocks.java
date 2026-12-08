@@ -825,6 +825,26 @@ public final class RedPlanetBlocks {
                     .sound(SoundType.METAL)
                     .lightLevel(state -> state.getValue(LampBlock.LIT) ? 15 : 0));
 
+    /** Warns before dust storms and meteor showers, and gives a redstone signal. */
+    public static final DeferredBlock<com.redplanet.machine.WeatherStationBlock> WEATHER_STATION = registerBlock(
+            "weather_station",
+            com.redplanet.machine.WeatherStationBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(3.5F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL));
+
+    /** Keeps the solar panels around it free of dust. */
+    public static final DeferredBlock<com.redplanet.machine.PanelSweeperBlock> PANEL_SWEEPER = registerBlock(
+            "panel_sweeper",
+            com.redplanet.machine.PanelSweeperBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(3.5F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL));
+
     // --- Light ---
 
     /** A torch with no fire: soft blue light, placed on floors and walls. */

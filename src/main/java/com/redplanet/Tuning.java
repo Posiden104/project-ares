@@ -920,4 +920,74 @@ public final class Tuning {
 
     /** The air one storage tank adds to a hand-built rover, in suit-tank units: what the tank holds. */
     public static final int BUILT_ROVER_AIR_PER_TANK = (int) (STORAGE_TANK_CAPACITY * TANK_UNITS_PER_AIR);
+
+    // --- Weather station (WeatherStationBlock) ---
+
+    /** How long before a dust storm or meteor shower the station raises its warning, in ticks: 3 minutes. */
+    public static final int WEATHER_STATION_LEAD = 3600;
+
+    /** Power it draws while reading the sky, per tick. */
+    public static final int WEATHER_STATION_COST_PER_TICK = 1;
+    public static final int WEATHER_STATION_BUFFER = 400;
+    public static final int WEATHER_STATION_MAX_INPUT = 20;
+
+    /** How far its warnings are heard, in blocks. */
+    public static final int WEATHER_STATION_RANGE = 64;
+
+    // --- Panel sweeper (PanelSweeperBlock) ---
+
+    /** How far a sweeper's arm reaches: this many blocks out each way, and down and up. */
+    public static final int SWEEPER_REACH = 4;
+    public static final int SWEEPER_REACH_DOWN = 1;
+    public static final int SWEEPER_REACH_UP = 2;
+
+    /**
+     * How often it checks whether it is time to sweep (each morning, or a storm just ended with a weather
+     * station in range), and, while a sweep is under way, how often it carries on with it. In ticks.
+     */
+    public static final int SWEEPER_INTERVAL = 20;
+
+    /** Power to sweep one panel. */
+    public static final int SWEEPER_COST_PER_PANEL = 200;
+    public static final int SWEEPER_BUFFER = 4000;
+    public static final int SWEEPER_MAX_INPUT = 50;
+
+    // --- Ore scanner (OreScannerItem) ---
+
+    /** How far it looks, in blocks, in every direction. */
+    public static final int ORE_SCANNER_RANGE = 24;
+
+    /** Ticks between scans. */
+    public static final int ORE_SCANNER_COOLDOWN = 40;
+
+    /** Scans one capacitor cell gives it. */
+    public static final int ORE_SCANNER_SCANS_PER_CELL = 25;
+
+    // --- Plants cleaning the air (PlantAir) ---
+
+    /** How often each room counts its plants and they clean its air, in ticks. */
+    public static final int PLANT_AIR_INTERVAL = 200;
+
+    /**
+     * The CO2 one lit plant turns back into air per tick: a 32nd of what one person breathes out, so a
+     * dome needs 32 growing plants for each person living in the base.
+     */
+    public static final double PLANT_CO2_PER_TICK = CO2_PER_TICK / 32.0;
+
+    /** The least light (sky or lamp) a plant needs to clean the air. Crops need the same to grow. */
+    public static final int PLANT_AIR_MIN_LIGHT = 9;
+
+    // --- Suit upgrades, second set ---
+
+    /** The jump jet's upward kick, in blocks per tick: about three blocks higher in planet gravity. */
+    public static final double SUIT_JUMP_JET_BOOST = 0.55;
+
+    /** Suit tank air the jump jet burns per use: three seconds of breathing. */
+    public static final int SUIT_JUMP_JET_AIR = 60;
+
+    /** How far the magnetic pickup pulls loose items from, in blocks. */
+    public static final double SUIT_MAGNET_RANGE = 6.0;
+
+    /** How fast it pulls them, in blocks per tick. */
+    public static final double SUIT_MAGNET_PULL = 0.35;
 }

@@ -11,7 +11,8 @@ import net.minecraft.util.Mth;
 import java.util.List;
 
 /**
- * Signal beacon markers: a small diamond along the top of the screen for each beacon in range, placed
+ * Signal beacon markers: a small diamond low on the screen, above the action bar (and above the visor
+ * compass, if worn), for each beacon in range, placed
  * by its bearing from where the player is looking, with the distance under it. A beacon behind the
  * player sits at the edge of the strip on the side to turn toward, as an arrow.
  *
@@ -23,7 +24,8 @@ public final class BeaconHud {
 
     private static List<BlockPos> beacons = List.of();
 
-    private static final int TOP = 4;
+    /** The markers' height: the diamond, then the distance under it. */
+    private static final int HEIGHT = 18;
     /** Degrees either side of straight ahead that the strip shows. */
     private static final float SPAN = 70.0F;
     private static final int COLOUR = 0xFFFFB74D;
@@ -39,6 +41,8 @@ public final class BeaconHud {
             return;
         }
         float partial = deltaTracker.getGameTimeDeltaPartialTick(true);
+        // Low on the screen, just above the action bar, or above the visor compass while it shows.
+        int top = CompassHud.markerFloor(graphics.guiHeight()) - HEIGHT;
         double px = Mth.lerp(partial, minecraft.player.xo, minecraft.player.getX());
         double pz = Mth.lerp(partial, minecraft.player.zo, minecraft.player.getZ());
         float yaw = minecraft.player.getViewYRot(partial);
@@ -53,12 +57,12 @@ public final class BeaconHud {
             int distance = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
             if (Math.abs(off) <= SPAN) {
                 int x = centre + Math.round(off / SPAN * half);
-                diamond(graphics, x, TOP);
+                diamond(graphics, x, top);
                 Component label = Component.translatable("hud.redplanet.beacon.distance", distance);
                 int width = minecraft.font.width(label);
-                graphics.drawString(minecraft.font, label, x - width / 2, TOP + 9, COLOUR, true);
+                graphics.drawString(minecraft.font, label, x - width / 2, top + 9, COLOUR, true);
             } else {
-                arrow(graphics, off > 0 ? centre + half : centre - half, TOP, off > 0);
+                arrow(graphics, off > 0 ? centre + half : centre - half, top, off > 0);
             }
         }
     }

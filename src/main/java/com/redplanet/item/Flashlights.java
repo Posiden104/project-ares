@@ -96,7 +96,7 @@ public final class Flashlights {
         return true;
     }
 
-    private static int findCell(Player player) {
+    static int findCell(Player player) {
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             if (player.getInventory().getItem(i).getItem() instanceof BatteryCellItem) {
                 return i;

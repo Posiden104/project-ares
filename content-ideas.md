@@ -75,7 +75,7 @@ Rule of thumb: an ore only goes in if at least two things need it.
 | R9 | **Oxygen Candle** | perchlorate + iron | one-use: burns for a burst of room air in an emergency |
 | R10 | **Methane Canister** | from the Sabatier Reactor (M10) | backup fuel, rocket fuel |
 | R11 | **Fertilizer** | sulfur + gypsum + plant waste | faster dome crops |
-| R12 | **Ore Scanner** (handheld) | circuit board + titanium | pings the direction of a chosen ore |
+| R12 | **Ore Scanner** (handheld) | circuit board + titanium | pings the direction of a chosen ore — **Built** ([MODLOG.md:3690](MODLOG.md#L3690)) |
 | R13 | **Machine Block** (placeable) | 4 iron ingots | the shell every machine is built around. Decided 2026-12-01 — **Built** ([MODLOG.md:2325](MODLOG.md#L2325)) |
 
 ## Machines
@@ -112,8 +112,8 @@ Rule of thumb: an ore only goes in if at least two things need it.
 
 | Code | Machine | What it does | Needs |
 |---|---|---|---|
-| M14 | **Weather Station** | warns before storms and meteor showers; redstone output | R4 |
-| M15 | **Panel Sweeper** | clears dust off nearby solar panels | R5 |
+| M14 | **Weather Station** | warns before storms and meteor showers; redstone output | R4 — **Built** ([MODLOG.md:3681](MODLOG.md#L3681)) |
+| M15 | **Panel Sweeper** | clears dust off nearby solar panels | R5 — **Built** ([MODLOG.md:3687](MODLOG.md#L3687)) |
 | M16 | **Meteor Defence Turret** | shoots down meteors in range; big power spikes, so it wants stored power | R4, O10 |
 | M17 | **Suit Locker** | stores a suit, refills the tank and slowly repairs it | R4, R7 |
 | M18 | **Homing Beacon** | shows the way home through a storm | R4 |

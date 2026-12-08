@@ -81,6 +81,8 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropSelf(RedPlanetBlocks.COPPER_CABLE.get());
         keepsPower(RedPlanetBlocks.CHARGE_CONTROLLER.get());
         keepsPower(RedPlanetBlocks.LAMP.get());
+        keepsPower(RedPlanetBlocks.WEATHER_STATION.get());
+        keepsPower(RedPlanetBlocks.PANEL_SWEEPER.get());
         // Only the charging pad's heart drops it, with its charge; the other three blocks go with it.
         add(RedPlanetBlocks.CHARGING_PAD.get(), dropped -> LootTable.lootTable().withPool(applyExplosionCondition(dropped,
                 LootPool.lootPool()
