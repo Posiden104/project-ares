@@ -24,8 +24,41 @@ import net.minecraft.world.level.Level;
  * changes nothing.
  */
 public class RoverItem extends Item {
-    public RoverItem(Properties properties) {
+    private final java.util.function.Supplier<? extends net.minecraft.world.entity.EntityType<? extends RoverEntity>> type;
+    private final int battery;
+    private final int airCapacity;
+    private final float maxHealth;
+
+    /** A rover of {@code type}, whose battery, air tank and hull are as given, for the tooltip and charging. */
+    public RoverItem(Properties properties,
+            java.util.function.Supplier<? extends net.minecraft.world.entity.EntityType<? extends RoverEntity>> type,
+            int battery, int airCapacity, float maxHealth) {
         super(properties.stacksTo(1));
+        this.type = type;
+        this.battery = battery;
+        this.airCapacity = airCapacity;
+        this.maxHealth = maxHealth;
+    }
+
+    /** The open rover. */
+    public static RoverItem open(Properties properties) {
+        return new RoverItem(properties, () -> RedPlanetEntities.ROVER.get(), Tuning.ROVER_BATTERY,
+                Tuning.ROVER_AIR_CAPACITY, Tuning.ROVER_MAX_HEALTH);
+    }
+
+    /** The pressurised rover. */
+    public static RoverItem pressurised(Properties properties) {
+        return new RoverItem(properties, () -> RedPlanetEntities.PRESSURISED_ROVER.get(), Tuning.PRESSURISED_ROVER_BATTERY,
+                Tuning.PRESSURISED_ROVER_AIR_CAPACITY, Tuning.PRESSURISED_ROVER_MAX_HEALTH);
+    }
+
+    public net.minecraft.world.entity.EntityType<? extends RoverEntity> entityType() {
+        return type.get();
+    }
+
+    /** The battery of a rover of this kind, in FE. */
+    public int battery() {
+        return battery;
     }
 
     @Override
@@ -35,7 +68,7 @@ public class RoverItem extends Item {
             return InteractionResult.SUCCESS;
         }
         BlockPos pos = context.getClickedPos().relative(context.getClickedFace());
-        RoverEntity rover = RedPlanetEntities.ROVER.get().create(server);
+        RoverEntity rover = type.get().create(server);
         if (rover == null) {
             return InteractionResult.FAIL;
         }
@@ -65,14 +98,14 @@ public class RoverItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        int energy = stack.getOrDefault(RedPlanetDataComponents.STORED_ENERGY.get(), Tuning.ROVER_BATTERY);
+        int energy = stack.getOrDefault(RedPlanetDataComponents.STORED_ENERGY.get(), battery);
         int air = stack.getOrDefault(RedPlanetDataComponents.ROVER_AIR.get(), 0);
-        float health = stack.getOrDefault(RedPlanetDataComponents.ROVER_HEALTH.get(), Tuning.ROVER_MAX_HEALTH);
-        lines.add(Component.translatable("tooltip.redplanet.rover.charge", percent(energy, Tuning.ROVER_BATTERY))
+        float health = stack.getOrDefault(RedPlanetDataComponents.ROVER_HEALTH.get(), maxHealth);
+        lines.add(Component.translatable("tooltip.redplanet.rover.charge", percent(energy, battery))
                 .withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable("tooltip.redplanet.rover.air", percent(air, Tuning.ROVER_AIR_CAPACITY))
+        lines.add(Component.translatable("tooltip.redplanet.rover.air", percent(air, airCapacity))
                 .withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable("tooltip.redplanet.rover.hull", percent(health, Tuning.ROVER_MAX_HEALTH))
+        lines.add(Component.translatable("tooltip.redplanet.rover.hull", percent(health, maxHealth))
                 .withStyle(ChatFormatting.GRAY));
         if (stack.has(net.minecraft.core.component.DataComponents.CONTAINER)) {
             lines.add(Component.translatable("tooltip.redplanet.rover.cargo").withStyle(ChatFormatting.GRAY));

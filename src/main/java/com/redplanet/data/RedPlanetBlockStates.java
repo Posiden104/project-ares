@@ -344,6 +344,8 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                         .rotation(75, 225, 0).translation(0, 2.5F, 3).scale(0.4F).end()
                 .end();
         itemModels().basicItem(com.redplanet.item.RedPlanetItems.ROVER.get());
+        itemModels().basicItem(com.redplanet.item.RedPlanetItems.PRESSURISED_ROVER.get());
+        itemModels().basicItem(com.redplanet.item.RedPlanetItems.ROVER_CABIN.get());
 
         // Prefab kit: a banded crate, its stencilled face toward the player who placed it.
         ModelFile kit = models().withExistingParent("prefab_kit", mcLoc("block/block"))

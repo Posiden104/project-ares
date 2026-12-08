@@ -33,9 +33,22 @@ public final class RedPlanetEntities {
                     .fireImmune()
                     .build("rover"));
 
+    /** The pressurised rover: three blocks across, its cabin two and a half high. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.redplanet.rover.PressurisedRoverEntity>> PRESSURISED_ROVER =
+            ENTITY_TYPES.register("pressurised_rover",
+                    () -> EntityType.Builder.<com.redplanet.rover.PressurisedRoverEntity>of(
+                                    com.redplanet.rover.PressurisedRoverEntity::new, MobCategory.MISC)
+                            .sized(3.0F, 2.5F)
+                            .eyeHeight(2.0F)
+                            .clientTrackingRange(10)
+                            .fireImmune()
+                            .build("pressurised_rover"));
+
     public static void register(IEventBus modBus) {
         ENTITY_TYPES.register(modBus);
-        modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) ->
-                event.put(ROVER.get(), com.redplanet.rover.RoverEntity.createAttributes().build()));
+        modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) -> {
+            event.put(ROVER.get(), com.redplanet.rover.RoverEntity.createAttributes().build());
+            event.put(PRESSURISED_ROVER.get(), com.redplanet.rover.PressurisedRoverEntity.createPressurisedAttributes().build());
+        });
     }
 }

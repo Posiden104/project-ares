@@ -94,11 +94,18 @@ The gas system is built, but nothing makes methane yet, and hydrogen has no use 
 - Fuel-cell power from hydrogen or methane tanks, for long range.
 - A trailer for more cargo, or a towed mining drill.
 - Aluminum parts, once bauxite exists (content-ideas O7, R8): a lighter, faster rover.
-- **Pressurised rover:**
-  - Its cabin is a real room: storm shelter, a bunk you can respawn at, and a place to take your suit off. It can carry someone with a broken suit.
-  - Against the open rover: 2× walking speed, 45 FE a block, a 240,000 FE battery, a 3×4 body.
-  - Recipe after the open rover, needing hab glass, an airlock door and a bunk.
+- **Pressurised rover:** — **Implemented** ([MODLOG.md:3537](MODLOG.md#L3537))
+  - Its cabin is a real room: storm shelter, a bunk you can respawn at, and a place to take your suit off. It can carry someone with a broken suit. — **Implemented** ([MODLOG.md:3537](MODLOG.md#L3537))
+  - Against the open rover: 2× walking speed, 45 FE a block, a 240,000 FE battery, a 3×4 body. — **Implemented** ([MODLOG.md:3537](MODLOG.md#L3537))
+  - Recipe after the open rover, needing hab glass, an airlock door and a bunk. — **Implemented** ([MODLOG.md:3568](MODLOG.md#L3568))
   - Open question: are storm shelter and the bunk enough reason to have it? — **Decided** (owner, 2026-12-07): yes, build it as designed.
+- **Build-your-own rover** (owner, 2026-12-07): "a standard rover and one that the player could build themselves however they want, as long as it had a seat, steering wheel, 4 wheels, motor, etc."
+  - Blocks: a Rover Seat, a Steering Wheel, a Rover Wheel block (one per corner), and the motor and battery as blocks (or the Motor Drive and Battery). The frame is any ordinary blocks: hull plating, glass, lamps, chests.
+  - Building: place the blocks on the ground in any shape. Use a wrench on the steering wheel to assemble. It walks the connected blocks (a size cap, about 9×9×5), checks for at least one seat with a steering wheel in front of it, 4 wheels on the bottom layer, a motor and a battery, and says what's missing if not.
+  - Assembled, the blocks become one vehicle entity that draws them as they were built (like a moving structure) and drives like the rover. Its speed comes from the motors against the weight (block count). Its range comes from the batteries. Chests become its cargo and lamps its headlights.
+  - Wrench the steering wheel again while it's parked to turn it back into blocks where it stands, so it can be changed.
+  - Open questions: whether a closed shape made of sealed blocks counts as a pressurised cabin, like a room; whether it can climb 2-block steps like the rover; and how collisions work, since an entity's hitbox is one box. It could use its widest extent, or get multi-part hitboxes.
+  - This is a large piece of work (the moving-structure renderer and assembly), so it should be a separate step after the pressurised rover.
 - **Hangar:**
   - The bay is a fixed 5×8×3 in front of the controller, and nothing shows it in the world. Show its outline while the hangar's screen is open, or with a config-mode wrench. — **Implemented** ([MODLOG.md:3405](MODLOG.md#L3405)) (the outline, while a wrench is held)
   - Bigger bays, or a bay that sizes itself to the room, for the pressurised rover or a trailer.

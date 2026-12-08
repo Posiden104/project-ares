@@ -25,10 +25,12 @@ import net.minecraft.world.phys.Vec3;
  * between.
  */
 public final class HangarRenderer implements BlockEntityRenderer<HangarBlockEntity> {
-    /** How far the rover rises: its height with the roll cage. */
+    /** How far the rover rises: its height with the roll cage, or the pressurised rover's with its roof. */
     private static final double RISE = 1.8;
+    private static final double RISE_PRESSURISED = 2.5;
 
     private final Map<HangarBlockEntity, RoverEntity> dummies = new WeakHashMap<>();
+    private final Map<HangarBlockEntity, RoverEntity> pressurisedDummies = new WeakHashMap<>();
 
     public HangarRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -43,10 +45,14 @@ public final class HangarRenderer implements BlockEntityRenderer<HangarBlockEnti
         if (!hangar.building()) {
             return;
         }
-        RoverEntity rover = dummies.computeIfAbsent(hangar, h -> RedPlanetEntities.ROVER.get().create(h.getLevel()));
+        boolean closed = hangar.pressurised();
+        RoverEntity rover = closed
+                ? pressurisedDummies.computeIfAbsent(hangar, h -> RedPlanetEntities.PRESSURISED_ROVER.get().create(h.getLevel()))
+                : dummies.computeIfAbsent(hangar, h -> RedPlanetEntities.ROVER.get().create(h.getLevel()));
         if (rover == null) {
             return;
         }
+        double rise = closed ? RISE_PRESSURISED : RISE;
         double done = Math.min(1.0, (hangar.progress() + partialTick * 0.5) / Tuning.HANGAR_BUILD_TICKS);
         BlockPos pos = hangar.getBlockPos();
         Vec3 centre = hangar.bayCentre();
@@ -58,22 +64,22 @@ public final class HangarRenderer implements BlockEntityRenderer<HangarBlockEnti
         rover.yRotO = yaw;
         rover.setYBodyRot(yaw);
         rover.yBodyRotO = yaw;
-        rover.setPos(centre.x, centre.y - RISE * (1.0 - done), centre.z);
+        rover.setPos(centre.x, centre.y - rise * (1.0 - done), centre.z);
 
         int bayLight = LevelRenderer.getLightColor(hangar.getLevel(), BlockPos.containing(centre).above());
-        Minecraft.getInstance().getEntityRenderDispatcher().render(rover, x, y - RISE * (1.0 - done), z, yaw,
+        Minecraft.getInstance().getEntityRenderDispatcher().render(rover, x, y - rise * (1.0 - done), z, yaw,
                 partialTick, pose, buffers, bayLight);
 
         // The scan line across the bay at the height reached.
         AABB bay = hangar.bay().move(-pos.getX(), -pos.getY(), -pos.getZ());
-        double h = bay.minY + RISE * done;
+        double h = bay.minY + rise * done;
         AABB plane = new AABB(bay.minX + 0.3, h, bay.minZ + 0.3, bay.maxX - 0.3, h + 0.02, bay.maxZ - 0.3);
         LevelRenderer.renderLineBox(pose, buffers.getBuffer(RenderType.lines()), plane, 0.3F, 0.9F, 1.0F, 0.9F);
 
         if (hangar.getLevel().random.nextFloat() < 0.3F) {
             double sx = centre.x + (hangar.getLevel().random.nextDouble() - 0.5) * 2.0;
             double sz = centre.z + (hangar.getLevel().random.nextDouble() - 0.5) * 2.0;
-            hangar.getLevel().addParticle(ParticleTypes.ELECTRIC_SPARK, sx, centre.y + RISE * done, sz,
+            hangar.getLevel().addParticle(ParticleTypes.ELECTRIC_SPARK, sx, centre.y + rise * done, sz,
                     0.0, 0.05, 0.0);
         }
     }

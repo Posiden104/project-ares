@@ -873,4 +873,23 @@ public final class Tuning {
 
     /** How far the rover drops straight onto lower ground when it drives off a ledge, in blocks. */
     public static final double ROVER_SNAP_DOWN = 3.0;
+
+    // --- Pressurised rover ---
+
+    /** Its battery: twice the open rover's. With {@link #PRESSURISED_ROVER_COST_PER_BLOCK}, about 5,300 blocks. */
+    public static final int PRESSURISED_ROVER_BATTERY = 240000;
+
+    /** Power per block: heavier than the open rover, and it keeps a cabin pressurised. */
+    public static final double PRESSURISED_ROVER_COST_PER_BLOCK = 45.0;
+
+    /** Its air, in suit-tank units: twelve full suit tanks, for the cabin and the riders' suits. */
+    public static final int PRESSURISED_ROVER_AIR_CAPACITY = 12 * SUIT_TANK_CAPACITY;
+
+    /** Top speed: twice a player's walking 0.1, slower than the open rover. */
+    public static final double PRESSURISED_ROVER_SPEED = 0.2;
+
+    public static final float PRESSURISED_ROVER_MAX_HEALTH = 80.0F;
+
+    /** How long a player who died with a rover bunk waits, after respawning beside it, for the rover to load (ticks). */
+    public static final int ROVER_BUNK_SEARCH_TICKS = 60;
 }

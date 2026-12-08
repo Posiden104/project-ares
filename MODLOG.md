@@ -3527,3 +3527,79 @@ too long. Maybe just move the front to be just a bit in front of where the seats
 seen from the side, the front now ends just ahead of the seats and the cage's pillars.
 
 **Not verified in game:** where the headlight beam now lands.
+
+### 2026-12-07 — The pressurised rover
+
+Owner: "Then start building the pressure rover. It would be cool if there was a standard rover and one that
+the player could build themselves however they want, as long as it had a seat, steering wheel, 4 wheels,
+motor, etc."
+
+- *Pressurised Rover* (new entity and item: `rover/PressurisedRoverEntity`, `client/PressurisedRoverModel`,
+  `client/PressurisedRoverRenderer`, `tools/gen_pressurised_rover.py`):
+  - A closed cabin on a bigger chassis: 3 blocks wide, 4 long and 2.5 high. It has a white hull with the
+    open rover's orange trim, a glass band all round, a hatch at the back, a light bar and a dish.
+  - Inside are two rows of seats (four riders, the first drives), a dash with the steering wheel, and a bunk
+    across the back. The body is drawn from both sides so the cabin has an inside. The glass is drawn
+    translucent in its own pass.
+  - It drives like the open rover (same keys, lights, cargo, wrench pickup, hull repair, battery cells and air
+    tanks). Its numbers follow the design:
+    - Top speed `PRESSURISED_ROVER_SPEED` 0.2, twice walking (the open rover is 0.25).
+    - 45 FE a block.
+    - A 240,000 FE battery.
+    - 80 health and 8 armour.
+    - Air for 12 suit tanks.
+  - *The cabin is a room* (`oxygen/OxygenSystem`):
+    - While the rover's tank has air, a rider breathes the cabin (a full, clean, sealed reading), so no suit
+      is needed. The cabin is a place to take the helmet off, and it can carry someone whose suit is broken.
+    - It counts as sheltered, so storms don't wear suits or cost extra air.
+    - Each rider breathes the rover's tank down by 1 a tick. A worn suit's tank is topped up from it, as in
+      the open rover.
+    - When the tank is empty, riders are back on their suits.
+  - *The bunk* (`rover/RoverBunk`):
+    - Getting in makes the rover's bunk your respawn point ("Your respawn point is now this rover's bunk").
+      The point follows the rover while you ride it.
+    - On respawning you are sent to where the rover was and put in a seat once it loads.
+    - If no rover with that bunk turns up within 3 seconds (it was wrecked, folded into an item, or stored in
+      a hangar), the bunk is forgotten. You go back to your usual respawn point and are told so.
+    - Setting another point (a bed, a cryo bunk) forgets the rover's bunk. Vanilla copying the old point onto
+      the respawned player doesn't count.
+    - The bunk's id lives on the rover and on its item, so picking it up and setting it down keeps it.
+  - Riders get out by the hatch at the back.
+- *Rover Cabin* (new item; tier 2 fabricator recipe: a pressure door, 4 tech fabric for the bunk, a rover
+  battery pack, 6 hull plating and 4 glass, 30 seconds):
+  - Loaded into a hangar with the four rover parts, it makes the hangar build the Pressurised Rover instead of
+    the open one. The hangar screen lists it after the parts, blue when loaded, with a tooltip saying it's
+    optional.
+  - The hangar keeps which kind it is building (`pressurised`, saved and synced), and its build animation
+    raises the right model.
+  - The rover slot takes either rover. Charging uses each rover's own battery size.
+  - The design asked for a bunk in the recipe, but the Cryo Bunk has no recipe (it only comes from the crash
+    site), so the bunk is made of tech fabric.
+- *Rover code shared* (`RoverEntity`, `RoverItem`, `RoverHud`, `ChargingPadBlock`):
+  - The open rover's fixed numbers are now methods that the pressurised rover overrides: `batteryCapacity`,
+    `airCapacity`, `costPerBlock`, `seats`, `needsSuit`, `itemType`, and a `tickCabin` hook.
+  - `RoverItem` knows its entity type and its battery, air and hull sizes (`RoverItem.open` and
+    `RoverItem.pressurised`).
+- *Build-your-own rover*: the owner's idea is written up in `ideas.md` under Rover. It is not built.
+
+**Verified** on `runServer` plus `runClientAutoJoin` in `claude_test4` (deleted afterwards; server properties put
+back). Compile and datagen were clean. Screenshots in `run-client-autojoin/screenshots`: `pr_front`,
+`pr_back`, `pr_inside`, `hangar_screen`, `hangar_building`, `hangar_built`.
+- The pressurised rover draws whole from the front and the back, and from inside you look out through the
+  windscreen.
+- In survival with no suit, seated in the pressurised rover: full health. Over about 12 seconds its tank fell
+  from 57,600 to 57,365, 1 a tick.
+- The bunk:
+  - Got in, got out, went 20 blocks away and was killed. On respawn the player was put straight back in the
+    rover's seat.
+  - Then the rover was destroyed and the player killed again. The player woke at the usual spawn, with the
+    "not where you left it" message, and the bunk was cleared.
+  - The first try failed: the bunk was wiped on death by vanilla re-setting the old spawn. Fixed (see above).
+- A hangar loaded by hopper with the four parts and a cabin showed "1/1" for each and "Bay ready". Build raised
+  the pressurised rover in the bay, and 20 seconds later there was one pressurised rover there with 240,000 FE.
+- Driving: with forward held for 3 seconds it went about 17 blocks, then off the edge of the test platform. It
+  was wrecked by the 115-block fall, which is the test layout, not a bug.
+
+**Not verified in game:** riders in the back seats, the hatch
+exit, storm shelter during an actual storm, a suit being topped up from the cabin, the cabin recipe in a
+fabricator screen, and the new item icons.

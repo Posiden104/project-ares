@@ -63,12 +63,14 @@ public final class RedPlanetClient {
     @SubscribeEvent
     public static void registerLayers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(RoverModel.LAYER, RoverModel::createLayer);
+        event.registerLayerDefinition(PressurisedRoverModel.LAYER, PressurisedRoverModel::createLayer);
     }
 
     @SubscribeEvent
     public static void registerRenderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(com.redplanet.weather.RedPlanetEntities.METEOR.get(), MeteorRenderer::new);
         event.registerEntityRenderer(com.redplanet.weather.RedPlanetEntities.ROVER.get(), RoverRenderer::new);
+        event.registerEntityRenderer(com.redplanet.weather.RedPlanetEntities.PRESSURISED_ROVER.get(), PressurisedRoverRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.AIR_MONITOR.get(), AirMonitorRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.PREFAB_KIT.get(), PrefabGhostRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.ASSEMBLER.get(), Tier2MachineRenderer.Assembler::new);
@@ -151,6 +153,8 @@ public final class RedPlanetClient {
             BLOCK_HINTS.put(RedPlanetItems.ROVER_WHEEL.get(), "tooltip.redplanet.rover_part");
             BLOCK_HINTS.put(RedPlanetItems.ROVER_BATTERY_PACK.get(), "tooltip.redplanet.rover_part");
             BLOCK_HINTS.put(RedPlanetItems.ROVER_CONSOLE.get(), "tooltip.redplanet.rover_part");
+            BLOCK_HINTS.put(RedPlanetItems.ROVER_CABIN.get(), "tooltip.redplanet.rover_cabin");
+            BLOCK_HINTS.put(RedPlanetItems.PRESSURISED_ROVER.get(), "tooltip.redplanet.pressurised_rover");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.PRESSURE_DOOR.asItem(), "tooltip.redplanet.pressure_door");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.RECYCLER.asItem(), "tooltip.redplanet.recycler");
             BLOCK_HINTS.put(com.redplanet.block.RedPlanetBlocks.PALM_READER.asItem(), "tooltip.redplanet.palm_reader");

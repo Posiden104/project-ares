@@ -130,6 +130,8 @@ public final class RedPlanetItems {
     public static final DeferredItem<Item> ROVER_WHEEL = ITEMS.registerSimpleItem("rover_wheel");
     public static final DeferredItem<Item> ROVER_BATTERY_PACK = ITEMS.registerSimpleItem("rover_battery_pack");
     public static final DeferredItem<Item> ROVER_CONSOLE = ITEMS.registerSimpleItem("rover_console");
+    /** Added to the four parts, the hangar builds the pressurised rover instead. */
+    public static final DeferredItem<Item> ROVER_CABIN = ITEMS.registerSimpleItem("rover_cabin");
 
     // --- Tools ---
 
@@ -167,7 +169,11 @@ public final class RedPlanetItems {
 
     /** The open rover, folded up. Use it on the ground to set it down. */
     public static final DeferredItem<com.redplanet.rover.RoverItem> ROVER = ITEMS.registerItem(
-            "rover", com.redplanet.rover.RoverItem::new);
+            "rover", com.redplanet.rover.RoverItem::open);
+
+    /** The pressurised rover, folded up: a cabin with air, seats for four and a bunk. */
+    public static final DeferredItem<com.redplanet.rover.RoverItem> PRESSURISED_ROVER = ITEMS.registerItem(
+            "pressurised_rover", com.redplanet.rover.RoverItem::pressurised);
 
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);

@@ -124,6 +124,38 @@ public class RoverEntity extends LivingEntity {
         }
     }
 
+    // --- What kind of rover: the pressurised rover overrides these ---
+
+    /** The battery, in FE. */
+    public int batteryCapacity() {
+        return Tuning.ROVER_BATTERY;
+    }
+
+    /** The air tank, in suit-tank units. */
+    public int airCapacity() {
+        return Tuning.ROVER_AIR_CAPACITY;
+    }
+
+    /** Power spent for each block moved. */
+    protected double costPerBlock() {
+        return Tuning.ROVER_COST_PER_BLOCK;
+    }
+
+    /** How many can ride: the first drives. */
+    protected int seats() {
+        return 2;
+    }
+
+    /** Whether riders need a whole suit: the open rover is outside. */
+    public boolean needsSuit() {
+        return true;
+    }
+
+    /** The item it folds into. */
+    protected net.minecraft.world.item.Item itemType() {
+        return RedPlanetItems.ROVER.get();
+    }
+
     // --- State ---
 
     public int energy() {
@@ -131,12 +163,12 @@ public class RoverEntity extends LivingEntity {
     }
 
     public void setEnergy(int energy) {
-        entityData.set(ENERGY, Mth.clamp(energy, 0, Tuning.ROVER_BATTERY));
+        entityData.set(ENERGY, Mth.clamp(energy, 0, batteryCapacity()));
     }
 
     /** Adds up to {@code amount} FE; returns how much went in. */
     public int charge(int amount) {
-        int added = Math.max(0, Math.min(amount, Tuning.ROVER_BATTERY - energy()));
+        int added = Math.max(0, Math.min(amount, batteryCapacity() - energy()));
         if (added > 0) {
             setEnergy(energy() + added);
         }
@@ -148,12 +180,12 @@ public class RoverEntity extends LivingEntity {
     }
 
     public void setAir(int air) {
-        entityData.set(AIR, Mth.clamp(air, 0, Tuning.ROVER_AIR_CAPACITY));
+        entityData.set(AIR, Mth.clamp(air, 0, airCapacity()));
     }
 
     /** Adds up to {@code amount} air, in suit-tank units; returns how much went in. */
     public int fillAir(int amount) {
-        int added = Math.max(0, Math.min(amount, Tuning.ROVER_AIR_CAPACITY - air()));
+        int added = Math.max(0, Math.min(amount, airCapacity() - air()));
         if (added > 0) {
             setAir(air() + added);
         }
@@ -203,7 +235,7 @@ public class RoverEntity extends LivingEntity {
 
     @Override
     protected boolean canAddPassenger(Entity passenger) {
-        return getPassengers().size() < 2;
+        return getPassengers().size() < seats();
     }
 
     /** Side by side: the driver on the left, the passenger on the right. */
@@ -371,7 +403,7 @@ public class RoverEntity extends LivingEntity {
         }
 
         if (getControllingPassenger() != null && moved > 0.0) {
-            powerOwed += moved * Tuning.ROVER_COST_PER_BLOCK;
+            powerOwed += moved * costPerBlock();
         }
         // The headlights shine only while someone drives (RoverLights), so only then do they draw.
         if (lightsOn() && getControllingPassenger() != null) {
@@ -388,14 +420,19 @@ public class RoverEntity extends LivingEntity {
             hurt(damageSources().flyIntoWall(), (float) (lastSpeed - Tuning.ROVER_CRASH_SPEED) * Tuning.ROVER_CRASH_DAMAGE);
         }
         lastSpeed = moved;
+        tickCabin(level);
 
         // The open rover is outside: nobody rides it without a whole suit.
         for (Entity passenger : List.copyOf(getPassengers())) {
-            if (passenger instanceof ServerPlayer player && !mayRide(player)) {
+            if (passenger instanceof ServerPlayer player && needsSuit() && !mayRide(player)) {
                 player.stopRiding();
                 player.displayClientMessage(Component.translatable("message.redplanet.rover.need_suit"), true);
             }
         }
+    }
+
+    /** What a closed rover does each tick on the server, on top of driving: nothing, for the open one. */
+    protected void tickCabin(ServerLevel level) {
     }
 
     /** Whether {@code player} may sit in the open rover: a whole suit, or creative. */
@@ -433,7 +470,7 @@ public class RoverEntity extends LivingEntity {
             }
             return InteractionResult.sidedSuccess(client);
         }
-        if (held.getItem() instanceof OxygenTankItem && OxygenTankItem.oxygen(held) > 0 && air() < Tuning.ROVER_AIR_CAPACITY) {
+        if (held.getItem() instanceof OxygenTankItem && OxygenTankItem.oxygen(held) > 0 && air() < airCapacity()) {
             if (!client) {
                 int poured = fillAir(OxygenTankItem.oxygen(held));
                 OxygenTankItem.withOxygen(held, OxygenTankItem.oxygen(held) - poured);
@@ -441,7 +478,7 @@ public class RoverEntity extends LivingEntity {
             }
             return InteractionResult.sidedSuccess(client);
         }
-        if (held.getItem() instanceof BatteryCellItem && energy() < Tuning.ROVER_BATTERY) {
+        if (held.getItem() instanceof BatteryCellItem && energy() < batteryCapacity()) {
             if (!client) {
                 charge(Tuning.ROVER_CELL_CHARGE);
                 held.consume(1, player);
@@ -452,7 +489,7 @@ public class RoverEntity extends LivingEntity {
         if (!canAddPassenger(player) || player.isPassenger()) {
             return InteractionResult.PASS;
         }
-        if (!mayRide(player)) {
+        if (needsSuit() && !mayRide(player)) {
             if (!client) {
                 player.displayClientMessage(Component.translatable("message.redplanet.rover.need_suit"), true);
             }
@@ -477,7 +514,7 @@ public class RoverEntity extends LivingEntity {
     }
 
     public ItemStack toItem() {
-        ItemStack item = new ItemStack(RedPlanetItems.ROVER.get());
+        ItemStack item = new ItemStack(itemType());
         // Always written, even at 0: an item without it is a new rover, which comes charged.
         item.set(RedPlanetDataComponents.STORED_ENERGY.get(), energy());
         if (air() > 0) {
@@ -494,7 +531,7 @@ public class RoverEntity extends LivingEntity {
 
     /** Takes back what {@link #toItem} put on the item. */
     public void fromItem(ItemStack item) {
-        setEnergy(item.getOrDefault(RedPlanetDataComponents.STORED_ENERGY.get(), Tuning.ROVER_BATTERY));
+        setEnergy(item.getOrDefault(RedPlanetDataComponents.STORED_ENERGY.get(), batteryCapacity()));
         setAir(item.getOrDefault(RedPlanetDataComponents.ROVER_AIR.get(), 0));
         setHealth(item.getOrDefault(RedPlanetDataComponents.ROVER_HEALTH.get(), getMaxHealth()));
         ItemContainerContents contents = item.get(net.minecraft.core.component.DataComponents.CONTAINER);

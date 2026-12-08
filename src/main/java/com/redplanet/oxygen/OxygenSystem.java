@@ -41,6 +41,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public final class OxygenSystem {
     private OxygenSystem() {}
 
+    /** A pressurised rover's cabin with air in the tank: a small, sealed, full, clean room. */
+    private static final AirReading CABIN_AIR = new AirReading(true, 24, 1.0, 1.0, 0.0, false);
+
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
@@ -76,7 +79,12 @@ public final class OxygenSystem {
             return;
         }
 
-        AirReading air = SealedRoomCheck.player(player);
+        // In a pressurised rover's cabin with air in its tank, the cabin is the room: full, clean air,
+        // out of the storm. The rover's tank pays for the breathing (below).
+        com.redplanet.rover.PressurisedRoverEntity cabin =
+                RoverEntity.ridden(player) instanceof com.redplanet.rover.PressurisedRoverEntity closed && closed.cabinAir()
+                        ? closed : null;
+        AirReading air = cabin != null ? CABIN_AIR : SealedRoomCheck.player(player);
         boolean sheltered = air.enclosed();
         // Breathing the room's air at all: anything from 40% O2 pressure up.
         boolean roomAir = air.breathable() || air.thin();
@@ -123,6 +131,17 @@ public final class OxygenSystem {
             // and only an oxygen generator's tank slots refill it.
             oxygen.refill(Tuning.OXYGEN_REFILL_PER_TICK);
             oxygen.resetSuffocation();
+            if (cabin != null) {
+                // A rover cabin's air is the rover's tank: each rider breathes it down as a suit would,
+                // and a worn suit's tank is plugged in and topped up as in the open rover.
+                cabin.drawAir(Tuning.OXYGEN_DRAIN_PER_TICK);
+                if (complete && tank >= 0 && tank < Tuning.SUIT_TANK_CAPACITY) {
+                    int got = cabin.drawAir(Math.min(Tuning.ROVER_SUIT_REFILL_PER_TICK, Tuning.SUIT_TANK_CAPACITY - tank));
+                    if (got > 0) {
+                        oxygen.addTankDebt(-got);
+                    }
+                }
+            }
         } else if (complete && RoverEntity.ridden(player) instanceof RoverEntity rover && rover.air() > 0) {
             // Seated in a rover, the suit is plugged into the rover's air: the rover pays for the
             // breathing, tops the wearer up, and slowly refills the suit tank too.
@@ -169,7 +188,7 @@ public final class OxygenSystem {
         // Breathing room air turns some of it into CO2: all of it at full rate, half in thin air,
         // where the rest comes from the suit or the player's own lungs. On suit air, none.
         if (roomAir && !takeover) {
-            AirSpace room = SealedRoomCheck.playerRoom(player);
+            AirSpace room = cabin != null ? null : SealedRoomCheck.playerRoom(player);
             if (room != null) {
                 AirSpaces.breathe(player.serverLevel(), room, breathable ? Tuning.CO2_PER_TICK : Tuning.CO2_PER_TICK / 2.0);
             }

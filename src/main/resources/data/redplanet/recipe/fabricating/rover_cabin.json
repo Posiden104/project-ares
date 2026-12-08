@@ -1,0 +1,28 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:pressure_door"
+    },
+    {
+      "item": "redplanet:tech_fabric",
+      "count": 4
+    },
+    {
+      "item": "redplanet:rover_battery_pack"
+    },
+    {
+      "item": "redplanet:hull_plating",
+      "count": 6
+    },
+    {
+      "tag": "c:glass_blocks",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "redplanet:rover_cabin"
+  },
+  "time": 600,
+  "tier": 2
+}

@@ -282,7 +282,7 @@ public class ChargingPadBlock extends BaseEntityBlock {
 
         /** Draws air for the rover from the tanks this pad reaches. True if any went in. */
         private boolean fillAir(Level level, BlockPos pos, RoverEntity rover) {
-            int room = Tuning.ROVER_AIR_CAPACITY - rover.air();
+            int room = rover.airCapacity() - rover.air();
             if (room <= 0) {
                 return false;
             }

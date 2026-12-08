@@ -8,6 +8,7 @@ import com.redplanet.machine.SolarPanelBlockEntity;
 import com.redplanet.power.MachineEnergy;
 import com.redplanet.power.PoweredBlockEntity;
 import com.redplanet.rover.RoverEntity;
+import com.redplanet.rover.RoverItem;
 import com.redplanet.weather.RedPlanetEntities;
 import java.util.List;
 import java.util.function.Supplier;
@@ -77,6 +78,9 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
             new Part(() -> RedPlanetItems.ROVER_BATTERY_PACK.get(), 1),
             new Part(() -> RedPlanetItems.ROVER_CONSOLE.get(), 1));
 
+    /** Loaded with the parts above, a cabin makes the build a pressurised rover. */
+    public static final Part CABIN = new Part(() -> RedPlanetItems.ROVER_CABIN.get(), 1);
+
     public static final int STATUS_READY = 0;
     public static final int STATUS_NO_FLOOR = 1;
     public static final int STATUS_NO_ROOF = 2;
@@ -106,7 +110,7 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return slot == ROVER_SLOT ? stack.is(RedPlanetItems.ROVER.get()) : isPart(stack);
+            return slot == ROVER_SLOT ? stack.getItem() instanceof RoverItem : isPart(stack);
         }
 
         @Override
@@ -121,6 +125,8 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
     /** Ticks of building done; 0 while not building. */
     private int progress;
     private boolean building;
+    /** What is being built: the pressurised rover, if a cabin went in. */
+    private boolean pressurised;
     private int solarLastTick;
     private int panels;
 
@@ -184,7 +190,15 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
         return progress;
     }
 
+    /** Whether the rover being built is the pressurised one: for the renderer, as last synced. */
+    public boolean pressurised() {
+        return pressurised;
+    }
+
     public static boolean isPart(ItemStack stack) {
+        if (stack.is(CABIN.item().get())) {
+            return true;
+        }
         for (Part part : PARTS) {
             if (stack.is(part.item().get())) {
                 return true;
@@ -214,8 +228,16 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
         return true;
     }
 
-    private void takeParts() {
-        for (Part part : PARTS) {
+    private boolean hasCabin() {
+        return count(CABIN.item().get()) >= CABIN.count();
+    }
+
+    private void takeParts(boolean withCabin) {
+        List<Part> parts = new java.util.ArrayList<>(PARTS);
+        if (withCabin) {
+            parts.add(CABIN);
+        }
+        for (Part part : parts) {
             int left = part.count();
             for (int i = 0; i < PART_SLOTS && left > 0; i++) {
                 ItemStack stack = items.getStackInSlot(i);
@@ -379,8 +401,9 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
         }
         ItemStack stored = items.getStackInSlot(ROVER_SLOT);
         if (!stored.isEmpty()) {
-            int charge = stored.getOrDefault(RedPlanetDataComponents.STORED_ENERGY.get(), Tuning.ROVER_BATTERY);
-            int wanted = Math.min(Math.min(Tuning.ROVER_CHARGE_PER_TICK, Tuning.ROVER_BATTERY - charge),
+            int battery = stored.getItem() instanceof RoverItem kind ? kind.battery() : Tuning.ROVER_BATTERY;
+            int charge = stored.getOrDefault(RedPlanetDataComponents.STORED_ENERGY.get(), battery);
+            int wanted = Math.min(Math.min(Tuning.ROVER_CHARGE_PER_TICK, battery - charge),
                     energy.getEnergyStored());
             if (wanted > 0 && energy.consume(wanted)) {
                 stored.set(RedPlanetDataComponents.STORED_ENERGY.get(), charge + wanted);
@@ -408,7 +431,7 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
                     SoundSource.BLOCKS, 0.4F, 1.2F + level.random.nextFloat() * 0.4F);
         }
         if (progress >= Tuning.HANGAR_BUILD_TICKS) {
-            RoverEntity rover = spawnRover(level, new ItemStack(RedPlanetItems.ROVER.get()));
+            RoverEntity rover = spawnRover(level, new ItemStack(pressurised ? RedPlanetItems.PRESSURISED_ROVER.get() : RedPlanetItems.ROVER.get()));
             building = false;
             progress = 0;
             status = STATUS_READY;
@@ -421,7 +444,10 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
     }
 
     private @Nullable RoverEntity spawnRover(ServerLevel level, ItemStack item) {
-        RoverEntity rover = RedPlanetEntities.ROVER.get().create(level);
+        if (!(item.getItem() instanceof RoverItem kind)) {
+            return null;
+        }
+        RoverEntity rover = kind.entityType().create(level);
         if (rover == null) {
             return null;
         }
@@ -451,7 +477,8 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
         } else if (!hasParts()) {
             tell(player, "message.redplanet.hangar.no_parts");
         } else {
-            takeParts();
+            pressurised = hasCabin();
+            takeParts(pressurised);
             building = true;
             progress = 0;
             status = STATUS_BUILDING;
@@ -512,6 +539,7 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
         tag.put("items", items.serializeNBT(registries));
         tag.putInt("energy", energy.getEnergyStored());
         tag.putBoolean("building", building);
+        tag.putBoolean("pressurised", pressurised);
         tag.putInt("progress", progress);
     }
 
@@ -525,6 +553,7 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
             energy.setStored(tag.getInt("energy"));
         }
         building = tag.getBoolean("building");
+        pressurised = tag.getBoolean("pressurised");
         progress = tag.getInt("progress");
         if (tag.contains("status")) {
             status = tag.getInt("status");
@@ -535,6 +564,7 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = super.getUpdateTag(registries);
         tag.putBoolean("building", building);
+        tag.putBoolean("pressurised", pressurised);
         tag.putInt("progress", progress);
         tag.putInt("status", status);
         return tag;

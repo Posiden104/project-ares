@@ -29,6 +29,8 @@ public class HangarScreen extends AbstractContainerScreen<HangarMenu> {
     private static final int DIM = 0xFF8A8F96;
     private static final int BAD = 0xFFE5534B;
     private static final int GOOD = 0xFF6FD08C;
+    /** The cabin loaded: blue, as it changes what is built rather than completing it. */
+    private static final int CABIN_READY = 0xFF7FC4F0;
     private static final int WARN = 0xFFF2C230;
 
     private static final int LIST_X = 88, LIST_Y = 18, LIST_COLUMN = 42;
@@ -72,6 +74,12 @@ public class HangarScreen extends AbstractContainerScreen<HangarMenu> {
                 graphics.renderTooltip(font, new ItemStack(HangarBlockEntity.PARTS.get(i).item().get()), mouseX, mouseY);
             }
         }
+        int cx = leftPos + LIST_X + cabinIndex() % 2 * LIST_COLUMN;
+        int cy = topPos + LIST_Y + cabinIndex() / 2 * 18;
+        if (mouseX >= cx && mouseX < cx + 16 && mouseY >= cy && mouseY < cy + 16) {
+            graphics.renderComponentTooltip(font, List.of(HangarBlockEntity.CABIN.item().get().getDescription(),
+                    Component.translatable("gui.redplanet.hangar.cabin_hint")), mouseX, mouseY);
+        }
         int sx = leftPos + HangarMenu.ROVER_X, sy = topPos + HangarMenu.ROVER_Y;
         if (menu.getSlot(HangarBlockEntity.ROVER_SLOT).getItem().isEmpty()
                 && mouseX >= sx && mouseX < sx + 16 && mouseY >= sy && mouseY < sy + 16) {
@@ -105,6 +113,14 @@ public class HangarScreen extends AbstractContainerScreen<HangarMenu> {
             graphics.drawString(font, Math.min(have, 999) + "/" + part.count(), px + 18, py + 5,
                     have >= part.count() ? GOOD : DIM, false);
         }
+        // The cabin: optional, and with it the build is the pressurised rover.
+        Item cabin = HangarBlockEntity.CABIN.item().get();
+        int cpx = x + LIST_X + cabinIndex() % 2 * LIST_COLUMN;
+        int cpy = y + LIST_Y + cabinIndex() / 2 * 18;
+        graphics.renderItem(new ItemStack(cabin), cpx, cpy);
+        int cabins = loaded(cabin);
+        graphics.drawString(font, Math.min(cabins, 999) + "/" + HangarBlockEntity.CABIN.count(), cpx + 18, cpy + 5,
+                cabins >= HangarBlockEntity.CABIN.count() ? CABIN_READY : DIM, false);
         // The build's progress.
         graphics.fill(x + 8, y + BAR_Y, x + imageWidth - 8, y + BAR_Y + 4, TRACK);
         int progress = menu.get(HangarBlockEntity.DATA_PROGRESS);
@@ -112,6 +128,11 @@ public class HangarScreen extends AbstractContainerScreen<HangarMenu> {
             int filled = Math.max(1, (imageWidth - 16) * progress / Tuning.HANGAR_BUILD_TICKS);
             graphics.fill(x + 8, y + BAR_Y, x + 8 + filled, y + BAR_Y + 4, PROGRESS);
         }
+    }
+
+    /** Where the cabin goes in the list: after the parts. */
+    private static int cabinIndex() {
+        return HangarBlockEntity.PARTS.size();
     }
 
     /** How many of a part the screen's slots hold. */
