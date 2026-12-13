@@ -43,8 +43,8 @@ Rule of thumb: an ore only goes in if at least two things need it.
 | O5 | **Gypsum Vein** (white crystal seams) | canyon strata | gypsum | interior wall panels, white pigment, fertilizer |
 | O6 | **Lithium Clay** (grey-green) | old lake beds: rare flat patches under regolith | lithium | high-capacity power storage |
 | O7 | **Bauxite Ore** (rusty pebbled) | inside mesas, high up | aluminum | rocket hull, light alloys, rover |
-| O8 | **Pitchblende Ore** (black, faint green) | very deep, small veins | uranium | new RTGs, reactor. Fits your radiation idea |
-| O9 | **Meteoric Iron** (crosshatched metal) | only inside meteors | iron plus nickel | alloys, drill heads, armoured hull |
+| O8 | **Pitchblende Ore** (black, faint green) | very deep, small veins | uranium | new RTGs, reactor. Fits your radiation idea — **Decided** (owner, 2026-12-13): no uranium on the Red Planet. Uranium is found only on Phobos, as uraninite (ideas.md, Milestones, R5) |
+| O9 | **Meteoric Iron** (crosshatched metal) | only inside meteors | iron plus nickel | alloys, drill heads, armoured hull — **Decided** (owner, 2026-12-13): no nickel on the Red Planet, so meteoric iron gives iron only. Nickel is found only on Phobos (ideas.md, Milestones, R5) |
 | O10 | **Iridium Inclusion** | very rare, only in the cores of shower meteors | iridium | endgame parts. A reason to go out after a shower |
 | O11 | **Dry Ice** (smoky white) | shadowed canyon floors, deep cold pockets | CO₂ ice | gas feedstock, coolant. Indoors it turns into CO₂ in the room |
 
