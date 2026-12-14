@@ -4348,3 +4348,19 @@ The GitHub remote (`Posiden104/project-ares`) is a SHA-256 repository. Converted
 a new `--object-format=sha256` repo: 78 commits and 10 tags, and the export streams of old and new were
 identical. Every commit id changed, so older short ids written down anywhere refer to the SHA-1 repo, kept
 at `E:\Git\mc_mod-sha1-backup.git`.
+
+### 2026-12-14 — Player wiki on GitHub Pages
+
+Owner: "can you make a github pages wiki so its easy to figure out how to use the mod?"
+
+- `wiki/` holds 16 Markdown pages, organised by topic: installing, the first hour, air (rooms, CO₂, ducts and
+  tanks, airlocks), suit, power, materials, gas and water, farming, advanced machines, rovers, building,
+  hazards, other mods and commands. `mkdocs.yml` at the root builds them with MkDocs Material. It's not in
+  `docs/`, which holds only the generated survival manual.
+- The text is written by hand from the Survival Manual, README and MODLOG, so it does **not** update
+  itself. When a feature changes, its wiki page needs editing too.
+- `.github/workflows/wiki.yml` builds with `mkdocs build --strict` and deploys to Pages on any push to
+  `main` that touches the wiki. It clones with plain `git clone` instead of `actions/checkout`, because the
+  repo is SHA-256. MkDocs is pinned below 2.0, which Material doesn't support.
+- Site: https://posiden104.github.io/project-ares/ once the repo's Pages source is set to "GitHub Actions".
+- A strict local build passes. The workflow hasn't run yet, since nothing is pushed.

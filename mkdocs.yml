@@ -1,0 +1,63 @@
+# The player wiki, published to GitHub Pages by .github/workflows/wiki.yml.
+# Preview locally: pip install "mkdocs<2" "mkdocs-material<10", then mkdocs serve
+site_name: Project Ares Wiki
+site_description: How to survive on Vermillion, the red planet of the Project Ares Minecraft mod.
+site_url: https://posiden104.github.io/project-ares/
+repo_url: https://github.com/Posiden104/project-ares
+repo_name: Posiden104/project-ares
+edit_uri: edit/main/wiki/
+docs_dir: wiki
+
+theme:
+  name: material
+  palette:
+    - scheme: slate
+      primary: deep orange
+      accent: orange
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+    - scheme: default
+      primary: deep orange
+      accent: orange
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.action.edit
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Installing: getting-started/installing.md
+      - Your first hour: getting-started/first-hour.md
+  - Air:
+      - Rooms and pressure: air/rooms-and-pressure.md
+      - CO₂: air/co2.md
+      - Ducts, vents and tanks: air/ducts-and-tanks.md
+      - Airlocks and doors: air/airlocks.md
+  - Your suit: suit.md
+  - Power: power.md
+  - Materials and the fabricator: materials.md
+  - Gas, water and fuel: gas-and-water.md
+  - Farming and food: farming.md
+  - Advanced machines: advanced-machines.md
+  - Rovers: rovers.md
+  - Building tools: building.md
+  - Hazards: hazards.md
+  - Other mods: other-mods.md
+  - Commands: commands.md

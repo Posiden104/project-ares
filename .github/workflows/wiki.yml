@@ -1,0 +1,51 @@
+# Builds the player wiki (wiki/ and mkdocs.yml) with MkDocs Material and publishes it to GitHub Pages.
+# The repository's Pages source must be set to "GitHub Actions" (Settings > Pages).
+name: Wiki
+
+on:
+  push:
+    branches: [main]
+    paths: ['wiki/**', 'mkdocs.yml', '.github/workflows/wiki.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # A plain clone rather than actions/checkout: the repository is SHA-256, and git clone picks up the
+      # object format from the remote by itself.
+      - name: Clone
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $auth" clone --depth 1 --branch "$GITHUB_REF_NAME" \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # Pinned below MkDocs 2, which Material does not support.
+      - run: pip install 'mkdocs>=1.6,<2' 'mkdocs-material>=9.7,<10'
+      - run: mkdocs build --strict
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
