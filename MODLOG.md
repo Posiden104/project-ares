@@ -3862,7 +3862,7 @@ back). Screenshots `display*` and `link*` in `run-client-autojoin/screenshots`.
 - the ▲ ▼ pages of a long list, ↑ and × on lines, unlinking from the screen
 - a 12×12 screen, and readings from a block more than 32 blocks off or in an unloaded chunk
 
-### 2026-12-08 — Advancements: a Red Planet tab that follows the survival manual
+### 2026-12-08 — Advancements: a Red Planet tab that follows the survival manual · v0.2.11
 
 Owner: "will it be better to make our own quest book? or use something like the standard FTB quest system?"
 Decided: neither; vanilla advancements, with the survival manual kept for the reading. They come with a
@@ -3893,7 +3893,7 @@ The server loaded all advancements with no errors. Each of these was checked wit
 **Not verified in game:** Cycle Through, Built It Yourself, Tailored and Fresh Filter (their code paths only), the
 item and placement advancements other than the two above, and how the tree's layout reads once it is all unlocked.
 
-### 2026-12-08 — Modpack: a CurseForge pack with an FTB Quests book built on the advancements
+### 2026-12-08 — Modpack: a CurseForge pack with an FTB Quests book built on the advancements · v0.2.11
 
 Owner: "Can we start building a mod pack around red planet? I'd like it to have the ftb quest mod too to guide
 the player through the complex systems were making". Builds on the advancement tab above: most quests tick
@@ -3921,7 +3921,7 @@ when an advancement does, so the mod's milestones drive the book and the book ne
 
 **Not verified:** the book in a client (layout, how quests and icons look, the text wrapping), any quest ticking in play, importing the zip into the CurseForge app, and a fresh pack install outside the dev setup.
 
-### 2026-12-08 — Display panel: machine readings, totals, alerts with redstone, big and graph lines
+### 2026-12-08 — Display panel: machine readings, totals, alerts with redstone, big and graph lines · v0.2.11
 
 Owner: "Keep adding to the panel". Built the five display follow-ups in `ideas.md`.
 
@@ -3968,7 +3968,7 @@ Owner: "Keep adding to the panel". Built the five display follow-ups in `ideas.m
 - totals of fluid and gas
 - the setup screen after moving its columns 6 pixels right (only compiled)
 
-### 2026-12-14 — Quest book checked in a game client; DevControl can hover and scroll any screen
+### 2026-12-14 — Quest book checked in a game client; DevControl can hover and scroll any screen · v0.2.11
 
 Owner: "Yes, test quest book" (R1 in `ideas.md`: nobody had opened the book in a client yet).
 
@@ -4005,7 +4005,7 @@ the player drags the view. The other 7 chapters fit.
 across chapters ticking in a real playthrough, two players sharing progress (FTB Teams), and the CurseForge
 import.
 
-### 2026-12-14 — Quest book: the Crash Site chapter fits the screen
+### 2026-12-14 — Quest book: the Crash Site chapter fits the screen · v0.2.11
 
 Owner: "Yes, fix the layout", for the Crash Site chapter running off the right edge (entry above).
 
@@ -4022,7 +4022,7 @@ Topping Up, Spare Air and Fresh Filter on the right. Screenshot `qb_fit` in `run
 **Not verified:** other window sizes and GUI scales; a world where the player had already scrolled the
 chapter (FTB Quests may keep the old view).
 
-### 2026-12-14 — Every playtest issue in `issues.md`
+### 2026-12-14 — Every playtest issue in `issues.md` · v0.2.11
 
 Owner: "take a look at the issues file and implement everything". One line per issue, in the file's order.
 
@@ -4145,7 +4145,7 @@ put back). Screenshots `bf_after`, `suit_bench` and `drill_stop` are in `run-cli
 
 All of these compile, and datagen ran clean.
 
-### 2026-12-14 — Bottle filler
+### 2026-12-14 — Bottle filler · v0.2.11
 
 Owner's idea (`ideas.md`, Mine → Blocks): six O₂ tanks kept full, from the room in front or by duct, with a
 sneak-click or a redstone pulse swapping all of a player's tanks for full ones.
@@ -4184,7 +4184,7 @@ sneak-click or a redstone pulse swapping all of a player's tanks for full ones.
 **Not verified:** drawing from a room and from a duct run, the 85% floor, the comparator, hopper
 automation, the screen.
 
-### 2026-12-14 — Meteor Fields biome
+### 2026-12-14 — Meteor Fields biome · v0.2.11
 
 Owner's idea (`ideas.md`, Mine → Environment): like the plains, but more meteors, some underground, more
 meteor storms, and three times the titanium ore.
@@ -4218,7 +4218,7 @@ meteor storms, and three times the titanium ore.
 **Not verified:** surface meteor density, the storm changes, how a player sees the border between the
 biomes.
 
-### 2026-12-14 — Fabricator search
+### 2026-12-14 — Fabricator search · v0.2.11
 
 Owner: "can you also add a search to the fabricators?"
 
