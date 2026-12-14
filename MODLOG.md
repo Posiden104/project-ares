@@ -3861,3 +3861,34 @@ back). Screenshots `display*` and `link*` in `run-client-autojoin/screenshots`.
 - screens joining with two setups (only the master's is kept; the other panel's is left unused)
 - the ▲ ▼ pages of a long list, ↑ and × on lines, unlinking from the screen
 - a 12×12 screen, and readings from a block more than 32 blocks off or in an unloaded chunk
+
+### 2026-12-08 — Advancements: a Red Planet tab that follows the survival manual
+
+Owner: "will it be better to make our own quest book? or use something like the standard FTB quest system?"
+Decided: neither; vanilla advancements, with the survival manual kept for the reading. They come with a
+tree screen, saved progress, multiplayer sync and toasts, and an FTB Quests pack can use them as tasks.
+
+- **A Red Planet tab** (`data/RedPlanetAdvancements`, made by datagen into `data/redplanet/advancement/`), 33 advancements on a rust stone background, in the manual's order:
+  - **Air**: Red Planet (arrive) → Patch Job (mend a suit piece with a kit) → Spark of Life (wrench the broken RTG) → Breathing Room (breathe a sealed, pressurised room's air; goal). From there: Fresh Filter (a CO₂ filter into a scrubber), Spare Air (an oxygen tank), Cycle Through (cycle an airlock) → Bottled Air (storage tank), Weathered (see out a dust storm; goal) → Shooting Stars (live through a meteor shower; goal), Groundwork (habitat soil) → Daily Bread (goal). Last Words (read the black box) hangs off the root.
+  - **Workshop and power**, from Spark of Life: Workshop (place the fabricator) → Rust to Iron → Harder Stuff (titanium) and Printed Circuit → Foundations (machine block) → Mission Control (display panel); Sunward (solar panel) → Night Shift (capacitor bank) → Multi-Junction (goal).
+  - **Chemistry**, from Foundations: Split Water (electrolyzer) → Making Methane (Sabatier) → Gas Power (methane generator), and Pond Life (algae bioreactor).
+  - **Tier 2**, from Foundations: Precision Work (assembler) → Tailored (fit a suit upgrade; goal), Deep Core (drill rig).
+  - **Rovers**, from Foundations: Wheels Down (ride any rover) → Built It Yourself (assemble one from blocks; goal), Hangar Bay (place a hangar controller) → Shirtsleeves (ride in a pressurised rover; challenge).
+- **Milestones** (`advancement/Milestones`): one criterion trigger, `redplanet:milestone`, with a name, for what vanilla triggers can't see. Fired from the repair kit, the broken RTG, the oxygen system (once a second while breathing breathable room air, not a rover cabin), the dust storm going from fading to calm and a meteor shower ending (every living player on the planet), an airlock cycle started by a player, rover assembly and fitting a suit upgrade. The rest use vanilla triggers: items in the inventory, blocks placed, riding an entity, a filter used on the scrubber.
+- `crash_log` keeps its name, so reading the black box is still remembered, but it is now made by datagen with a title and icon; the hand-written JSON is gone.
+- No rewards on any of them yet.
+- `DevControl`: `advancements` opens the advancements screen.
+- Datagen has to run with `-PwithInventoryMods=false`: Mouse Tweaks crashes the data run.
+
+**Verified** on `runServer` and `runClientAutoJoin` in `advtest` (deleted afterwards; server properties put back).
+The server loaded all advancements with no errors. Each of these was checked with `@a[advancements={…}]`:
+- Red Planet on arriving; Rust to Iron from a given iron ingot.
+- Weathered from `storm end` then `storm clear`; Shooting Stars from `meteors start` then `meteors end`.
+- Spark of Life from the wrench used on the broken RTG of a crash site built by command; the RTG became a working one.
+- Breathing Room inside a sealed hull-plating box set to full pressure, in survival.
+- Workshop from placing a fabricator; Patch Job from a repair kit on a worn helmet.
+- Wheels Down and Shirtsleeves together from `ride` onto a pressurised rover.
+- Screenshot `adv_tab` in `run-client-autojoin/screenshots`: the Red Planet tab first, with the Patch Job toast.
+
+**Not verified in game:** Cycle Through, Built It Yourself, Tailored and Fresh Filter (their code paths only), the
+item and placement advancements other than the two above, and how the tree's layout reads once it is all unlocked.

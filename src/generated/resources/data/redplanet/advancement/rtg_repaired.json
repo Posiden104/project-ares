@@ -1,0 +1,29 @@
+{
+  "parent": "redplanet:suit_repaired",
+  "criteria": {
+    "rtg_repaired": {
+      "conditions": {
+        "milestone": "rtg_repaired"
+      },
+      "trigger": "redplanet:milestone"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.rtg_repaired.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:rtg"
+    },
+    "title": {
+      "translate": "advancements.redplanet.rtg_repaired.title"
+    }
+  },
+  "requirements": [
+    [
+      "rtg_repaired"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

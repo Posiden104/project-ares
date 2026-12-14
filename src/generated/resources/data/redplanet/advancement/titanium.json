@@ -1,0 +1,33 @@
+{
+  "parent": "redplanet:iron",
+  "criteria": {
+    "has": {
+      "conditions": {
+        "items": [
+          {
+            "items": "redplanet:titanium_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.titanium.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:titanium_ingot"
+    },
+    "title": {
+      "translate": "advancements.redplanet.titanium.title"
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

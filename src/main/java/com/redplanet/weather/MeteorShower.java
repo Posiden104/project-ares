@@ -100,6 +100,13 @@ public final class MeteorShower extends SavedData {
     /** Starts or ends a shower now. Also what the command uses. */
     public void set(ServerLevel level, boolean shower) {
         RandomSource rng = level.getRandom();
+        if (active && !shower) {
+            for (ServerPlayer player : level.players()) {
+                if (player.isAlive() && !player.isSpectator()) {
+                    com.redplanet.advancement.Milestones.award(player, com.redplanet.advancement.Milestones.METEORS_WEATHERED);
+                }
+            }
+        }
         active = shower;
         if (shower) {
             heading = rng.nextDouble() * Math.PI * 2;

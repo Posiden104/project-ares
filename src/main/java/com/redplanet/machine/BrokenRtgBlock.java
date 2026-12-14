@@ -53,6 +53,7 @@ public class BrokenRtgBlock extends Block {
             server.sendParticles(ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5,
                     14, 0.3, 0.3, 0.3, 0.05);
             player.displayClientMessage(Component.translatable("message.redplanet.broken_rtg.repaired"), true);
+            com.redplanet.advancement.Milestones.award(player, com.redplanet.advancement.Milestones.RTG_REPAIRED);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }

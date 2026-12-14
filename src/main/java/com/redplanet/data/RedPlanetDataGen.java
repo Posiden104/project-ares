@@ -48,5 +48,10 @@ public final class RedPlanetDataGen {
                         List.of(new LootTableProvider.SubProviderEntry(
                                 RedPlanetBlockLoot::new, LootContextParamSets.BLOCK)),
                         lookupProvider));
+
+        generator.addProvider(
+                event.includeServer(),
+                new net.neoforged.neoforge.common.data.AdvancementProvider(
+                        output, lookupProvider, existingFileHelper, List.of(new RedPlanetAdvancements())));
     }
 }

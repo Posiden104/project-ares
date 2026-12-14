@@ -1,0 +1,34 @@
+{
+  "parent": "redplanet:fabricator",
+  "criteria": {
+    "placed": {
+      "conditions": {
+        "location": [
+          {
+            "block": "redplanet:solar_panel",
+            "condition": "minecraft:block_state_property"
+          }
+        ]
+      },
+      "trigger": "minecraft:placed_block"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.solar_panel.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:solar_panel"
+    },
+    "title": {
+      "translate": "advancements.redplanet.solar_panel.title"
+    }
+  },
+  "requirements": [
+    [
+      "placed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

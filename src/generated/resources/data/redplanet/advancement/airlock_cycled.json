@@ -1,0 +1,29 @@
+{
+  "parent": "redplanet:room_air",
+  "criteria": {
+    "airlock_cycled": {
+      "conditions": {
+        "milestone": "airlock_cycled"
+      },
+      "trigger": "redplanet:milestone"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.airlock_cycled.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:airlock_controller"
+    },
+    "title": {
+      "translate": "advancements.redplanet.airlock_cycled.title"
+    }
+  },
+  "requirements": [
+    [
+      "airlock_cycled"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

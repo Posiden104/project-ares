@@ -1,0 +1,34 @@
+{
+  "parent": "redplanet:rtg_repaired",
+  "criteria": {
+    "placed": {
+      "conditions": {
+        "location": [
+          {
+            "block": "redplanet:fabricator",
+            "condition": "minecraft:block_state_property"
+          }
+        ]
+      },
+      "trigger": "minecraft:placed_block"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.fabricator.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:fabricator"
+    },
+    "title": {
+      "translate": "advancements.redplanet.fabricator.title"
+    }
+  },
+  "requirements": [
+    [
+      "placed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

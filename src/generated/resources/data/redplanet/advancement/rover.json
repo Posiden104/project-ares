@@ -1,0 +1,73 @@
+{
+  "parent": "redplanet:machine_block",
+  "criteria": {
+    "built_rover": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "vehicle": {
+                "type": "redplanet:built_rover"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:started_riding"
+    },
+    "pressurised_rover": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "vehicle": {
+                "type": "redplanet:pressurised_rover"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:started_riding"
+    },
+    "rover": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "vehicle": {
+                "type": "redplanet:rover"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:started_riding"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.rover.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:rover_wheel"
+    },
+    "title": {
+      "translate": "advancements.redplanet.rover.title"
+    }
+  },
+  "requirements": [
+    [
+      "rover",
+      "built_rover",
+      "pressurised_rover"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

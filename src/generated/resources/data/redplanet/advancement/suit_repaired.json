@@ -1,0 +1,29 @@
+{
+  "parent": "redplanet:root",
+  "criteria": {
+    "suit_repaired": {
+      "conditions": {
+        "milestone": "suit_repaired"
+      },
+      "trigger": "redplanet:milestone"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.suit_repaired.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:suit_repair_kit"
+    },
+    "title": {
+      "translate": "advancements.redplanet.suit_repaired.title"
+    }
+  },
+  "requirements": [
+    [
+      "suit_repaired"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

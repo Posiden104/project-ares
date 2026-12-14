@@ -121,6 +121,13 @@ public final class DustStorm extends SavedData {
 
     /** Moves to a phase now, with a fresh length for it. Also what the storm command uses. */
     public void enter(ServerLevel level, Phase to, RandomSource random) {
+        if (phase == Phase.FADING && to == Phase.CALM) {
+            for (ServerPlayer player : level.players()) {
+                if (player.isAlive() && !player.isSpectator()) {
+                    com.redplanet.advancement.Milestones.award(player, com.redplanet.advancement.Milestones.STORM_WEATHERED);
+                }
+            }
+        }
         phase = to;
         length = switch (to) {
             case CALM -> Mth.randomBetweenInclusive(random, Tuning.STORM_CALM_MIN, Tuning.STORM_CALM_MAX);

@@ -279,6 +279,9 @@ public class AirlockControllerBlockEntity extends BlockEntity {
         }
         airlockCell = airlock.anyCell();
         cycle = airlock.pressure() >= 0.5 ? 1 : 2;
+        if (player != null) {
+            com.redplanet.advancement.Milestones.award(player, com.redplanet.advancement.Milestones.AIRLOCK_CYCLED);
+        }
         tell(player, cycle == 1 ? "message.redplanet.airlock.depressurising" : "message.redplanet.airlock.pressurising",
                 ChatFormatting.AQUA);
         server.playSound(null, worldPosition, RedPlanetSounds.AIRLOCK_CYCLE.get(), SoundSource.BLOCKS, 1.0F,

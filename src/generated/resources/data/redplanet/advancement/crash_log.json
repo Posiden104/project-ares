@@ -1,0 +1,26 @@
+{
+  "parent": "redplanet:root",
+  "criteria": {
+    "read": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.crash_log.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:black_box_recorder"
+    },
+    "title": {
+      "translate": "advancements.redplanet.crash_log.title"
+    }
+  },
+  "requirements": [
+    [
+      "read"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

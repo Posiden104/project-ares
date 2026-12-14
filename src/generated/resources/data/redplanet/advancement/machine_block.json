@@ -1,0 +1,33 @@
+{
+  "parent": "redplanet:circuit_board",
+  "criteria": {
+    "has": {
+      "conditions": {
+        "items": [
+          {
+            "items": "redplanet:machine_block"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.machine_block.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:machine_block"
+    },
+    "title": {
+      "translate": "advancements.redplanet.machine_block.title"
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

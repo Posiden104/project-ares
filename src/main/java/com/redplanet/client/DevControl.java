@@ -35,6 +35,7 @@ import java.util.List;
  *   <li>{@code useitem} — use the item in the main hand (open a book, say).</li>
  *   <li>{@code key <code>} — press a key in the open screen, by GLFW key code.</li>
  *   <li>{@code inventory} — open the player's own inventory screen.</li>
+ *   <li>{@code advancements} — open the advancements screen.</li>
  *   <li>{@code respawn} — leave the death screen.</li>
  *   <li>{@code click <x> <y> [button]} — click a container screen at panel-relative coordinates.</li>
  *   <li>{@code scroll <x> <y> <amount>} — mouse wheel at panel-relative coordinates.</li>
@@ -124,6 +125,14 @@ public final class DevControl {
                     mc.setScreen(null);
                 }
                 RedPlanet.LOGGER.info("[devcontrol] respawn");
+            }
+            case "advancements" -> {
+                // The advancements screen, as the L key opens it.
+                if (mc.player != null) {
+                    mc.setScreen(new net.minecraft.client.gui.screens.advancements.AdvancementsScreen(
+                            mc.player.connection.getAdvancements()));
+                }
+                RedPlanet.LOGGER.info("[devcontrol] advancements");
             }
             case "inventory" -> {
                 if (mc.player != null) {

@@ -1,0 +1,34 @@
+{
+  "parent": "redplanet:electrolyzer",
+  "criteria": {
+    "placed": {
+      "conditions": {
+        "location": [
+          {
+            "block": "redplanet:algae_bioreactor",
+            "condition": "minecraft:block_state_property"
+          }
+        ]
+      },
+      "trigger": "minecraft:placed_block"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.algae_bioreactor.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:algae_bioreactor"
+    },
+    "title": {
+      "translate": "advancements.redplanet.algae_bioreactor.title"
+    }
+  },
+  "requirements": [
+    [
+      "placed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

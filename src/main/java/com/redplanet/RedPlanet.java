@@ -41,6 +41,7 @@ public class RedPlanet {
         RedPlanetSounds.register(modBus);
         com.redplanet.worldgen.RedPlanetFeatures.register(modBus);
         com.redplanet.weather.RedPlanetEntities.register(modBus);
+        com.redplanet.advancement.Milestones.register(modBus);
         modBus.addListener(RedPlanetPayloads::register);
     }
 

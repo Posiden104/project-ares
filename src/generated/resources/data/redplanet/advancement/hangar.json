@@ -1,0 +1,34 @@
+{
+  "parent": "redplanet:rover",
+  "criteria": {
+    "placed": {
+      "conditions": {
+        "location": [
+          {
+            "block": "redplanet:hangar_controller",
+            "condition": "minecraft:block_state_property"
+          }
+        ]
+      },
+      "trigger": "minecraft:placed_block"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.hangar.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:hangar_controller"
+    },
+    "title": {
+      "translate": "advancements.redplanet.hangar.title"
+    }
+  },
+  "requirements": [
+    [
+      "placed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

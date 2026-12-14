@@ -241,6 +241,7 @@ public class SuitWorkbenchMenu extends AbstractContainerMenu {
                 }
                 player.level().playSound(null, bench.getBlockPos(), SoundEvents.SMITHING_TABLE_USE,
                         SoundSource.BLOCKS, 0.7F, 1.3F);
+                com.redplanet.advancement.Milestones.award(player, com.redplanet.advancement.Milestones.SUIT_UPGRADED);
             }
             SuitUpgrade.fit(piece, incoming);
             changed();

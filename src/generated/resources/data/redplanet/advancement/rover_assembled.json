@@ -1,0 +1,30 @@
+{
+  "parent": "redplanet:rover",
+  "criteria": {
+    "rover_assembled": {
+      "conditions": {
+        "milestone": "rover_assembled"
+      },
+      "trigger": "redplanet:milestone"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.rover_assembled.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "redplanet:rover_console"
+    },
+    "title": {
+      "translate": "advancements.redplanet.rover_assembled.title"
+    }
+  },
+  "requirements": [
+    [
+      "rover_assembled"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

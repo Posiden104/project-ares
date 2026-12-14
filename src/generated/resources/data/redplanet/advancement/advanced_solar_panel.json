@@ -1,0 +1,35 @@
+{
+  "parent": "redplanet:battery",
+  "criteria": {
+    "placed": {
+      "conditions": {
+        "location": [
+          {
+            "block": "redplanet:advanced_solar_panel",
+            "condition": "minecraft:block_state_property"
+          }
+        ]
+      },
+      "trigger": "minecraft:placed_block"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.advanced_solar_panel.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "redplanet:advanced_solar_panel"
+    },
+    "title": {
+      "translate": "advancements.redplanet.advanced_solar_panel.title"
+    }
+  },
+  "requirements": [
+    [
+      "placed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -38,6 +38,7 @@ public class SuitRepairKitItem extends Item {
         if (!level.isClientSide) {
             target.setDamageValue(0);
             kit.consume(1, player);
+            com.redplanet.advancement.Milestones.award(player, com.redplanet.advancement.Milestones.SUIT_REPAIRED);
             level.playSound(null, player.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.5F, 1.4F);
             player.displayClientMessage(Component.translatable(
                     "message.redplanet.suit_repair_kit.repaired", target.getHoverName()), true);

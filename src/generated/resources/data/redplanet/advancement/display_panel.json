@@ -1,0 +1,34 @@
+{
+  "parent": "redplanet:machine_block",
+  "criteria": {
+    "placed": {
+      "conditions": {
+        "location": [
+          {
+            "block": "redplanet:display_panel",
+            "condition": "minecraft:block_state_property"
+          }
+        ]
+      },
+      "trigger": "minecraft:placed_block"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.display_panel.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:display_panel"
+    },
+    "title": {
+      "translate": "advancements.redplanet.display_panel.title"
+    }
+  },
+  "requirements": [
+    [
+      "placed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

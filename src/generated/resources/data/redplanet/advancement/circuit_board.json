@@ -1,0 +1,33 @@
+{
+  "parent": "redplanet:iron",
+  "criteria": {
+    "has": {
+      "conditions": {
+        "items": [
+          {
+            "items": "redplanet:circuit_board"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.circuit_board.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:circuit_board"
+    },
+    "title": {
+      "translate": "advancements.redplanet.circuit_board.title"
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

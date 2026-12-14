@@ -1,0 +1,34 @@
+{
+  "parent": "redplanet:electrolyzer",
+  "criteria": {
+    "placed": {
+      "conditions": {
+        "location": [
+          {
+            "block": "redplanet:sabatier_reactor",
+            "condition": "minecraft:block_state_property"
+          }
+        ]
+      },
+      "trigger": "minecraft:placed_block"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.sabatier_reactor.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:sabatier_reactor"
+    },
+    "title": {
+      "translate": "advancements.redplanet.sabatier_reactor.title"
+    }
+  },
+  "requirements": [
+    [
+      "placed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

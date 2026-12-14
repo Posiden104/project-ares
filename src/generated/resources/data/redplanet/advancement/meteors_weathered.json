@@ -1,0 +1,30 @@
+{
+  "parent": "redplanet:storm_weathered",
+  "criteria": {
+    "meteors_weathered": {
+      "conditions": {
+        "milestone": "meteors_weathered"
+      },
+      "trigger": "redplanet:milestone"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.meteors_weathered.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "redplanet:impact_slag"
+    },
+    "title": {
+      "translate": "advancements.redplanet.meteors_weathered.title"
+    }
+  },
+  "requirements": [
+    [
+      "meteors_weathered"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

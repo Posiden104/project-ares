@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "arrived": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "dimension": "redplanet:the_red_planet"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "redplanet:textures/block/rust_stone.png",
+    "description": {
+      "translate": "advancements.redplanet.root.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:space_suit_helmet"
+    },
+    "title": {
+      "translate": "advancements.redplanet.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "arrived"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,44 @@
+{
+  "parent": "redplanet:room_air",
+  "criteria": {
+    "fitted": {
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": "redplanet:co2_scrubber"
+              }
+            }
+          },
+          {
+            "condition": "minecraft:match_tool",
+            "predicate": {
+              "items": "redplanet:co2_filter"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:item_used_on_block"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.fresh_filter.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:co2_filter"
+    },
+    "title": {
+      "translate": "advancements.redplanet.fresh_filter.title"
+    }
+  },
+  "requirements": [
+    [
+      "fitted"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

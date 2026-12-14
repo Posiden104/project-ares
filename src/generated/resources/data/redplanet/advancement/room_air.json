@@ -1,0 +1,30 @@
+{
+  "parent": "redplanet:rtg_repaired",
+  "criteria": {
+    "room_air": {
+      "conditions": {
+        "milestone": "room_air"
+      },
+      "trigger": "redplanet:milestone"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.room_air.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "redplanet:oxygen_generator"
+    },
+    "title": {
+      "translate": "advancements.redplanet.room_air.title"
+    }
+  },
+  "requirements": [
+    [
+      "room_air"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

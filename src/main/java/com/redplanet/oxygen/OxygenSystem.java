@@ -100,6 +100,9 @@ public final class OxygenSystem {
         }
         boolean takeover = oxygen.co2Takeover();
         boolean breathable = air.breathable() && !takeover;
+        if (cabin == null && air.breathable() && player.tickCount % 20 == 0) {
+            com.redplanet.advancement.Milestones.award(player, com.redplanet.advancement.Milestones.ROOM_AIR);
+        }
 
         // How much air breathing costs this tick, before the suit has its say. Thin air (40-70% O2
         // pressure) costs half; anything less is as good as outside. On suit air for the CO2, the

@@ -216,6 +216,7 @@ public final class RoverAssembly {
             level.updateNeighborsAt(pos, Blocks.AIR);
         }
         level.addFreshEntity(rover);
+        com.redplanet.advancement.Milestones.award(player, com.redplanet.advancement.Milestones.ROVER_ASSEMBLED);
         level.playSound(null, rover.blockPosition(), SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 0.8F, 0.7F);
         tell(player, frame.seats.stream().anyMatch(RoverFrame.Seat::sealed) && frame.airCapacity > 0
                         ? "assembled_sealed" : "assembled",

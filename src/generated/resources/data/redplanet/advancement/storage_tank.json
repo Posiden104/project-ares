@@ -1,0 +1,34 @@
+{
+  "parent": "redplanet:airlock_cycled",
+  "criteria": {
+    "placed": {
+      "conditions": {
+        "location": [
+          {
+            "block": "redplanet:storage_tank",
+            "condition": "minecraft:block_state_property"
+          }
+        ]
+      },
+      "trigger": "minecraft:placed_block"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.storage_tank.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:storage_tank"
+    },
+    "title": {
+      "translate": "advancements.redplanet.storage_tank.title"
+    }
+  },
+  "requirements": [
+    [
+      "placed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,34 @@
+{
+  "parent": "redplanet:room_air",
+  "criteria": {
+    "placed": {
+      "conditions": {
+        "location": [
+          {
+            "block": "redplanet:habitat_soil",
+            "condition": "minecraft:block_state_property"
+          }
+        ]
+      },
+      "trigger": "minecraft:placed_block"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.habitat_soil.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:habitat_soil"
+    },
+    "title": {
+      "translate": "advancements.redplanet.habitat_soil.title"
+    }
+  },
+  "requirements": [
+    [
+      "placed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

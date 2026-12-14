@@ -1,0 +1,34 @@
+{
+  "parent": "redplanet:assembler",
+  "criteria": {
+    "placed": {
+      "conditions": {
+        "location": [
+          {
+            "block": "redplanet:drill_rig",
+            "condition": "minecraft:block_state_property"
+          }
+        ]
+      },
+      "trigger": "minecraft:placed_block"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.drill_rig.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:drill_rig"
+    },
+    "title": {
+      "translate": "advancements.redplanet.drill_rig.title"
+    }
+  },
+  "requirements": [
+    [
+      "placed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

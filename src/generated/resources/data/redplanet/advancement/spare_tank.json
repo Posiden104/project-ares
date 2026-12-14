@@ -1,0 +1,33 @@
+{
+  "parent": "redplanet:room_air",
+  "criteria": {
+    "has": {
+      "conditions": {
+        "items": [
+          {
+            "items": "redplanet:oxygen_tank"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.spare_tank.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:oxygen_tank"
+    },
+    "title": {
+      "translate": "advancements.redplanet.spare_tank.title"
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

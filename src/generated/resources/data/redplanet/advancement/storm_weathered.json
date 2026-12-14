@@ -1,0 +1,30 @@
+{
+  "parent": "redplanet:room_air",
+  "criteria": {
+    "storm_weathered": {
+      "conditions": {
+        "milestone": "storm_weathered"
+      },
+      "trigger": "redplanet:milestone"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.storm_weathered.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "redplanet:scorched_regolith"
+    },
+    "title": {
+      "translate": "advancements.redplanet.storm_weathered.title"
+    }
+  },
+  "requirements": [
+    [
+      "storm_weathered"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
