@@ -488,6 +488,20 @@ public class RedPlanetBlockStates extends BlockStateProvider {
             String name = gasTank.getId().getPath();
             simpleBlockWithItem(gasTank.get(), models().cubeColumn(name, modBlock(name + "_side"), modBlock("gas_tank_top")));
         }
+        // The propellant tanks: banded shells with their own insulated caps.
+        for (var propellant : java.util.List.of(RedPlanetBlocks.METHANE_PROPELLANT_TANK, RedPlanetBlocks.OXYGEN_PROPELLANT_TANK)) {
+            String name = propellant.getId().getPath();
+            simpleBlockWithItem(propellant.get(), models().cubeColumn(name, modBlock(name + "_side"), modBlock("propellant_tank_top")));
+        }
+        ModelFile loaderIdle = models().orientable("fuel_loader", modBlock("fuel_loader_side"),
+                modBlock("fuel_loader_front"), modBlock("fuel_loader_top"));
+        ModelFile loaderOn = models().orientable("fuel_loader_on", modBlock("fuel_loader_side"),
+                modBlock("fuel_loader_front_on"), modBlock("fuel_loader_top"));
+        horizontalBlock(RedPlanetBlocks.FUEL_LOADER.get(),
+                state -> state.getValue(com.redplanet.rocket.FuelLoaderBlock.LOADING) ? loaderOn : loaderIdle);
+        itemFromBlockModel(RedPlanetBlocks.FUEL_LOADER.get());
+        simpleBlockWithItem(RedPlanetBlocks.PROPELLANT_TEST_STAND.get(), models().cubeColumn("propellant_test_stand",
+                modBlock("propellant_test_stand_side"), modBlock("propellant_tank_top")));
         solidCube(RedPlanetBlocks.DENSE_REGOLITH);
         solidCube(RedPlanetBlocks.LOOSE_REGOLITH);
         itemModels().basicItem(RedPlanetItems.NUTRIENT_BAR.get());

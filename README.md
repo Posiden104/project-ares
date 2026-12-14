@@ -24,7 +24,7 @@ the rest of a tech pack plug into it.
 | M2 | Crew bed, supply locker, oxygen generator, airlocks and proper airtightness | bunk, locker, doors, oxygen generator and RTG done; tooltips and the crash site next |
 | M3 | Bio dome farm, fabricator, ore recipes | not started |
 | M4 | Dust storms (power and visibility penalties), solar power, night penalties | not started |
-| M5 | Rocket build and launch, the Moon | not started |
+| M5 | Rocket build and launch, the Moon | started: rocket fuel (R2) in 0.2.11 |
 | M6 | Return trips, full progression loop | not started |
 
 The terrain is rolling red plains broken by flat-topped mesas whose cliffs show bare rust stone,

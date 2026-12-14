@@ -46,6 +46,8 @@ public class RedPlanetWthitPlugin implements IWailaClientPlugin {
         registrar.body(new Lines(MachineTooltips::supplyVent), com.redplanet.habitat.SupplyVentBlock.class);
         registrar.body(new Lines(MachineTooltips::storageTank), com.redplanet.habitat.StorageTankBlock.class);
         registrar.body(GasTankProvider.INSTANCE, com.redplanet.habitat.GasTankBlock.class);
+        registrar.body(RocketFuelProvider.INSTANCE, com.redplanet.rocket.FuelLoaderBlock.class);
+        registrar.body(RocketFuelProvider.INSTANCE, com.redplanet.rocket.PropellantTestStandBlock.class);
         registrar.body(WaterProvider.INSTANCE, com.redplanet.machine.water.WaterMachineBlock.class);
         registrar.body(Tier2Provider.INSTANCE, com.redplanet.machine.tier2.LongMachineBlock.class);
         registrar.body(DrillProvider.INSTANCE, com.redplanet.machine.drill.DrillRigBlock.class);
@@ -70,6 +72,15 @@ public class RedPlanetWthitPlugin implements IWailaClientPlugin {
             MachineTooltips.tier2(accessor.getBlockState(),
                     com.redplanet.machine.tier2.LongMachineBlock.headEntity(accessor.getWorld(), accessor.getPosition()))
                     .forEach(tooltip::addLine);
+        }
+    }
+
+    private enum RocketFuelProvider implements IBlockComponentProvider {
+        INSTANCE;
+
+        @Override
+        public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
+            MachineTooltips.rocketFuel(accessor.getBlockEntity()).forEach(tooltip::addLine);
         }
     }
 

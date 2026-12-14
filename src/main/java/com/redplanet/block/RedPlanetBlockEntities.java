@@ -128,7 +128,8 @@ public final class RedPlanetBlockEntities {
     public static final Supplier<BlockEntityType<com.redplanet.habitat.GasTankBlockEntity>> GAS_TANK =
             BLOCK_ENTITY_TYPES.register("gas_tank", () -> BlockEntityType.Builder.of(
                     com.redplanet.habitat.GasTankBlockEntity::new,
-                    RedPlanetBlocks.HYDROGEN_TANK.get(), RedPlanetBlocks.METHANE_TANK.get()).build(null));
+                    RedPlanetBlocks.HYDROGEN_TANK.get(), RedPlanetBlocks.METHANE_TANK.get(),
+                    RedPlanetBlocks.METHANE_PROPELLANT_TANK.get(), RedPlanetBlocks.OXYGEN_PROPELLANT_TANK.get()).build(null));
 
     public static final Supplier<BlockEntityType<com.redplanet.machine.water.IceMelterBlockEntity>> ICE_MELTER =
             BLOCK_ENTITY_TYPES.register("ice_melter", () -> BlockEntityType.Builder.of(
@@ -169,6 +170,14 @@ public final class RedPlanetBlockEntities {
     public static final Supplier<BlockEntityType<com.redplanet.crash.EmergencyOxygenTankBlockEntity>> EMERGENCY_OXYGEN_TANK =
             BLOCK_ENTITY_TYPES.register("emergency_oxygen_tank", () -> BlockEntityType.Builder.of(
                     com.redplanet.crash.EmergencyOxygenTankBlockEntity::new, RedPlanetBlocks.EMERGENCY_OXYGEN_TANK.get()).build(null));
+
+    public static final Supplier<BlockEntityType<com.redplanet.rocket.FuelLoaderBlockEntity>> FUEL_LOADER =
+            BLOCK_ENTITY_TYPES.register("fuel_loader", () -> BlockEntityType.Builder.of(
+                    com.redplanet.rocket.FuelLoaderBlockEntity::new, RedPlanetBlocks.FUEL_LOADER.get()).build(null));
+
+    public static final Supplier<BlockEntityType<com.redplanet.rocket.PropellantTestStandBlockEntity>> PROPELLANT_TEST_STAND =
+            BLOCK_ENTITY_TYPES.register("propellant_test_stand", () -> BlockEntityType.Builder.of(
+                    com.redplanet.rocket.PropellantTestStandBlockEntity::new, RedPlanetBlocks.PROPELLANT_TEST_STAND.get()).build(null));
 
     public static void register(IEventBus modBus) {
         BLOCK_ENTITY_TYPES.register(modBus);

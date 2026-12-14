@@ -251,8 +251,10 @@ public final class MachineTooltips {
     public static List<Component> gasTank(BlockState state, @Nullable BlockEntity blockEntity) {
         List<Component> lines = new ArrayList<>(2);
         if (blockEntity instanceof com.redplanet.habitat.GasTankBlockEntity tank) {
+            Component label = state.getBlock() instanceof com.redplanet.habitat.GasTankBlock block
+                    ? block.gasLabel() : tank.kind().kindLabel();
             lines.add(Component.translatable("tooltip.redplanet.gas_tank.held", Math.round(tank.amount()),
-                    Math.round(Tuning.GAS_TANK_CAPACITY), tank.kind().kindLabel()).withStyle(ChatFormatting.GRAY));
+                    Math.round(tank.capacity()), label).withStyle(ChatFormatting.GRAY));
         }
         if (state.getValue(com.redplanet.habitat.GasTankBlock.BLOCKED)) {
             lines.add(Component.translatable("tooltip.redplanet.gas_tank.blocked").withStyle(ChatFormatting.RED));
@@ -283,6 +285,36 @@ public final class MachineTooltips {
                 Component.translatable("gui.redplanet.drill_rig.mined", drill.mined()).withStyle(ChatFormatting.GRAY),
                 Component.translatable(drill.cooled() ? "tooltip.redplanet.drill_rig.cooled" : "tooltip.redplanet.drill_rig.uncooled")
                         .withStyle(drill.cooled() ? ChatFormatting.AQUA : ChatFormatting.GRAY));
+    }
+
+    /** A fuel loader: what it is doing and what the rocket in front holds; or the test stand's fill. */
+    public static List<Component> rocketFuel(@Nullable BlockEntity blockEntity) {
+        if (blockEntity instanceof com.redplanet.rocket.FuelLoaderBlockEntity loader) {
+            var status = loader.status();
+            ChatFormatting colour = switch (status) {
+                case LOADING -> ChatFormatting.GREEN;
+                case FULL -> ChatFormatting.AQUA;
+                case NO_METHANE, NO_OXYGEN -> ChatFormatting.YELLOW;
+                default -> ChatFormatting.GRAY;
+            };
+            List<Component> lines = new ArrayList<>(3);
+            lines.add(Component.translatable(status.key()).withStyle(colour));
+            if (status != com.redplanet.rocket.FuelLoaderBlockEntity.Status.NO_TARGET) {
+                lines.add(propellantLine("methane", loader.targetMethane(), loader.targetMethaneCapacity()));
+                lines.add(propellantLine("oxygen", loader.targetOxygen(), loader.targetOxygenCapacity()));
+            }
+            return lines;
+        }
+        if (blockEntity instanceof com.redplanet.rocket.PropellantTestStandBlockEntity stand) {
+            return List.of(propellantLine("methane", stand.methane(), stand.methaneCapacity()),
+                    propellantLine("oxygen", stand.oxygen(), stand.oxygenCapacity()));
+        }
+        return List.of();
+    }
+
+    private static Component propellantLine(String gas, double held, double capacity) {
+        return Component.translatable("tooltip.redplanet.propellant." + gas, Math.round(held), Math.round(capacity))
+                .withStyle(ChatFormatting.GRAY);
     }
 
     public static List<Component> methaneGenerator(BlockState state) {

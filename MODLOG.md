@@ -4247,3 +4247,70 @@ fabricator stocked with iron, wire, wafers, glass, regolith and copper:
 - The assembler's screen draws the box over its grid and its panels line up.
 
 **Not verified:** JEI's "+" and click areas on the taller screens; GUI scales other than the one tested.
+
+### 2026-12-14 — R2 Rocket fuel: propellant tanks, fuel loader, launch numbers · v0.2.11
+
+Owner: "lets build r2 from ideas.md." R2 (`ideas.md`, Milestones) turns the electrolyzer and Sabatier chain
+into methane and oxygen a rocket can carry, and a way to load it. The rocket itself is R4, so a creative-only
+test stand stands in for its tanks.
+
+- **Burn ratio and launch cost** (`Tuning`): CH4 + 2 O2, so `PROPELLANT_OXYGEN_PER_METHANE` is 2 (gases are
+  counted by volume). `LAUNCH_METHANE` 600 and `LAUNCH_OXYGEN` 1,200 for a launch from the planet;
+  `MOON_LAUNCH_SHARE` 0.25. A tier 1 or 2 rocket holds one planet launch plus one moon launch
+  (`ROCKET_METHANE_CAPACITY` 750, `ROCKET_OXYGEN_CAPACITY` 1,500), as the tier design says.
+  - One Sabatier reactor at its full 0.01 a tick makes 240 methane a day, so a launch is 2.5 days of one
+    reactor. Its oxygen is one day of the electrolyzer that feeds that reactor its hydrogen.
+- **Propellant tanks** are `GasTankBlock`s with a capacity, on the existing `GAS_TANK` block entity, so ducts,
+  sharing, comparators, the wrench and Jade work as for the hydrogen and methane tanks.
+  - `GasTankBlock` takes an optional `capacity` (codec field too); `GasTankBlockEntity` reads it everywhere
+    it read `GAS_TANK_CAPACITY`.
+  - **Methane Propellant Tank**: 800 methane.
+  - **Oxygen Propellant Tank**: 1,600 oxygen, so one of each fills a rocket. A gas tank of `O2` joins air
+    duct runs, and holds pure oxygen only: `insert` refuses any stack with CO2 in it. Labels say "Oxygen",
+    not "Air" (`GasTankBlock.gasLabel`, new lang `gas.redplanet.o2`).
+  - `GasPorts.intoRun`: oxygen sent down an air run goes to rooms, then air storage tanks, then (if it has no
+    CO2) oxygen propellant tanks on the run. The gas-tank share was pulled out as `intoTanks`.
+  - Mekanism: the oxygen propellant tank is registered for Mekanism's chemical capability, so a Mekanism
+    base can fill it (owner's decision of 2026-12-13). Methane has no Mekanism chemical.
+- **Fuel Loader** (`rocket/FuelLoaderBlock`, `FuelLoaderBlockEntity`): the nozzle faces the way the player
+  looked when placing it. It fills whatever is in front with the new `PropellantHandler` capability, and
+  draws from what touches its other five faces through `GasPorts.neighbour` (so Mekanism oxygen counts).
+  - Every 5 ticks it moves up to 0.5 methane a tick (`FUEL_LOADER_METHANE_PER_TICK`) and exactly twice that
+    oxygen, never more of either than the other and the rocket's room allow. A full load takes 75 s.
+  - Oxygen can come from an electrolyzer, an oxygen propellant tank or an air storage tank. Out of air it takes
+    enough of the mixture to get the oxygen and puts the CO2 back, as the Mekanism bridge already does.
+  - It holds no gas: what leaves a tank enters the rocket in the same server tick, so two players using it
+    can't duplicate anything. If a source comes up short, the surplus gas goes back.
+  - A redstone signal holds it. The comparator reads the rocket's fill (the emptier tank; 15 only when both
+    are full). Use shows a status line; Jade and WTHIT show status and both amounts.
+  - No power: the design didn't ask for any, and the electrolyzer and reactor already cost power.
+- **Propellant Test Stand** (creative tab only, no recipe): a `PropellantHandler` holding 750 / 1,500. Use
+  reads it and the O2-per-CH4 ratio; sneak-use empties it. R4's rocket will expose the same interface as an
+  entity capability, and the loader has a marked spot for it.
+- **Carbon dioxide source:** no new block. The reactor's sky intake (0.01 a tick on the planet) was enough in
+  the test.
+- **Recipes** (fabricating): methane propellant tank = 2 methane tanks, 4 titanium, a duct; oxygen propellant
+  tank = a storage tank, 4 titanium, a duct; fuel loader = machine block, 4 titanium, 2 ducts, circuit board.
+- Wrench pickup and pickaxe tags, loot (tanks keep their gas and face settings), item tooltips, manual pages
+  "Rocket Fuel" and "Fuel Loader" after the methane generator. Art: `tools/gen_rocket_fuel.py` (eight
+  textures from `gen_textures.py`'s shell, cap, side and window pieces).
+
+**Verified** on `runServer` in `claude_r2_test` (deleted afterwards; `level-name` put back), in
+`redplanet:the_red_planet` at y 200 with the sky open. Rig: an electrolyzer on 3 RTGs, its back on a duct run
+with a hydrogen tank, a Sabatier reactor on 1 RTG at the run's other end; an oxygen propellant tank on the
+electrolyzer's top, a methane propellant tank on the reactor's top, the loader between them facing a test
+stand.
+- 12 buckets of water made 120 oxygen and 240 hydrogen. The stand ended at 36.6 methane and 73.2 oxygen,
+  exactly 2:1, with 46.8 oxygen left in the tank. Hydrogen added up too (tank, reactor and 4 per methane).
+- An air storage tank on the loader's top holding 300 air (30 CO2), with the oxygen tank empty: the stand
+  took all 270 oxygen and 135 methane; the storage tank kept its 30 CO2. Status "No oxygen".
+- A redstone block beside the loader: status "Held", nothing moved in 100 ticks. Without it: the stand
+  filled to 750 / 1,500 and stopped, status "Fuelled", signal 15. The tanks lost exactly what it gained.
+- After a server restart every amount was the same; topping the stand from 700 / 1,400 took exactly 50 and
+  100 from the tanks.
+- A duct run with no hydrogen tank on it carries no hydrogen to a Sabatier reactor (already how ducts work:
+  they fill tanks, not machines). Noted because it cost a test run.
+
+**Not verified:** the textures in a client, Jade lines, item tooltips, the manual pages, the Mekanism
+path (Mekanism isn't in the dev run), an oxygen propellant tank refusing air with CO2 through a duct, the
+fabricator recipes, and two players at one loader (the multiplayer checks in `ideas.md`).

@@ -25,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Map;
 
 /**
- * A hydrogen or methane tank's gas, and its sharing with the other tanks of its gas on a duct run.
+ * A hydrogen, methane or propellant tank's gas, and its sharing with the other tanks of its gas on a duct run.
  *
  * <p>Every {@link #SHARE_INTERVAL} ticks, through each face whose gas setting gives out and that is
  * joined to a duct, it fills every tank of its gas on that run that takes gas in and is emptier than
@@ -119,7 +119,7 @@ public class GasTankBlockEntity extends BlockEntity implements MachineSides.Hold
 
     @Override
     public double capacity() {
-        return Tuning.GAS_TANK_CAPACITY;
+        return getBlockState().getBlock() instanceof GasTankBlock block ? block.capacity() : Tuning.GAS_TANK_CAPACITY;
     }
 
     public double amount() {
@@ -127,11 +127,11 @@ public class GasTankBlockEntity extends BlockEntity implements MachineSides.Hold
     }
 
     public double space() {
-        return Math.max(0.0, Tuning.GAS_TANK_CAPACITY - amount);
+        return Math.max(0.0, capacity() - amount);
     }
 
     public double fraction() {
-        return Mth.clamp(amount / Tuning.GAS_TANK_CAPACITY, 0.0, 1.0);
+        return Mth.clamp(amount / capacity(), 0.0, 1.0);
     }
 
     public int comparatorSignal() {
@@ -141,6 +141,10 @@ public class GasTankBlockEntity extends BlockEntity implements MachineSides.Hold
     @Override
     public double insert(GasStack stack, boolean simulate) {
         if (!GasHandler.allOf(stack, kind())) {
+            return 0.0;
+        }
+        // The oxygen propellant tank holds pure oxygen: air with any CO2 in it is refused whole.
+        if (kind() == Gas.O2 && stack.co2() > 1.0E-9) {
             return 0.0;
         }
         double taken = Math.min(stack.total(), space());
@@ -185,7 +189,7 @@ public class GasTankBlockEntity extends BlockEntity implements MachineSides.Hold
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         sides.load(tag);
-        amount = Mth.clamp(tag.getDouble("amount"), 0.0, Tuning.GAS_TANK_CAPACITY);
+        amount = Mth.clamp(tag.getDouble("amount"), 0.0, capacity());
     }
 
     /** Clients get its fill and face settings, for the look-at tooltips and the wrench readout. */
@@ -209,7 +213,7 @@ public class GasTankBlockEntity extends BlockEntity implements MachineSides.Hold
         GasStack stored = components.get(RedPlanetDataComponents.STORED_AIR.get());
         if (stored != null) {
             // One gas per tank: it keeps its own gas and nothing else.
-            amount = Mth.clamp(stored.get(kind()), 0.0, Tuning.GAS_TANK_CAPACITY);
+            amount = Mth.clamp(stored.get(kind()), 0.0, capacity());
         }
         sides.apply(components.get(RedPlanetDataComponents.MACHINE_SIDES.get()));
     }

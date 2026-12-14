@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "redplanet:block/propellant_tank_top",
+    "side": "redplanet:block/propellant_test_stand_side"
+  }
+}

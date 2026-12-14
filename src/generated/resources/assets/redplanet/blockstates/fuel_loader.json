@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=east,loading=false,powered=false": {
+      "model": "redplanet:block/fuel_loader",
+      "y": 90
+    },
+    "facing=east,loading=false,powered=true": {
+      "model": "redplanet:block/fuel_loader",
+      "y": 90
+    },
+    "facing=east,loading=true,powered=false": {
+      "model": "redplanet:block/fuel_loader_on",
+      "y": 90
+    },
+    "facing=east,loading=true,powered=true": {
+      "model": "redplanet:block/fuel_loader_on",
+      "y": 90
+    },
+    "facing=north,loading=false,powered=false": {
+      "model": "redplanet:block/fuel_loader"
+    },
+    "facing=north,loading=false,powered=true": {
+      "model": "redplanet:block/fuel_loader"
+    },
+    "facing=north,loading=true,powered=false": {
+      "model": "redplanet:block/fuel_loader_on"
+    },
+    "facing=north,loading=true,powered=true": {
+      "model": "redplanet:block/fuel_loader_on"
+    },
+    "facing=south,loading=false,powered=false": {
+      "model": "redplanet:block/fuel_loader",
+      "y": 180
+    },
+    "facing=south,loading=false,powered=true": {
+      "model": "redplanet:block/fuel_loader",
+      "y": 180
+    },
+    "facing=south,loading=true,powered=false": {
+      "model": "redplanet:block/fuel_loader_on",
+      "y": 180
+    },
+    "facing=south,loading=true,powered=true": {
+      "model": "redplanet:block/fuel_loader_on",
+      "y": 180
+    },
+    "facing=west,loading=false,powered=false": {
+      "model": "redplanet:block/fuel_loader",
+      "y": 270
+    },
+    "facing=west,loading=false,powered=true": {
+      "model": "redplanet:block/fuel_loader",
+      "y": 270
+    },
+    "facing=west,loading=true,powered=false": {
+      "model": "redplanet:block/fuel_loader_on",
+      "y": 270
+    },
+    "facing=west,loading=true,powered=true": {
+      "model": "redplanet:block/fuel_loader_on",
+      "y": 270
+    }
+  }
+}

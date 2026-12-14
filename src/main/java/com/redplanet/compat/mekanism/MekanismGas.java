@@ -49,7 +49,8 @@ public final class MekanismGas {
     public static void register(RegisterCapabilitiesEvent event) {
         event.registerBlock(CHEMICAL,
                 (level, pos, state, blockEntity, side) -> wrap(level.getCapability(GasHandler.BLOCK, pos, state, blockEntity, side)),
-                RedPlanetBlocks.STORAGE_TANK.get(), RedPlanetBlocks.HYDROGEN_TANK.get(), RedPlanetBlocks.METHANE_TANK.get());
+                RedPlanetBlocks.STORAGE_TANK.get(), RedPlanetBlocks.HYDROGEN_TANK.get(), RedPlanetBlocks.METHANE_TANK.get(),
+                RedPlanetBlocks.OXYGEN_PROPELLANT_TANK.get());
         event.registerBlockEntity(CHEMICAL, RedPlanetBlockEntities.ELECTROLYZER.get(),
                 (electrolyzer, side) -> wrap(electrolyzer.gas(side)));
     }

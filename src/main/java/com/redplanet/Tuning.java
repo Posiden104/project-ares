@@ -667,6 +667,45 @@ public final class Tuning {
     /** The most gas a duct run moves between tanks in a tick, for every gas alike. */
     public static final double GAS_FLOW_PER_TICK = 1.0;
 
+    // --- Rocket fuel: propellant tanks, the fuel loader, a launch's cost ---
+
+    /**
+     * Oxygen a methane rocket burns for each block of methane: CH4 + 2 O2 -> CO2 + 2 H2O. Gases here are
+     * counted by volume, so this is the real mixture. The fuel loader always moves the two in this ratio.
+     */
+    public static final double PROPELLANT_OXYGEN_PER_METHANE = 2.0;
+
+    /**
+     * Methane one launch from the Red Planet's surface burns, in blocks. One Sabatier reactor at its full
+     * 0.01 a tick makes 240 a day (24,000 ticks), so a launch is 2.5 days of one reactor, and its oxygen
+     * ({@link #LAUNCH_OXYGEN}) a day of one electrolyzer, which also feeds that reactor its hydrogen.
+     */
+    public static final double LAUNCH_METHANE = 600.0;
+    /** Oxygen one launch from the Red Planet burns: {@link #LAUNCH_METHANE} in the burn ratio. */
+    public static final double LAUNCH_OXYGEN = LAUNCH_METHANE * PROPELLANT_OXYGEN_PER_METHANE;
+    /** What a launch from a moon costs, as a share of a launch from the planet: low gravity, no air. */
+    public static final double MOON_LAUNCH_SHARE = 0.25;
+
+    /**
+     * Methane a tier 1 or 2 rocket's tanks hold: one launch from the planet and one from a moon, so a rocket
+     * fuelled at home can get back. Landing on the planet is free (parachutes). The propellant test stand
+     * holds this much until the rocket exists.
+     */
+    public static final double ROCKET_METHANE_CAPACITY = LAUNCH_METHANE * (1.0 + MOON_LAUNCH_SHARE);
+    /** Oxygen a tier 1 or 2 rocket's tanks hold, in the burn ratio. */
+    public static final double ROCKET_OXYGEN_CAPACITY = ROCKET_METHANE_CAPACITY * PROPELLANT_OXYGEN_PER_METHANE;
+
+    /** Methane a methane propellant tank holds, in blocks: a full rocket's worth with a little over. */
+    public static final double METHANE_PROPELLANT_TANK_CAPACITY = 800.0;
+    /** Oxygen an oxygen propellant tank holds: twice the methane tank, so one of each fills a rocket. */
+    public static final double OXYGEN_PROPELLANT_TANK_CAPACITY = METHANE_PROPELLANT_TANK_CAPACITY * PROPELLANT_OXYGEN_PER_METHANE;
+
+    /**
+     * Methane the fuel loader moves in a tick, in blocks; oxygen goes in alongside at the burn ratio. An
+     * empty tier 1 rocket fills in 1,500 ticks (75 s) from full tanks.
+     */
+    public static final double FUEL_LOADER_METHANE_PER_TICK = 0.5;
+
     /** One block of Red Planet gas, in Mekanism's millibuckets of chemical. */
     public static final int MEKANISM_MB_PER_BLOCK = 1000;
 

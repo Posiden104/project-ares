@@ -30,22 +30,46 @@ import org.jetbrains.annotations.Nullable;
 public class GasTankBlock extends BaseEntityBlock {
     public static final MapCodec<GasTankBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Gas.CODEC.fieldOf("gas").forGetter(GasTankBlock::gas),
+            com.mojang.serialization.Codec.DOUBLE.optionalFieldOf("capacity", com.redplanet.Tuning.GAS_TANK_CAPACITY)
+                    .forGetter(GasTankBlock::capacity),
             propertiesCodec()).apply(instance, GasTankBlock::new));
 
     /** On a duct run that joins two kinds of gas, so it can share nothing. */
     public static final BooleanProperty BLOCKED = BooleanProperty.create("blocked");
 
     private final Gas gas;
+    private final double capacity;
 
+    /** A hydrogen or methane tank, holding {@link com.redplanet.Tuning#GAS_TANK_CAPACITY}. */
     public GasTankBlock(Gas gas, BlockBehaviour.Properties properties) {
+        this(gas, com.redplanet.Tuning.GAS_TANK_CAPACITY, properties);
+    }
+
+    /**
+     * A tank of {@code gas} holding {@code capacity}: the propellant tanks are these, bigger. A tank of
+     * {@link Gas#O2} is the oxygen propellant tank, which holds pure oxygen: it joins air ducts, but
+     * refuses any gas with CO2 in it.
+     */
+    public GasTankBlock(Gas gas, double capacity, BlockBehaviour.Properties properties) {
         super(properties);
         this.gas = gas;
+        this.capacity = capacity;
         registerDefaultState(stateDefinition.any().setValue(BLOCKED, false));
     }
 
     /** The gas it holds. */
     public Gas gas() {
         return gas;
+    }
+
+    /** The most it holds, in blocks at full pressure. */
+    public double capacity() {
+        return capacity;
+    }
+
+    /** Its gas's name for players: "Oxygen" for the oxygen propellant tank, not "Air". */
+    public net.minecraft.network.chat.Component gasLabel() {
+        return gas == Gas.O2 ? net.minecraft.network.chat.Component.translatable("gas.redplanet.o2") : gas.kindLabel();
     }
 
     @Override

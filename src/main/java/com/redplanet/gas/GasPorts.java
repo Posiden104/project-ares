@@ -100,8 +100,20 @@ public final class GasPorts {
                     left -= tank.insert(scaled(stack, left / total), false);
                 }
             }
+            // Then oxygen propellant tanks, which take only pure oxygen (an electrolyzer's, say).
+            if (left > 1.0E-9 && stack.co2() <= 1.0E-9) {
+                left -= intoTanks(level, network, kind, scaled(stack, left / total));
+            }
             return total - left;
         }
+        left -= intoTanks(level, network, kind, stack);
+        return total - left;
+    }
+
+    /** Shares {@code stack} out over the run's gas tanks of {@code kind}. Returns how much they took. */
+    private static double intoTanks(ServerLevel level, DuctNetworks.Network network, Gas kind, GasStack stack) {
+        double total = stack.total();
+        double left = total;
         List<GasHandler> tanks = new ArrayList<>();
         for (BlockPos tankPos : network.gasTanks()) {
             if (level.isLoaded(tankPos) && level.getCapability(GasHandler.BLOCK, tankPos, null) instanceof GasHandler tank

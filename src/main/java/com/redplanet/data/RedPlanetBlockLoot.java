@@ -165,8 +165,11 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         keepsSides(RedPlanetBlocks.SABATIER_REACTOR.get());
         keepsPower(RedPlanetBlocks.METHANE_GENERATOR.get());
         dropSelf(RedPlanetBlocks.SUPPLY_VENT.get());
+        dropSelf(RedPlanetBlocks.FUEL_LOADER.get());
+        dropSelf(RedPlanetBlocks.PROPELLANT_TEST_STAND.get());
         // Hydrogen and methane tanks keep their gas and their face settings.
-        for (net.minecraft.world.level.block.Block tank : java.util.List.of(RedPlanetBlocks.HYDROGEN_TANK.get(), RedPlanetBlocks.METHANE_TANK.get())) {
+        for (net.minecraft.world.level.block.Block tank : java.util.List.of(RedPlanetBlocks.HYDROGEN_TANK.get(), RedPlanetBlocks.METHANE_TANK.get(),
+                RedPlanetBlocks.METHANE_PROPELLANT_TANK.get(), RedPlanetBlocks.OXYGEN_PROPELLANT_TANK.get())) {
             add(tank, dropped -> LootTable.lootTable().withPool(applyExplosionCondition(dropped,
                     LootPool.lootPool()
                             .setRolls(ConstantValue.exactly(1.0F))

@@ -54,6 +54,8 @@ public class RedPlanetJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(new Lines(RedPlanet.id("storage_tank"), MachineTooltips::storageTank),
                 com.redplanet.habitat.StorageTankBlock.class);
         registration.registerBlockComponent(GasTankProvider.INSTANCE, com.redplanet.habitat.GasTankBlock.class);
+        registration.registerBlockComponent(RocketFuelProvider.INSTANCE, com.redplanet.rocket.FuelLoaderBlock.class);
+        registration.registerBlockComponent(RocketFuelProvider.INSTANCE, com.redplanet.rocket.PropellantTestStandBlock.class);
         registration.registerBlockComponent(WaterProvider.INSTANCE, com.redplanet.machine.water.WaterMachineBlock.class);
         registration.registerBlockComponent(Tier2Provider.INSTANCE, com.redplanet.machine.tier2.LongMachineBlock.class);
         registration.registerBlockComponent(DrillProvider.INSTANCE, com.redplanet.machine.drill.DrillRigBlock.class);
@@ -69,6 +71,22 @@ public class RedPlanetJadePlugin implements IWailaPlugin {
         @Override
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
             MachineTooltips.drillRig(accessor.getBlockEntity()).forEach(tooltip::add);
+        }
+
+        @Override
+        public ResourceLocation getUid() {
+            return UID;
+        }
+    }
+
+    private enum RocketFuelProvider implements IBlockComponentProvider {
+        INSTANCE;
+
+        private static final ResourceLocation UID = RedPlanet.id("rocket_fuel");
+
+        @Override
+        public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            MachineTooltips.rocketFuel(accessor.getBlockEntity()).forEach(tooltip::add);
         }
 
         @Override

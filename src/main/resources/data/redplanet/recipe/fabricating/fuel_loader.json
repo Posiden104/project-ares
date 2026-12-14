@@ -1,0 +1,23 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:machine_block"
+    },
+    {
+      "tag": "c:ingots/titanium",
+      "count": 4
+    },
+    {
+      "item": "redplanet:duct",
+      "count": 2
+    },
+    {
+      "item": "redplanet:circuit_board"
+    }
+  ],
+  "result": {
+    "id": "redplanet:fuel_loader"
+  },
+  "time": 400
+}

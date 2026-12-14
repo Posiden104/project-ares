@@ -222,13 +222,21 @@ public final class RedPlanetClient {
             }
         } else if (event.getItemStack().getItem() instanceof net.minecraft.world.item.BlockItem block
                 && block.getBlock() instanceof com.redplanet.habitat.GasTankBlock tank) {
-            event.getToolTip().add(Component.translatable("tooltip.redplanet.gas_tank").withStyle(ChatFormatting.GRAY));
+            boolean propellant = tank.capacity() > com.redplanet.Tuning.GAS_TANK_CAPACITY;
+            event.getToolTip().add(Component.translatable(propellant
+                    ? "tooltip.redplanet." + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(tank).getPath()
+                    : "tooltip.redplanet.gas_tank").withStyle(ChatFormatting.GRAY));
             com.redplanet.gas.GasStack gas = event.getItemStack().get(RedPlanetDataComponents.STORED_AIR.get());
             if (gas != null) {
                 event.getToolTip().add(Component.translatable("tooltip.redplanet.gas_tank.stored",
-                        Math.round(gas.get(tank.gas())), Math.round(com.redplanet.Tuning.GAS_TANK_CAPACITY),
-                        tank.gas().kindLabel()).withStyle(ChatFormatting.AQUA));
+                        Math.round(gas.get(tank.gas())), Math.round(tank.capacity()),
+                        tank.gasLabel()).withStyle(ChatFormatting.AQUA));
             }
+        } else if (event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.FUEL_LOADER.asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.redplanet.fuel_loader",
+                    String.format("%.0f", com.redplanet.Tuning.PROPELLANT_OXYGEN_PER_METHANE)).withStyle(ChatFormatting.GRAY));
+        } else if (event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.PROPELLANT_TEST_STAND.asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.redplanet.propellant_test_stand").withStyle(ChatFormatting.GRAY));
         } else if (event.getItemStack().getItem() instanceof net.minecraft.world.item.BlockItem block
                 && block.getBlock() instanceof com.redplanet.power.CableBlock cable) {
             event.getToolTip().add(Component.translatable("tooltip.redplanet.cable.throughput", cable.throughput())

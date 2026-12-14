@@ -154,6 +154,12 @@
                   "translate": "book.redplanet.survival_manual.methane_generator"
                 },
                 {
+                  "translate": "book.redplanet.survival_manual.rocket_fuel"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.fuel_loader"
+                },
+                {
                   "translate": "book.redplanet.survival_manual.algae"
                 },
                 {

@@ -1,0 +1,20 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:methane_tank",
+      "count": 2
+    },
+    {
+      "tag": "c:ingots/titanium",
+      "count": 4
+    },
+    {
+      "item": "redplanet:duct"
+    }
+  ],
+  "result": {
+    "id": "redplanet:methane_propellant_tank"
+  },
+  "time": 400
+}

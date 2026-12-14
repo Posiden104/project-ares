@@ -322,6 +322,34 @@ public final class RedPlanetBlocks {
             properties -> new com.redplanet.habitat.GasTankBlock(com.redplanet.gas.Gas.CH4, properties),
             gasTank());
 
+    // --- Rocket fuel ---
+
+    /** A big tank of methane for a rocket: one full tier 1 load. See {@link com.redplanet.habitat.GasTankBlock}. */
+    public static final DeferredBlock<com.redplanet.habitat.GasTankBlock> METHANE_PROPELLANT_TANK = registerBlock(
+            "methane_propellant_tank",
+            properties -> new com.redplanet.habitat.GasTankBlock(com.redplanet.gas.Gas.CH4,
+                    com.redplanet.Tuning.METHANE_PROPELLANT_TANK_CAPACITY, properties),
+            gasTank());
+
+    /** A big tank of pure oxygen for a rocket. It joins air ducts but takes no CO2. */
+    public static final DeferredBlock<com.redplanet.habitat.GasTankBlock> OXYGEN_PROPELLANT_TANK = registerBlock(
+            "oxygen_propellant_tank",
+            properties -> new com.redplanet.habitat.GasTankBlock(com.redplanet.gas.Gas.O2,
+                    com.redplanet.Tuning.OXYGEN_PROPELLANT_TANK_CAPACITY, properties),
+            gasTank());
+
+    /** Moves methane and oxygen from the tanks beside it into a rocket, in the burn ratio. */
+    public static final DeferredBlock<com.redplanet.rocket.FuelLoaderBlock> FUEL_LOADER = registerBlock(
+            "fuel_loader",
+            com.redplanet.rocket.FuelLoaderBlock::new,
+            gasTank().lightLevel(state -> state.getValue(com.redplanet.rocket.FuelLoaderBlock.LOADING) ? 5 : 0));
+
+    /** Creative only: a rocket's tanks with no rocket, to test a fuel loader on. */
+    public static final DeferredBlock<com.redplanet.rocket.PropellantTestStandBlock> PROPELLANT_TEST_STAND = registerBlock(
+            "propellant_test_stand",
+            com.redplanet.rocket.PropellantTestStandBlock::new,
+            gasTank());
+
     // --- Water ---
 
     /** Carries water between tanks and machines. Its water boils away where it runs outside a pressurised room. */

@@ -60,10 +60,10 @@ No rocket, launch pad or travel by rocket exists yet, which is the gap this plan
 Finish what 0.2.10 left open, so rocket work starts from a clean, tested base.
 
 - **Quest book in a client:** a dev server loaded all 8 chapters and 64 quests without errors on 2026-12-08, but nobody has opened the book in a game client yet. — **Implemented** ([MODLOG.md:3971](MODLOG.md#L3971)): opened and checked in a dev client on 2026-12-14. The Crash Site chapter ran off the right edge at an 854×480 window; it now fits ([MODLOG.md:4008](MODLOG.md#L4008)).
-- **CurseForge import:** build the modpack zip and import it through Create Custom Profile in the CurseForge app; that path is still untested.
+- **CurseForge import:** build the modpack zip and import it through Create Custom Profile in the CurseForge app; that path is still untested. — **Done** (owner, 2026-12-14): imported through the CurseForge app and it works.
 - **Uncommitted work:** the advancements (2026-12-08) and the display panel changes (2026-12-09) are waiting on a commit decision. Repo check: both are still uncommitted. — **Done** (2026-12-13): committed as 688c9ea (advancements), b148a56 (display panel) and dabcd09 (modpack).
-- **Backup:** nothing is pushed; a private remote protects the work before a big feature. Repo check: no remote is set up.
-- **Two-player baseline:** run the AMP server with two clients through the crash-site chapter, so later rocket bugs aren't mixed up with old ones.
+- **Backup:** nothing is pushed; a private remote protects the work before a big feature. Repo check: no remote is set up. — Owner (2026-12-14): in progress; waiting until the mod, planet and moon names are settled.
+- **Two-player baseline:** run the AMP server with two clients through the crash-site chapter, so later rocket bugs aren't mixed up with old ones. — **Done** (owner, 2026-12-14): two players played the crash-site chapter on the AMP server.
 
 **Done when:** a fresh CurseForge profile from the zip opens the quest book, two players finish the crash-site chapter together on the AMP server, and the working tree is committed and pushed.
 
@@ -71,13 +71,13 @@ Finish what 0.2.10 left open, so rocket work starts from a clean, tested base.
 
 The chemistry chapter already makes the two things a methane rocket burns: the electrolyzer splits ice water into hydrogen and oxygen, and the Sabatier reactor turns hydrogen and carbon dioxide into methane. R2 adds the last step, storing enough of both for a launch, and a way to load it.
 
-- **Propellant tank** (block, block entity): a bigger tank for methane or oxygen. Reuse the existing tank code and capabilities so pipes and the Mekanism bridge connect for free.
+- **Propellant tank** (block, block entity): a bigger tank for methane or oxygen. Reuse the existing tank code and capabilities so pipes and the Mekanism bridge connect for free. — **Implemented** ([MODLOG.md:4263](MODLOG.md#L4263)): a methane and an oxygen propellant tank.
   - Repo check: oxygen and methane are gases in this mod, not fluids. The tank would use the gas system and ducts, not fluid pipes. The Mekanism bridge carries oxygen and hydrogen only, not methane.
   - Decided (owner, 2026-12-13): the fuel loader takes Mekanism oxygen through the bridge, so a Mekanism base can fill the oxygen side. Methane always comes from the Sabatier reactor.
-- **Fuel loader** (block, block entity): sits at the pad's edge, pulls methane and oxygen from adjacent tanks in a fixed ratio, and fills the rocket.
-- **Carbon dioxide source** (existing or new block): the Sabatier step needs it; check whether the CO2 filter or an atmosphere collector already supplies enough.
+- **Fuel loader** (block, block entity): sits at the pad's edge, pulls methane and oxygen from adjacent tanks in a fixed ratio, and fills the rocket. — **Implemented** ([MODLOG.md:4275](MODLOG.md#L4275))
+- **Carbon dioxide source** (existing or new block): the Sabatier step needs it; check whether the CO2 filter or an atmosphere collector already supplies enough. — **Implemented** ([MODLOG.md:4290](MODLOG.md#L4290)): no new block needed.
   - Repo check: the Sabatier reactor already takes CO2 from the rooms it touches, and on Mars from the planet's air when its front faces open sky (0.01 a tick). No new block is needed unless that rate is too slow.
-- **Fuel numbers** (`Tuning.java`): tank sizes, loader rate and one launch's cost, tuned so a first launch takes a few in-game days of production.
+- **Fuel numbers** (`Tuning.java`): tank sizes, loader rate and one launch's cost, tuned so a first launch takes a few in-game days of production. — **Implemented** ([MODLOG.md:4257](MODLOG.md#L4257))
 
 **Done when:** a solar or RTG-powered electrolyzer and Sabatier setup fills one methane and one oxygen propellant tank, and the loader moves both into a test block at the right ratio, on a dedicated server, across a restart.
 
@@ -398,6 +398,16 @@ The gas system is built, but nothing makes methane yet, and hydrogen has no use 
 - Sabatier and methane balance is unplayed: 0.01 CO₂ a tick, the sky intake at the same rate as rooms, 1,500 FE per methane against about 2,200 to make it. A methane generator touching the reactor also powers it, which is fine but may surprise.
 - The Sabatier reactor's faces are fixed (hydrogen back, methane top). The electrolyzer has wrench-set faces; the reactor could too.
 - Methane as rover fuel (the fuel-cell idea under Rover) would give it a use beyond the generator. — **Implemented** ([MODLOG.md:3764](MODLOG.md#L3764))
+
+### Rocket fuel
+
+Left open by R2 (2026-12-14). What was built is in MODLOG.md.
+
+- The numbers are unplayed: 600 methane a launch (2.5 days of one reactor), 750 / 1,500 in a tier 1 rocket, 800 and 1,600 in the propellant tanks, 0.5 methane a tick through the loader.
+- The fuel loader uses no power. It could cost a little FE a tick, as the storage tank's pump does.
+- The oxygen propellant tank refuses air with any CO2 in it. It could take the oxygen and leave the CO2, as the loader does from air tanks.
+- The "Liftoff" quest chapter and its fuel quests, and a fuel advancement, aren't written yet; the plan puts them with R3 and R4.
+- A duct run carries hydrogen to a Sabatier reactor only through a hydrogen tank on the run. A new player building the fuel chain may expect a bare duct to work.
 
 ### Oxygen and rooms
 

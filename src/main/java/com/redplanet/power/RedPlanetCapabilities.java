@@ -221,6 +221,11 @@ public final class RedPlanetCapabilities {
                 com.redplanet.gas.GasHandler.BLOCK,
                 RedPlanetBlockEntities.ELECTROLYZER.get(),
                 (electrolyzer, side) -> electrolyzer.gas(side));
+        // Rocket fuel: what a fuel loader fills.
+        event.registerBlockEntity(
+                com.redplanet.rocket.PropellantHandler.BLOCK,
+                RedPlanetBlockEntities.PROPELLANT_TEST_STAND.get(),
+                (stand, side) -> stand);
 
         event.registerBlockEntity(
                 com.redplanet.gas.GasHandler.BLOCK,
