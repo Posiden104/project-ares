@@ -4341,3 +4341,10 @@ Owner: the mod is **Project Ares** (was Red Planet). This replaces the "Ares Fro
   still say Red Planet.
 - A CurseForge modpack is already called "Project: Ares"; the owner was told.
 - `compileJava processResources manualToMarkdown -PnoBump` passes. Not checked in a client.
+
+### 2026-12-14 — Repository converted to SHA-256
+
+The GitHub remote (`Posiden104/project-ares`) is a SHA-256 repository. Converted with `git fast-export` into
+a new `--object-format=sha256` repo: 78 commits and 10 tags, and the export streams of old and new were
+identical. Every commit id changed, so older short ids written down anywhere refer to the SHA-1 repo, kept
+at `E:\Git\mc_mod-sha1-backup.git`.
