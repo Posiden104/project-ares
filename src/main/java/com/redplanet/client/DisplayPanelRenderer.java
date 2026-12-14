@@ -21,8 +21,9 @@ import org.joml.Matrix4f;
 
 /**
  * A display screen's contents, drawn by its master panel across the whole screen: the title, then each
- * line, its label on the left and its value on the right, or with a bar under them. Rows share the
- * screen's height evenly, up to a block each; text shrinks to fit the width.
+ * line, its label on the left and its value on the right, with a bar or a graph under them, or the
+ * value big. Rows share the screen's height, a big value or a graph taking three; text shrinks to fit
+ * the width. A lit alert blinks.
  */
 public class DisplayPanelRenderer implements BlockEntityRenderer<DisplayPanelBlockEntity> {
     /** The frame round the screen's outside edge, in blocks. */
@@ -31,6 +32,8 @@ public class DisplayPanelRenderer implements BlockEntityRenderer<DisplayPanelBlo
     private static final float MAX_ROW = 0.75F;
     private static final int TITLE = 0xFFE8F4FF;
     private static final int BAR_BACK = 0xFF1C2A22;
+    /** A lit alert's colour between blinks. */
+    private static final int ALERT_DIM = 0xFF5A1C18;
 
     public DisplayPanelRenderer(BlockEntityRendererProvider.Context context) {}
 
@@ -66,41 +69,107 @@ public class DisplayPanelRenderer implements BlockEntityRenderer<DisplayPanelBlo
             pose.popPose();
             return;
         }
-        float row = Math.min(MAX_ROW, (top - bottom) / rows);
+        float weights = titled ? 1.0F : 0.0F;
+        for (DisplayPanelBlockEntity.Shown line : lines) {
+            weights += weight(line);
+        }
+        float unit = Math.min(MAX_ROW, (top - bottom) / weights);
         float y = top;
         if (titled) {
             String title = panel.title();
-            drawCentred(pose, buffers, title, (left + right) / 2.0F, y - row * 0.15F, fit(title, innerWidth, row * 0.7F), TITLE);
-            y -= row;
+            drawCentred(pose, buffers, title, (left + right) / 2.0F, y - unit * 0.15F, fit(title, innerWidth, unit * 0.7F), TITLE);
+            y -= unit;
         }
+        // Lit alerts blink, twice a second.
+        boolean blink = panel.getLevel() != null && (panel.getLevel().getGameTime() / 10) % 2 == 0;
+        Font font = Minecraft.getInstance().font;
         for (DisplayPanelBlockEntity.Shown line : lines) {
             String label = line.label().isEmpty()
                     ? Component.translatable("display.redplanet.reading." + line.reading()).getString()
                     : line.label();
-            boolean bar = line.bar() && line.fraction() >= 0.0F;
-            float textHeight = row * (bar ? 0.45F : 0.7F);
-            Font font = Minecraft.getInstance().font;
+            int colour = line.alerting() && !blink ? ALERT_DIM : line.colour();
+            float row = unit * weight(line);
+            if (line.style() == DisplayPanelBlockEntity.STYLE_BIG) {
+                // The label small along the top, the value as big as fits under it.
+                float labelHeight = Math.min(unit * 0.55F, fit(label, innerWidth, unit * 0.55F));
+                drawLeft(pose, buffers, label, left, y - unit * 0.1F, labelHeight, Lcd.DIM);
+                float valueTop = y - unit * 0.75F;
+                float valueHeight = fit(line.text(), innerWidth, (row - unit * 0.85F) * 0.85F);
+                drawCentred(pose, buffers, line.text(), (left + right) / 2.0F, valueTop, valueHeight, colour);
+                y -= row;
+                continue;
+            }
+            boolean bar = line.style() == DisplayPanelBlockEntity.STYLE_BAR && line.fraction() >= 0.0F;
+            boolean graph = line.style() == DisplayPanelBlockEntity.STYLE_GRAPH;
+            float textHeight = unit * (bar ? 0.45F : graph ? 0.55F : 0.7F);
             float gap = textHeight;
             float needed = (font.width(label) + font.width(line.text())) * textHeight / font.lineHeight + gap;
             if (needed > innerWidth) {
                 textHeight *= innerWidth / needed;
             }
-            float textTop = y - row * 0.12F;
+            float textTop = y - unit * 0.12F;
             drawLeft(pose, buffers, label, left, textTop, textHeight, Lcd.DIM);
-            drawRight(pose, buffers, line.text(), right, textTop, textHeight, line.colour());
+            drawRight(pose, buffers, line.text(), right, textTop, textHeight, colour);
             if (bar) {
-                float barTop = y - row * 0.62F;
-                float barBottom = y - row * 0.9F;
+                float barTop = y - unit * 0.62F;
+                float barBottom = y - unit * 0.9F;
                 quad(pose, buffers, left, barBottom, right, barTop, BAR_BACK, 0.0003F);
                 float filled = left + (right - left) * Math.max(0.0F, Math.min(1.0F, line.fraction()));
                 if (filled > left) {
                     // A little further out than the back, so the two don't fight.
-                    quad(pose, buffers, left, barBottom, filled, barTop, line.colour(), 0.0008F);
+                    quad(pose, buffers, left, barBottom, filled, barTop, colour, 0.0008F);
                 }
+            } else if (graph) {
+                graph(pose, buffers, line, left, right, y - row + unit * 0.1F, y - unit * 0.75F, colour);
             }
             y -= row;
         }
         pose.popPose();
+    }
+
+    /** How many rows' height a line takes: big values and graphs take three. */
+    private static float weight(DisplayPanelBlockEntity.Shown line) {
+        return line.style() == DisplayPanelBlockEntity.STYLE_BIG || line.style() == DisplayPanelBlockEntity.STYLE_GRAPH
+                ? 3.0F : 1.0F;
+    }
+
+    /**
+     * A line's last few minutes as columns, newest on the right: fractions against the full height,
+     * plain numbers between the lowest and highest of them.
+     */
+    private static void graph(PoseStack pose, MultiBufferSource buffers, DisplayPanelBlockEntity.Shown line, float left,
+            float right, float bottom, float top, int colour) {
+        if (top <= bottom) {
+            return;
+        }
+        quad(pose, buffers, left, bottom, right, top, BAR_BACK, 0.0003F);
+        List<Float> samples = line.history();
+        if (samples.isEmpty()) {
+            return;
+        }
+        float low = 0.0F;
+        float high = 1.0F;
+        if (!line.scaled()) {
+            low = Float.MAX_VALUE;
+            high = -Float.MAX_VALUE;
+            for (float sample : samples) {
+                low = Math.min(low, sample);
+                high = Math.max(high, sample);
+            }
+            if (high - low < 1.0E-6F) {
+                // Flat: draw it halfway up.
+                low -= 1.0F;
+                high += 1.0F;
+            }
+        }
+        float column = (right - left) / com.redplanet.Tuning.DISPLAY_GRAPH_SAMPLES;
+        float x = right - column * samples.size();
+        for (float sample : samples) {
+            float level = Math.max(0.0F, Math.min(1.0F, (sample - low) / (high - low)));
+            float columnTop = bottom + (top - bottom) * Math.max(level, 0.02F);
+            quad(pose, buffers, x + column * 0.1F, bottom, x + column * 0.9F, columnTop, colour, 0.0008F);
+            x += column;
+        }
     }
 
     private static float fit(String text, float width, float height) {

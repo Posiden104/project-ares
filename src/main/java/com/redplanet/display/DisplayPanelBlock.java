@@ -114,10 +114,25 @@ public class DisplayPanelBlock extends BaseEntityBlock {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
         boolean gone = !next.is(this);
+        if (!level.isClientSide && gone && level.getBlockEntity(pos) instanceof DisplayPanelBlockEntity panel) {
+            panel.handOverSetup();
+        }
         super.onRemove(state, level, pos, next, moving);
         if (!level.isClientSide && gone) {
             DisplayScreens.reformAround(level, pos, state.getValue(FACING), false);
         }
+    }
+
+    // --- Redstone: 15 from every panel of a screen while one of its lines' alerts is lit ---
+
+    @Override
+    protected boolean isSignalSource(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+        return level.getBlockEntity(pos) instanceof DisplayPanelBlockEntity panel ? panel.signal() : 0;
     }
 
     /** A tick after a panel nearby came or went: work out the screen again. */

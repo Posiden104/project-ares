@@ -3892,3 +3892,50 @@ The server loaded all advancements with no errors. Each of these was checked wit
 
 **Not verified in game:** Cycle Through, Built It Yourself, Tailored and Fresh Filter (their code paths only), the
 item and placement advancements other than the two above, and how the tree's layout reads once it is all unlocked.
+
+### 2026-12-08 — Display panel: machine readings, totals, alerts with redstone, big and graph lines
+
+Owner: "Keep adding to the panel". Built the five display follow-ups in `ideas.md`.
+
+- **Machine readings** (`display/MachineReadings`), offered only by Red Planet's own machines:
+  - Fabricator and Precision Assembler: Status (the fabricator screen's words), Progress, Queue (crafts waiting and the next one, "3 Circuit Board +5").
+  - Hangar: Status, Progress (building a rover), Bay air (the bay's pressure, "Not sealed" when it isn't a room), Bay door (open, shut, no door). New `HangarBlockEntity.bayPressure` and `doorState`.
+  - Drill rig: Status, Drill depth (the y being dug), Blocks mined.
+  - Reclamation Mill and Recycler: Progress.
+  - Solar panels: Output (FE/t), Sunlight (%).
+  - Weather station: Dust storm ("In 12 min", Rising, "Raging · 5 min left", Fading) and Meteors, as its own forecast says them; "No reading" without power or off the planet.
+- **Every reading has a number now** (`DisplayReadings.Value.number`): the amount, or the percent for the percent readings. Alerts compare with it, and graphs of readings without a fraction draw it.
+- **All linked, added up**: with two or more blocks linked, "Σ All linked" heads the linked-blocks list. It offers energy, charge, items, fluid, fluid level, gas and gas level of every linked block together (`DisplayReadings.total`; blocks without that store are left out). Saved as a line whose link is -1. Unlinking down to one block drops those lines.
+- **Alerts**: each line's alert button goes no alert (·), below (<), above (>). A box beside it takes the number, in the line's own units. While a line's alert is lit, it shows red and blinks twice a second. Every panel of the screen gives a weak redstone signal of 15 (`DisplayPanelBlock.getSignal`). The panels around it are told when it changes, and when a panel joins another screen.
+- **Line styles**: the style button goes text (T), bar (B), big (A), graph (G).
+  - Big: the label small along the top, the value as large as fits under it.
+  - Graph: columns for the last five minutes, one sample every 5 seconds (`DISPLAY_GRAPH_SAMPLES` 60, `DISPLAY_GRAPH_EVERY` 5), newest on the right. Fractions are drawn against the full height; plain numbers between their lowest and highest. Samples live on the master only and are not saved, so a graph starts again after a restart.
+  - Big and graph lines take three rows' height.
+  - Saved lines with the old `bar` flag load as bar or text.
+- **Breaking a screen's top-left panel keeps its setup**: it goes to the panel beside it on the screen, or below, before the screen is worked out again. That panel shows it (alone, if what is left isn't a rectangle), and a new top-left panel takes it back when the screen re-forms.
+- **Link lines**: holding a config-mode wrench draws a blue line from the middle of each screen within 64 blocks to each block it reads, with a box round the block, as the airlock controller's are drawn (`WrenchOverlay`).
+- The setup screen's columns are narrower to fit the new buttons.
+- The manual page and the panel's tooltip mention styles and alerts.
+
+**Verified** on `runServer` and `runClientAutoJoin` in `displaytest2` (deleted afterwards; `level-name` put back). Screenshots `disp2*` in `run-client-autojoin/screenshots`.
+- A 4×3 screen with two batteries (30,000 and 10,000 FE), a fabricator, a powered weather station and a solar panel showed:
+  - an "All batteries" bar: total charge
+  - Battery A at 75% as a graph, with an alert below 80: blinking red, and a redstone lamp beside the screen lit
+  - Status Idle, Queue Empty
+  - Dust storm "In 77 min"
+  - Solar big, "8 FE/t" (29 earlier in the day)
+- In the setup screen:
+  - The links list started with "Σ All linked"; picked, it offered Energy, Charge and Items.
+  - "+ Charge" there added a total line, which drew as "Charge 46%".
+  - The style button turned Queue from T to B.
+  - The alert button turned Status to "<" and showed its number box.
+  - Typing 50 into Battery A's alert box saved 50; the alert went out and the lamp went dark.
+- Breaking the top-left panel: the panel to its right took the title and lines, and every panel stood alone. Putting it back re-formed the 4×3 screen, its master holding the setup again (all seven lines), the other panel empty.
+- With a config wrench held, blue lines ran from the screen to all five blocks, each boxed.
+
+**Not verified in game:**
+- the hangar, drill, mill and recycler readings, the meteor forecast, and Sunlight
+- the storm reading while a storm blows
+- an alert "above", a graph of a plain number (min to max), and graphs over a restart
+- totals of fluid and gas
+- the setup screen after moving its columns 6 pixels right (only compiled)

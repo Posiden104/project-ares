@@ -564,7 +564,7 @@ Use a Hangar Remote on a hangar controller or its door to link it, then press it
 
 -# Page 59
 
-Shows readings from blocks: energy, items, fluid, gas, air, redstone. Put the wrench in config mode, use it on the panel, then on each block. Use the panel to pick lines. Panels filling a rectangle join into one big screen.
+Shows readings from linked blocks. Config wrench: use it on the panel, then each block. Use the panel to pick lines: text, bar, big or graph. An alert (< >) blinks and gives redstone. Panels in a rectangle make one screen.
 
 ---
 

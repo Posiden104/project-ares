@@ -99,7 +99,7 @@ public final class WrenchOverlay {
         com.redplanet.prefab.PrefabBills.forget();
     }
 
-    /** With the wrench in config mode: a line from each airlock controller to each door linked to it. */
+    /** With the wrench in config mode: a line from each airlock controller to each door linked to it, and from each display screen to each block it reads. */
     @SubscribeEvent
     public static void onRenderLevel(net.neoforged.neoforge.client.event.RenderLevelStageEvent event) {
         if (event.getStage() != net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
@@ -148,6 +148,23 @@ public final class WrenchOverlay {
                         .setColor(0.3F, 1.0F, 0.9F, 1.0F).setNormal(last, (float) n.x, (float) n.y, (float) n.z);
                 LevelRenderer.renderLineBox(pose, lines, new AABB(door).expandTowards(0, 1, 0).inflate(0.01),
                         0.3F, 1.0F, 0.9F, 1.0F);
+            }
+        }
+        // Display screens in blue, from the middle of the screen to each block it reads.
+        for (com.redplanet.display.DisplayPanelBlockEntity panel
+                : java.util.List.copyOf(com.redplanet.display.DisplayPanelBlockEntity.CLIENT_LOADED)) {
+            if (panel.isRemoved() || panel.getLevel() != mc.level || !panel.isMaster() || panel.linkInfo().isEmpty()
+                    || panel.getBlockPos().distSqr(mc.player.blockPosition()) > 64 * 64) {
+                continue;
+            }
+            Direction facing = panel.getBlockState().getValue(com.redplanet.display.DisplayPanelBlock.FACING);
+            Direction right = com.redplanet.display.DisplayPanelBlock.right(facing);
+            Vec3 from = Vec3.atCenterOf(panel.getBlockPos())
+                    .add(right.getStepX() * (panel.width() - 1) / 2.0, -(panel.height() - 1) / 2.0, right.getStepZ() * (panel.width() - 1) / 2.0)
+                    .add(facing.getStepX() * -0.3, 0.0, facing.getStepZ() * -0.3);
+            for (com.redplanet.display.DisplayPanelBlockEntity.LinkInfo link : panel.linkInfo()) {
+                line(lines, last, from, Vec3.atCenterOf(link.pos()), 0.35F, 0.6F, 1.0F);
+                LevelRenderer.renderLineBox(pose, lines, new AABB(link.pos()).inflate(0.02), 0.35F, 0.6F, 1.0F, 1.0F);
             }
         }
         buffers.endBatch(RenderType.lines());

@@ -516,6 +516,20 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
         return room == null || room.leaking() ? null : room;
     }
 
+    /**
+     * The bay's air pressure (1 is a full room), or -1 if the bay is not a sealed room: for display
+     * panels.
+     */
+    public double bayPressure(ServerLevel level) {
+        com.redplanet.habitat.AirSpace room = bayRoom(level);
+        return room == null ? -1.0 : room.pressure();
+    }
+
+    /** Whether the bay's door, if it has one, is open; null if it has none. For display panels. */
+    public @Nullable Boolean doorState(Level level) {
+        return hasDoor(level) ? doorOpen(level) : null;
+    }
+
     /** Whether the bay is sealed and holds enough air that opening the door would vent it. */
     private boolean bayHoldsAir(ServerLevel level) {
         com.redplanet.habitat.AirSpace room = com.redplanet.habitat.AirSpaces.trackedAt(level, bayCell());

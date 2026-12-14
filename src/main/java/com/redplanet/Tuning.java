@@ -996,6 +996,9 @@ public final class Tuning {
     public static final int DISPLAY_MAX_SIZE = 12;
     /** Ticks between a display reading its linked blocks. */
     public static final int DISPLAY_INTERVAL = 20;
+    /** A display line's graph: how many samples it keeps, and how many readings ({@link #DISPLAY_INTERVAL}) apart. */
+    public static final int DISPLAY_GRAPH_SAMPLES = 60;
+    public static final int DISPLAY_GRAPH_EVERY = 5;
     /** A hangar remote's reach, in blocks, to the hangar controller it is linked to. */
     public static final double HANGAR_REMOTE_RANGE = 128.0;
     /** Ticks to pump a hangar bay down, or fill it, whatever its size (with enough tanks). */
