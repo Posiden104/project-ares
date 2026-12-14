@@ -59,7 +59,7 @@ No rocket, launch pad or travel by rocket exists yet, which is the gap this plan
 
 Finish what 0.2.10 left open, so rocket work starts from a clean, tested base.
 
-- **Quest book in a client:** a dev server loaded all 8 chapters and 64 quests without errors on 2026-12-08, but nobody has opened the book in a game client yet.
+- **Quest book in a client:** a dev server loaded all 8 chapters and 64 quests without errors on 2026-12-08, but nobody has opened the book in a game client yet. — **Implemented** ([MODLOG.md:3971](MODLOG.md#L3971)): opened and checked in a dev client on 2026-12-14. The Crash Site chapter ran off the right edge at an 854×480 window; it now fits ([MODLOG.md:4008](MODLOG.md#L4008)).
 - **CurseForge import:** build the modpack zip and import it through Create Custom Profile in the CurseForge app; that path is still untested.
 - **Uncommitted work:** the advancements (2026-12-08) and the display panel changes (2026-12-09) are waiting on a commit decision. Repo check: both are still uncommitted. — **Done** (2026-12-13): committed as 688c9ea (advancements), b148a56 (display panel) and dabcd09 (modpack).
 - **Backup:** nothing is pushed; a private remote protects the work before a big feature. Repo check: no remote is set up.

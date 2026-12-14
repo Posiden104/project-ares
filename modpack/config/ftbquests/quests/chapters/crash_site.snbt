@@ -9,7 +9,7 @@
 	quests: [
 		{
 			id: "0D9049E6CAF916A8"
-			x: 0.0d
+			x: -3.0d
 			y: 0.0d
 			shape: "gear"
 			size: 1.5d
@@ -25,7 +25,7 @@
 		}
 		{
 			id: "02929D30A7BECD78"
-			x: -2.0d
+			x: -5.0d
 			y: -1.5d
 			optional: true
 			dependencies: [ "0D9049E6CAF916A8" ]
@@ -40,7 +40,7 @@
 		}
 		{
 			id: "1F3E7AAD737BD888"
-			x: 2.0d
+			x: -1.0d
 			y: 0.0d
 			icon: { count: 1, id: "redplanet:suit_repair_kit" }
 			dependencies: [ "0D9049E6CAF916A8" ]
@@ -55,7 +55,7 @@
 		}
 		{
 			id: "7D8BEEF5E6CB8783"
-			x: 4.0d
+			x: 1.0d
 			y: -1.5d
 			dependencies: [ "1F3E7AAD737BD888" ]
 			tasks: [
@@ -69,7 +69,7 @@
 		}
 		{
 			id: "776C5F53BD1DC690"
-			x: 4.0d
+			x: 1.0d
 			y: 1.5d
 			icon: { count: 1, id: "redplanet:rtg" }
 			dependencies: [ "1F3E7AAD737BD888" ]
@@ -84,7 +84,7 @@
 		}
 		{
 			id: "4C576C0481301B23"
-			x: 6.0d
+			x: 3.0d
 			y: 0.0d
 			shape: "hexagon"
 			size: 1.5d
@@ -108,7 +108,7 @@
 		}
 		{
 			id: "24B99F917B297ED7"
-			x: 8.0d
+			x: 5.0d
 			y: -1.5d
 			icon: { count: 1, id: "redplanet:oxygen_generator" }
 			dependencies: [ "4C576C0481301B23" ]
@@ -121,7 +121,7 @@
 		}
 		{
 			id: "7C675416EDE6A1DC"
-			x: 8.0d
+			x: 5.0d
 			y: 0.0d
 			icon: { count: 1, id: "redplanet:oxygen_tank" }
 			dependencies: [ "4C576C0481301B23" ]
@@ -136,7 +136,7 @@
 		}
 		{
 			id: "7C342EE13CBE78A0"
-			x: 8.0d
+			x: 5.0d
 			y: 1.5d
 			icon: { count: 1, id: "redplanet:co2_filter" }
 			dependencies: [ "4C576C0481301B23" ]

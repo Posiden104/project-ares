@@ -38,7 +38,9 @@ import java.util.List;
  *   <li>{@code advancements} — open the advancements screen.</li>
  *   <li>{@code respawn} — leave the death screen.</li>
  *   <li>{@code click <x> <y> [button]} — click a container screen at panel-relative coordinates.</li>
- *   <li>{@code scroll <x> <y> <amount>} — mouse wheel at panel-relative coordinates.</li>
+ *   <li>{@code scroll <x> <y> <amount>} — mouse wheel at panel-relative coordinates (window pixels on
+ *       other screens).</li>
+ *   <li>{@code mouse <x> <y>} — move the game's cursor to window pixels, for hover tooltips.</li>
  *   <li>{@code shot <name>} — save a screenshot through Minecraft's own path ({@code screenshots/}).</li>
  *   <li>{@code close} — close the open screen.</li>
  *   <li>{@code wait <ticks>} — pause the script.</li>
@@ -151,15 +153,32 @@ public final class DevControl {
                             ? press(screen, x, y, button) | release(screen, x, y, button)
                             : screen.mouseScrolled(x, y, 0, Double.parseDouble(args[3]));
                     RedPlanet.LOGGER.info("[devcontrol] {} {} {} -> {}", args[0], args[1], args[2], handled);
-                } else if (mc.screen != null && args[0].equals("click")) {
+                } else if (mc.screen != null) {
                     // Any other screen: x and y are window pixels, as on a screenshot.
                     double scale = mc.getWindow().getGuiScale();
                     double x = Double.parseDouble(args[1]) / scale;
                     double y = Double.parseDouble(args[2]) / scale;
-                    boolean handled = mc.screen.mouseClicked(x, y, 0) | mc.screen.mouseReleased(x, y, 0);
-                    RedPlanet.LOGGER.info("[devcontrol] click {} {} (gui {} {}) -> {}", args[1], args[2], x, y, handled);
+                    boolean handled = args[0].equals("click")
+                            ? mc.screen.mouseClicked(x, y, 0) | mc.screen.mouseReleased(x, y, 0)
+                            : mc.screen.mouseScrolled(x, y, 0, Double.parseDouble(args[3]));
+                    RedPlanet.LOGGER.info("[devcontrol] {} {} {} (gui {} {}) -> {}", args[0], args[1], args[2], x, y,
+                            handled);
                 } else {
                     RedPlanet.LOGGER.info("[devcontrol] {}: no container screen open ({})", args[0], mc.screen);
+                }
+            }
+            case "mouse" -> {
+                // Moves the game's own idea of the cursor to window pixels x, y, as a real mouse move
+                // would (for hover tooltips), without touching the system cursor.
+                try {
+                    java.lang.reflect.Method onMove = net.minecraft.client.MouseHandler.class.getDeclaredMethod(
+                            "onMove", long.class, double.class, double.class);
+                    onMove.setAccessible(true);
+                    onMove.invoke(mc.mouseHandler, mc.getWindow().getWindow(), Double.parseDouble(args[1]),
+                            Double.parseDouble(args[2]));
+                    RedPlanet.LOGGER.info("[devcontrol] mouse {} {}", args[1], args[2]);
+                } catch (ReflectiveOperationException e) {
+                    RedPlanet.LOGGER.warn("[devcontrol] mouse failed", e);
                 }
             }
             case "type" -> {

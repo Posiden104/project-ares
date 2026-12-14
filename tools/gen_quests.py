@@ -68,50 +68,52 @@ def quest(key, x, y, title, subtitle, desc, tasks, deps=(), icon=None, rewards=(
 # Chapters in book order. Each quest's key is "<chapter>/<name>"; deps name quests by that key, so a
 # quest can depend on one in an earlier chapter. Keep keys unchanged once shipped: they are the ids.
 CHAPTERS = [
+    # The book first opens on this chapter looking at 0, 0, so its quests are centred there to fit a small
+    # window; the other chapters are centred on their own quests whenever they are picked.
     dict(name="crash_site", title="Crash Site", subtitle="Air first, then power, then everything else.",
          icon="space_suit_helmet", quests=[
-        quest("alive", 0, 0, "Alive", "The ship came down hard, and you lived.",
+        quest("alive", -3, 0, "Alive", "The ship came down hard, and you lived.",
               ["The Survival Manual in the supply locker covers all of this in more detail. Read it.",
                "",
                "The wide bar left of your screen is your suit tank. It is draining."],
               [adv("root")], icon="space_suit_helmet", shape="gear", size=1.5),
-        quest("black_box", -2, -1.5, "Last Words", "Read the ship's black box.",
+        quest("black_box", -5, -1.5, "Last Words", "Read the ship's black box.",
               ["The Black Box Recorder on the bridge says what happened to the ship."],
               [adv("crash_log")], deps=["alive"], optional=True),
-        quest("helmet", 2, 0, "Patch Job", "Fix the cracked helmet.",
+        quest("helmet", -1, 0, "Patch Job", "Fix the cracked helmet.",
               ["A cracked helmet drains the tank twice as fast: about two minutes of air.",
                "",
                "Hold the Suit Repair Kit from the locker and use it while wearing the suit."],
               [adv("suit_repaired")], deps=["alive"], icon="suit_repair_kit"),
-        quest("seal", 4, -1.5, "Seal the Ship", "Two holes let the air out.",
+        quest("seal", 1, -1.5, "Seal the Ship", "Two holes let the air out.",
               ["The cracked viewport pane at the front, and the torn plating in the utility room's back wall.",
                "",
                "Mine them out and put Hull Plating in their place. Regolith and cobble leak, so lay a floor too."],
               [item("hull_plating", 2)], deps=["helmet"]),
-        quest("rtg", 4, 1.5, "Wake the RTG", "The generator has no power.",
+        quest("rtg", 1, 1.5, "Wake the RTG", "The generator has no power.",
               ["Through the viewport door at the back is the utility room. The oxygen generator is in its wall,"
                " but the RTG under it died in the crash.",
                "",
                "Use the Wrench on it."],
               [adv("rtg_repaired")], deps=["helmet"], icon="rtg"),
-        quest("room_air", 6, 0, "Breathing Room", "Fill a sealed room with air.",
+        quest("room_air", 3, 0, "Breathing Room", "Fill a sealed room with air.",
               ["A sealed room holds no air until a running Oxygen Generator in its wall fills it."
                " Bigger rooms fill slower.",
                "",
                "Below 70% the air is thin; below 40% it is like outside. The Air Monitor by the door shows it."],
               [adv("room_air")], deps=["seal", "rtg"], icon="oxygen_generator", shape="hexagon", size=1.5,
               rewards=[give("co2_filter")]),
-        quest("refill", 8, -1.5, "Topping Up", "The suit tank never refills by itself.",
+        quest("refill", 5, -1.5, "Topping Up", "The suit tank never refills by itself.",
               ["Use the generator with an empty hand. Move your suit tank into one of its four tank slots,"
                " let it fill, then put it back in the suit slot.",
                "",
                "Tick this off once you've done it."],
               [check()], deps=["room_air"], icon="oxygen_generator"),
-        quest("spare_tank", 8, 0, "Spare Air", "Carry a second tank.",
+        quest("spare_tank", 5, 0, "Spare Air", "Carry a second tank.",
               ["Spare O₂ Tanks (4 iron, 1 glass) come out empty. Fill them at the generator before a long trip"
                " outside. Use one in your hand to swap it into your suit."],
               [adv("spare_tank")], deps=["room_air"], icon="oxygen_tank"),
-        quest("filter", 8, 1.5, "Fresh Filter", "Breathing fills a room with CO₂.",
+        quest("filter", 5, 1.5, "Fresh Filter", "Breathing fills a room with CO₂.",
               ["Alone in the cabin it takes about a day to matter. The CO₂ Scrubber across from the generator"
                " cleans it with filters, no power.",
                "",

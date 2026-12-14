@@ -3967,3 +3967,57 @@ Owner: "Keep adding to the panel". Built the five display follow-ups in `ideas.m
 - an alert "above", a graph of a plain number (min to max), and graphs over a restart
 - totals of fluid and gas
 - the setup screen after moving its columns 6 pixels right (only compiled)
+
+### 2026-12-14 — Quest book checked in a game client; DevControl can hover and scroll any screen
+
+Owner: "Yes, test quest book" (R1 in `ideas.md`: nobody had opened the book in a client yet).
+
+- **`DevControl`** (dev only) gains two commands, so an agent can work screens that aren't containers, like
+  the FTB Quests book:
+  - `mouse <x> <y>` moves the game's own cursor to window pixels, for hover tooltips. It calls
+    `MouseHandler.onMove` by reflection and leaves the system cursor alone.
+  - `scroll <x> <y> <amount>` now also works on other screens, in window pixels, as `click` already did.
+  - FTB Library's buttons only take a click where the game thinks the cursor is, so `mouse` must come
+    before `click` there.
+
+**Verified** on `runServer` and `runClientAutoJoin` (854×480 window) in `questtest3` (deleted afterwards;
+`level-name` put back). Screenshots `qb_*` in `run-client-autojoin/screenshots`.
+- The server logged `Loaded 1 chapter groups, 8 chapters, 64 quests, 0 reward tables` with no FTB errors.
+- The Quest Book item opens the book on Crash Site, with Alive already done.
+- Hovering the left edge opens the chapter list: all 8 chapters in order with their icons, and the hovered
+  chapter's subtitle as a tooltip (Rovers).
+- All 8 chapters draw their quests with icons, shapes (gear, hexagon) and dependency lines; quests whose
+  dependencies aren't done show locked.
+- A quest's window shows its title, task, rewards, subtitle and description; the text wraps cleanly (Patch
+  Job, Breathing Room).
+- Quests tick in play:
+  - `advancement grant … redplanet:suit_repaired` completed Patch Job (advancement task) and unlocked Wake
+    the RTG.
+  - Giving 2 Hull Plating completed Seal the Ship at once (item task).
+  - Spark of Life and Breathing Room granted: Breathing Room completed, its reward showed as claimable, and
+    clicking it put a CO₂ filter in the inventory.
+
+**Found:** at this window size the Crash Site chapter doesn't fit. It opens on Alive, and Breathing Room's
+right half and the three quests after it (Topping Up, Spare Air, Fresh Filter) are off the right edge until
+the player drags the view. The other 7 chapters fit.
+
+**Not verified:** the book at other window sizes or GUI scales, the optional and checkmark quests, quests
+across chapters ticking in a real playthrough, two players sharing progress (FTB Teams), and the CurseForge
+import.
+
+### 2026-12-14 — Quest book: the Crash Site chapter fits the screen
+
+Owner: "Yes, fix the layout", for the Crash Site chapter running off the right edge (entry above).
+
+- The book first opens on Crash Site looking at 0, 0, where Alive stood at the chapter's left end. The other
+  chapters are centred on their own quests when picked, so only this one ran off.
+- `tools/gen_quests.py`: every Crash Site quest moves 3 columns left, so the chapter (columns -5 to 5) is
+  centred on 0, 0. Only the x positions in `crash_site.snbt` change; quest ids are hashes of their keys, so
+  progress keeps.
+
+**Verified** on `runServer` and `runClientAutoJoin` (854×480 window) in `questtest4` (deleted afterwards;
+`level-name` put back): the book opened on Crash Site with all 9 quests on screen, Last Words on the left and
+Topping Up, Spare Air and Fresh Filter on the right. Screenshot `qb_fit` in `run-client-autojoin/screenshots`.
+
+**Not verified:** other window sizes and GUI scales; a world where the player had already scrolled the
+chapter (FTB Quests may keep the old view).
