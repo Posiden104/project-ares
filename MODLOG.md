@@ -4021,3 +4021,229 @@ Topping Up, Spare Air and Fresh Filter on the right. Screenshot `qb_fit` in `run
 
 **Not verified:** other window sizes and GUI scales; a world where the player had already scrolled the
 chapter (FTB Quests may keep the old view).
+
+### 2026-12-14 — Every playtest issue in `issues.md`
+
+Owner: "take a look at the issues file and implement everything". One line per issue, in the file's order.
+
+**Start**
+- CO₂ scrubber beside the RTG: `CrashSite` puts it at (-7, 1, -3) facing south, next to the RTG, so no cable
+  crosses the floor. Survival manual and Fresh Filter quest say "beside the RTG".
+- Signal beacon set into the roof: `CrashSite` puts it at `origin.offset(2, 5, -1)` with a hull-frame mast, and
+  charges its battery when it places it.
+
+**Red Planet**
+- Phantoms: new `environment/PlanetPhantoms` runs a vanilla `PhantomSpawner` on the planet. Vanilla gives one only
+  to the overworld. All the vanilla rules hold: `doInsomnia`, night, open sky, three nights without sleep.
+
+**Items**
+- No eating with a helmet on: new `SuitMeals` cancels eating any food while a space suit helmet is worn.
+- Auto-feeder: new suit upgrade `suit_upgrade_auto_feeder` (helmet). While the helmet is on and hunger is at or below
+  `Tuning.AUTO_FEEDER_BELOW` (14), it feeds the wearer Nutrient Paste from their inventory. It is fabricated at
+  tier 2 from 2 bioplastic, 4 copper wire, a motor and a circuit board.
+- Nutrient Paste: new item with the nutrient bar's food values (5 nutrition, saturation modifier 2.0). The
+  recycler presses 4 food scraps (new tag `redplanet:food_scraps`: algae, rotten flesh, spider eye, poisonous
+  potato) into 1. Textures from new `tools/gen_food_extras.py`. Manual page "Eating" added.
+
+**Recipes**
+- Either cable in recipes: new item tag `redplanet:cables` (cable, copper cable); every recipe that took a cable
+  takes the tag.
+- Iron shovel: new fabricating recipe `iron_shovel`.
+- Dense stone in the mill: new recycling recipe `raw_titanium_from_dense_stone`, mill only. `RecyclingRecipe`
+  gains `mill_only`, `byproduct` and `byproduct_share`, and `find(level, stack, mill)` skips mill-only recipes in
+  the recycler.
+- Reclamation mill recipe: a motor drive and 1 motor instead of 3 motors.
+
+**Achievements**
+- "WOOSH!" (`room_depressurised`): granted to players near a pressurised room when it is breached
+  (`Milestones.awardNear` from `AirSpaces` and `Decompression`).
+- "I Hope You Have a Backup Pantry" (`crops_lost`): granted to players near crops that die from losing their
+  room's air. Both have optional quests in the Habitat chapter.
+
+**Tooltips**
+- Airlock controller and open doors: `AirlockControllerBlockEntity.reaches()` no longer warns that air can't
+  reach a linked tank just because the airlock doors are open. When the room check fails it falls back to
+  `cellsDoorsShut`: a flood fill from inside the airlock that treats doors, trapdoors, fence gates, pneumatic
+  and hangar doors as walls, capped at `AIRLOCK_MAX_VOLUME` and abandoned at open sky. If that can't decide,
+  it gives no warning rather than a false one.
+
+**Blocks**
+- Supply vents suck: a storage tank in Pump mode now draws through every duct face set to take in gas, not
+  only its gauge side, so supply vents on that run pull air back into it (an airlock's vents, say).
+  Supply vent and storage tank tooltips say so.
+
+**Machines**
+- Prefab kit doors: `Prefabs.ALTERNATIVES` is one group (pneumatic door, pneumatic viewport, bulkhead door,
+  bulkhead viewport), so any of the four stands in for another. The tooltip lists only each part's default
+  item; the "either" lang keys are gone.
+- Drill rig is two blocks tall: `DrillRigBlock` has a `half` property. The invisible upper half
+  (`UPPER_SHAPE`) holds the space above, so a chest can't go there. Placement needs that space. Breaking
+  either half breaks the rig, and only the lower half drops it, with its energy and sides. Clicks, buckets
+  and capabilities on the upper half go to the lower half. Rigs already in a world grow an upper half when
+  there's room (checked every 40 ticks). The wrench picks the rig up by either half.
+- Fabricators craft from their output slots: `FabricatorBlockEntity.materials()` is inputs plus outputs, for
+  queueing, crafting and the screen's "can make" list.
+- Assembler and supply lockers: `inputLockers()` covers lockers touching any of the machine's blocks (the
+  assembler's head and tail) through faces whose item mode takes in. `outputLockers()` uses faces that give
+  out. New `LockerLinks.lockers(level, parts, link, through)`. This applies to the fabricator too.
+- Signal beacon needs power: new `SignalBeaconBlockEntity` with an 18,000 FE battery. It draws
+  `SIGNAL_BEACON_DRAW` (3 FE a tick) while it has range. Its own panels make up to `SIGNAL_BEACON_SOLAR_PEAK`
+  (8 FE a tick) in full sun, scaled like a solar panel at the mast top, so at peak it runs and charges, and
+  in low sun it drains. A full battery runs it 6,000 ticks, about to midnight. It also takes cable power.
+  Unpowered, its range is 0. Message `signal_beacon.no_power` on use; loot keeps the charge.
+- Recycler crank: no more winding up. A turn only takes when the crank is nearly run down (≤
+  `RECYCLER_CRANK_RETURN`, 4) and sets it to 16 ticks; without a motor it runs down a tick at a time, so you
+  keep cranking.
+- Mill byproducts: impact slag gives raw titanium at a quarter share; stained rust stone gives iron at a
+  quarter. JEI's recycling category shows the byproduct slot.
+- Drill rig pushes to storage: `eject()` every 10 ticks pushes into any item handler beside either half or on
+  top.
+- Mill and supply lockers: `MillBlockEntity` no longer pulls from supply lockers.
+- JEI "+" on fabricators: new `compat/jei/FabricatorTransferHandler`. In a fabricator or assembler screen, the
+  "+" on a fabricating recipe queues one craft (shift: as many as the materials allow). Linked locker stock
+  counts toward the materials. It is greyed out with a reason when materials are missing or the recipe needs
+  the assembler.
+- Drill rig depth: a stop depth set on its screen (− and +, shift for 10). After it digs out that layer it
+  stops with "Done: reached its stop". Saved as `stop_y`; `NO_STOP` is `Short.MIN_VALUE`, because menu data
+  goes over the network as shorts.
+- Suit bench armor: `SuitWorkbenchMenu` shows the four armor slots across the top, as the O₂ generator does
+  (`OxygenGeneratorMenu.armorSlot`). The piece and upgrade row moved down to y 40.
+- Hangar and solar stands: `HangarBlockEntity.panelOver` looks up through solar scaffolds and trackers (at most
+  `MAX_STANDS`, 8) for the panel on top.
+
+**Visuals**
+- Cracked helmet: new `client/VisorCrackHud` draws `textures/gui/visor_crack.png` over the whole screen in first
+  person while the worn helmet is broken. The texture is from new `tools/gen_visor_crack.py`.
+
+**Verified** on `runServer` and `runClientAutoJoin` in `claude_issues_test2` (deleted afterwards; `level-name`
+put back). Screenshots `bf_after`, `suit_bench` and `drill_stop` are in `run-client-autojoin/screenshots`.
+- Drill rig:
+  - A rig placed by `setblock` grew its upper half within 4 seconds.
+  - Removing the upper half removed the rig.
+  - On its screen, + then − twice set the stop to y 117 (screen: "Stop: y 117").
+  - With power it dug layers 119 to 117 (9 blocks), then stopped and stayed stopped with power left.
+  - The first screenshot showed the stop label running under the − button. Both buttons moved beside the
+    keep button at y 58, and the second screenshot is clean.
+- Signal beacon: charged 640 FE in 80 ticks of full sun (8 FE a tick) and stayed unpowered with no mast.
+- Suit bench: the worn helmet, chest, legs and boots show in the new top row.
+- Cracked helmet: the crack draws across the view.
+
+**Not verified in game:**
+- The crash site layout in a fresh world.
+- Phantoms.
+- Eating and the auto-feeder.
+- The cable, shovel, mill and byproduct recipes.
+- The two achievements.
+- The airlock warning, and supply vents sucking.
+- Prefab door swaps.
+- Fabricators using their outputs.
+- Assembler lockers, and the JEI "+".
+- The crank.
+- Drill pushing.
+- The hangar on stands.
+- A beacon with a mast, at night.
+
+All of these compile, and datagen ran clean.
+
+### 2026-12-14 — Bottle filler
+
+Owner's idea (`ideas.md`, Mine → Blocks): six O₂ tanks kept full, from the room in front or by duct, with a
+sneak-click or a redstone pulse swapping all of a player's tanks for full ones.
+
+- New block `bottle_filler` (`machine/BottleFillerBlock`, `BottleFillerBlockEntity`, `BottleFillerMenu`,
+  `client/BottleFillerScreen`, `BottleFillerEvents`). It faces like a generator; the front texture is six tanks
+  in two rows (new `tools/gen_bottle_filler.py`).
+- **Store:** `BOTTLE_FILLER_CAPACITY` = 6 tanks' worth (28,800 units). It fills racked tanks from the store
+  at once.
+- **Where the oxygen comes from**, up to `BOTTLE_FILLER_DRAW_PER_TICK` (40) a tick:
+  - On any face but the front: an oxygen generator or storage tank it touches, or the generators and
+    giving-out storage tanks on a duct run joined there (new `DuctNetworks.Network.sources()`). Only the O₂
+    share of a tank's air counts.
+  - The room it faces, at most `BOTTLE_FILLER_ROOM_AIR_PER_TICK` (0.2 air a tick). It never takes the room
+    below `BOTTLE_FILLER_ROOM_FLOOR` (85%) full.
+  - The filler joins duct runs as an O₂ block on every face but its front.
+- **Swap** (`swap(ServerPlayer)`): sneak-use, or a rising redstone edge for every player standing in the block
+  in front of it (a pressure plate or palm reader). It does the suit's main and spare tanks first, then the
+  inventory's O₂ tanks. Each is swapped for the fullest racked tank that is fuller.
+  - Message: "Swapped N tanks for full ones" or "No full tanks to swap".
+  - Comparator: full tanks × 15 / 6.
+  - Hoppers can put in any tank and take out only full ones.
+- **Using it:** a plain use opens a screen with the six slots and an O₂ gauge.
+- **Recipe** (fabricating): machine block, 2 titanium, 2 ducts, circuit board. Wrench pickup, pickaxe, creative
+  tab, manual page "Bottle Filler", Habitat quest "Tank Rack".
+
+**Verified** on `runServer` and `runClientAutoJoin` in `claude_issues_test2`:
+- Beside a storage tank holding 400 air, the filler drew 4,040 units while the tank lost 202 air (20 units an
+  air).
+- Two empty tanks in the rack filled.
+- Sneak-use with an empty tank in the inventory and a 4,240 suit tank swapped both for full ones: "Swapped 2
+  tanks for full ones", the suit at 4,800 and the inventory tank at 4,800. The rack refilled itself.
+- Stepping on a stone pressure plate in front swapped a new empty tank for a full one.
+- The front texture and Jade readout render (screenshot `bf_after`).
+
+**Not verified:** drawing from a room and from a duct run, the 85% floor, the comparator, hopper
+automation, the screen.
+
+### 2026-12-14 — Meteor Fields biome
+
+Owner's idea (`ideas.md`, Mine → Environment): like the plains, but more meteors, some underground, more
+meteor storms, and three times the titanium ore.
+
+- **The planet has two biomes.** `dimension/the_red_planet.json` switches from a fixed `red_plains` source to
+  `minecraft:multi_noise`.
+  - The router's `temperature` was a constant 0. It is now `shifted_noise` of `minecraft:temperature`
+    (`xz_scale` 1.0).
+  - Meteor Fields take temperature 0.3 to 1, red plains −1 to 0.3. The other parameters cover everything.
+  - Terrain doesn't read temperature, so the ground is the same; only features differ.
+  - Existing worlds keep their old chunks; new chunks get both biomes.
+- **`biome/meteor_fields.json`** is the plains' biome with three changes:
+  - `meteor_field`: surface meteors at rarity 6 instead of 40, about 7 times as many.
+  - `ilmenite_ore_rich`: ilmenite at count 6 instead of 2.
+  - `buried_meteor`: new feature, 1 in 3 chunks, at y from 8 above the bottom to 50. It is new
+    `worldgen/BuriedMeteorFeature`, placed only where everything within 3 blocks is solid. It uses the
+    crater meteor's ball, now pulled out of `Meteor.strike` as `Meteor.body`, and 60% carry ore.
+- **Meteor storms** (`MeteorShower`): while anyone is in the fields, the calm runs out
+  `METEOR_FIELDS_CALM_SPEED` (3) times as fast. During a shower, a player there gets impacts
+  `METEOR_FIELDS_IMPACT_FACTOR` (2) times as often.
+- Lang `biome.redplanet.meteor_fields`. The manual's meteor page and the Falling Sky quest say "In the Meteor
+  Fields they come more often".
+
+**Verified** on `runServer` in `claude_issues_test` and `claude_issues_test2` (deleted afterwards):
+- At the first noise scale (0.25, threshold 0.4) the nearest field was 1,450 to 3,400 blocks from most sample
+  points. The scale was changed to 1.0 with threshold 0.3: from six sample points the nearest field was 0 to
+  850 blocks away (spawn: 852).
+- In a 3 × 3-chunk area inside a field, fill-counting found 568 ilmenite and 59 meteor-rock blocks below y 50.
+  The same area in the plains had 198 ilmenite and none, so 2.9 times the ilmenite.
+
+**Not verified:** surface meteor density, the storm changes, how a player sees the border between the
+biomes.
+
+### 2026-12-14 — Fabricator search
+
+Owner: "can you also add a search to the fabricators?"
+
+- `FabricatorScreen` has a search box in a new row under the title, over the recipe grid, as wide as the grid
+  and its scrollbar. It narrows the list to results whose name or item id holds every word typed. Matching
+  ignores case and word order.
+  - "No match" shows in place of "Add materials" when the search hides everything.
+  - Right-click clears the box, as in the creative search.
+  - While the box has focus, keys go to it, so E and the number keys don't close the screen or swap
+    items. Escape still closes it.
+  - Clicking anywhere else lets go of the box. The text is kept when the window is resized, not between
+    openings.
+  - It searches only what the materials can make now, as the list always has. JEI covers everything else.
+- `FabricatorLayout`: both machines' panels are 14 px taller (198 → 212). Everything below the title moved
+  down 14 (`SEARCH_Y` 17, `GAUGE_Y` 32, slots, grid, queue, progress, inventory). Both the fabricator and the
+  precision assembler get the box.
+
+**Verified** on `runServer` and `runClientAutoJoin` in `claude_search_test` (deleted afterwards; `level-name`
+put back). Screenshots `fab_search_0`–`5` and `asm_search` in `run-client-autojoin/screenshots`. With the
+fabricator stocked with iron, wire, wafers, glass, regolith and copper:
+- The full list showed.
+- "door" showed "No match".
+- E pressed in the box left the screen open.
+- Right-click emptied the box and the full list came back.
+- "pick" left only the iron pickaxe, and clicking it queued one, taking 3 iron.
+- The assembler's screen draws the box over its grid and its panels line up.
+
+**Not verified:** JEI's "+" and click areas on the taller screens; GUI scales other than the one tested.

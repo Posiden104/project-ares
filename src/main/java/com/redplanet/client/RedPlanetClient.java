@@ -133,11 +133,14 @@ public final class RedPlanetClient {
         event.register(RedPlanetMenus.RECLAMATION_MILL.get(), MillScreen::new);
         event.register(RedPlanetMenus.ELECTROLYZER.get(), ElectrolyzerScreen::new);
         event.register(RedPlanetMenus.DRILL_RIG.get(), DrillRigScreen::new);
+        event.register(RedPlanetMenus.BOTTLE_FILLER.get(), BottleFillerScreen::new);
         event.register(RedPlanetMenus.HANGAR.get(), HangarScreen::new);
     }
 
     @SubscribeEvent
     public static void registerGuiLayers(RegisterGuiLayersEvent event) {
+        // A broken helmet's cracked visor: over the world, under every other part of the HUD.
+        event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, RedPlanet.id("visor_crack"), VisorCrackHud::render);
         event.registerAbove(VanillaGuiLayers.AIR_LEVEL, RedPlanet.id("oxygen_gauge"), OxygenHud::render);
         event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, RedPlanet.id("beacon_markers"), BeaconHud::render);
         event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, RedPlanet.id("visor_compass"), CompassHud::render);
@@ -196,6 +199,8 @@ public final class RedPlanetClient {
     public static void onTooltip(ItemTooltipEvent event) {
         if (event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.AIR_MONITOR.asItem())) {
             event.getToolTip().add(Component.translatable("tooltip.redplanet.air_monitor").withStyle(ChatFormatting.GRAY));
+        } else if (event.getItemStack().is(RedPlanetItems.NUTRIENT_PASTE.get())) {
+            event.getToolTip().add(Component.translatable("tooltip.redplanet.nutrient_paste").withStyle(ChatFormatting.GRAY));
         } else if (event.getItemStack().is(RedPlanetItems.HANDHELD_AIR_MONITOR.get())) {
             event.getToolTip().add(Component.translatable("tooltip.redplanet.handheld_air_monitor").withStyle(ChatFormatting.GRAY));
         } else if (event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.CO2_SCRUBBER.asItem())) {

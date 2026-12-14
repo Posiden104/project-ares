@@ -11,6 +11,16 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "redplanet:stored_energy",
+                "redplanet:machine_sides"
+              ],
+              "source": "block_entity"
+            }
+          ],
           "name": "redplanet:signal_beacon"
         }
       ],

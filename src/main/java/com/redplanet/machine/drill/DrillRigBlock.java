@@ -33,18 +33,52 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The drill rig: a derrick that bores a 3x3 shaft straight down under itself, a block at a time, and
  * keeps what it digs. See {@link DrillRigBlockEntity}.
+ *
+ * <p>It stands two blocks tall: the lower half is the rig (model, block entity, drops), the upper half
+ * an invisible block round the top of the tower, so nothing can be placed inside the derrick. Clicks on
+ * the upper half go to the lower. A rig from before it had an upper half grows one once there is room.
  */
 public class DrillRigBlock extends BaseEntityBlock {
     public static final MapCodec<DrillRigBlock> CODEC = simpleCodec(DrillRigBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
+    public static final net.minecraft.world.level.block.state.properties.EnumProperty<
+            net.minecraft.world.level.block.state.properties.DoubleBlockHalf> HALF =
+            net.minecraft.world.level.block.state.properties.BlockStateProperties.DOUBLE_BLOCK_HALF;
 
-    /** A base deck and a tower one and a half blocks tall, so the derrick's top is solid too. */
-    private static final VoxelShape SHAPE = Shapes.or(Block.box(0, 0, 0, 16, 6, 16), Block.box(3, 6, 3, 13, 24, 13));
+    /** The lower half: a base deck and the tower up to the top of the block. */
+    private static final VoxelShape SHAPE = Shapes.or(Block.box(0, 0, 0, 16, 6, 16), Block.box(3, 6, 3, 13, 16, 13));
+    /** The upper half: the rest of the tower, which the model draws from the lower half. */
+    private static final VoxelShape UPPER_SHAPE = Block.box(3, 0, 3, 13, 8, 13);
 
     public DrillRigBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ACTIVE, false));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ACTIVE, false)
+                .setValue(HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER));
+    }
+
+    public static boolean isUpper(BlockState state) {
+        return state.getValue(HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER;
+    }
+
+    /** Where the rig's lower half is, from either half. */
+    public static BlockPos lowerPos(BlockPos pos, BlockState state) {
+        return isUpper(state) ? pos.below() : pos;
+    }
+
+    /** The rig at {@code pos}, from either half, or null if there is none. */
+    public static @Nullable DrillRigBlockEntity drillAt(BlockGetter level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof DrillRigBlock)) {
+            return null;
+        }
+        return level.getBlockEntity(lowerPos(pos, state)) instanceof DrillRigBlockEntity drill ? drill : null;
+    }
+
+    /** The upper half to go over this lower half. */
+    public static BlockState upper(BlockState lower) {
+        return lower.setValue(HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER)
+                .setValue(ACTIVE, false);
     }
 
     @Override
@@ -54,23 +88,60 @@ public class DrillRigBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, ACTIVE);
+        builder.add(FACING, ACTIVE, HALF);
     }
 
+    /** Needs the block above free too, for its upper half. */
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
+        BlockPos above = context.getClickedPos().above();
+        if (above.getY() >= context.getLevel().getMaxBuildHeight()
+                || !context.getLevel().getBlockState(above).canBeReplaced(context)) {
+            return null;
+        }
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
     @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state,
+            @Nullable net.minecraft.world.entity.LivingEntity placer, net.minecraft.world.item.ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        level.setBlock(pos.above(), upper(state), Block.UPDATE_ALL);
+    }
+
+    /** An upper half with no rig under it goes. (A lower half alone is an old rig, and stays.) */
+    @Override
+    protected BlockState updateShape(BlockState state, Direction side, BlockState neighbour,
+            net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockPos neighbourPos) {
+        if (side == Direction.DOWN && isUpper(state)
+                && !(neighbour.getBlock() instanceof DrillRigBlock && !isUpper(neighbour))) {
+            return net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        }
+        return super.updateShape(state, side, neighbour, level, pos, neighbourPos);
+    }
+
+    /** Breaking the upper half in creative takes the rig without dropping it, as a door does. */
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide && player.isCreative() && isUpper(state)) {
+            BlockPos below = pos.below();
+            if (level.getBlockState(below).getBlock() instanceof DrillRigBlock) {
+                level.setBlock(below, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
+                        Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+            }
+        }
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new DrillRigBlockEntity(pos, state);
+        return isUpper(state) ? null : new DrillRigBlockEntity(pos, state);
     }
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(
             Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null
+        return level.isClientSide || isUpper(state) ? null
                 : createTickerHelper(type, RedPlanetBlockEntities.DRILL_RIG.get(), DrillRigBlockEntity::serverTick);
     }
 
@@ -80,7 +151,7 @@ public class DrillRigBlock extends BaseEntityBlock {
             BlockHitResult hitResult) {
         // A bucket fills or empties the coolant tank; anything else opens the rig.
         if (net.neoforged.neoforge.fluids.FluidUtil.getFluidHandler(stack).isPresent()
-                && level.getBlockEntity(pos) instanceof DrillRigBlockEntity drill) {
+                && level.getBlockEntity(lowerPos(pos, state)) instanceof DrillRigBlockEntity drill) {
             if (level.isClientSide) {
                 return net.minecraft.world.ItemInteractionResult.SUCCESS;
             }
@@ -97,8 +168,9 @@ public class DrillRigBlock extends BaseEntityBlock {
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
-        if (level.getBlockEntity(pos) instanceof DrillRigBlockEntity drill) {
-            player.openMenu(drill, pos);
+        BlockPos lower = lowerPos(pos, state);
+        if (level.getBlockEntity(lower) instanceof DrillRigBlockEntity drill) {
+            player.openMenu(drill, lower);
         }
         return InteractionResult.CONSUME;
     }
@@ -111,12 +183,19 @@ public class DrillRigBlock extends BaseEntityBlock {
             }
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
+        // The upper half gone any other way (mined, blown up) takes the rig, which drops itself.
+        if (!level.isClientSide && isUpper(state) && !newState.is(this)) {
+            BlockState below = level.getBlockState(pos.below());
+            if (below.getBlock() instanceof DrillRigBlock && !isUpper(below)) {
+                level.destroyBlock(pos.below(), true);
+            }
+        }
     }
 
     /** Grit thrown up from the shaft while it bores. */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
-        if (!state.getValue(ACTIVE)) {
+        if (!state.getValue(ACTIVE) || isUpper(state)) {
             return;
         }
         for (int i = 0; i < 2; i++) {
@@ -128,12 +207,13 @@ public class DrillRigBlock extends BaseEntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return isUpper(state) ? UPPER_SHAPE : SHAPE;
     }
 
+    /** The lower half draws the whole derrick; the upper half is only there to take up the space. */
     @Override
     protected RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;
+        return isUpper(state) ? RenderShape.INVISIBLE : RenderShape.MODEL;
     }
 
     @Override

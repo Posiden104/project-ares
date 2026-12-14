@@ -38,9 +38,10 @@ import java.util.List;
  *   <li><b>Release</b>: lets air out, free, into every room it can reach that is below full, until
  *       they are full or it is empty. It never pushes a room above full.</li>
  *   <li><b>Pump</b>: pumps the room in front of its gauge out into itself, using power, until the room is
- *       empty or the tank is full. A duct on the gauge side works both ways like any duct: the tank
- *       pumps every room that duct run's supply vents face, as fast as the vents allow. Pumping is deliberate and makes no opening, so it never trips a
- *       vent, however fast.</li>
+ *       empty or the tank is full. Its supply vents work both ways: through any duct on a face whose gas
+ *       setting takes in, the tank pumps every room that duct run's supply vents face, as fast as the
+ *       vents allow. Pumping is deliberate and makes no opening, so it never trips a vent, however
+ *       fast.</li>
  * </ul>
  * A redstone signal can switch it to release or pump while the signal lasts. With <b>emergency
  * release</b> on, a holding tank lets its air out by itself as soon as a room it reaches drops below
@@ -85,7 +86,7 @@ public class StorageTankBlockEntity extends PoweredBlockEntity implements Machin
     private @Nullable LongArrayList fedCells;
     /** The supply vents its ducts reach, found with {@link #fedCells}. Not saved. */
     private final List<BlockPos> vents = new ArrayList<>();
-    /** The supply vents reached by a duct on its gauge side, which it can pump through. Not saved. */
+    /** The supply vents reached by a duct on a face set to take gas in, which it can pump through. Not saved. */
     private final List<BlockPos> inputVents = new ArrayList<>();
     /** Which way its gauge faced when those were found; turned, it looks again at once. Not saved. */
     private @Nullable Direction foundFacing;
@@ -200,8 +201,8 @@ public class StorageTankBlockEntity extends PoweredBlockEntity implements Machin
     }
 
     /**
-     * One tick's pumping through its gauge side: the room in front of the gauge, or, if a duct is there,
-     * every room that duct run's supply vents face (each vent letting only so much through a tick).
+     * One tick's pumping: the room in front of the gauge, and every room the supply vents of its intake
+     * ducts face (each vent letting only so much through a tick).
      * Returns whether any air came in.
      */
     private boolean pump(ServerLevel level, BlockPos pos) {
@@ -349,8 +350,8 @@ public class StorageTankBlockEntity extends PoweredBlockEntity implements Machin
             }
             BlockState neighbour = level.getBlockState(cell);
             if (DuctNetworks.isDuct(neighbour)) {
-                // Its gas setting on that face: output lets air out down the duct, input pumps through
-                // it (on the gauge side), both does both, disconnected (or a cut duct) neither.
+                // Its gas setting on that face: output lets air out down the duct, input pumps back
+                // through its supply vents, both does both, disconnected (or a cut duct) neither.
                 if (!DuctNetworks.joined(level, part, side)) {
                     continue;
                 }
@@ -359,7 +360,7 @@ public class StorageTankBlockEntity extends PoweredBlockEntity implements Machin
                     if (gas.givesOut() && !vents.contains(vent)) {
                         vents.add(vent);
                     }
-                    if (side == gauge && gas.takesIn()) {
+                    if (gas.takesIn() && !inputVents.contains(vent)) {
                         inputVents.add(vent);
                     }
                 }

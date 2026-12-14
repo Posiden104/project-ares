@@ -113,6 +113,14 @@ public final class RedPlanetBlockEntities {
             BLOCK_ENTITY_TYPES.register("co2_scrubber", () -> BlockEntityType.Builder.of(
                     com.redplanet.habitat.Co2ScrubberBlockEntity::new, RedPlanetBlocks.CO2_SCRUBBER.get()).build(null));
 
+    public static final Supplier<BlockEntityType<com.redplanet.machine.BottleFillerBlockEntity>> BOTTLE_FILLER =
+            BLOCK_ENTITY_TYPES.register("bottle_filler", () -> BlockEntityType.Builder.of(
+                    com.redplanet.machine.BottleFillerBlockEntity::new, RedPlanetBlocks.BOTTLE_FILLER.get()).build(null));
+
+    public static final Supplier<BlockEntityType<com.redplanet.beacon.SignalBeaconBlockEntity>> SIGNAL_BEACON =
+            BLOCK_ENTITY_TYPES.register("signal_beacon", () -> BlockEntityType.Builder.of(
+                    com.redplanet.beacon.SignalBeaconBlockEntity::new, RedPlanetBlocks.SIGNAL_BEACON.get()).build(null));
+
     public static final Supplier<BlockEntityType<com.redplanet.habitat.SupplyVentBlockEntity>> SUPPLY_VENT =
             BLOCK_ENTITY_TYPES.register("supply_vent", () -> BlockEntityType.Builder.of(
                     com.redplanet.habitat.SupplyVentBlockEntity::new, RedPlanetBlocks.SUPPLY_VENT.get()).build(null));

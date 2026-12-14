@@ -1,0 +1,24 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:bioplastic",
+      "count": 2
+    },
+    {
+      "item": "redplanet:copper_wire",
+      "count": 4
+    },
+    {
+      "item": "redplanet:motor"
+    },
+    {
+      "item": "redplanet:circuit_board"
+    }
+  ],
+  "result": {
+    "id": "redplanet:suit_upgrade_auto_feeder"
+  },
+  "time": 240,
+  "tier": 2
+}

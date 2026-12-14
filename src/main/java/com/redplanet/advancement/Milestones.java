@@ -42,6 +42,20 @@ public final class Milestones {
     public static final String ROVER_ASSEMBLED = "rover_assembled";
     /** Fitted an upgrade into a suit piece at the suit workbench. */
     public static final String SUIT_UPGRADED = "suit_upgraded";
+    /** Was near a pressurised room when it was breached and its air started rushing out. */
+    public static final String ROOM_DEPRESSURISED = "room_depressurised";
+    /** Was near when crops died because their room lost its air. */
+    public static final String CROPS_LOST = "crops_lost";
+
+    /** Fires a milestone for every player within {@code range} blocks of a spot. */
+    public static void awardNear(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos at,
+            double range, String milestone) {
+        for (ServerPlayer player : level.players()) {
+            if (player.blockPosition().closerThan(at, range)) {
+                award(player, milestone);
+            }
+        }
+    }
 
     public static final DeferredRegister<CriterionTrigger<?>> TRIGGERS =
             DeferredRegister.create(Registries.TRIGGER_TYPE, RedPlanet.MOD_ID);

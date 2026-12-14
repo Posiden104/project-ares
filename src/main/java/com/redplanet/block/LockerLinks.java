@@ -19,16 +19,28 @@ public final class LockerLinks {
 
     /** The lockers touching a machine that are set to {@code link}, nearest face first. */
     public static List<SupplyLockerBlockEntity> lockers(Level level, BlockPos machine, SupplyLockerBlock.Link link) {
+        return lockers(level, List.of(machine), link, side -> true);
+    }
+
+    /**
+     * The lockers set to {@code link} touching any of a machine's blocks, through the faces
+     * {@code through} allows (a machine's item settings: a face set to take nothing in has no input
+     * locker). Each locker once.
+     */
+    public static List<SupplyLockerBlockEntity> lockers(Level level, List<BlockPos> machine, SupplyLockerBlock.Link link,
+            java.util.function.Predicate<Direction> through) {
         List<SupplyLockerBlockEntity> found = new ArrayList<>(2);
-        for (Direction side : Direction.values()) {
-            BlockPos pos = machine.relative(side);
-            if (!level.isLoaded(pos)) {
-                continue;
-            }
-            BlockState state = level.getBlockState(pos);
-            if (state.getBlock() instanceof SupplyLockerBlock && state.getValue(SupplyLockerBlock.LINK) == link
-                    && level.getBlockEntity(pos) instanceof SupplyLockerBlockEntity locker) {
-                found.add(locker);
+        for (BlockPos part : machine) {
+            for (Direction side : Direction.values()) {
+                BlockPos pos = part.relative(side);
+                if (!through.test(side) || !level.isLoaded(pos)) {
+                    continue;
+                }
+                BlockState state = level.getBlockState(pos);
+                if (state.getBlock() instanceof SupplyLockerBlock && state.getValue(SupplyLockerBlock.LINK) == link
+                        && level.getBlockEntity(pos) instanceof SupplyLockerBlockEntity locker && !found.contains(locker)) {
+                    found.add(locker);
+                }
             }
         }
         return found;

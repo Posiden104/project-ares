@@ -39,7 +39,7 @@
 	"quest.024AF5EE8E4AEAAB.quest_desc": [
 		"Every week or so the sky streaks with fire. What lands wrecks builds and kills anyone in the open."
 		""
-		"Get under cover. Some carry ore."
+		"Get under cover. Some carry ore. In the Meteor Fields they come more often."
 	]
 	"quest.024AF5EE8E4AEAAB.quest_subtitle": "Live through a meteor shower."
 	"quest.024AF5EE8E4AEAAB.title": "Falling Sky"
@@ -65,11 +65,23 @@
 	]
 	"quest.05B847C2473DC4EB.quest_subtitle": "Three times a basic panel."
 	"quest.05B847C2473DC4EB.title": "Multi-Junction"
+	"quest.06610EB98A1BAC3D.quest_desc": [
+		"Plants die when their room loses its air. Keep the farm behind its own door."
+	]
+	"quest.06610EB98A1BAC3D.quest_subtitle": "Lose crops to the vacuum."
+	"quest.06610EB98A1BAC3D.title": "I Hope You Have a Backup Pantry"
 	"quest.06EDB9103AB2BFAA.quest_desc": [
 		"Grinds four times as fast and gets half again as much metal out. Same rules: sealed room, coolant."
 	]
 	"quest.06EDB9103AB2BFAA.quest_subtitle": "Four times a recycler."
 	"quest.06EDB9103AB2BFAA.title": "Reclamation Mill"
+	"quest.06F73536139479C1.quest_desc": [
+		"A helmet Auto-Feeder feeds you Nutrient Paste from your inventory through it when you get hungry."
+		""
+		"The recycler presses paste out of food scraps: algae, rotten flesh, spider eyes."
+	]
+	"quest.06F73536139479C1.quest_subtitle": "No eating with your helmet on."
+	"quest.06F73536139479C1.title": "Auto-Feeder"
 	"quest.094617E359619B9D.quest_desc": [
 		"Put the duct in a Sealed Access Panel: use the duct on the panel. Cable, fluid pipe and signal wire go through walls the same way."
 	]
@@ -160,11 +172,11 @@
 	"quest.28E14BFD04C959AB.quest_subtitle": "Raw iron into ingots."
 	"quest.28E14BFD04C959AB.title": "Iron"
 	"quest.28E190B3237942C9.quest_desc": [
-		"40 FE a tick while it digs. It keeps ore, ice, stained rock and slag and pushes them into a locker or machine beside it. When it is full, it stops."
+		"40 FE a tick while it digs. It keeps ore, ice, stained rock and slag and pushes them into a locker or machine beside it. When it is full, it stops. Set a depth on its screen and it stops there."
 		""
 		"Mind the hole."
 	]
-	"quest.28E190B3237942C9.quest_subtitle": "A 3x3 shaft to the bottom of the world."
+	"quest.28E190B3237942C9.quest_subtitle": "A 3x3 shaft, as deep as you like."
 	"quest.28E190B3237942C9.title": "Drill Rig"
 	"quest.294859F461158D84.quest_desc": [
 		"Eat it, use it like bone meal indoors, or burn it in a methane generator. Pressed 4 at a time in the fabricator, it makes 2 Bioplastic, and that makes Tech Fabric."
@@ -187,7 +199,7 @@
 	"quest.329519474DF8A146.quest_subtitle": "Hydrogen and CO₂ into methane."
 	"quest.329519474DF8A146.title": "Sabatier Reactor"
 	"quest.33A204033AB65C25.quest_desc": [
-		"Helmet: lamps, air analyzer, visor compass. Chest: twin tanks, rebreather, magnetic pickup. Legs: servo joints. Boots: gravity boots, shock absorbers, jump jet. Any piece: armor plating, grit seals."
+		"Helmet: lamps, air analyzer, visor compass, auto-feeder. Chest: twin tanks, rebreather, magnetic pickup. Legs: servo joints. Boots: gravity boots, shock absorbers, jump jet. Any piece: armor plating, grit seals."
 		""
 		"Each upgrade's tooltip says what it does."
 	]
@@ -227,6 +239,13 @@
 	]
 	"quest.441F9F6341E28F69.quest_subtitle": "Know your air."
 	"quest.441F9F6341E28F69.title": "Air Monitor"
+	"quest.445030BDED0E6365.quest_desc": [
+		"A Bottle Filler keeps six O₂ tanks full from the room it faces, or from a generator or storage tank by duct."
+		""
+		"Use it while sneaking to swap all your tanks, suit included, for full ones. A pressure plate in front does it as you walk up."
+	]
+	"quest.445030BDED0E6365.quest_subtitle": "Six full tanks, always."
+	"quest.445030BDED0E6365.title": "Tank Rack"
 	"quest.45476E5E92CD0AF4.quest_desc": [
 		"Brushes the dust off every panel within 4 blocks each morning, for 200 FE a panel. With a working weather station nearby it also sweeps after each dust storm."
 	]
@@ -244,6 +263,11 @@
 	]
 	"quest.470FAF0B02A5EF4C.quest_subtitle": "Outside, water boils away."
 	"quest.470FAF0B02A5EF4C.title": "Ice to Water"
+	"quest.474DA5BAF706992D.quest_desc": [
+		"A hole in a full room blows its air out at once, and anything loose with it."
+	]
+	"quest.474DA5BAF706992D.quest_subtitle": "Be there when a pressurised room is breached."
+	"quest.474DA5BAF706992D.title": "WOOSH!"
 	"quest.4B616E8C77D689A6.quest_desc": [
 		"A 2x2 pad. A rover over it charges from the pad, which cables feed, and takes on air from a storage tank beside it or on a duct run touching it."
 	]
@@ -371,7 +395,7 @@
 	"quest.7AB17D3AFA49F8B4.quest_subtitle": "Too fine for a fabricator."
 	"quest.7AB17D3AFA49F8B4.title": "Microprocessor"
 	"quest.7C342EE13CBE78A0.quest_desc": [
-		"Alone in the cabin it takes about a day to matter. The CO₂ Scrubber across from the generator cleans it with filters, no power."
+		"Alone in the cabin it takes about a day to matter. The CO₂ Scrubber beside the RTG cleans it with filters and a little of the RTG's power."
 		""
 		"Use the scrubber with a new filter to fit it. From 4% CO₂ you feel sick; at 8% it hurts."
 	]

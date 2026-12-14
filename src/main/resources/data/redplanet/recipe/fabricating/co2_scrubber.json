@@ -3,7 +3,7 @@
   "ingredients": [
     { "item": "redplanet:machine_block" },
     { "tag": "c:ingots/titanium" },
-    { "item": "redplanet:cable" }
+    { "tag": "redplanet:cables" }
   ],
   "result": { "id": "redplanet:co2_scrubber" },
   "time": 300

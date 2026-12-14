@@ -133,6 +133,9 @@
                   "translate": "book.redplanet.survival_manual.tanks_2"
                 },
                 {
+                  "translate": "book.redplanet.survival_manual.bottle_filler"
+                },
+                {
                   "translate": "book.redplanet.survival_manual.gas_1"
                 },
                 {
@@ -170,6 +173,9 @@
                 },
                 {
                   "translate": "book.redplanet.survival_manual.suit_2"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.eating"
                 },
                 {
                   "translate": "book.redplanet.survival_manual.solar_2"

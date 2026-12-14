@@ -9,6 +9,7 @@ import com.redplanet.network.FabricatorCancelPayload;
 import com.redplanet.network.FabricatorQueuePayload;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -26,13 +27,15 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * The fabricator's screen: materials on the left, a scrolling list of everything they can make in the
  * middle, outputs and power on the right, and the queue underneath.
  *
  * <p>The list only offers what the materials can still pay for once the queue has taken its share,
- * so clicking an entry always queues something real. Click queues one, shift-click as many as the
+ * so clicking an entry always queues something real. The search box over it narrows it to results whose
+ * name (or item id) holds every word typed; right-click the box to clear it. Click queues one, shift-click as many as the
  * materials allow; clicking a queue entry takes one off, shift-click the whole line.
  *
  * <p>Drawn from flat fills rather than a texture, in the ship's palette. A painted texture can replace
@@ -75,6 +78,9 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
     private List<Option> options = List.of();
     private int scrollRow;
     private boolean draggingScrollbar;
+    /** Filters the list by name. The text is kept across a resize, which rebuilds the widgets. */
+    private EditBox search;
+    private String query = "";
 
     public FabricatorScreen(FabricatorMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -103,6 +109,19 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
     @Override
     protected void init() {
         super.init();
+        int width = SCROLL_X + SCROLL_W - GRID_X;
+        search = new EditBox(font, leftPos + GRID_X + 1, topPos + com.redplanet.machine.fabricator.FabricatorLayout.SEARCH_Y,
+                width - 2, com.redplanet.machine.fabricator.FabricatorLayout.SEARCH_H,
+                Component.translatable("gui.redplanet.fabricator.search"));
+        search.setMaxLength(50);
+        search.setHint(Component.translatable("gui.redplanet.fabricator.search").withStyle(ChatFormatting.DARK_GRAY));
+        search.setValue(query);
+        search.setResponder(text -> {
+            query = text;
+            scrollRow = 0;
+            refreshOptions();
+        });
+        addRenderableWidget(search);
         refreshOptions();
     }
 
@@ -118,14 +137,18 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
             return;
         }
         RecipeManager recipes = minecraft.level.getRecipeManager();
-        // Queued crafts have already taken their materials, so the inputs are exactly what is free.
-        List<ItemStack> free = new ArrayList<>(menu.inputs());
+        // Queued crafts have already taken their materials, so the inputs and outputs are exactly what is free.
+        List<ItemStack> free = new ArrayList<>(menu.materials());
         // What touching input lockers hold counts too.
         free.addAll(FabricatorPlanner.copy(menu.linked()));
         List<Option> next = new ArrayList<>();
+        String[] words = query.trim().toLowerCase(Locale.ROOT).split("\\s+");
         for (RecipeHolder<FabricatingRecipe> holder : FabricatorPlanner.all(recipes)) {
             if (holder.value().tier() > menu.tier()) {
                 continue; // a precision assembler recipe, on a fabricator
+            }
+            if (!matches(holder.value().result(), words)) {
+                continue;
             }
             int n = FabricatorPlanner.maxCrafts(free, holder.value(), FabricatorBlockEntity.MAX_PER_ENTRY);
             if (n > 0) {
@@ -135,6 +158,18 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
         next.sort(Comparator.comparing(o -> o.holder().value().result().getHoverName().getString()));
         options = next;
         scrollRow = Mth.clamp(scrollRow, 0, maxScroll());
+    }
+
+    /** Whether the result's name or item id holds every search word. */
+    private static boolean matches(ItemStack result, String[] words) {
+        String name = result.getHoverName().getString().toLowerCase(Locale.ROOT);
+        String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(result.getItem()).getPath();
+        for (String word : words) {
+            if (!word.isEmpty() && !name.contains(word) && !id.contains(word)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private int maxScroll() {
@@ -172,6 +207,16 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (search.isMouseOver(mouseX, mouseY)) {
+            if (button == 1) {
+                search.setValue(""); // right-click clears, as in the creative search
+            }
+            search.setFocused(true);
+            setFocused(search);
+            return true;
+        }
+        // A click anywhere else lets go of the box, so E and the number keys work again.
+        search.setFocused(false);
         if (button == 0) {
             int option = optionAt(mouseX, mouseY);
             if (option >= 0) {
@@ -217,6 +262,16 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (search.isFocused() && keyCode != org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
+            // Typing goes to the box: E must not close the screen, nor number keys swap hotbar items.
+            search.keyPressed(keyCode, scanCode, modifiers);
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     private void scrollTo(double mouseY) {
@@ -402,7 +457,8 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
             }
         }
         if (options.isEmpty()) {
-            Component empty = Component.translatable("gui.redplanet.fabricator.empty");
+            Component empty = Component.translatable(query.isBlank()
+                    ? "gui.redplanet.fabricator.empty" : "gui.redplanet.fabricator.no_match");
             graphics.drawCenteredString(font, empty, x + GRID_COLS * CELL / 2, y + GRID_ROWS * CELL / 2 - 4, LABEL_DIM);
         }
 

@@ -3,7 +3,7 @@
   "ingredients": [
     { "item": "redplanet:machine_block" },
     { "tag": "c:ingots/titanium" },
-    { "item": "redplanet:cable", "count": 2 },
+    { "tag": "redplanet:cables", "count": 2 },
     { "item": "redplanet:circuit_board" }
   ],
   "result": { "id": "redplanet:charge_controller" },

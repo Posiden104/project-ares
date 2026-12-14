@@ -17,6 +17,10 @@ public final class RedPlanetFeatures {
     public static final DeferredHolder<Feature<?>, MeteorFeature> METEOR =
             FEATURES.register("meteor", () -> new MeteorFeature(NoneFeatureConfiguration.CODEC));
 
+    /** A meteor buried long ago, deep in the rock of the meteor fields. */
+    public static final DeferredHolder<Feature<?>, BuriedMeteorFeature> BURIED_METEOR =
+            FEATURES.register("buried_meteor", () -> new BuriedMeteorFeature(NoneFeatureConfiguration.CODEC));
+
     public static final DeferredHolder<Feature<?>, RockPileFeature> ROCK_PILE =
             FEATURES.register("rock_pile", () -> new RockPileFeature(NoneFeatureConfiguration.CODEC));
 

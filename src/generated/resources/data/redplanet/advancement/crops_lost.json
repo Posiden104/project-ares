@@ -1,0 +1,29 @@
+{
+  "parent": "redplanet:habitat_soil",
+  "criteria": {
+    "crops_lost": {
+      "conditions": {
+        "milestone": "crops_lost"
+      },
+      "trigger": "redplanet:milestone"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.crops_lost.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "minecraft:dead_bush"
+    },
+    "title": {
+      "translate": "advancements.redplanet.crops_lost.title"
+    }
+  },
+  "requirements": [
+    [
+      "crops_lost"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

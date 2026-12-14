@@ -27,7 +27,9 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  * (see {@link MeteorImpact}).
  *
  * <p>Two phases, calm and shower, counted down on the server and saved with the planet like
- * {@link DustStorm}.
+ * {@link DustStorm}. In the meteor fields they are more common: the calm runs out
+ * {@link Tuning#METEOR_FIELDS_CALM_SPEED} times as fast while anyone is there, and shower meteors come
+ * down around a player there {@link Tuning#METEOR_FIELDS_IMPACT_FACTOR} times as often.
  */
 @EventBusSubscriber(modid = RedPlanet.MOD_ID)
 public final class MeteorShower extends SavedData {
@@ -61,7 +63,9 @@ public final class MeteorShower extends SavedData {
     }
 
     private void tick(ServerLevel level) {
-        if (--remaining <= 0) {
+        // The calm runs out faster while anyone is in the meteor fields: showers are more common there.
+        remaining -= !active && anyoneInFields(level) ? Tuning.METEOR_FIELDS_CALM_SPEED : 1;
+        if (remaining <= 0) {
             set(level, !active);
             return;
         }
@@ -86,10 +90,30 @@ public final class MeteorShower extends SavedData {
             if (rng.nextInt(Tuning.METEOR_STREAK_EVERY) == 0) {
                 streak(level, player, rng, heading);
             }
-            if (rng.nextInt(Tuning.METEOR_IMPACT_EVERY) == 0) {
+            int every = inFields(level, player)
+                    ? Tuning.METEOR_IMPACT_EVERY / Tuning.METEOR_FIELDS_IMPACT_FACTOR : Tuning.METEOR_IMPACT_EVERY;
+            if (rng.nextInt(every) == 0) {
                 impact(level, player, rng, rng.nextFloat() < Tuning.METEOR_ORE_CHANCE, heading);
             }
         }
+    }
+
+    /** The meteor fields biome, where meteors fall more often. */
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> METEOR_FIELDS =
+            net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, RedPlanet.id("meteor_fields"));
+
+    /** Whether the player stands in the meteor fields. */
+    public static boolean inFields(ServerLevel level, ServerPlayer player) {
+        return level.getBiome(player.blockPosition()).is(METEOR_FIELDS);
+    }
+
+    private static boolean anyoneInFields(ServerLevel level) {
+        for (ServerPlayer player : level.players()) {
+            if (!player.isSpectator() && inFields(level, player)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The side of the sky the current (or last) shower comes from. */

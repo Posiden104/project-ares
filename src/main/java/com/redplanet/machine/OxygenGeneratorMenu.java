@@ -188,6 +188,14 @@ public class OxygenGeneratorMenu extends AbstractContainerMenu {
         return stillValid(access, player, RedPlanetBlocks.OXYGEN_GENERATOR.get());
     }
 
+    /**
+     * The player's armor slot {@code i} (0 helmet to 3 boots), behaving as it does in their own
+     * inventory: for any machine screen that shows what is worn (the suit workbench too).
+     */
+    public static Slot armorSlot(Inventory inventory, Player player, int i, int x, int y) {
+        return new ArmorSlot(inventory, player, ARMOR[i], EMPTY_ARMOR[i], x, y);
+    }
+
     /** One of the player's armor slots, behaving as it does in their own inventory. */
     private static final class ArmorSlot extends Slot {
         private final Player player;

@@ -36,7 +36,7 @@ public class RecyclerScreen extends AbstractContainerScreen<RecyclerMenu> {
     /** The powder while it is being pressed: darker, denser. */
     private static final int COMPACT = 0xFF7A3626;
     private static final int ENERGY = 0xFFD8453A;
-    /** The gauge while the crank drives it: turns wound ahead. */
+    /** The gauge while the crank drives it: what is left of the turn. */
     private static final int CRANK = 0xFFC8CCD2;
     private static final int LABEL = 0xFFC8CCD2;
 
@@ -132,8 +132,7 @@ public class RecyclerScreen extends AbstractContainerScreen<RecyclerMenu> {
         if (pending.isEmpty() || input.isEmpty() || minecraft == null || minecraft.level == null) {
             return false;
         }
-        return minecraft.level.getRecipeManager()
-                .getRecipeFor(RedPlanetRecipes.RECYCLING.get(), new SingleRecipeInput(input), minecraft.level)
+        return com.redplanet.machine.recycler.RecyclingRecipe.find(minecraft.level, input, false)
                 .map(recipe -> !ItemStack.isSameItem(recipe.value().result(), pending))
                 .orElse(false);
     }

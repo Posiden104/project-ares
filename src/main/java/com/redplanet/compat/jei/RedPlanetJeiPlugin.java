@@ -76,6 +76,12 @@ public class RedPlanetJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(RedPlanetBlocks.RECLAMATION_MILL.get(), RECYCLING);
     }
 
+    /** The "+" on a fabricating recipe queues it in the open fabricator or assembler. */
+    @Override
+    public void registerRecipeTransferHandlers(mezz.jei.api.registration.IRecipeTransferRegistration registration) {
+        registration.addRecipeTransferHandler(new FabricatorTransferHandler(registration.getTransferHelper()), FABRICATING);
+    }
+
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
         // Keep JEI's item list off the fabricator's locker side window.

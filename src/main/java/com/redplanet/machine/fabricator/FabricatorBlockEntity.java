@@ -61,9 +61,14 @@ import java.util.List;
  * <p>Work only advances on ticks it can pay for. Out of power, a craft pauses where it is rather than
  * failing or resetting.
  *
+ * <p>What sits in its output slots counts as material too, after the inputs: a part it made can go
+ * straight into the next craft without being moved.
+ *
  * <p>Supply lockers touching it and set to input ({@link LockerLinks}) count as more input: what is in
- * them shows in the list and pays for crafts, after the input slots. A finished craft that will not
- * fit in the outputs goes into a touching locker set to output.
+ * them shows in the list and pays for crafts, after the input and output slots. A finished craft that
+ * will not fit in the outputs goes into a touching locker set to output. A locker counts only through a
+ * face whose item setting (wrench) takes items in, for an input locker, or gives them out, for an
+ * output one; on a two-block machine, either block's faces.
  */
 public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuProvider, MachineSides.Holder {
     /** The fabricator's slots. A bigger machine has its own ({@link #layout}). */
@@ -282,12 +287,20 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
         return linked;
     }
 
-    private List<SupplyLockerBlockEntity> inputLockers() {
-        return level == null ? List.of() : LockerLinks.lockers(level, worldPosition, SupplyLockerBlock.Link.INPUT);
+    /** The blocks it is made of, for finding the lockers touching it: just itself here. */
+    protected List<BlockPos> parts() {
+        return List.of(worldPosition);
+    }
+
+    /** The touching lockers set to input, through faces that take items in. */
+    public List<SupplyLockerBlockEntity> inputLockers() {
+        return level == null ? List.of() : LockerLinks.lockers(level, parts(), SupplyLockerBlock.Link.INPUT,
+                side -> sides.get(MachineSides.Resource.ITEMS, side).takesIn());
     }
 
     private List<SupplyLockerBlockEntity> outputLockers() {
-        return level == null ? List.of() : LockerLinks.lockers(level, worldPosition, SupplyLockerBlock.Link.OUTPUT);
+        return level == null ? List.of() : LockerLinks.lockers(level, parts(), SupplyLockerBlock.Link.OUTPUT,
+                side -> sides.get(MachineSides.Resource.ITEMS, side).givesOut());
     }
 
     /** Re-reads the input lockers, and tells clients if what they hold changed. */
@@ -327,6 +340,15 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
         return stacks;
     }
 
+    /** Everything its own slots can pay with: the inputs, then the outputs. Live stacks, not to be modified. */
+    private List<ItemStack> materials() {
+        List<ItemStack> stacks = new ArrayList<>(totalSlots);
+        for (int i = 0; i < totalSlots; i++) {
+            stacks.add(items.getStackInSlot(i));
+        }
+        return stacks;
+    }
+
     private @Nullable FabricatingRecipe lookup(ResourceLocation id) {
         return level == null ? null : FabricatorPlanner.lookup(level.getRecipeManager(), id);
     }
@@ -356,7 +378,7 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
         if (recipe == null || recipe.tier() > tier()) {
             return;
         }
-        List<ItemStack> pool = new ArrayList<>(inputs());
+        List<ItemStack> pool = new ArrayList<>(materials());
         pool.addAll(LockerLinks.stock(inputLockers()));
         int possible = FabricatorPlanner.maxCrafts(pool, recipe, MAX_PER_ENTRY);
         int n = amount <= 0 ? possible : Math.min(amount, possible);
@@ -552,12 +574,13 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
     }
 
     /**
-     * Takes one craft's ingredients out of the input slots, counting across slots, and returns what was
-     * taken; or takes nothing and returns null if the inputs cannot pay for it.
+     * Takes one craft's ingredients out of the input slots, then the output slots, then the input
+     * lockers, counting across slots, and returns what was taken; or takes nothing and returns null if
+     * they cannot pay for it.
      */
     private @Nullable List<ItemStack> takeIngredients(FabricatingRecipe recipe) {
         List<SupplyLockerBlockEntity> lockers = inputLockers();
-        List<ItemStack> pool = new ArrayList<>(inputs());
+        List<ItemStack> pool = new ArrayList<>(materials());
         pool.addAll(LockerLinks.stock(lockers));
         if (FabricatorPlanner.take(pool, recipe) == null) {
             return null;
@@ -565,7 +588,7 @@ public class FabricatorBlockEntity extends PoweredBlockEntity implements MenuPro
         List<ItemStack> taken = new ArrayList<>();
         for (SizedIngredient wanted : recipe.ingredients()) {
             int need = wanted.count();
-            for (int slot = 0; slot < inputSlots && need > 0; slot++) {
+            for (int slot = 0; slot < totalSlots && need > 0; slot++) {
                 ItemStack stack = items.getStackInSlot(slot);
                 if (!stack.isEmpty() && wanted.ingredient().test(stack)) {
                     ItemStack out = items.extractItem(slot, need, false);

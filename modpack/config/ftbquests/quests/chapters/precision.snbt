@@ -82,6 +82,21 @@
 			]
 		}
 		{
+			id: "06F73536139479C1"
+			x: 8.0d
+			y: -1.5d
+			optional: true
+			icon: { count: 1, id: "redplanet:suit_upgrade_auto_feeder" }
+			dependencies: [ "33A204033AB65C25" ]
+			tasks: [
+				{
+					id: "4CF83389BB5EBC1A"
+					type: "item"
+					item: { count: 1, id: "redplanet:suit_upgrade_auto_feeder" }
+				}
+			]
+		}
+		{
 			id: "28E190B3237942C9"
 			x: 4.0d
 			y: 1.5d

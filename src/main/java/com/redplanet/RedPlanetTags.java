@@ -61,6 +61,10 @@ public final class RedPlanetTags {
     public static final TagKey<Item> ORES_SILICA = TagKey.create(Registries.ITEM, common("ores/silica"));
     public static final TagKey<Item> GEMS_SILICA = TagKey.create(Registries.ITEM, common("gems/silica"));
     public static final TagKey<Item> SILICON = TagKey.create(Registries.ITEM, common("silicon"));
+    /** Power cable and copper cable: either one does in a recipe. */
+    public static final TagKey<Item> CABLES = TagKey.create(Registries.ITEM, RedPlanet.id("cables"));
+    /** What the recycler grinds into nutrient paste: food scraps and algae. */
+    public static final TagKey<Item> FOOD_SCRAPS = TagKey.create(Registries.ITEM, RedPlanet.id("food_scraps"));
 
     private static TagKey<Block> tag(String path) {
         return TagKey.create(Registries.BLOCK, RedPlanet.id(path));

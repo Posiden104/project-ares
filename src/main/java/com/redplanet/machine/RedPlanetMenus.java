@@ -36,6 +36,9 @@ public final class RedPlanetMenus {
     public static final Supplier<MenuType<com.redplanet.machine.hangar.HangarMenu>> HANGAR =
             MENUS.register("hangar_controller", () -> IMenuTypeExtension.create(com.redplanet.machine.hangar.HangarMenu::fromNetwork));
 
+    public static final Supplier<MenuType<BottleFillerMenu>> BOTTLE_FILLER =
+            MENUS.register("bottle_filler", () -> IMenuTypeExtension.create(BottleFillerMenu::fromNetwork));
+
     public static final Supplier<MenuType<com.redplanet.machine.drill.DrillRigMenu>> DRILL_RIG =
             MENUS.register("drill_rig", () -> IMenuTypeExtension.create(com.redplanet.machine.drill.DrillRigMenu::fromNetwork));
 

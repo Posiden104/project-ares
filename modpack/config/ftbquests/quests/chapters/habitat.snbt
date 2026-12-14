@@ -87,6 +87,36 @@
 			]
 		}
 		{
+			id: "445030BDED0E6365"
+			x: 4.0d
+			y: -1.5d
+			icon: { count: 1, id: "redplanet:bottle_filler" }
+			dependencies: [ "3F632BD16475D145" ]
+			tasks: [
+				{
+					id: "2ED12832191F6EF2"
+					type: "item"
+					item: { count: 1, id: "redplanet:bottle_filler" }
+				}
+			]
+		}
+		{
+			id: "474DA5BAF706992D"
+			x: 8.0d
+			y: 0.0d
+			optional: true
+			icon: { count: 1, id: "redplanet:torn_hull_plating" }
+			dependencies: [ "45B4B74800F79BE8" ]
+			tasks: [
+				{
+					id: "2D05FCA43E68999B"
+					type: "advancement"
+					advancement: "redplanet:room_depressurised"
+					criterion: ""
+				}
+			]
+		}
+		{
 			id: "675A7F6DDAFA579F"
 			x: 0.0d
 			y: 3.0d
@@ -127,6 +157,22 @@
 					id: "1D6D48082B0E5176"
 					type: "advancement"
 					advancement: "redplanet:bread"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "06610EB98A1BAC3D"
+			x: 6.0d
+			y: 3.0d
+			optional: true
+			icon: { count: 1, id: "minecraft:dead_bush" }
+			dependencies: [ "607CD42D03529B9B" ]
+			tasks: [
+				{
+					id: "6DB95A52EB7521D7"
+					type: "advancement"
+					advancement: "redplanet:crops_lost"
 					criterion: ""
 				}
 			]

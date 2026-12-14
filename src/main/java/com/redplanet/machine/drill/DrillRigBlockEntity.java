@@ -46,8 +46,12 @@ import java.util.List;
  * <p>What it digs comes out as a titanium pickaxe would break it, into nine output slots. By default it
  * keeps only ore ({@code c:ores}, and the blocks in {@code redplanet:drill_keeps}: ice, copper-stained
  * rock, slag) and throws the rest of the rock away; the screen switches it to keep everything. Full, it
- * stops until it is emptied. Each half second it pushes its output into any inventory beside it or on
- * top, and pipes and hoppers can pull from it.
+ * stops until it is emptied. Each half second it pushes as much of its output as fits into any
+ * inventory beside either half or on top, and pipes and hoppers can pull from either half.
+ *
+ * <p>Its screen sets how deep it goes: by default to the bottom of the world, or down to a set y, where
+ * it stops once it has dug out that layer. Raising the stop above where it has got to stops it at
+ * once; lowering it again carries on.
  *
  * <p>It needs no coolant, but water in its tank (by pipe or bucket) makes it dig
  * {@link Tuning#DRILL_COOLED_SPEED} times as fast for the same power a tick, boiling off 1 mB every
@@ -69,7 +73,15 @@ public class DrillRigBlockEntity extends PoweredBlockEntity implements MenuProvi
     public static final int DATA_MINED = 5;
     public static final int DATA_COOLANT = 6;
     public static final int DATA_COOLANT_CAPACITY = 7;
-    public static final int DATA_COUNT = 8;
+    /** The y it stops after, or {@link #NO_STOP} for the bottom of the world. */
+    public static final int DATA_STOP_Y = 8;
+    public static final int DATA_COUNT = 9;
+
+    /** No depth set: it digs to the bottom of the world. A short, as menus send their numbers. */
+    public static final int NO_STOP = Short.MIN_VALUE;
+    /** How far a click on the depth buttons moves the stop, and with shift held. */
+    public static final int STOP_STEP = 1;
+    public static final int STOP_STEP_FAST = 10;
 
     /** The shaft's cells around the rig, in the order it digs them: the middle, then the ring. */
     private static final int[][] CELLS = {{0, 0}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}};
@@ -140,6 +152,8 @@ public class DrillRigBlockEntity extends PoweredBlockEntity implements MenuProvi
     private boolean keepAll;
     /** Blocks dug so far. */
     private int mined;
+    /** The lowest y it digs, or {@link #NO_STOP}. */
+    private int stopY = NO_STOP;
 
     private final ContainerData data = new ContainerData() {
         @Override
@@ -153,6 +167,7 @@ public class DrillRigBlockEntity extends PoweredBlockEntity implements MenuProvi
                 case DATA_MINED -> mined;
                 case DATA_COOLANT -> coolant.getFluidAmount();
                 case DATA_COOLANT_CAPACITY -> coolant.getCapacity();
+                case DATA_STOP_Y -> stopY;
                 default -> 0;
             };
         }
@@ -211,9 +226,49 @@ public class DrillRigBlockEntity extends PoweredBlockEntity implements MenuProvi
         setChanged();
     }
 
+    /**
+     * Moves the stop by {@code delta} blocks (negative is deeper). From no stop, it starts at the layer
+     * being dug. Past the bottom of the world it is no stop again; it never goes above the rig.
+     */
+    void moveStop(int delta) {
+        if (level == null) {
+            return;
+        }
+        int floor = level.getMinBuildHeight();
+        int start = stopY == NO_STOP ? Math.max(floor, worldPosition.getY() - layer) : stopY;
+        int moved = start + delta;
+        if (stopY == NO_STOP && delta < 0) {
+            return; // already as deep as it goes
+        }
+        stopY = moved < floor ? NO_STOP : Math.min(moved, worldPosition.getY() - 1);
+        if (status == STATUS_DONE && !reachedStop() && worldPosition.getY() - layer >= floor) {
+            status = STATUS_WORKING;
+        }
+        setChanged();
+    }
+
+    /** Whether the layer it is on is below its stop, so it is finished. */
+    private boolean reachedStop() {
+        return stopY != NO_STOP && worldPosition.getY() - layer < stopY;
+    }
+
+    /** The y it stops after, or {@link #NO_STOP}. */
+    public int stopY() {
+        return stopY;
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, DrillRigBlockEntity drill) {
         if (!(level instanceof ServerLevel server)) {
             return;
+        }
+        // A rig from before rigs were two blocks tall grows its upper half once there is room.
+        if (Math.floorMod(server.getGameTime() + pos.asLong(), 40) == 0) {
+            BlockPos above = pos.above();
+            BlockState there = level.getBlockState(above);
+            if (!(there.getBlock() instanceof DrillRigBlock) && there.canBeReplaced()
+                    && above.getY() < level.getMaxBuildHeight()) {
+                level.setBlock(above, DrillRigBlock.upper(state), Block.UPDATE_ALL);
+            }
         }
         if (server.getGameTime() % 10 == 0) {
             drill.eject(server, pos);
@@ -236,9 +291,13 @@ public class DrillRigBlockEntity extends PoweredBlockEntity implements MenuProvi
     /** A tick of digging. Returns whether it worked. */
     private boolean work(ServerLevel level, BlockPos pos) {
         // Pass over what cannot or need not be dug, a few cells a tick.
+        if (reachedStop()) {
+            status = STATUS_DONE;
+            return false;
+        }
         BlockPos target = target(pos);
         for (int skipped = 0; !diggable(level, target); skipped++) {
-            if (target.getY() < level.getMinBuildHeight()) {
+            if (target.getY() < level.getMinBuildHeight() || reachedStop()) {
                 status = STATUS_DONE;
                 return false;
             }
@@ -283,6 +342,9 @@ public class DrillRigBlockEntity extends PoweredBlockEntity implements MenuProvi
         }
         mined++;
         next();
+        if (reachedStop()) {
+            status = STATUS_DONE;
+        }
         setChanged();
         return true;
     }
@@ -323,24 +385,36 @@ public class DrillRigBlockEntity extends PoweredBlockEntity implements MenuProvi
         return true;
     }
 
-    /** Pushes the first stack it can into an inventory beside it or on top. */
+    /**
+     * Pushes all it can of its output into the inventories beside either half and on top: every stack,
+     * into each in turn, until they are full.
+     */
     private void eject(ServerLevel level, BlockPos pos) {
-        for (Direction side : Direction.values()) {
-            if (side == Direction.DOWN) {
-                continue; // the shaft
-            }
-            IItemHandler target = level.getCapability(Capabilities.ItemHandler.BLOCK, pos.relative(side), side.getOpposite());
-            if (target == null || target == automation) {
-                continue;
-            }
-            for (int i = 0; i < OUTPUT_SLOTS; i++) {
-                ItemStack stack = output.getStackInSlot(i);
-                if (stack.isEmpty()) {
+        BlockState above = level.getBlockState(pos.above());
+        boolean tall = above.getBlock() instanceof DrillRigBlock && DrillRigBlock.isUpper(above);
+        for (int half = 0; half < (tall ? 2 : 1); half++) {
+            BlockPos part = half == 0 ? pos : pos.above();
+            for (Direction side : Direction.values()) {
+                if (side == Direction.DOWN || (tall && half == 0 && side == Direction.UP)) {
+                    continue; // the shaft, or its own upper half
+                }
+                IItemHandler target = level.getCapability(Capabilities.ItemHandler.BLOCK, part.relative(side), side.getOpposite());
+                if (target == null || target == automation) {
                     continue;
                 }
-                ItemStack left = ItemHandlerHelper.insertItemStacked(target, stack.copy(), false);
-                if (left.getCount() != stack.getCount()) {
-                    output.setStackInSlot(i, left);
+                boolean empty = true;
+                for (int i = 0; i < OUTPUT_SLOTS; i++) {
+                    ItemStack stack = output.getStackInSlot(i);
+                    if (stack.isEmpty()) {
+                        continue;
+                    }
+                    ItemStack left = ItemHandlerHelper.insertItemStacked(target, stack.copy(), false);
+                    if (left.getCount() != stack.getCount()) {
+                        output.setStackInSlot(i, left);
+                    }
+                    empty &= left.isEmpty();
+                }
+                if (empty) {
                     return;
                 }
             }
@@ -371,6 +445,9 @@ public class DrillRigBlockEntity extends PoweredBlockEntity implements MenuProvi
         tag.putInt("mined", mined);
         tag.put("coolant", coolant.writeToNBT(registries, new CompoundTag()));
         tag.putInt("heat", heat);
+        if (stopY != NO_STOP) {
+            tag.putInt("stop_y", stopY);
+        }
     }
 
     @Override
@@ -393,6 +470,7 @@ public class DrillRigBlockEntity extends PoweredBlockEntity implements MenuProvi
             coolant.readFromNBT(registries, tag.getCompound("coolant"));
         }
         heat = tag.getInt("heat");
+        stopY = tag.contains("stop_y") ? tag.getInt("stop_y") : NO_STOP;
         cooled = tag.getBoolean("cooled");
         if (tag.contains("status")) {
             status = tag.getInt("status");

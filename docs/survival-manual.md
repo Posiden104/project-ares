@@ -102,7 +102,7 @@ Spare Oxygen Tanks (4 iron, 1 glass) come out empty. Fill them here before a lon
 
 Breathing slowly fills a room with CO₂. Alone in the cabin it takes about a day to matter; with company, less.
 
-The CO₂ Scrubber across from the generator cleans it. It needs no power, only filters. Spares are in this locker.
+The CO₂ Scrubber beside the RTG cleans it, with filters and a little of the RTG's power. Spares are in this locker.
 
 ---
 
@@ -168,7 +168,7 @@ Lockers, repair kits, lamps, pneumatic doors, solar frames and trackers, airlock
 
 Hematite ore: grey nodules with a red streak, in the rust stone. Most common around y 40.
 
-No luck? The Recycler grinds rock into raw iron. Turn the crank on its top, or set a Motor Drive there.
+No luck? The Recycler grinds rock into raw iron. Keep turning the crank on its top, or set a Motor Drive there.
 
 ---
 
@@ -305,7 +305,7 @@ Keep a repair kit or two for the suit pieces a storm breaks.
 
 Every week or so the sky streaks with fire. Most burns up. What lands can hit anything: it wrecks builds and kills anyone in the open.
 
-Get under cover. Some carry ore.
+Get under cover. Some carry ore. In the Meteor Fields they come more often.
 
 ---
 
@@ -371,9 +371,19 @@ Airlock: set a tank in the wall, gauge facing in. Pump the airlock out before op
 
 ---
 
-## Hydrogen and methane
+## Bottle filler
 
 -# Page 39
+
+Keeps six O2 tanks full, from the room it faces or a generator or storage tank by duct.
+
+Use it while sneaking to swap all your tanks, suit included, for full ones. A pressure plate in front does it as you walk up.
+
+---
+
+## Hydrogen and methane
+
+-# Page 40
 
 A Hydrogen Tank or Methane Tank holds one gas only, one block tall. Tanks of the same gas on a duct run share evenly.
 
@@ -383,7 +393,7 @@ A run that joins two kinds of gas carries nothing. Cut it apart with the wrench 
 
 ## Water
 
--# Page 40
+-# Page 41
 
 An Ice Melter turns ice, snow or permafrost into water: 10 mB a tick for 20 FE a tick, into its own tank.
 
@@ -391,7 +401,7 @@ Put ice in its slot. An empty bucket on it takes water out; a water bucket fills
 
 ---
 
--# Page 41
+-# Page 42
 
 A Fluid Pipe (4 from 2 iron) carries water between tanks and machines. A whole run holds one bucket of water.
 
@@ -401,7 +411,7 @@ Water boils away in an open pipe outside a sealed room. Cross the outside with p
 
 ## Electrolyzer
 
--# Page 42
+-# Page 43
 
 Splits water into oxygen and hydrogen for 30 FE a tick. One bucket makes 10 blocks of oxygen and 20 of hydrogen.
 
@@ -411,7 +421,7 @@ Hydrogen leaves the back. Oxygen leaves the other faces, so a duct on the back i
 
 ## Sabatier reactor
 
--# Page 43
+-# Page 44
 
 Hydrogen in at the back, CO₂ from the rooms it touches, and 10 FE a tick make methane, out of the top, and water.
 
@@ -421,7 +431,7 @@ On the planet, with its front open to the sky, it draws in the thin CO₂ air in
 
 ## Methane generator
 
--# Page 44
+-# Page 45
 
 Burns methane from any face for 40 FE a tick. A block of methane gives 1,500 FE: about two thirds of what it took to make. It is a fuel to store for the night, not free power.
 
@@ -429,7 +439,7 @@ Burns methane from any face for 40 FE a tick. A block of methane gives 1,500 FE:
 
 ## Algae bioreactor
 
--# Page 45
+-# Page 46
 
 A glowing green tank that must touch a room. It turns the room's CO2 back into air, and grows Algae.
 
@@ -439,7 +449,7 @@ It needs water. Daylight on top cleans 1 person's CO2; each 10 FE a tick of grow
 
 ## Using algae
 
--# Page 46
+-# Page 47
 
 Eat it: a little food.
 
@@ -453,7 +463,7 @@ Press 4 in the fabricator into 2 Bioplastic, which makes Tech Fabric.
 
 ## Tier 2 machines
 
--# Page 47
+-# Page 48
 
 The Precision Assembler and Reclamation Mill are two blocks long. They run hot and fine-tolerance: they only work in a sealed room at half pressure or better.
 
@@ -461,7 +471,7 @@ They also need coolant: water, piped in or poured from a bucket.
 
 ---
 
--# Page 48
+-# Page 49
 
 The assembler makes what a fabricator makes, three times as fast, for less power a craft.
 
@@ -471,7 +481,7 @@ A tank of coolant lasts about 40 minutes of work.
 
 ---
 
--# Page 49
+-# Page 50
 
 Some work is too fine for a fabricator. Only the assembler makes Microprocessors, suit upgrades, the Suit Workbench, the Drill Rig and Multi-Junction panels, or rebuilds circuit scrap into boards.
 
@@ -479,15 +489,15 @@ Some work is too fine for a fabricator. Only the assembler makes Microprocessors
 
 ## Suit upgrades
 
--# Page 50
+-# Page 51
 
 A Suit Workbench (two blocks long, power only) fits upgrades into suit pieces. Put a piece on its rack and upgrades in its three slots. Fitting one costs 4000 FE; taking one out is free.
 
 ---
 
--# Page 51
+-# Page 52
 
-Helmet: lamps, air analyzer, visor compass.  
+Helmet: lamps, air analyzer, visor compass, auto-feeder.  
 Chest: twin tanks, rebreather, magnetic pickup.  
 Legs: servo joints.  
 Boots: gravity boots, shock absorbers, jump jet.  
@@ -497,9 +507,19 @@ Each upgrade's tooltip says what it does.
 
 ---
 
+## Eating
+
+-# Page 53
+
+You can't eat with your helmet on.
+
+A helmet Auto-Feeder feeds you Nutrient Paste through it when you get hungry. The recycler presses paste out of food scraps: algae, rotten flesh, spider eyes.
+
+---
+
 ## MULTI-JUNCTION solar
 
--# Page 52
+-# Page 54
 
 Three times a basic panel: 24 FE a tick at midday. A dust shield turns most of the dust away.
 
@@ -509,15 +529,15 @@ It joins a field of basic panels, and stands on frames and trackers.
 
 ## Drill rig
 
--# Page 53
+-# Page 55
 
-Bores a 3x3 shaft straight down under itself, to the bottom of the world, for 40 FE a tick while it digs.
+Bores a 3x3 shaft straight down under itself, for 40 FE a tick while it digs: to the bottom of the world, or to the depth set on its screen.
 
 It keeps ore, ice, stained rock and slag and throws the rest away; its screen switches it to keep everything.
 
 ---
 
--# Page 54
+-# Page 56
 
 It pushes what it digs into a locker or machine beside it or on top, and pipes can pull from it. When it is full, it stops.
 
@@ -527,13 +547,13 @@ Mind the hole: nothing stops you falling in.
 
 ## Rovers
 
--# Page 55
+-# Page 57
 
 A Hangar Controller builds rovers in a hull bay with a door at the far end. The bay can be 5 to 11 wide, 8 to 16 deep and 3 to 6 high. Hangar Door blocks open for a rover you drive up to them, or for redstone.
 
 ---
 
--# Page 56
+-# Page 58
 
 Fit upgrades by using them on a rover:  
 Roof solar panel: charges in daylight. Dust settles on it; wipe it with a brush.  
@@ -542,7 +562,7 @@ An alloy chassis makes the rover faster and cheaper to run.
 
 ---
 
--# Page 57
+-# Page 59
 
 A trailer carries 27 stacks. Use it beside a rover to hitch it on; towing costs power.
 
@@ -554,7 +574,7 @@ Bauxite smelts into aluminium for alloy.
 
 ## Hangar remote
 
--# Page 58
+-# Page 60
 
 Use a Hangar Remote on a hangar controller or its door to link it, then press it (or H) within 128 blocks. A bay full of air is pumped into the storage tanks it touches, then the door opens. Otherwise the door shuts and the bay fills from them.
 
@@ -562,7 +582,7 @@ Use a Hangar Remote on a hangar controller or its door to link it, then press it
 
 ## Display panel
 
--# Page 59
+-# Page 61
 
 Shows readings from linked blocks. Config wrench: use it on the panel, then each block. Use the panel to pick lines: text, bar, big or graph. An alert (< >) blinks and gives redstone. Panels in a rectangle make one screen.
 
@@ -570,7 +590,7 @@ Shows readings from linked blocks. Config wrench: use it on the panel, then each
 
 ## More tips
 
--# Page 60
+-# Page 62
 
 Shut the outer airlock door before you open the inner.
 
@@ -578,7 +598,7 @@ A breach drains a room in seconds and pulls you to the hole: patch it fast. A Ve
 
 ---
 
--# Page 61
+-# Page 63
 
 Running out of air is not instant death. You slow down, feel sick, and take damage until you get back to air.
 
@@ -586,7 +606,7 @@ Sleep in a cryo bunk to skip the night and wake there.
 
 ---
 
--# Page 62
+-# Page 64
 
 Gravity is low: you jump higher, and falls hurt less.
 

@@ -21,10 +21,13 @@ import net.minecraft.world.phys.BlockHitResult;
  * that it reaches {@link #SHORT_RANGE} blocks. Cap the mast with an {@link RedPlanetBlocks#ANTENNA_DISH
  * antenna dish} and it reaches {@link #LONG_RANGE}. Use it with an empty hand to read its state.
  *
+ * <p>It also needs power ({@link SignalBeaconBlockEntity}): solar cells on the mast run it by day and
+ * charge its battery for the evening, and a cable can feed it. Without power it broadcasts nothing.
+ *
  * <p>The beacons themselves are kept by {@link SignalBeacons}, so they still show from far away, where
  * their chunks are not loaded.
  */
-public class SignalBeaconBlock extends Block {
+public class SignalBeaconBlock extends Block implements net.minecraft.world.level.block.EntityBlock {
     public static final MapCodec<SignalBeaconBlock> CODEC = simpleCodec(SignalBeaconBlock::new);
     /** Hull frames a mast needs. */
     public static final int MAST_FRAMES = 3;
@@ -42,6 +45,37 @@ public class SignalBeaconBlock extends Block {
     @Override
     protected MapCodec<? extends Block> codec() {
         return CODEC;
+    }
+
+    /** The top of the beacon's mast (the dish, if it has one), or the beacon itself with no mast. */
+    public static BlockPos mastTop(BlockGetter level, BlockPos pos) {
+        BlockPos.MutableBlockPos at = pos.mutable();
+        int frames = 0;
+        while (frames < MAX_MAST && level.getBlockState(at.above()).is(RedPlanetBlocks.HULL_FRAME.get())) {
+            frames++;
+            at.move(0, 1, 0);
+        }
+        if (level.getBlockState(at.above()).is(RedPlanetBlocks.ANTENNA_DISH.get())) {
+            at.move(0, 1, 0);
+        }
+        return at.immutable();
+    }
+
+    /** Whether the beacon at {@code pos} has the power to broadcast. Unloaded, it counts as it was. */
+    public static boolean powered(BlockGetter level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof SignalBeaconBlockEntity beacon && beacon.powered();
+    }
+
+    @Override
+    public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new SignalBeaconBlockEntity(pos, state);
+    }
+
+    @Override
+    public <T extends net.minecraft.world.level.block.entity.BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(
+            Level level, BlockState state, net.minecraft.world.level.block.entity.BlockEntityType<T> type) {
+        return level.isClientSide || type != com.redplanet.block.RedPlanetBlockEntities.SIGNAL_BEACON.get() ? null
+                : (lvl, pos, st, be) -> SignalBeaconBlockEntity.serverTick(lvl, pos, st, (SignalBeaconBlockEntity) be);
     }
 
     /** How far the beacon at {@code pos} reaches with the mast it has now, in blocks; 0 without a mast. */
@@ -79,13 +113,20 @@ public class SignalBeaconBlock extends Block {
             BlockHitResult hit) {
         if (!level.isClientSide) {
             int range = range(level, pos);
+            boolean powered = powered(level, pos);
             if (level instanceof ServerLevel server) {
-                SignalBeacons.get(server).put(pos, range);
+                SignalBeacons.get(server).put(pos, powered ? range : 0);
             }
-            player.displayClientMessage(range == 0
-                    ? Component.translatable("message.redplanet.signal_beacon.no_mast", MAST_FRAMES)
-                    : Component.translatable(range == LONG_RANGE
-                            ? "message.redplanet.signal_beacon.dish" : "message.redplanet.signal_beacon.mast", range), true);
+            Component message;
+            if (range == 0) {
+                message = Component.translatable("message.redplanet.signal_beacon.no_mast", MAST_FRAMES);
+            } else if (!powered) {
+                message = Component.translatable("message.redplanet.signal_beacon.no_power");
+            } else {
+                message = Component.translatable(range == LONG_RANGE
+                        ? "message.redplanet.signal_beacon.dish" : "message.redplanet.signal_beacon.mast", range);
+            }
+            player.displayClientMessage(message, true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

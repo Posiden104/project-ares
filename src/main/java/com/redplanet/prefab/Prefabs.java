@@ -143,12 +143,12 @@ public final class Prefabs {
 
     /**
      * Blocks a kit takes in place of each other: a blueprint asking for one is built with whichever of
-     * its group is loaded. Each group is of one block class, so a placed state carries straight over.
-     * The first of each group names it in what a kit needs.
+     * its group is loaded. Every door in a group is a door block, so a placed state's facing, hinge and
+     * halves carry straight over. The first of each group names it in what a kit needs.
      */
     private static final List<List<java.util.function.Supplier<? extends Block>>> ALTERNATIVES = List.of(
-            List.of(com.redplanet.block.RedPlanetBlocks.PNEUMATIC_DOOR, com.redplanet.block.RedPlanetBlocks.PNEUMATIC_VIEWPORT),
-            List.of(com.redplanet.block.RedPlanetBlocks.SHIP_DOOR, com.redplanet.block.RedPlanetBlocks.BULKHEAD_VIEWPORT));
+            List.of(com.redplanet.block.RedPlanetBlocks.PNEUMATIC_DOOR, com.redplanet.block.RedPlanetBlocks.PNEUMATIC_VIEWPORT,
+                    com.redplanet.block.RedPlanetBlocks.SHIP_DOOR, com.redplanet.block.RedPlanetBlocks.BULKHEAD_VIEWPORT));
 
     /** The blocks {@code block} can be built from: its group, or just itself. */
     public static List<Block> alternatives(Block block) {
@@ -177,22 +177,11 @@ public final class Prefabs {
     }
 
     /**
-     * What a row of the kit's materials panel is called: the item's name, or for a group its short
-     * name from the lang file ({@code prefab.redplanet.either.<first item>}, "Pneumatic Door/Viewport"),
-     * falling back to "Pneumatic Door or Pneumatic Viewport", which is too long for the panel.
+     * What a row of the kit's materials panel is called: the default item's name only. What else it
+     * takes in its place is listed in the kit's own screen (sneak-use).
      */
     public static Component label(Item item) {
-        List<Item> group = alternatives(item);
-        Component name = new net.minecraft.world.item.ItemStack(group.get(0)).getHoverName();
-        if (group.size() == 1) {
-            return name;
-        }
-        String joined = name.getString();
-        for (int i = 1; i < group.size(); i++) {
-            joined += " or " + new net.minecraft.world.item.ItemStack(group.get(i)).getHoverName().getString();
-        }
-        net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(group.get(0));
-        return Component.translatableWithFallback("prefab." + id.getNamespace() + ".either." + id.getPath(), joined);
+        return new net.minecraft.world.item.ItemStack(alternatives(item).get(0)).getHoverName();
     }
 
     /** What one block costs to place, or null if it has no item. Alternatives are counted under their group's first item. */

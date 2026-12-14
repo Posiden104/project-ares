@@ -1,0 +1,10 @@
+{
+  "type": "redplanet:recycling",
+  "ingredient": {
+    "tag": "redplanet:food_scraps"
+  },
+  "count": 4,
+  "result": {
+    "id": "redplanet:nutrient_paste"
+  }
+}

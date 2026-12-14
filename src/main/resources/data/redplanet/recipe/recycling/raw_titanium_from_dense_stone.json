@@ -1,0 +1,15 @@
+{
+  "type": "redplanet:recycling",
+  "ingredient": {
+    "item": "redplanet:dense_stone"
+  },
+  "count": 8,
+  "result": {
+    "id": "redplanet:raw_titanium"
+  },
+  "mill_only": true,
+  "byproduct": {
+    "id": "minecraft:raw_iron"
+  },
+  "byproduct_share": 0.25
+}

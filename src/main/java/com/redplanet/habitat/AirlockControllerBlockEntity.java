@@ -104,10 +104,68 @@ public class AirlockControllerBlockEntity extends BlockEntity {
         return inside != null;
     }
 
-    /** Whether air has a way between this tank and the airlock as things stand: for the wrench's warning. */
+    /**
+     * Whether air has a way between this tank and the airlock: for the wrench's warning. The airlock's
+     * doors are usually standing open while it is built, which makes it part of the room or the outside,
+     * so the airlock is worked out as it would be with every door shut.
+     */
     public boolean reaches(ServerLevel level, BlockPos tank) {
         AirSpace airlock = findAirlock(level);
-        return airlock != null && reachableTanks(level, airlock).stream().anyMatch(t -> t.getBlockPos().equals(tank));
+        java.util.Collection<Long> cells;
+        if (airlock != null) {
+            cells = airlock.cells;
+        } else {
+            cells = cellsDoorsShut(level);
+            if (cells == null) {
+                return true; // can't tell yet: no warning
+            }
+        }
+        return reachableTanks(level, cells).stream().anyMatch(t -> t.getBlockPos().equals(tank));
+    }
+
+    /**
+     * The airlock's cells as they would be with every door, trapdoor and gate shut: a flood fill from the
+     * airlock's inside, up to the largest airlock. Null if it is bigger than that or has no inside.
+     */
+    private @Nullable java.util.Set<Long> cellsDoorsShut(ServerLevel level) {
+        BlockPos start = inside != null ? inside : worldPosition.relative(facing().getOpposite(), 2);
+        if (!passableDoorsShut(level, start)) {
+            start = worldPosition;
+            if (!passableDoorsShut(level, start)) {
+                return null;
+            }
+        }
+        java.util.Set<Long> cells = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
+        cells.add(start.asLong());
+        queue.add(start);
+        while (!queue.isEmpty()) {
+            BlockPos at = queue.poll();
+            for (Direction side : Direction.values()) {
+                BlockPos next = at.relative(side);
+                if (!cells.contains(next.asLong()) && passableDoorsShut(level, next)) {
+                    if (cells.size() >= Tuning.AIRLOCK_MAX_VOLUME || SealedRoomCheck.isOpenToSky(level, next)) {
+                        return null;
+                    }
+                    cells.add(next.asLong());
+                    queue.add(next);
+                }
+            }
+        }
+        return cells;
+    }
+
+    private static boolean passableDoorsShut(ServerLevel level, BlockPos pos) {
+        if (!level.isLoaded(pos)) {
+            return false;
+        }
+        BlockState state = level.getBlockState(pos);
+        Block block = state.getBlock();
+        boolean door = block instanceof DoorBlock || block instanceof net.minecraft.world.level.block.TrapDoorBlock
+                || block instanceof net.minecraft.world.level.block.FenceGateBlock
+                || block instanceof com.redplanet.block.PneumaticDoorBlock
+                || block instanceof com.redplanet.machine.hangar.HangarDoorBlock;
+        return !door && SealedRoomCheck.carriesAir(state);
     }
 
     private static boolean toggle(List<BlockPos> list, BlockPos pos) {
@@ -416,10 +474,15 @@ public class AirlockControllerBlockEntity extends BlockEntity {
      * faces into it.
      */
     public static List<StorageTankBlockEntity> reachableTanks(ServerLevel level, AirSpace airlock) {
+        return reachableTanks(level, airlock.cells);
+    }
+
+    /** The storage tanks air can reach these cells from: touching them, or ducted to a vent facing in. */
+    public static List<StorageTankBlockEntity> reachableTanks(ServerLevel level, java.util.Collection<Long> cells) {
         List<StorageTankBlockEntity> found = new ArrayList<>();
         List<BlockPos> seen = new ArrayList<>();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (long cell : airlock.cells) {
+        for (long cell : cells) {
             for (Direction side : Direction.values()) {
                 cursor.set(cell).move(side);
                 if (level.isLoaded(cursor) && StorageTankBlock.tankAt(level, cursor) instanceof StorageTankBlockEntity tank

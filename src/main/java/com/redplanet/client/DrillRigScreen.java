@@ -35,6 +35,8 @@ public class DrillRigScreen extends AbstractContainerScreen<DrillRigMenu> {
     private static final int WATER = 0xFF3A7BD5;
 
     private Button keep;
+    private Button stopUp;
+    private Button stopDown;
 
     public DrillRigScreen(DrillRigMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -50,7 +52,20 @@ public class DrillRigScreen extends AbstractContainerScreen<DrillRigMenu> {
             if (minecraft != null && minecraft.gameMode != null) {
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, DrillRigMenu.BUTTON_KEEP);
             }
-        }).bounds(leftPos + 7, topPos + 52, 50, 18).build());
+        }).bounds(leftPos + 7, topPos + 57, 50, 14).build());
+        // The depth it stops at, beside the keep button under its label: shallower or deeper, ten at a time with shift held.
+        stopUp = addRenderableWidget(Button.builder(Component.literal("+"), button -> press(
+                hasShiftDown() ? DrillRigMenu.BUTTON_STOP_UP_FAST : DrillRigMenu.BUTTON_STOP_UP))
+                .bounds(leftPos + 76, topPos + 58, 12, 12).build());
+        stopDown = addRenderableWidget(Button.builder(Component.literal("-"), button -> press(
+                hasShiftDown() ? DrillRigMenu.BUTTON_STOP_DOWN_FAST : DrillRigMenu.BUTTON_STOP_DOWN))
+                .bounds(leftPos + 62, topPos + 58, 12, 12).build());
+    }
+
+    private void press(int id) {
+        if (minecraft != null && minecraft.gameMode != null) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
+        }
     }
 
     private Component keepLabel() {
@@ -77,6 +92,12 @@ public class DrillRigScreen extends AbstractContainerScreen<DrillRigMenu> {
             graphics.renderComponentTooltip(font, List.of(
                     Component.translatable("gui.redplanet.drill_rig.coolant", menu.coolant(), menu.coolantCapacity()),
                     Component.translatable("gui.redplanet.drill_rig.coolant_hint", Tuning.DRILL_COOLED_SPEED)),
+                    mouseX, mouseY);
+        }
+        if (stopUp.isHovered() || stopDown.isHovered()) {
+            graphics.renderComponentTooltip(font, List.of(
+                    Component.translatable(stopUp.isHovered() ? "gui.redplanet.drill_rig.stop.up" : "gui.redplanet.drill_rig.stop.down"),
+                    Component.translatable("gui.redplanet.drill_rig.stop.hint").withStyle(net.minecraft.ChatFormatting.GRAY)),
                     mouseX, mouseY);
         }
         if (keep.isHovered()) {
@@ -117,8 +138,11 @@ public class DrillRigScreen extends AbstractContainerScreen<DrillRigMenu> {
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, title, titleLabelX, titleLabelY, LABEL, false);
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, LABEL, false);
-        graphics.drawString(font, Component.translatable("gui.redplanet.drill_rig.depth", menu.depth()), 8, 20, LABEL, false);
-        graphics.drawString(font, Component.translatable("gui.redplanet.drill_rig.mined", menu.mined()), 8, 30, DIM, false);
+        graphics.drawString(font, Component.translatable("gui.redplanet.drill_rig.depth", menu.depth()), 8, 17, LABEL, false);
+        graphics.drawString(font, Component.translatable("gui.redplanet.drill_rig.mined", menu.mined()), 8, 26, DIM, false);
+        graphics.drawString(font, menu.stopY() == DrillRigBlockEntity.NO_STOP
+                ? Component.translatable("gui.redplanet.drill_rig.stop.none")
+                : Component.translatable("gui.redplanet.drill_rig.stop", menu.stopY()), 8, 45, LABEL, false);
         String key;
         int colour;
         switch (menu.status()) {
@@ -127,6 +151,6 @@ public class DrillRigScreen extends AbstractContainerScreen<DrillRigMenu> {
             case DrillRigBlockEntity.STATUS_DONE -> { key = "done"; colour = DIM; }
             default -> { key = "working"; colour = GOOD; }
         }
-        graphics.drawString(font, Component.translatable("gui.redplanet.drill_rig.status." + key), 8, 40, colour, false);
+        graphics.drawString(font, Component.translatable("gui.redplanet.drill_rig.status." + key), 8, 35, colour, false);
     }
 }

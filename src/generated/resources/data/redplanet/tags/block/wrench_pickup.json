@@ -2,6 +2,7 @@
   "values": [
     "redplanet:rtg",
     "redplanet:oxygen_generator",
+    "redplanet:bottle_filler",
     "redplanet:fabricator",
     "redplanet:recycler",
     "redplanet:motor_drive",

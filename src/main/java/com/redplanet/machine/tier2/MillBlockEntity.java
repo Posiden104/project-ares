@@ -255,8 +255,7 @@ public class MillBlockEntity extends PoweredBlockEntity implements MenuProvider,
         if (level == null || stack.isEmpty()) {
             return null;
         }
-        return level.getRecipeManager().getRecipeFor(RedPlanetRecipes.RECYCLING.get(), new SingleRecipeInput(stack), level)
-                .map(RecipeHolder::value).orElse(null);
+        return RecyclingRecipe.find(level, stack, true).map(RecipeHolder::value).orElse(null);
     }
 
     private List<Map.Entry<Item, Integer>> shownBuffers() {
@@ -272,9 +271,6 @@ public class MillBlockEntity extends PoweredBlockEntity implements MenuProvider,
             return;
         }
         mill.need = mill.support.check(server, pos, state);
-        if (Math.floorMod(level.getGameTime() + pos.asLong(), 20) == 0) {
-            mill.feedFromLockers(level);
-        }
         mill.emit();
         boolean working = mill.work();
         if (state.getValue(MillBlock.ACTIVE) != working) {
@@ -339,6 +335,13 @@ public class MillBlockEntity extends PoweredBlockEntity implements MenuProvider,
             int share = (int) Math.min(RecyclerBlockEntity.PARTS_PER_OUTPUT,
                     (long) RecyclerBlockEntity.share(recipe) * yieldPercent() / 100);
             buffers.merge(recipe.result().getItem(), share, Integer::sum);
+            if (!recipe.byproduct().isEmpty()) {
+                // The secondary metal: a fraction of the main result's share, into its own buffer.
+                int extra = Math.round(share * recipe.byproductShare());
+                if (extra > 0) {
+                    buffers.merge(recipe.byproduct().getItem(), extra, Integer::sum);
+                }
+            }
             left--;
         }
     }
@@ -386,43 +389,6 @@ public class MillBlockEntity extends PoweredBlockEntity implements MenuProvider,
                 entry.setValue(rest);
             }
             setChanged();
-        }
-    }
-
-    /** Tops the input slots up from touching lockers set to input, with anything it can grind. */
-    private void feedFromLockers(Level level) {
-        List<SupplyLockerBlockEntity> lockers = LockerLinks.lockers(level, worldPosition, SupplyLockerBlock.Link.INPUT);
-        if (lockers.isEmpty()) {
-            return;
-        }
-        for (int slot = 0; slot < INPUTS; slot++) {
-            ItemStack in = items.getStackInSlot(slot);
-            int room = in.isEmpty() ? 64 : in.getMaxStackSize() - in.getCount();
-            if (room <= 0) {
-                continue;
-            }
-            java.util.function.Predicate<ItemStack> wanted = in.isEmpty()
-                    ? stack -> recipe(stack) != null
-                    : stack -> ItemStack.isSameItemSameComponents(stack, in);
-            ItemStack first = ItemStack.EMPTY;
-            for (SupplyLockerBlockEntity locker : lockers) {
-                for (int i = 0; i < locker.getContainerSize() && first.isEmpty(); i++) {
-                    if (!locker.getItem(i).isEmpty() && wanted.test(locker.getItem(i))) {
-                        first = locker.getItem(i).copy();
-                    }
-                }
-            }
-            if (first.isEmpty()) {
-                return;
-            }
-            ItemStack kind = first;
-            for (ItemStack taken : LockerLinks.take(lockers, stack -> ItemStack.isSameItemSameComponents(stack, kind),
-                    Math.min(room, kind.getMaxStackSize()))) {
-                ItemStack left = items.insertItem(slot, taken, false);
-                if (!left.isEmpty()) {
-                    LockerLinks.insert(lockers, left, false);
-                }
-            }
         }
     }
 

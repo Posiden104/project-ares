@@ -36,8 +36,9 @@ import java.util.List;
  * meter; an input with a different result waits until the meter has been emptied, and hoppers and
  * lockers will not feed one in. The screen's Clean button throws the meter away to switch sooner.
  *
- * <p>It needs no power of its own. Each turn of the crank on its top ({@link #crank}) pays for
- * {@link Tuning#RECYCLER_CRANK_TICKS} ticks of grinding. A {@link MotorDriveBlock motor drive} set on
+ * <p>It needs no power of its own. Each turn of the crank on its top ({@link #crank}) drives it for
+ * {@link Tuning#RECYCLER_CRANK_TICKS} ticks, which run down whether it grinds or not: the crank stores
+ * nothing, and has to be kept turning. A {@link MotorDriveBlock motor drive} set on
  * top in place of the crank drives it instead, from the motor's power.
  *
  * <p>This is the way out of a broken pickaxe with no iron found: regolith drops by hand, so a player
@@ -183,14 +184,14 @@ public class RecyclerBlockEntity extends BlockEntity implements MenuProvider, Ma
     }
 
     /**
-     * A turn of the crank: pays for {@link Tuning#RECYCLER_CRANK_TICKS} more ticks of grinding, up to
-     * {@link Tuning#RECYCLER_CRANK_MAX}. Returns false if it is already wound as far as it goes.
+     * A turn of the crank: drives it for the next {@link Tuning#RECYCLER_CRANK_TICKS} ticks. Returns
+     * false if the last turn is still going (more than {@link Tuning#RECYCLER_CRANK_RETURN} ticks left).
      */
     public boolean crank() {
-        if (crank >= Tuning.RECYCLER_CRANK_MAX) {
+        if (crank > Tuning.RECYCLER_CRANK_RETURN) {
             return false;
         }
-        crank = Math.min(Tuning.RECYCLER_CRANK_MAX, crank + Tuning.RECYCLER_CRANK_TICKS);
+        crank = Tuning.RECYCLER_CRANK_MAX;
         setChanged();
         return true;
     }
@@ -202,11 +203,15 @@ public class RecyclerBlockEntity extends BlockEntity implements MenuProvider, Ma
             return motor.drive(costPerTick());
         }
         if (crank > 0) {
+            crankUsed = true;
             crank--;
             return true;
         }
         return false;
     }
+
+    /** Whether the crank's turn paid for a tick this tick: if not, it runs down anyway. */
+    private boolean crankUsed;
 
     /** Ticks it takes to grind one item. */
     public int ticksPerItem() {
@@ -287,8 +292,7 @@ public class RecyclerBlockEntity extends BlockEntity implements MenuProvider, Ma
         if (level == null || stack.isEmpty()) {
             return false;
         }
-        RecipeHolder<RecyclingRecipe> recipe = level.getRecipeManager()
-                .getRecipeFor(RedPlanetRecipes.RECYCLING.get(), new SingleRecipeInput(stack), level).orElse(null);
+        RecipeHolder<RecyclingRecipe> recipe = RecyclingRecipe.find(level, stack, false).orElse(null);
         return recipe != null && (meter <= 0 || pending.isEmpty()
                 || ItemStack.isSameItemSameComponents(pending, recipe.value().result()));
     }
@@ -335,7 +339,12 @@ public class RecyclerBlockEntity extends BlockEntity implements MenuProvider, Ma
         if (Math.floorMod(level.getGameTime() + pos.asLong(), 20) == 0) {
             recycler.feedFromLockers(level);
         }
+        recycler.crankUsed = false;
         boolean working = recycler.tickWork(level);
+        if (!recycler.crankUsed && recycler.crank > 0 && recycler.motor() == null) {
+            recycler.crank--; // a turn not ground with is lost: the crank stores nothing
+            recycler.setChanged();
+        }
         if (state.getValue(RecyclerBlock.ACTIVE) != working) {
             level.setBlock(pos, state.setValue(RecyclerBlock.ACTIVE, working), Block.UPDATE_ALL);
         }
@@ -360,9 +369,7 @@ public class RecyclerBlockEntity extends BlockEntity implements MenuProvider, Ma
         if (recipeDirty) {
             recipeDirty = false;
             ItemStack input = items.getStackInSlot(INPUT_SLOT);
-            RecipeHolder<RecyclingRecipe> next = input.isEmpty() ? null : level.getRecipeManager()
-                    .getRecipeFor(RedPlanetRecipes.RECYCLING.get(), new SingleRecipeInput(input), level)
-                    .orElse(null);
+            RecipeHolder<RecyclingRecipe> next = RecyclingRecipe.find(level, input, false).orElse(null);
             if (next == null || current == null || !next.id().equals(current.id())) {
                 progress = 0;
             }

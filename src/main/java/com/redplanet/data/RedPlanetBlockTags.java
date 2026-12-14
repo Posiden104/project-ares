@@ -85,6 +85,7 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                 .add(
                         RedPlanetBlocks.RTG.get(),
                         RedPlanetBlocks.OXYGEN_GENERATOR.get(),
+                        RedPlanetBlocks.BOTTLE_FILLER.get(),
                         RedPlanetBlocks.FABRICATOR.get(),
                         RedPlanetBlocks.RECYCLER.get(),
                         RedPlanetBlocks.MOTOR_DRIVE.get(),
@@ -214,7 +215,7 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                 .add(RedPlanetBlocks.RTG.get(), RedPlanetBlocks.OXYGEN_GENERATOR.get(), RedPlanetBlocks.FABRICATOR.get(), RedPlanetBlocks.RECYCLER.get(), RedPlanetBlocks.MOTOR_DRIVE.get(), RedPlanetBlocks.SOLAR_PANEL.get(), RedPlanetBlocks.ADVANCED_SOLAR_PANEL.get())
                 .add(RedPlanetBlocks.CABLE.get(), RedPlanetBlocks.COPPER_CABLE.get(), RedPlanetBlocks.BATTERY.get(), RedPlanetBlocks.CHARGE_CONTROLLER.get(), RedPlanetBlocks.LAMP.get(),
                         RedPlanetBlocks.CHARGING_PAD.get(), RedPlanetBlocks.PREFAB_KIT.get())
-                .add(RedPlanetBlocks.WEATHER_STATION.get(), RedPlanetBlocks.PANEL_SWEEPER.get())
+                .add(RedPlanetBlocks.WEATHER_STATION.get(), RedPlanetBlocks.PANEL_SWEEPER.get(), RedPlanetBlocks.BOTTLE_FILLER.get())
                 .add(RedPlanetBlocks.ASSEMBLER.get(), RedPlanetBlocks.RECLAMATION_MILL.get(), RedPlanetBlocks.SUIT_WORKBENCH.get(),
                         RedPlanetBlocks.DRILL_RIG.get(), RedPlanetBlocks.HANGAR_CONTROLLER.get())
                 .add(RedPlanetBlocks.ROVER_WHEEL.get(), RedPlanetBlocks.LARGE_ROVER_WHEEL.get(),

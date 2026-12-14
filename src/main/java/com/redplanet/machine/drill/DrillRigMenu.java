@@ -17,13 +17,18 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The drill rig's screen: its nine output slots, its power, how deep it is, and the switch between
- * keeping only ore and keeping everything (vanilla's menu-button packet, button 0).
+ * The drill rig's screen: its nine output slots, its power, how deep it is, the switch between
+ * keeping only ore and keeping everything (vanilla's menu-button packet, button 0), and the depth it
+ * stops at (buttons 1 to 4: up, up 10, down, down 10).
  */
 public class DrillRigMenu extends AbstractContainerMenu {
     public static final int OUTPUT_X = 96, OUTPUT_Y = 17;
     public static final int INVENTORY_Y = 84;
     public static final int BUTTON_KEEP = 0;
+    public static final int BUTTON_STOP_UP = 1;
+    public static final int BUTTON_STOP_UP_FAST = 2;
+    public static final int BUTTON_STOP_DOWN = 3;
+    public static final int BUTTON_STOP_DOWN_FAST = 4;
     private static final int PLAYER_SLOTS = 36;
 
     private final ContainerData data;
@@ -99,13 +104,27 @@ public class DrillRigMenu extends AbstractContainerMenu {
         return data.get(DrillRigBlockEntity.DATA_MINED);
     }
 
+    /** The y it stops after, or {@link DrillRigBlockEntity#NO_STOP}. */
+    public int stopY() {
+        return data.get(DrillRigBlockEntity.DATA_STOP_Y);
+    }
+
     @Override
     public boolean clickMenuButton(Player player, int id) {
-        if (id == BUTTON_KEEP && drill != null) {
-            drill.toggleKeepAll();
-            return true;
+        if (drill == null) {
+            return false;
         }
-        return false;
+        switch (id) {
+            case BUTTON_KEEP -> drill.toggleKeepAll();
+            case BUTTON_STOP_UP -> drill.moveStop(DrillRigBlockEntity.STOP_STEP);
+            case BUTTON_STOP_UP_FAST -> drill.moveStop(DrillRigBlockEntity.STOP_STEP_FAST);
+            case BUTTON_STOP_DOWN -> drill.moveStop(-DrillRigBlockEntity.STOP_STEP);
+            case BUTTON_STOP_DOWN_FAST -> drill.moveStop(-DrillRigBlockEntity.STOP_STEP_FAST);
+            default -> {
+                return false;
+            }
+        }
+        return true;
     }
 
     @Override

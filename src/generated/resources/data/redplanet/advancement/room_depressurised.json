@@ -1,0 +1,29 @@
+{
+  "parent": "redplanet:room_air",
+  "criteria": {
+    "room_depressurised": {
+      "conditions": {
+        "milestone": "room_depressurised"
+      },
+      "trigger": "redplanet:milestone"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.room_depressurised.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:torn_hull_plating"
+    },
+    "title": {
+      "translate": "advancements.redplanet.room_depressurised.title"
+    }
+  },
+  "requirements": [
+    [
+      "room_depressurised"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

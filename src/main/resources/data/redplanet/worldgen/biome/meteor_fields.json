@@ -1,0 +1,57 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.4,
+  "downfall": 0.0,
+  "effects": {
+    "sky_color": 12744267,
+    "fog_color": 11890762,
+    "water_color": 4159204,
+    "water_fog_color": 329011
+  },
+  "spawners": {
+    "monster": [],
+    "creature": [],
+    "ambient": [],
+    "axolotls": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": {
+    "air": [
+      "redplanet:cave",
+      "redplanet:cave_extra_underground",
+      "redplanet:canyon"
+    ]
+  },
+  "features": [
+    [],
+    [],
+    [
+      "redplanet:loose_regolith_patch",
+      "redplanet:loose_regolith",
+      "redplanet:meteor_field",
+      "redplanet:rock_pile",
+      "redplanet:mound_cave",
+      "redplanet:copper_stain",
+      "redplanet:sealed_cave"
+    ],
+    [],
+    [],
+    [],
+    [
+      "redplanet:hematite_ore",
+      "redplanet:ilmenite_ore_rich",
+      "redplanet:bauxite_ore",
+      "redplanet:copper_ore",
+      "redplanet:silica_deposit",
+      "redplanet:dense_stone",
+      "redplanet:dense_regolith",
+      "redplanet:permafrost",
+      "redplanet:permafrost_surface",
+      "redplanet:buried_meteor"
+    ]
+  ]
+}

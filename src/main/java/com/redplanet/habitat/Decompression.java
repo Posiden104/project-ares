@@ -217,6 +217,8 @@ public final class Decompression {
         }
         if (!plants.isEmpty()) {
             com.redplanet.farming.PlantDeath.witherSound(level, plants.get(0));
+            com.redplanet.advancement.Milestones.awardNear(level, plants.get(0), 32,
+                    com.redplanet.advancement.Milestones.CROPS_LOST);
         }
         if (water.isEmpty()) {
             // Plants killed this round may have uncovered more behind them: look again next round.

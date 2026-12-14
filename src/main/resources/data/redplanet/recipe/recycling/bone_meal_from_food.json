@@ -13,6 +13,9 @@
         },
         {
           "tag": "c:seeds"
+        },
+        {
+          "tag": "redplanet:food_scraps"
         }
       ]
     }

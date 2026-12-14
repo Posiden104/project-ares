@@ -111,10 +111,24 @@ public final class RedPlanetCapabilities {
                 RedPlanetBlockEntities.PANEL_SWEEPER.get(),
                 (sweeper, side) -> sweeper.energy(side));
 
+        // A bottle filler's rack: tanks go in on any face; only full ones come out.
+        event.registerBlockEntity(
+                Capabilities.ItemHandler.BLOCK,
+                RedPlanetBlockEntities.BOTTLE_FILLER.get(),
+                (filler, side) -> filler.automation());
+        // A signal beacon takes power from a cable on any face, into its battery.
         event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK,
-                RedPlanetBlockEntities.DRILL_RIG.get(),
-                (drill, side) -> drill.energy(side));
+                RedPlanetBlockEntities.SIGNAL_BEACON.get(),
+                (beacon, side) -> beacon.energy());
+        // A drill rig answers on both halves, for its lower half (which holds everything).
+        event.registerBlock(
+                Capabilities.EnergyStorage.BLOCK,
+                (level, pos, state, blockEntity, side) -> {
+                    var drill = com.redplanet.machine.drill.DrillRigBlock.drillAt(level, pos);
+                    return drill == null ? null : drill.energy(side);
+                },
+                com.redplanet.block.RedPlanetBlocks.DRILL_RIG.get());
         event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK,
                 RedPlanetBlockEntities.HANGAR.get(),
@@ -123,15 +137,22 @@ public final class RedPlanetCapabilities {
                 Capabilities.ItemHandler.BLOCK,
                 RedPlanetBlockEntities.HANGAR.get(),
                 (hangar, side) -> hangar.items());
-        event.registerBlockEntity(
+        event.registerBlock(
                 Capabilities.ItemHandler.BLOCK,
-                RedPlanetBlockEntities.DRILL_RIG.get(),
-                (drill, side) -> drill.automation());
+                (level, pos, state, blockEntity, side) -> {
+                    var drill = com.redplanet.machine.drill.DrillRigBlock.drillAt(level, pos);
+                    return drill == null ? null : drill.automation();
+                },
+                com.redplanet.block.RedPlanetBlocks.DRILL_RIG.get());
         // Optional coolant: water piped in makes it dig faster. Not through the shaft below.
-        event.registerBlockEntity(
+        event.registerBlock(
                 Capabilities.FluidHandler.BLOCK,
-                RedPlanetBlockEntities.DRILL_RIG.get(),
-                (drill, side) -> side == net.minecraft.core.Direction.DOWN ? null : drill.coolant());
+                (level, pos, state, blockEntity, side) -> {
+                    var drill = com.redplanet.machine.drill.DrillRigBlock.drillAt(level, pos);
+                    return drill == null || (side == net.minecraft.core.Direction.DOWN
+                            && !com.redplanet.machine.drill.DrillRigBlock.isUpper(state)) ? null : drill.coolant();
+                },
+                com.redplanet.block.RedPlanetBlocks.DRILL_RIG.get());
 
         // Tier 2 machines: both blocks answer for the head, which holds everything.
         event.registerBlock(

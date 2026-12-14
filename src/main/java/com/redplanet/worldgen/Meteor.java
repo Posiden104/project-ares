@@ -141,11 +141,19 @@ public final class Meteor {
             }
         }
 
-        // The meteor: a rough ball of dense rock about five across, veined with rust stone, its middle a
-        // block above the floor.
+        // The meteor: its middle a block above the floor.
+        body(level, new BlockPos(cx, centreFloor + 1, cz), ore, rng);
+    }
+
+    /**
+     * The meteor itself: a rough ball of dense rock about five across round {@code core}, veined with
+     * rust stone, with two or three ore blocks at its heart if it carries ore. For a meteor in its
+     * crater, and for one buried long ago (the meteor fields).
+     */
+    public static void body(WorldGenLevel level, BlockPos core, boolean ore, RandomSource rng) {
         BlockState dense = RedPlanetBlocks.DENSE_ROCK.get().defaultBlockState();
         BlockState rust = RedPlanetBlocks.RUST_STONE.get().defaultBlockState();
-        BlockPos core = new BlockPos(cx, centreFloor + 1, cz);
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         for (int dx = -2; dx <= 2; dx++) {
             for (int dy = -2; dy <= 2; dy++) {
                 for (int dz = -2; dz <= 2; dz++) {

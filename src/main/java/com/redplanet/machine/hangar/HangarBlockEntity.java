@@ -54,7 +54,8 @@ import org.jetbrains.annotations.Nullable;
  *   <li><b>Store</b>: a rover parked in the bay, with nobody in it, goes into the rover slot, cargo and
  *       all. <b>Deploy</b> puts it back in the middle of the bay.
  *   <li>Rovers in the bay, and the one in the slot, are charged from its power.
- *   <li>Solar panels standing on the roof over the bay feed it directly, no cables needed; it also takes
+ *   <li>Solar panels standing on the roof over the bay (or raised on solar stands or trackers there)
+ *       feed it directly, no cables needed; it also takes
  *       power by cable like any machine.
  * </ul>
  */
@@ -700,7 +701,7 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
                 BlockPos roof = roofOver(level, cell(along, across, height));
                 if (roof == null) {
                     noRoof++;
-                } else if (level.getBlockEntity(roof.above()) instanceof SolarPanelBlockEntity) {
+                } else if (panelOver(level, roof) != null) {
                     panels++;
                 }
             }
@@ -718,6 +719,21 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
             status = building ? STATUS_BUILDING : STATUS_READY;
             problems = 0;
         }
+    }
+
+    /** Most solar stands a panel can be raised on over the roof and still feed the hangar. */
+    private static final int MAX_STANDS = 8;
+
+    /**
+     * The solar panel standing on a roof block: right on it, or on top of solar stands or trackers
+     * stacked on it. Null if there is none.
+     */
+    private static @Nullable SolarPanelBlockEntity panelOver(Level level, BlockPos roof) {
+        BlockPos at = roof.above();
+        for (int i = 0; i < MAX_STANDS && level.getBlockState(at).getBlock() instanceof com.redplanet.machine.SolarScaffoldBlock; i++) {
+            at = at.above();
+        }
+        return level.getBlockEntity(at) instanceof SolarPanelBlockEntity panel ? panel : null;
     }
 
     /** The roof over a column: the first solid block from the bay's top up to {@link #ROOF_REACH}. */
@@ -767,7 +783,8 @@ public class HangarBlockEntity extends PoweredBlockEntity implements MenuProvide
             for (int along = 1; along <= depth; along++) {
                 for (int across = -width / 2; across <= width / 2; across++) {
                     BlockPos roof = roofOver(level, cell(along, across, height));
-                    if (roof != null && level.getBlockEntity(roof.above()) instanceof SolarPanelBlockEntity panel) {
+                    SolarPanelBlockEntity panel = roof == null ? null : panelOver(level, roof);
+                    if (panel != null) {
                         int room = energy.getMaxEnergyStored() - energy.getEnergyStored();
                         if (room <= 0) {
                             break;

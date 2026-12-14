@@ -31,6 +31,7 @@ import java.util.function.Supplier;
  *       ({@link SuitPerks#jumpJet}).
  *   <li>{@link #HUD_COMPASS}: {@code client.CompassHud} draws it.
  *   <li>{@link #MAGNETIC_PICKUP}: {@link SuitPerks} pulls the items in.
+ *   <li>{@link #AUTO_FEEDER}: {@link SuitMeals} feeds the wearer nutrient paste.
  * </ul>
  */
 public enum SuitUpgrade implements StringRepresentable {
@@ -54,7 +55,9 @@ public enum SuitUpgrade implements StringRepresentable {
     /** A compass strip and coordinates on the helmet's visor. */
     HUD_COMPASS("hud_compass", RedPlanetItems.UPGRADE_HUD_COMPASS, ArmorItem.Type.HELMET),
     /** Pulls loose items nearby to the wearer, unless sneaking. */
-    MAGNETIC_PICKUP("magnetic_pickup", RedPlanetItems.UPGRADE_MAGNETIC_PICKUP, ArmorItem.Type.CHESTPLATE);
+    MAGNETIC_PICKUP("magnetic_pickup", RedPlanetItems.UPGRADE_MAGNETIC_PICKUP, ArmorItem.Type.CHESTPLATE),
+    /** Feeds the wearer nutrient paste from their inventory when they get hungry. */
+    AUTO_FEEDER("auto_feeder", RedPlanetItems.UPGRADE_AUTO_FEEDER, ArmorItem.Type.HELMET);
 
     /** How many upgrades one piece holds. */
     public static final int SLOTS = 3;

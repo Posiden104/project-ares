@@ -80,7 +80,19 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
                                 .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                                         .include(RedPlanetDataComponents.STORED_ENERGY.get())
                                         .include(RedPlanetDataComponents.MACHINE_SIDES.get()))))));
-        keepsPower(RedPlanetBlocks.DRILL_RIG.get());
+        // Only the lower half drops: it is the rig.
+        add(RedPlanetBlocks.DRILL_RIG.get(), dropped -> LootTable.lootTable().withPool(applyExplosionCondition(dropped,
+                LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .when(net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition
+                                .hasBlockStateProperties(dropped)
+                                .setProperties(net.minecraft.advancements.critereon.StatePropertiesPredicate.Builder.properties()
+                                        .hasProperty(com.redplanet.machine.drill.DrillRigBlock.HALF,
+                                                net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER)))
+                        .add(LootItem.lootTableItem(dropped)
+                                .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                        .include(RedPlanetDataComponents.STORED_ENERGY.get())
+                                        .include(RedPlanetDataComponents.MACHINE_SIDES.get()))))));
         keepsPower(RedPlanetBlocks.HANGAR_CONTROLLER.get());
         dropSelf(RedPlanetBlocks.CABLE.get());
         dropSelf(RedPlanetBlocks.COPPER_CABLE.get());
@@ -123,7 +135,8 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         filledPanel(RedPlanetBlocks.SEALED_SIGNAL_WIRE.get(), RedPlanetBlocks.SIGNAL_WIRE.asItem());
         dropSelf(RedPlanetBlocks.SOLAR_SCAFFOLD.get());
         dropSelf(RedPlanetBlocks.SOLAR_TRACKER.get());
-        dropSelf(RedPlanetBlocks.SIGNAL_BEACON.get());
+        keepsPower(RedPlanetBlocks.SIGNAL_BEACON.get());
+        dropSelf(RedPlanetBlocks.BOTTLE_FILLER.get());
         dropSelf(RedPlanetBlocks.ANTENNA_DISH.get());
         dropSelf(RedPlanetBlocks.DENSE_ROCK.get());
         dropSelf(RedPlanetBlocks.DENSE_STONE.get());

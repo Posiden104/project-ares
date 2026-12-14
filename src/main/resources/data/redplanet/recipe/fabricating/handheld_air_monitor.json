@@ -3,7 +3,7 @@
   "ingredients": [
     { "tag": "c:ingots/iron", "count": 2 },
     { "item": "minecraft:glass" },
-    { "item": "redplanet:cable" },
+    { "tag": "redplanet:cables" },
     { "item": "redplanet:circuit_board" }
   ],
   "result": { "id": "redplanet:handheld_air_monitor" },

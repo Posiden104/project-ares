@@ -54,7 +54,7 @@ public class FabricatorMenu extends AbstractContainerMenu {
     public FabricatorMenu(int id, Inventory inventory, FabricatorBlockEntity fabricator) {
         this(id, inventory, fabricator.items(), fabricator.data(),
                 ContainerLevelAccess.create(fabricator.getLevel(), fabricator.getBlockPos()), fabricator,
-                new LinkedLockerView(fabricator.getLevel(), fabricator.getBlockPos()));
+                new LinkedLockerView(fabricator));
     }
 
     /** Client side, from the open-menu packet. The client's own copy of the machine supplies the queue. */
@@ -197,6 +197,15 @@ public class FabricatorMenu extends AbstractContainerMenu {
     public List<ItemStack> inputs() {
         List<ItemStack> stacks = new ArrayList<>(layout.inputSlots());
         for (int i = 0; i < layout.inputSlots(); i++) {
+            stacks.add(slots.get(i).getItem());
+        }
+        return stacks;
+    }
+
+    /** What the machine's own slots can pay with: the inputs, then the outputs. Not to be modified. */
+    public List<ItemStack> materials() {
+        List<ItemStack> stacks = new ArrayList<>(layout.totalSlots());
+        for (int i = 0; i < layout.totalSlots(); i++) {
             stacks.add(slots.get(i).getItem());
         }
         return stacks;

@@ -11,11 +11,11 @@ These are just ideas I've had while playtesting. Do not implement them unless yo
 
 ### Blocks
 
-- make a "bottle filler" block. it has space for 6 o2 tanks and enough o2 storage to fill them right away. it should pull o2 from the room its facing, or directly from an o2 generator or storage tank if its connected via ducts. shift right click should swap out all the tanks in your inventory & suit for the same number of full o2 tanks. a redstone pulse should do the same thing, so a palm reader or a pressure plate would swap with someone standing in front of it.
+- make a "bottle filler" block. it has space for 6 o2 tanks and enough o2 storage to fill them right away. it should pull o2 from the room its facing, or directly from an o2 generator or storage tank if its connected via ducts. shift right click should swap out all the tanks in your inventory & suit for the same number of full o2 tanks. a redstone pulse should do the same thing, so a palm reader or a pressure plate would swap with someone standing in front of it. — **Implemented** ([MODLOG.md:4148](MODLOG.md#L4148))
 
 ### Environment/survivall
 
-- new biome: Meteor fields. all the same stuff as the plains biome, but there are more meteors that spawn, plus they can spawn underground. meteor storms are more common there, and the amount of titanium ore is tripled 
+- new biome: Meteor fields. all the same stuff as the plains biome, but there are more meteors that spawn, plus they can spawn underground. meteor storms are more common there, and the amount of titanium ore is tripled — **Implemented** ([MODLOG.md:4187](MODLOG.md#L4187))
 
 ### Power
 

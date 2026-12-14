@@ -470,6 +470,16 @@ public final class RedPlanetBlocks {
                     .sound(SoundType.METAL)
                     .lightLevel(state -> state.getValue(OxygenGeneratorBlock.ACTIVE) ? 7 : 0));
 
+    /** Six O2 tanks kept full from a room, a generator or a storage tank; swaps a player's tanks for full ones. */
+    public static final DeferredBlock<com.redplanet.machine.BottleFillerBlock> BOTTLE_FILLER = registerBlock(
+            "bottle_filler",
+            com.redplanet.machine.BottleFillerBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL));
+
     /** A little power in daylight under open sky. Thin, so it sits on a roof or the ground. */
     public static final DeferredBlock<SolarPanelBlock> SOLAR_PANEL = registerBlock(
             "solar_panel",

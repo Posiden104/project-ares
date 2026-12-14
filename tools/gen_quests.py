@@ -114,8 +114,8 @@ CHAPTERS = [
                " outside. Use one in your hand to swap it into your suit."],
               [adv("spare_tank")], deps=["room_air"], icon="oxygen_tank"),
         quest("filter", 5, 1.5, "Fresh Filter", "Breathing fills a room with CO₂.",
-              ["Alone in the cabin it takes about a day to matter. The CO₂ Scrubber across from the generator"
-               " cleans it with filters, no power.",
+              ["Alone in the cabin it takes about a day to matter. The CO₂ Scrubber beside the RTG"
+               " cleans it with filters and a little of the RTG's power.",
                "",
                "Use the scrubber with a new filter to fit it. From 4% CO₂ you feel sick; at 8% it hurts."],
               [adv("fresh_filter")], deps=["room_air"], icon="co2_filter"),
@@ -231,7 +231,7 @@ CHAPTERS = [
         quest("meteors", 4, 1, "Falling Sky", "Live through a meteor shower.",
               ["Every week or so the sky streaks with fire. What lands wrecks builds and kills anyone in the open.",
                "",
-               "Get under cover. Some carry ore."],
+               "Get under cover. Some carry ore. In the Meteor Fields they come more often."],
               [adv("meteors_weathered")], deps=["storm"], icon="impact_slag", shape="hexagon", size=1.25),
     ]),
     dict(name="habitat", title="Habitat", subtitle="More rooms, more air, a way in and out.",
@@ -260,6 +260,16 @@ CHAPTERS = [
                "",
                "Shut the outer door before you open the inner."],
               [adv("airlock_cycled")], deps=["tank"], icon="airlock_controller", shape="hexagon", size=1.25),
+        quest("bottle_filler", 4, -1.5, "Tank Rack", "Six full tanks, always.",
+              ["A Bottle Filler keeps six O₂ tanks full from the room it faces, or from a generator or storage"
+               " tank by duct.",
+               "",
+               "Use it while sneaking to swap all your tanks, suit included, for full ones. A pressure plate in"
+               " front does it as you walk up."],
+              [item("bottle_filler")], deps=["tank"], icon="bottle_filler"),
+        quest("woosh", 8, 0, "WOOSH!", "Be there when a pressurised room is breached.",
+              ["A hole in a full room blows its air out at once, and anything loose with it."],
+              [adv("room_depressurised")], deps=["airlock"], icon="torn_hull_plating", optional=True),
         quest("soil", 0, 3, "Habitat Soil", "Nothing grows outside.",
               ["Plants grow only in a pressurised room. A glass roof still seals.",
                "",
@@ -273,6 +283,9 @@ CHAPTERS = [
                "",
                "Trees give wood, wood gives a crafting table, and that turns your wheat into bread."],
               [adv("bread")], deps=["water"], icon="minecraft:bread", shape="hexagon", size=1.25),
+        quest("pantry", 6, 3, "I Hope You Have a Backup Pantry", "Lose crops to the vacuum.",
+              ["Plants die when their room loses its air. Keep the farm behind its own door."],
+              [adv("crops_lost")], deps=["bread"], icon="minecraft:dead_bush", optional=True),
     ]),
     dict(name="chemistry", title="Chemistry", subtitle="Water, oxygen, hydrogen, methane.",
          icon="electrolyzer", quests=[
@@ -329,15 +342,20 @@ CHAPTERS = [
                " costs 4000 FE; taking one out is free."],
               [item("suit_workbench")], deps=["microprocessor"]),
         quest("upgraded", 6, -1.5, "Upgraded", "Fit a suit upgrade.",
-              ["Helmet: lamps, air analyzer, visor compass. Chest: twin tanks, rebreather, magnetic pickup."
+              ["Helmet: lamps, air analyzer, visor compass, auto-feeder. Chest: twin tanks, rebreather, magnetic pickup."
                " Legs: servo joints. Boots: gravity boots, shock absorbers, jump jet. Any piece: armor plating,"
                " grit seals.",
                "",
                "Each upgrade's tooltip says what it does."],
               [adv("suit_upgraded")], deps=["workbench"], icon="suit_workbench", shape="hexagon", size=1.25),
-        quest("drill", 4, 1.5, "Drill Rig", "A 3x3 shaft to the bottom of the world.",
+        quest("feeder", 8, -1.5, "Auto-Feeder", "No eating with your helmet on.",
+              ["A helmet Auto-Feeder feeds you Nutrient Paste from your inventory through it when you get hungry.",
+               "",
+               "The recycler presses paste out of food scraps: algae, rotten flesh, spider eyes."],
+              [item("suit_upgrade_auto_feeder")], deps=["upgraded"], icon="suit_upgrade_auto_feeder", optional=True),
+        quest("drill", 4, 1.5, "Drill Rig", "A 3x3 shaft, as deep as you like.",
               ["40 FE a tick while it digs. It keeps ore, ice, stained rock and slag and pushes them into a locker"
-               " or machine beside it. When it is full, it stops.",
+               " or machine beside it. When it is full, it stops. Set a depth on its screen and it stops there.",
                "",
                "Mind the hole."],
               [adv("drill_rig")], deps=["microprocessor"], icon="drill_rig"),

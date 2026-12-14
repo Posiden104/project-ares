@@ -9,6 +9,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+
 /**
  * The fabricator screen's side window onto its input locker, server side.
  *
@@ -18,17 +20,16 @@ import org.jetbrains.annotations.Nullable;
  * With no locker it is an empty container that takes nothing.
  */
 final class LinkedLockerView implements Container {
-    private final Level level;
-    private final BlockPos machine;
+    private final FabricatorBlockEntity machine;
 
-    LinkedLockerView(Level level, BlockPos machine) {
-        this.level = level;
+    LinkedLockerView(FabricatorBlockEntity machine) {
         this.machine = machine;
     }
 
     /** The locker the window shows now, or null. */
     @Nullable SupplyLockerBlockEntity locker() {
-        SupplyLockerBlockEntity locker = LockerLinks.firstInput(level, machine);
+        List<SupplyLockerBlockEntity> inputs = machine.isRemoved() ? List.of() : machine.inputLockers();
+        SupplyLockerBlockEntity locker = inputs.isEmpty() ? null : inputs.get(0);
         return locker == null || locker.isRemoved() ? null : locker;
     }
 

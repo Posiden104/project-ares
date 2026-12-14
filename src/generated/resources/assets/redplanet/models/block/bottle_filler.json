@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "redplanet:block/bottle_filler_front",
+    "side": "redplanet:block/oxygen_generator_side",
+    "top": "redplanet:block/oxygen_generator_top"
+  }
+}

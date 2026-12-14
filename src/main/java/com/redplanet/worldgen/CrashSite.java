@@ -376,14 +376,19 @@ public final class CrashSite {
         set(level, origin.offset(-8, 3, 3), Blocks.GLASS.defaultBlockState(), placed);
 
         // A bent antenna mast amidships, of hull frames, standing on the ship's signal beacon: it marks
-        // the wreck on the HUD of anyone within range. The mast goes up first so the beacon finds it
-        // when it is placed.
+        // the wreck on the HUD of anyone within range. The beacon is set into the roof, in place of a roof
+        // plate (every block seals, so the cabin stays airtight). The mast goes up first so the beacon
+        // finds it when it is placed.
         BlockState frame = RedPlanetBlocks.HULL_FRAME.get().defaultBlockState();
-        for (int dy = 7; dy <= 9; dy++) {
+        for (int dy = 6; dy <= 8; dy++) {
             set(level, origin.offset(2, dy, -1), frame, placed);
         }
-        set(level, origin.offset(2, 9, -2), frame, placed);
-        set(level, origin.offset(2, 6, -1), RedPlanetBlocks.SIGNAL_BEACON.get().defaultBlockState(), placed);
+        set(level, origin.offset(2, 8, -2), frame, placed);
+        set(level, origin.offset(2, 5, -1), RedPlanetBlocks.SIGNAL_BEACON.get().defaultBlockState(), placed);
+        // Its battery full, so it shows from the first night.
+        if (level.getBlockEntity(origin.offset(2, 5, -1)) instanceof com.redplanet.beacon.SignalBeaconBlockEntity beacon) {
+            beacon.charge();
+        }
 
         // Settle stairs, walls and frames into the shapes their neighbours call for. Placed in one
         // pass, each only updated the blocks already there, never itself.
@@ -500,25 +505,16 @@ public final class CrashSite {
                 .setValue(LeverBlock.FACING, Direction.SOUTH)
                 .setValue(LeverBlock.POWERED, false), FLAGS);
 
-        // The CO2 scrubber opposite, low in the starboard wall, with a filter fitted and its store
-        // charged. Spares are in the lockers. A cable across the floor joins it to the RTG, so once the
-        // RTG is mended it runs the scrubber as well as the generator.
-        BlockPos scrubberPos = origin.offset(-8, 1, 3);
+        // The CO2 scrubber beside the RTG, low in the port wall, with a filter fitted and its store
+        // charged. Spares are in the lockers. The RTG pushes power to every block it touches, so once it
+        // is mended it runs the scrubber as well as the generator, with no cable across the floor.
+        BlockPos scrubberPos = origin.offset(-7, 1, -3);
         level.setBlock(scrubberPos, RedPlanetBlocks.CO2_SCRUBBER.get().defaultBlockState()
-                .setValue(com.redplanet.habitat.Co2ScrubberBlock.FACING, Direction.NORTH)
+                .setValue(com.redplanet.habitat.Co2ScrubberBlock.FACING, Direction.SOUTH)
                 .setValue(com.redplanet.habitat.Co2ScrubberBlock.FILTER, true), FLAGS);
         if (level.getBlockEntity(scrubberPos) instanceof com.redplanet.habitat.Co2ScrubberBlockEntity scrubber) {
             scrubber.fitFilter(new net.minecraft.world.item.ItemStack(com.redplanet.item.RedPlanetItems.CO2_FILTER.get()));
             scrubber.charge();
-        }
-        for (int dz = -2; dz <= 2; dz++) {
-            level.setBlock(origin.offset(-8, 1, dz), RedPlanetBlocks.CABLE.get().defaultBlockState(), FLAGS);
-        }
-        for (int dz = -2; dz <= 2; dz++) {
-            BlockPos cable = origin.offset(-8, 1, dz);
-            level.setBlock(cable, RedPlanetBlocks.CABLE.get().getStateForPlacement(
-                    new net.minecraft.world.item.context.DirectionalPlaceContext(level, cable, Direction.DOWN,
-                            net.minecraft.world.item.ItemStack.EMPTY, Direction.UP)), FLAGS);
         }
     }
 

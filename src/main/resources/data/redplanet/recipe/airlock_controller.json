@@ -6,7 +6,7 @@
       "item": "redplanet:air_monitor"
     },
     {
-      "item": "redplanet:cable"
+      "tag": "redplanet:cables"
     },
     {
       "tag": "c:ingots/iron"

@@ -24,8 +24,9 @@ import java.util.List;
  * Every signal beacon in a dimension and how far it reaches, saved with the dimension so a beacon
  * whose chunk is not loaded still shows.
  *
- * <p>Every {@link #INTERVAL} ticks each loaded beacon re-reads its mast, and each player in the
- * dimension is sent the beacons in range of them ({@link BeaconMarkersPayload}) for the HUD.
+ * <p>Every {@link #INTERVAL} ticks each loaded beacon re-reads its mast and power (a beacon out of
+ * power reaches nowhere), and each player in the dimension is sent the beacons in range of them
+ * ({@link BeaconMarkersPayload}) for the HUD. An unloaded beacon keeps the range it last had.
  */
 @EventBusSubscriber(modid = RedPlanet.MOD_ID)
 public final class SignalBeacons extends SavedData {
@@ -80,7 +81,7 @@ public final class SignalBeacons extends SavedData {
             if (!(level.getBlockState(pos).getBlock() instanceof SignalBeaconBlock)) {
                 gone.add(entry.getLongKey());
             } else {
-                int range = SignalBeaconBlock.range(level, pos);
+                int range = SignalBeaconBlock.powered(level, pos) ? SignalBeaconBlock.range(level, pos) : 0;
                 if (range != entry.getIntValue()) {
                     entry.setValue(range);
                     setDirty();

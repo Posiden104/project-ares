@@ -15,25 +15,27 @@ public record FabricatorLayout(int width, int height,
         int queueX, int queueY, int progressX, int progressY,
         int inventoryY) {
 
-    public static final int GAUGE_Y = 18, GAUGE_W = 12, GAUGE_H = 54, WATER_W = 8;
+    /** The search box's row, under the title and over the recipe grid; everything else starts below it. */
+    public static final int SEARCH_Y = 17, SEARCH_H = 12;
+    public static final int GAUGE_Y = 32, GAUGE_W = 12, GAUGE_H = 54, WATER_W = 8;
 
     /** The fabricator: 2x3 inputs, one column of 3 outputs. */
-    public static final FabricatorLayout TIER1 = new FabricatorLayout(176, 198,
-            2, 3, 8, 18,
-            50, 18, 124,
-            1, 3, 136, 18,
+    public static final FabricatorLayout TIER1 = new FabricatorLayout(176, 212,
+            2, 3, 8, 32,
+            50, 32, 124,
+            1, 3, 136, 32,
             -1, 158,
-            8, 80, 8, 100,
-            116);
+            8, 94, 8, 114,
+            130);
 
     /** The precision assembler (owner's call, issues.md): 4x4 inputs, 2x3 outputs, a coolant gauge. */
-    public static final FabricatorLayout TIER2 = new FabricatorLayout(242, 198,
-            4, 4, 8, 18,
-            86, 18, 160,
-            2, 3, 173, 18,
+    public static final FabricatorLayout TIER2 = new FabricatorLayout(242, 212,
+            4, 4, 8, 32,
+            86, 32, 160,
+            2, 3, 173, 32,
             212, 224,
-            86, 80, 86, 100,
-            116);
+            86, 94, 86, 114,
+            130);
 
     public int inputSlots() {
         return inputCols * inputRows;

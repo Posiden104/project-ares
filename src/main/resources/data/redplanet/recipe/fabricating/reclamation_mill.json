@@ -2,11 +2,11 @@
   "type": "redplanet:fabricating",
   "ingredients": [
     { "item": "redplanet:recycler" },
-    { "item": "redplanet:motor", "count": 3 },
+    { "item": "redplanet:motor_drive" },
+    { "item": "redplanet:motor" },
     { "item": "redplanet:circuit_board", "count": 2 },
-    { "tag": "c:ingots/titanium", "count": 4 },
-    { "item": "redplanet:fluid_pipe", "count": 4 },
-    { "item": "redplanet:hull_plating", "count": 4 }
+    { "tag": "c:ingots/titanium", "count": 6 },
+    { "item": "redplanet:fluid_pipe", "count": 4 }
   ],
   "result": { "id": "redplanet:reclamation_mill" },
   "time": 800

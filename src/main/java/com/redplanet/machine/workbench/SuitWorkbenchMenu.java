@@ -26,8 +26,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * The suit workbench's screen: the piece on the rack, its {@link SuitUpgrade#SLOTS} upgrade slots, and
- * the bench's power.
+ * The suit workbench's screen: the piece on the rack, its {@link SuitUpgrade#SLOTS} upgrade slots, the
+ * bench's power, and what the player is wearing (their four armor slots, as on the oxygen generator),
+ * so a worn piece can be taken off onto the rack and put back on without leaving the screen.
  *
  * <p>The upgrade slots show what is fitted to the piece ({@link RedPlanetDataComponents#SUIT_UPGRADES}):
  * putting an upgrade in fits it, if the piece takes it and the bench has the power, and taking one out
@@ -35,14 +36,17 @@ import java.util.List;
  */
 public class SuitWorkbenchMenu extends AbstractContainerMenu {
     // Layout, in pixels from the top-left of the 176x166 panel. The screen draws to the same numbers.
-    public static final int PIECE_X = 26, PIECE_Y = 35;
-    public static final int UPGRADES_X = 80, UPGRADES_Y = 35;
+    public static final int ARMOR_X = 8, ARMOR_Y = 17;
+    public static final int PIECE_X = 26, PIECE_Y = 40;
+    public static final int UPGRADES_X = 80, UPGRADES_Y = 40;
     public static final int INVENTORY_Y = 84;
 
     public static final int PIECE = 0;
     public static final int FIRST_UPGRADE = 1;
     public static final int FIRST_PLAYER = FIRST_UPGRADE + SuitUpgrade.SLOTS;
     private static final int PLAYER_SLOTS = 36;
+    /** The player's armor, helmet first, after their inventory. */
+    public static final int FIRST_ARMOR = FIRST_PLAYER + PLAYER_SLOTS;
 
     private final ContainerData data;
     private final ContainerLevelAccess access;
@@ -92,6 +96,10 @@ public class SuitWorkbenchMenu extends AbstractContainerMenu {
         for (int col = 0; col < 9; col++) {
             addSlot(new Slot(inventory, col, 8 + col * 18, INVENTORY_Y + 58));
         }
+        for (int i = 0; i < 4; i++) {
+            addSlot(com.redplanet.machine.OxygenGeneratorMenu.armorSlot(inventory, inventory.player, i,
+                    ARMOR_X + i * 18, ARMOR_Y));
+        }
         addDataSlots(data);
     }
 
@@ -119,8 +127,8 @@ public class SuitWorkbenchMenu extends AbstractContainerMenu {
     }
 
     /**
-     * Shift-click: the piece and upgrades go to the inventory; from the inventory, a suit piece goes on
-     * the rack and an upgrade into the piece, if it fits.
+     * Shift-click: the piece, upgrades and worn armor go to the inventory; from the inventory, a suit
+     * piece goes on the rack and an upgrade into the piece, if it fits.
      */
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
@@ -133,7 +141,7 @@ public class SuitWorkbenchMenu extends AbstractContainerMenu {
         int playerEnd = FIRST_PLAYER + PLAYER_SLOTS;
 
         boolean moved;
-        if (index < FIRST_PLAYER) {
+        if (index < FIRST_PLAYER || index >= FIRST_ARMOR) {
             moved = moveItemStackTo(stack, FIRST_PLAYER, playerEnd, true);
         } else if (stack.getItem() instanceof SpaceSuitItem) {
             moved = moveItemStackTo(stack, PIECE, PIECE + 1, false);

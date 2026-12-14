@@ -51,6 +51,7 @@ public final class DuctNetworks {
         final List<BlockPos> vents = new ArrayList<>();
         final List<BlockPos> tanks = new ArrayList<>();
         final List<BlockPos> gasTanks = new ArrayList<>();
+        final List<BlockPos> sources = new ArrayList<>();
         final java.util.EnumSet<com.redplanet.gas.Gas> kinds = java.util.EnumSet.noneOf(com.redplanet.gas.Gas.class);
 
         /** The supply vents it feeds; none if it mixes gases. */
@@ -64,6 +65,14 @@ public final class DuctNetworks {
         }
 
         /** The hydrogen and methane tanks that take gas in from it; none if it mixes gases. */
+        /**
+         * What a bottle filler on the run can draw oxygen from: oxygen generators (their tank store) and
+         * storage tanks whose face on the run gives gas out (their lower halves).
+         */
+        public List<BlockPos> sources() {
+            return sources;
+        }
+
         public List<BlockPos> gasTanks() {
             return mixed() ? List.of() : gasTanks;
         }
@@ -104,6 +113,10 @@ public final class DuctNetworks {
         }
         if (state.getBlock() instanceof Co2ScrubberBlock) {
             return true;
+        }
+        // A bottle filler joins ducts on every face but its rack.
+        if (state.getBlock() instanceof com.redplanet.machine.BottleFillerBlock) {
+            return state.getValue(com.redplanet.machine.BottleFillerBlock.FACING) != face;
         }
         // Fixed faces: the Sabatier reactor's hydrogen back and methane top; a methane generator all round.
         if (state.getBlock() instanceof com.redplanet.machine.water.SabatierReactorBlock) {
@@ -162,7 +175,8 @@ public final class DuctNetworks {
             return tank.gas().kind();
         }
         if (state.getBlock() instanceof SupplyVentBlock || state.getBlock() instanceof Co2ScrubberBlock
-                || state.getBlock() instanceof OxygenGeneratorBlock || state.getBlock() instanceof StorageTankBlock) {
+                || state.getBlock() instanceof OxygenGeneratorBlock || state.getBlock() instanceof StorageTankBlock
+                || state.getBlock() instanceof com.redplanet.machine.BottleFillerBlock) {
             return com.redplanet.gas.Gas.O2;
         }
         return null;
@@ -241,6 +255,15 @@ public final class DuctNetworks {
                 com.redplanet.gas.Gas kind = open ? kindOf(level, next, neighbour, side.getOpposite()) : null;
                 if (kind != null) {
                     network.kinds.add(kind);
+                }
+                if (open && neighbour.getBlock() instanceof OxygenGeneratorBlock && !network.sources.contains(next)) {
+                    network.sources.add(next.immutable());
+                } else if (open && neighbour.getBlock() instanceof StorageTankBlock
+                        && gasMode(level, next, side.getOpposite()).givesOut()) {
+                    BlockPos lower = StorageTankBlock.lowerPos(next, neighbour).immutable();
+                    if (!network.sources.contains(lower)) {
+                        network.sources.add(lower);
+                    }
                 }
                 if (isDuct(neighbour) && open) {
                     queue.enqueue(next.asLong());

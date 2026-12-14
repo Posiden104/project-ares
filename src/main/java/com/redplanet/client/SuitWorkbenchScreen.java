@@ -16,9 +16,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The suit workbench's screen, in the machines' flat style: the rack for a suit piece on the left, its
- * three upgrade slots in the middle, and the bench's power on the right. Under them, what the piece on
- * the rack can still take, or why nothing can be fitted.
+ * The suit workbench's screen, in the machines' flat style: what the player wears along the top, the
+ * rack for a suit piece on the left, its three upgrade slots in the middle, and the bench's power on
+ * the right. Under them, what the piece on the rack can still take, or why nothing can be fitted.
  */
 public class SuitWorkbenchScreen extends AbstractContainerScreen<SuitWorkbenchMenu> {
     private static final int PANEL = 0xFF3A3D42;
@@ -126,7 +126,7 @@ public class SuitWorkbenchScreen extends AbstractContainerScreen<SuitWorkbenchMe
             status = Component.translatable("gui.redplanet.suit_workbench.ready");
             colour = GOOD;
         }
-        graphics.drawString(font, status, 8, 58, colour, false);
+        graphics.drawString(font, status, 8, 62, colour, false);
     }
 
     /** Over an empty upgrade slot: which upgrades the piece on the rack can still take. */

@@ -38,6 +38,12 @@ public class AssemblerBlockEntity extends FabricatorBlockEntity implements Tier2
         sides().fluids(MachineSides.INPUT_ONLY);
     }
 
+    /** Both its blocks: lockers can touch either. */
+    @Override
+    protected java.util.List<BlockPos> parts() {
+        return java.util.List.of(worldPosition, LongMachineBlock.partner(worldPosition, getBlockState()));
+    }
+
     @Override
     public Tier2Support support() {
         return support;

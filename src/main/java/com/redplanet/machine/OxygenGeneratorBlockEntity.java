@@ -316,6 +316,16 @@ public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements Me
         }
     }
 
+    /** Lets up to {@code max} units out of its tank store, for a bottle filler. Returns how many. */
+    public int drawOxygen(int max) {
+        int out = Math.min(max, oxygen);
+        if (out > 0) {
+            oxygen -= out;
+            setChanged();
+        }
+        return out;
+    }
+
     /** One tick's worth of air into its store, which fills the tanks in its slots. */
     private void makeStoredAir() {
         if (oxygen < Tuning.OXYGEN_GENERATOR_O2_BUFFER) {

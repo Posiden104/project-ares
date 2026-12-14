@@ -108,6 +108,7 @@ public final class RedPlanetItems {
     public static final DeferredItem<SuitUpgradeItem> UPGRADE_JUMP_JET = upgrade("suit_upgrade_jump_jet");
     public static final DeferredItem<SuitUpgradeItem> UPGRADE_HUD_COMPASS = upgrade("suit_upgrade_hud_compass");
     public static final DeferredItem<SuitUpgradeItem> UPGRADE_MAGNETIC_PICKUP = upgrade("suit_upgrade_magnetic_pickup");
+    public static final DeferredItem<SuitUpgradeItem> UPGRADE_AUTO_FEEDER = upgrade("suit_upgrade_auto_feeder");
 
     private static DeferredItem<SuitUpgradeItem> upgrade(String name) {
         return ITEMS.registerItem(name, props -> new SuitUpgradeItem(props.stacksTo(16)));
@@ -120,6 +121,13 @@ public final class RedPlanetItems {
      * hunger level, so this asks for the most there is.
      */
     public static final DeferredItem<Item> NUTRIENT_BAR = ITEMS.registerItem("nutrient_bar", props -> new Item(props
+            .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(5).saturationModifier(2.0F).build())));
+
+    /**
+     * Nutrient paste: food scraps and algae ground down in the recycler. It feeds exactly like a
+     * nutrient bar, and a helmet's auto-feeder can feed it to the wearer through the suit.
+     */
+    public static final DeferredItem<Item> NUTRIENT_PASTE = ITEMS.registerItem("nutrient_paste", props -> new Item(props
             .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(5).saturationModifier(2.0F).build())));
 
     /**

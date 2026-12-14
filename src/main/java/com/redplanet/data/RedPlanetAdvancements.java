@@ -76,6 +76,9 @@ public final class RedPlanetAdvancements implements AdvancementProvider.Advancem
                 AdvancementType.GOAL, Milestones.METEORS_WEATHERED);
         AdvancementHolder soil = s.placed("habitat_soil", roomAir, RedPlanetBlocks.HABITAT_SOIL.get(), AdvancementType.TASK);
         s.has("bread", soil, Items.BREAD, AdvancementType.GOAL);
+        s.milestone("room_depressurised", roomAir, RedPlanetBlocks.TORN_HULL_PLATING.get(), AdvancementType.TASK,
+                Milestones.ROOM_DEPRESSURISED);
+        s.milestone("crops_lost", soil, Items.DEAD_BUSH, AdvancementType.TASK, Milestones.CROPS_LOST);
 
         // --- Workshop and power ---
         AdvancementHolder fabricator = s.placed("fabricator", rtg, RedPlanetBlocks.FABRICATOR.get(), AdvancementType.TASK);

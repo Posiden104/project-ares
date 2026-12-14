@@ -148,8 +148,14 @@ public final class Tuning {
      */
     public static final int RECYCLER_CRANK_TICKS = 16;
 
-    /** The most grinding a recycler's crank can be wound ahead: three turns. */
-    public static final int RECYCLER_CRANK_MAX = 48;
+    /**
+     * The most a recycler's crank holds: one turn. A turn is used up as it goes, grinding or not, so
+     * the crank has to be kept turning (owner's call, issues.md); it can't be wound up ahead.
+     */
+    public static final int RECYCLER_CRANK_MAX = RECYCLER_CRANK_TICKS;
+
+    /** Ticks left of a turn when the next can be made, so a held use-key turns it without a stall. */
+    public static final int RECYCLER_CRANK_RETURN = 4;
 
     /** Food exhaustion a turn of the crank costs the player (a sprint jump is 0.2). */
     public static final float RECYCLER_CRANK_EXHAUSTION = 0.1F;
@@ -470,6 +476,15 @@ public final class Tuning {
     /** Chance that a landed meteor carries 2–3 ore blocks. Worldgen meteors always do. */
     public static final float METEOR_ORE_CHANCE = 0.35F;
     public static final int METEOR_MAX_DISTANCE = 72;
+
+    /**
+     * How much faster the calm between showers runs out while anyone is in the meteor fields: showers
+     * come three times as often there.
+     */
+    public static final int METEOR_FIELDS_CALM_SPEED = 3;
+
+    /** How much more often shower meteors come down around a player in the meteor fields. */
+    public static final int METEOR_FIELDS_IMPACT_FACTOR = 2;
     /** How high above its landing point a meteor appears, and how fast it falls (blocks per tick). */
     public static final double METEOR_START_HEIGHT = 110.0;
     public static final double METEOR_SPEED = 2.2;
@@ -1077,4 +1092,43 @@ public final class Tuning {
 
     /** How fast it pulls them, in blocks per tick. */
     public static final double SUIT_MAGNET_PULL = 0.35;
+    /** A helmet's auto-feeder feeds the wearer once their hunger is at or below this (20 is full). */
+    public static final int AUTO_FEEDER_BELOW = 14;
+
+    /** A bottle filler's oxygen store, in tank units: enough to fill all six of its tanks from empty. */
+    public static final int BOTTLE_FILLER_CAPACITY = 6 * SUIT_TANK_CAPACITY;
+
+    /**
+     * The most a bottle filler draws into its store a tick, in tank units: a storage tank or generator
+     * refills an empty tank in about six seconds.
+     */
+    public static final int BOTTLE_FILLER_DRAW_PER_TICK = 40;
+
+    /**
+     * The most room air a bottle filler takes a tick, in blocks of air: as slow as a generator makes it,
+     * so a room with a generator keeps up.
+     */
+    public static final double BOTTLE_FILLER_ROOM_AIR_PER_TICK = 0.2;
+
+    /** A bottle filler leaves the room it faces at least this full (pressure), so it never makes it unsafe. */
+    public static final double BOTTLE_FILLER_ROOM_FLOOR = 0.85;
+
+    /** FE a tick a signal beacon's transmitter draws while it has a mast. */
+    public static final int SIGNAL_BEACON_DRAW = 3;
+
+    /**
+     * FE a tick a signal beacon's solar cells make in a clear midday sun, falling with the sun as a
+     * panel's does: enough to run it with 5 over in full sun, not enough once the sun is low.
+     */
+    public static final int SIGNAL_BEACON_SOLAR_PEAK = 8;
+
+    /**
+     * A signal beacon's battery: about 6,000 ticks of broadcasting, from when the evening sun stops
+     * covering it (around tick 12,000) to about midnight (18,000). A clear day fills it with hours to
+     * spare.
+     */
+    public static final int SIGNAL_BEACON_BUFFER = 18000;
+
+    /** The most a signal beacon takes from a cable a tick. */
+    public static final int SIGNAL_BEACON_MAX_INPUT = 50;
 }

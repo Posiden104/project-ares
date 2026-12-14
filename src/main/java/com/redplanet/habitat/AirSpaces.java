@@ -302,6 +302,10 @@ public final class AirSpaces {
         data.setDirty();
         if (!already && at != null && keep.pressure() > 0.05) {
             Decompression.burst(level, at, keep.pressure());
+            if (keep.pressure() > 0.5) {
+                com.redplanet.advancement.Milestones.awardNear(level, at, 24,
+                        com.redplanet.advancement.Milestones.ROOM_DEPRESSURISED);
+            }
         }
     }
 

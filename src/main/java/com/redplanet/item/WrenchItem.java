@@ -284,10 +284,13 @@ public class WrenchItem extends Item {
         return null;
     }
 
-    /** The block holding a machine's settings: a tank's lower half, a charging pad's heart, a tier 2 machine's head, or the block itself. */
+    /** The block holding a machine's settings: a tank's or drill rig's lower half, a charging pad's heart, a tier 2 machine's head, or the block itself. */
     private static BlockPos owner(BlockPos pos, BlockState state) {
         if (state.getBlock() instanceof com.redplanet.habitat.StorageTankBlock) {
             return com.redplanet.habitat.StorageTankBlock.lowerPos(pos, state);
+        }
+        if (state.getBlock() instanceof com.redplanet.machine.drill.DrillRigBlock) {
+            return com.redplanet.machine.drill.DrillRigBlock.lowerPos(pos, state);
         }
         if (state.getBlock() instanceof com.redplanet.rover.ChargingPadBlock) {
             return com.redplanet.rover.ChargingPadBlock.heart(pos, state);

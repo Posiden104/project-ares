@@ -169,6 +169,15 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                         : state.getValue(OxygenGeneratorBlock.LEAKING) ? generatorLeaking : generatorOn);
         itemFromBlockModel(RedPlanetBlocks.OXYGEN_GENERATOR.get());
 
+        // The bottle filler: the generator's casing, with its rack of six tanks on the front.
+        ModelFile bottleFiller = models().orientable(
+                "bottle_filler",
+                modBlock("oxygen_generator_side"),
+                modBlock("bottle_filler_front"),
+                modBlock("oxygen_generator_top"));
+        horizontalBlock(RedPlanetBlocks.BOTTLE_FILLER.get(), state -> bottleFiller);
+        itemFromBlockModel(RedPlanetBlocks.BOTTLE_FILLER.get());
+
         // Red with an empty bay, dim green with a filter and nothing to scrub, bright green scrubbing.
         ModelFile scrubberEmpty = models().orientable("co2_scrubber_empty", modBlock("co2_scrubber_side"),
                 modBlock("co2_scrubber_front_empty"), modBlock("co2_scrubber_top"));
@@ -438,6 +447,7 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         itemModels().basicItem(RedPlanetItems.UPGRADE_JUMP_JET.get());
         itemModels().basicItem(RedPlanetItems.UPGRADE_HUD_COMPASS.get());
         itemModels().basicItem(RedPlanetItems.UPGRADE_MAGNETIC_PICKUP.get());
+        itemModels().basicItem(RedPlanetItems.UPGRADE_AUTO_FEEDER.get());
         itemModels().basicItem(RedPlanetItems.ORE_SCANNER.get());
         // The weather station: its screen shows the alert, dark without power.
         java.util.Map<com.redplanet.machine.WeatherStationBlock.Alert, ModelFile> stationModels = new java.util.EnumMap<>(
@@ -481,6 +491,7 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         solidCube(RedPlanetBlocks.DENSE_REGOLITH);
         solidCube(RedPlanetBlocks.LOOSE_REGOLITH);
         itemModels().basicItem(RedPlanetItems.NUTRIENT_BAR.get());
+        itemModels().basicItem(RedPlanetItems.NUTRIENT_PASTE.get());
         itemModels().basicItem(RedPlanetItems.ALGAE.get());
         itemModels().basicItem(RedPlanetItems.BIOPLASTIC.get());
         itemModels().basicItem(RedPlanetItems.ROVER_CHASSIS.get());

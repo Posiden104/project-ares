@@ -1,32 +1,62 @@
 {
   "variants": {
-    "active=false,facing=east": {
+    "active=false,facing=east,half=lower": {
       "model": "redplanet:block/drill_rig",
       "y": 90
     },
-    "active=false,facing=north": {
+    "active=false,facing=east,half=upper": {
+      "model": "redplanet:block/drill_rig",
+      "y": 90
+    },
+    "active=false,facing=north,half=lower": {
       "model": "redplanet:block/drill_rig"
     },
-    "active=false,facing=south": {
+    "active=false,facing=north,half=upper": {
+      "model": "redplanet:block/drill_rig"
+    },
+    "active=false,facing=south,half=lower": {
       "model": "redplanet:block/drill_rig",
       "y": 180
     },
-    "active=false,facing=west": {
+    "active=false,facing=south,half=upper": {
+      "model": "redplanet:block/drill_rig",
+      "y": 180
+    },
+    "active=false,facing=west,half=lower": {
       "model": "redplanet:block/drill_rig",
       "y": 270
     },
-    "active=true,facing=east": {
+    "active=false,facing=west,half=upper": {
+      "model": "redplanet:block/drill_rig",
+      "y": 270
+    },
+    "active=true,facing=east,half=lower": {
       "model": "redplanet:block/drill_rig",
       "y": 90
     },
-    "active=true,facing=north": {
+    "active=true,facing=east,half=upper": {
+      "model": "redplanet:block/drill_rig",
+      "y": 90
+    },
+    "active=true,facing=north,half=lower": {
       "model": "redplanet:block/drill_rig"
     },
-    "active=true,facing=south": {
+    "active=true,facing=north,half=upper": {
+      "model": "redplanet:block/drill_rig"
+    },
+    "active=true,facing=south,half=lower": {
       "model": "redplanet:block/drill_rig",
       "y": 180
     },
-    "active=true,facing=west": {
+    "active=true,facing=south,half=upper": {
+      "model": "redplanet:block/drill_rig",
+      "y": 180
+    },
+    "active=true,facing=west,half=lower": {
+      "model": "redplanet:block/drill_rig",
+      "y": 270
+    },
+    "active=true,facing=west,half=upper": {
       "model": "redplanet:block/drill_rig",
       "y": 270
     }
