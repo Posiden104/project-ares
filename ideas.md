@@ -51,7 +51,7 @@ No rocket, launch pad or travel by rocket exists yet, which is the gap this plan
 | Materials | Fabricator, recycler, scrap recipes; titanium from ilmenite veins, rock piles and meteors |
 | Buildings and vehicles | Prefab system with a Survey Hut; rover parts, charging pad, hangar and remote |
 | Weather and farming | Storms, meteors, repair kits; bio dome soil |
-| Progression | 8-chapter, 64-quest FTB Quests book; survival manual; an advancements tab, not committed yet |
+| Progression | 8-chapter, 64-quest FTB Quests book; survival manual; an advancements tab |
 | Mekanism | A chemical bridge in `compat/mekanism` |
 | Modpack | CurseForge-format zip with FTB Quests and its three libraries, JEI and Jade |
 
@@ -61,7 +61,7 @@ Finish what 0.2.10 left open, so rocket work starts from a clean, tested base.
 
 - **Quest book in a client:** a dev server loaded all 8 chapters and 64 quests without errors on 2026-12-08, but nobody has opened the book in a game client yet.
 - **CurseForge import:** build the modpack zip and import it through Create Custom Profile in the CurseForge app; that path is still untested.
-- **Uncommitted work:** the advancements (2026-12-08) and the display panel changes (2026-12-09) are waiting on a commit decision. Repo check: both are still uncommitted.
+- **Uncommitted work:** the advancements (2026-12-08) and the display panel changes (2026-12-09) are waiting on a commit decision. Repo check: both are still uncommitted. — **Done** (2026-12-13): committed as 688c9ea (advancements), b148a56 (display panel) and dabcd09 (modpack).
 - **Backup:** nothing is pushed; a private remote protects the work before a big feature. Repo check: no remote is set up.
 - **Two-player baseline:** run the AMP server with two clients through the crash-site chapter, so later rocket bugs aren't mixed up with old ones.
 
