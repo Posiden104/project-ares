@@ -1,0 +1,12 @@
+{
+  "name": "Red Planet",
+  "author": "Chief Engineer",
+  "mods": [
+    { "name": "FTB Quests 2101.1.41", "projectID": 289412, "fileID": 10134835 },
+    { "name": "FTB Library 2101.1.41", "projectID": 404465, "fileID": 10116940 },
+    { "name": "FTB Teams 2101.1.12", "projectID": 404468, "fileID": 9434081 },
+    { "name": "Architectury API 13.0.12", "projectID": 419699, "fileID": 9608861 },
+    { "name": "JEI 19.76.1.484", "projectID": 238222, "fileID": 9882346 },
+    { "name": "Jade 15.10.6", "projectID": 324717, "fileID": 8591319 }
+  ]
+}

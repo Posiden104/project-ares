@@ -1,0 +1,137 @@
+{
+	id: "6484273826BD4953"
+	group: ""
+	order_index: 4
+	filename: "habitat"
+	icon: { count: 1, id: "redplanet:duct" }
+	default_quest_shape: ""
+	default_hide_dependency_lines: false
+	quests: [
+		{
+			id: "5B3D071E1375E17E"
+			x: 0.0d
+			y: 0.0d
+			icon: { count: 1, id: "redplanet:supply_vent" }
+			dependencies: [ "4C576C0481301B23" "15DD232FAD12C0DF" ]
+			tasks: [
+				{
+					id: "6CD25FD52B3057F7"
+					type: "item"
+					item: { count: 1, id: "redplanet:duct" }
+					count: 4L
+				}
+				{
+					id: "71F1105E2EAE76F0"
+					type: "item"
+					item: { count: 1, id: "redplanet:supply_vent" }
+				}
+			]
+		}
+		{
+			id: "094617E359619B9D"
+			x: 2.0d
+			y: -1.5d
+			dependencies: [ "5B3D071E1375E17E" ]
+			tasks: [
+				{
+					id: "044A431EC2BAAE45"
+					type: "item"
+					item: { count: 1, id: "redplanet:sealed_access_panel" }
+				}
+			]
+		}
+		{
+			id: "441F9F6341E28F69"
+			x: 2.0d
+			y: 1.5d
+			optional: true
+			dependencies: [ "5B3D071E1375E17E" "258448ED1096EC31" ]
+			tasks: [
+				{
+					id: "0E3B032A725ED95E"
+					type: "item"
+					item: { count: 1, id: "redplanet:air_monitor" }
+				}
+			]
+		}
+		{
+			id: "3F632BD16475D145"
+			x: 4.0d
+			y: 0.0d
+			icon: { count: 1, id: "redplanet:storage_tank" }
+			dependencies: [ "5B3D071E1375E17E" ]
+			tasks: [
+				{
+					id: "698425921DE4DEC7"
+					type: "advancement"
+					advancement: "redplanet:storage_tank"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "45B4B74800F79BE8"
+			x: 6.0d
+			y: 0.0d
+			shape: "hexagon"
+			size: 1.25d
+			icon: { count: 1, id: "redplanet:airlock_controller" }
+			dependencies: [ "3F632BD16475D145" ]
+			tasks: [
+				{
+					id: "73D454B631DDC4C8"
+					type: "advancement"
+					advancement: "redplanet:airlock_cycled"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "675A7F6DDAFA579F"
+			x: 0.0d
+			y: 3.0d
+			icon: { count: 1, id: "redplanet:habitat_soil" }
+			dependencies: [ "4C576C0481301B23" ]
+			tasks: [
+				{
+					id: "79C176CA5708B482"
+					type: "advancement"
+					advancement: "redplanet:habitat_soil"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "470FAF0B02A5EF4C"
+			x: 2.0d
+			y: 3.0d
+			dependencies: [ "675A7F6DDAFA579F" ]
+			tasks: [
+				{
+					id: "5CD927D368F83F1B"
+					type: "item"
+					item: { count: 1, id: "redplanet:permafrost" }
+				}
+			]
+		}
+		{
+			id: "607CD42D03529B9B"
+			x: 4.0d
+			y: 3.0d
+			shape: "hexagon"
+			size: 1.25d
+			icon: { count: 1, id: "minecraft:bread" }
+			dependencies: [ "470FAF0B02A5EF4C" ]
+			tasks: [
+				{
+					id: "1D6D48082B0E5176"
+					type: "advancement"
+					advancement: "redplanet:bread"
+					criterion: ""
+				}
+			]
+		}
+	]
+	quest_links: [ ]
+	images: [ ]
+}

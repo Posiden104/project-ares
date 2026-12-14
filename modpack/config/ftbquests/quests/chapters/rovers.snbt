@@ -1,0 +1,165 @@
+{
+	id: "2557FE4A2BA7A9B7"
+	group: ""
+	order_index: 7
+	filename: "rovers"
+	icon: { count: 1, id: "redplanet:rover_wheel" }
+	default_quest_shape: ""
+	default_hide_dependency_lines: false
+	quests: [
+		{
+			id: "35057211875FC832"
+			x: 0.0d
+			y: 0.0d
+			icon: { count: 1, id: "redplanet:rover_console" }
+			dependencies: [ "1D6C4052E365BF3E" "294859F461158D84" ]
+			tasks: [
+				{
+					id: "28FEC0CD08D47DCE"
+					type: "item"
+					item: { count: 1, id: "redplanet:rover_console" }
+				}
+				{
+					id: "5C092950A96B2F60"
+					type: "item"
+					item: { count: 1, id: "redplanet:rover_wheel" }
+					count: 4L
+				}
+				{
+					id: "758ECA9140895936"
+					type: "item"
+					item: { count: 1, id: "redplanet:rover_seat" }
+				}
+			]
+		}
+		{
+			id: "0A685A76FF6A94E0"
+			x: 2.0d
+			y: -1.5d
+			icon: { count: 1, id: "redplanet:rover_wheel" }
+			dependencies: [ "35057211875FC832" ]
+			tasks: [
+				{
+					id: "036DA7ED696BA5B8"
+					type: "advancement"
+					advancement: "redplanet:rover"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "5A1662317E501D79"
+			x: 2.0d
+			y: 1.5d
+			shape: "gear"
+			size: 1.5d
+			icon: { count: 1, id: "redplanet:rover_console" }
+			dependencies: [ "35057211875FC832" ]
+			tasks: [
+				{
+					id: "216495C4DBA8D255"
+					type: "advancement"
+					advancement: "redplanet:rover_assembled"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "10F7469C60B43C0D"
+			x: 4.0d
+			y: -1.5d
+			icon: { count: 1, id: "redplanet:hangar_controller" }
+			dependencies: [ "0A685A76FF6A94E0" ]
+			tasks: [
+				{
+					id: "2BEC25904AE0C303"
+					type: "advancement"
+					advancement: "redplanet:hangar"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "750C94E681601230"
+			x: 6.0d
+			y: -2.5d
+			optional: true
+			dependencies: [ "10F7469C60B43C0D" ]
+			tasks: [
+				{
+					id: "0B946E1164057E8D"
+					type: "item"
+					item: { count: 1, id: "redplanet:hangar_remote" }
+				}
+			]
+		}
+		{
+			id: "4B616E8C77D689A6"
+			x: 4.0d
+			y: 0.0d
+			dependencies: [ "0A685A76FF6A94E0" ]
+			tasks: [
+				{
+					id: "10AC1E49CC7321F4"
+					type: "item"
+					item: { count: 1, id: "redplanet:charging_pad" }
+				}
+			]
+		}
+		{
+			id: "02C1CB51BEFB8384"
+			x: 6.0d
+			y: 0.0d
+			optional: true
+			icon: { count: 1, id: "redplanet:rover_solar_roof" }
+			dependencies: [ "4B616E8C77D689A6" ]
+			tasks: [
+				{
+					id: "0A5E2FA84EA2E65A"
+					type: "item"
+					item: { count: 1, id: "redplanet:rover_solar_roof" }
+				}
+			]
+		}
+		{
+			id: "236DA6BE28F9228B"
+			x: 6.0d
+			y: 1.5d
+			optional: true
+			dependencies: [ "4B616E8C77D689A6" ]
+			tasks: [
+				{
+					id: "22FC6C0D6577BEB9"
+					type: "item"
+					item: { count: 1, id: "redplanet:trailer" }
+				}
+			]
+		}
+		{
+			id: "2F66EF8FB7F82B75"
+			x: 8.0d
+			y: -1.5d
+			shape: "gear"
+			size: 1.5d
+			icon: { count: 1, id: "redplanet:rover_cabin" }
+			dependencies: [ "10F7469C60B43C0D" ]
+			tasks: [
+				{
+					id: "2BCF7271FB57BF68"
+					type: "advancement"
+					advancement: "redplanet:pressurised_rover"
+					criterion: ""
+				}
+			]
+			rewards: [
+				{
+					id: "0556ED11F5792AFD"
+					type: "xp"
+					xp: 100
+				}
+			]
+		}
+	]
+	quest_links: [ ]
+	images: [ ]
+}

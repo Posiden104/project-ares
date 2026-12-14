@@ -138,6 +138,30 @@ repositories {
             includeGroup 'mekanism'
         }
     }
+    // FTB's own Maven, for FTB Quests and the FTB Library and FTB Teams it needs.
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'FTB'
+                url = 'https://maven.ftb.dev/releases'
+            }
+        }
+        filter {
+            includeGroup 'dev.ftb.mods'
+        }
+    }
+    // Architectury's own Maven, for the Architectury API the FTB mods run on.
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Architectury'
+                url = 'https://maven.architectury.dev'
+            }
+        }
+        filter {
+            includeGroup 'dev.architectury'
+        }
+    }
 }
 
 base {
@@ -273,6 +297,15 @@ dependencies {
     compileOnly "mekanism:Mekanism:${mekanism_version}:api"
     if (project.withMekanism == 'true') {
         localRuntime "mekanism:Mekanism:${mekanism_version}"
+    }
+
+    // FTB Quests, for writing and testing the modpack's quest book. Dev runs only, never compiled against
+    // or published. Not transitive: the four jars are pinned here so their versions match the pack's.
+    if (project.withFtbQuests == 'true') {
+        localRuntime("dev.ftb.mods:ftb-quests-neoforge:${ftbquests_version}") { transitive = false }
+        localRuntime("dev.ftb.mods:ftb-library-neoforge:${ftblibrary_version}") { transitive = false }
+        localRuntime("dev.ftb.mods:ftb-teams-neoforge:${ftbteams_version}") { transitive = false }
+        localRuntime("dev.architectury:architectury-neoforge:${architectury_version}") { transitive = false }
     }
 
     // Inventory mods, present in dev runs only.
@@ -447,4 +480,64 @@ idea {
         downloadSources = true
         downloadJavadoc = true
     }
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Modpack
+//
+// modpack/ holds the Red Planet modpack: mods.json lists the CurseForge mods it pulls in (FTB Quests is
+// on CurseForge only, so the pack is a CurseForge pack), and config/ holds its config, chiefly the FTB
+// Quests book that tools/gen_quests.py writes.
+
+// The quest book goes into run/ before each dev run, so the dev game shows what the pack ships. This
+// replaces run/config/ftbquests/quests: edits made in the in-game quest editor are lost on the next
+// run, so make them in tools/gen_quests.py instead.
+def syncQuests = tasks.register('syncQuests', Sync) {
+    group = 'modpack'
+    description = "Copies the modpack's FTB Quests book into run/ for the dev game."
+    from 'modpack/config/ftbquests/quests'
+    into 'run/config/ftbquests/quests'
+}
+tasks.matching { it.name in ['runClient', 'runServer', 'runGameTestServer'] }.configureEach {
+    if (project.withFtbQuests == 'true') {
+        dependsOn syncQuests
+    }
+}
+
+// Builds the CurseForge modpack zip: manifest.json (the mods in modpack/mods.json, by project and file id),
+// and overrides/ holding modpack/config and this build's Red Planet jar. Import it in the CurseForge app
+// (Create Custom Profile, Import) or upload it to CurseForge as a modpack file. It does not bump the
+// version: run build first for a new one.
+def modpackZip = tasks.register('modpackZip', Zip) {
+    group = 'modpack'
+    description = 'Builds the Red Planet modpack as a CurseForge modpack zip in build/modpack.'
+    dependsOn 'jar'
+    def packVersion = mod_version.toString()
+    def manifestDir = layout.buildDirectory.dir('modpack-manifest')
+    def mcVersion = minecraft_version.toString()
+    def loaderId = "neoforge-${neo_version}".toString()
+    def modsFile = file('modpack/mods.json')
+    inputs.file modsFile
+    inputs.property 'packVersion', packVersion
+    archiveFileName = "RedPlanet-${packVersion}.zip"
+    destinationDirectory = layout.buildDirectory.dir('modpack')
+    doFirst {
+        def pack = new groovy.json.JsonSlurper().parse(modsFile)
+        def manifest = [
+                minecraft      : [version: mcVersion, modLoaders: [[id: loaderId, primary: true]]],
+                manifestType   : 'minecraftModpack',
+                manifestVersion: 1,
+                name           : pack.name,
+                version        : packVersion,
+                author         : pack.author,
+                files          : pack.mods.collect { [projectID: it.projectID, fileID: it.fileID, required: true] },
+                overrides      : 'overrides'
+        ]
+        def dir = manifestDir.get().asFile
+        dir.mkdirs()
+        new File(dir, 'manifest.json').setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(manifest)), 'UTF-8')
+    }
+    from(manifestDir)
+    from('modpack/config') { into 'overrides/config' }
+    from(tasks.named('jar')) { into 'overrides/mods' }
 }

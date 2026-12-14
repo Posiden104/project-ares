@@ -1,0 +1,404 @@
+{
+	"chapter.0D2C00893B789006.chapter_subtitle": [
+		"Sunlight by day, stored charge by night."
+	]
+	"chapter.0D2C00893B789006.title": "Power"
+	"chapter.2557FE4A2BA7A9B7.chapter_subtitle": [
+		"Go further than one tank of air."
+	]
+	"chapter.2557FE4A2BA7A9B7.title": "Rovers"
+	"chapter.31E326E631562E6B.chapter_subtitle": [
+		"A furnace, a workbench and a source of iron."
+	]
+	"chapter.31E326E631562E6B.title": "Workshop"
+	"chapter.3592D41E7962C845.chapter_subtitle": [
+		"Air first, then power, then everything else."
+	]
+	"chapter.3592D41E7962C845.title": "Crash Site"
+	"chapter.4A2D78B392AA123D.chapter_subtitle": [
+		"The planet will try to kill you."
+	]
+	"chapter.4A2D78B392AA123D.title": "Weather"
+	"chapter.5529DC0042C098CA.chapter_subtitle": [
+		"Water, oxygen, hydrogen, methane."
+	]
+	"chapter.5529DC0042C098CA.title": "Chemistry"
+	"chapter.6484273826BD4953.chapter_subtitle": [
+		"More rooms, more air, a way in and out."
+	]
+	"chapter.6484273826BD4953.title": "Habitat"
+	"chapter.64BCFF14F02C648D.chapter_subtitle": [
+		"Fine tolerances, sealed rooms and coolant."
+	]
+	"chapter.64BCFF14F02C648D.title": "Precision Work"
+	"quest.02434D5B6C947FBE.quest_desc": [
+		"Clean a panel with an empty hand, or a 3x3 with a brush. A Panel Sweeper does it for you."
+	]
+	"quest.02434D5B6C947FBE.quest_subtitle": "Dust cuts their output."
+	"quest.02434D5B6C947FBE.title": "Dusty Panels"
+	"quest.024AF5EE8E4AEAAB.quest_desc": [
+		"Every week or so the sky streaks with fire. What lands wrecks builds and kills anyone in the open."
+		""
+		"Get under cover. Some carry ore."
+	]
+	"quest.024AF5EE8E4AEAAB.quest_subtitle": "Live through a meteor shower."
+	"quest.024AF5EE8E4AEAAB.title": "Falling Sky"
+	"quest.02929D30A7BECD78.quest_desc": [
+		"The Black Box Recorder on the bridge says what happened to the ship."
+	]
+	"quest.02929D30A7BECD78.quest_subtitle": "Read the ship's black box."
+	"quest.02929D30A7BECD78.title": "Last Words"
+	"quest.02C1CB51BEFB8384.quest_desc": [
+		"Roof solar panel: charges in daylight. Fuel cell: burns methane or hydrogen. An alloy chassis makes the rover faster and cheaper to run."
+	]
+	"quest.02C1CB51BEFB8384.quest_subtitle": "Use them on a rover."
+	"quest.02C1CB51BEFB8384.title": "Rover Upgrades"
+	"quest.055299BB4F43F592.quest_desc": [
+		"A Basic Solar Panel (2 glass, 1 iron, 1 silica) needs open sky, and makes nothing at night. Panels that touch share their power."
+		""
+		"Two beside the RTG run the generator and the fabricator together by day."
+	]
+	"quest.055299BB4F43F592.quest_subtitle": "Up to 8 FE a tick at midday."
+	"quest.055299BB4F43F592.title": "Solar"
+	"quest.05B847C2473DC4EB.quest_desc": [
+		"24 FE a tick at midday, and a dust shield turns most of the dust away. Only the Precision Assembler makes them. They join a field of basic panels and stand on frames and trackers."
+	]
+	"quest.05B847C2473DC4EB.quest_subtitle": "Three times a basic panel."
+	"quest.05B847C2473DC4EB.title": "Multi-Junction"
+	"quest.06EDB9103AB2BFAA.quest_desc": [
+		"Grinds four times as fast and gets half again as much metal out. Same rules: sealed room, coolant."
+	]
+	"quest.06EDB9103AB2BFAA.quest_subtitle": "Four times a recycler."
+	"quest.06EDB9103AB2BFAA.title": "Reclamation Mill"
+	"quest.094617E359619B9D.quest_desc": [
+		"Put the duct in a Sealed Access Panel: use the duct on the panel. Cable, fluid pipe and signal wire go through walls the same way."
+	]
+	"quest.094617E359619B9D.quest_subtitle": "A bare pipe in a wall is a hole."
+	"quest.094617E359619B9D.title": "Through the Wall"
+	"quest.0A685A76FF6A94E0.quest_desc": [
+		"Any rover will do: one from the hangar or one you built."
+	]
+	"quest.0A685A76FF6A94E0.quest_subtitle": "Ride a rover."
+	"quest.0A685A76FF6A94E0.title": "Drive"
+	"quest.0D9049E6CAF916A8.quest_desc": [
+		"The Survival Manual in the supply locker covers all of this in more detail. Read it."
+		""
+		"The wide bar left of your screen is your suit tank. It is draining."
+	]
+	"quest.0D9049E6CAF916A8.quest_subtitle": "The ship came down hard, and you lived."
+	"quest.0D9049E6CAF916A8.title": "Alive"
+	"quest.10F7469C60B43C0D.quest_desc": [
+		"A Hangar Controller builds rovers in a hull bay with a door at the far end. The bay can be 5 to 11 wide, 8 to 16 deep and 3 to 6 high. Hangar Doors open for a rover you drive up to them."
+	]
+	"quest.10F7469C60B43C0D.quest_subtitle": "A bay to build rovers in."
+	"quest.10F7469C60B43C0D.title": "Hangar"
+	"quest.15DD232FAD12C0DF.quest_desc": [
+		"Place it on the floor in front of the RTG, touching it, so it can draw power."
+		""
+		"Put materials in its grid and it lists what they can make. Click a recipe to queue one; shift-click queues as many as you can pay for."
+	]
+	"quest.15DD232FAD12C0DF.quest_subtitle": "Your furnace and workshop."
+	"quest.15DD232FAD12C0DF.title": "The Fabricator"
+	"quest.19B147A4C7B76E2D.quest_desc": [
+		"Use it to find the nearest ore within 24 blocks. Put a raw ore in its slot (sneak-use in the air) to look for just that one. 25 scans a capacitor cell."
+	]
+	"quest.19B147A4C7B76E2D.quest_subtitle": "Know where to dig."
+	"quest.19B147A4C7B76E2D.title": "Ore Scanner"
+	"quest.1ABA3BD89B4F4A7C.quest_desc": [
+		"The Recycler grinds rock into raw iron: 4 impact slag, 32 rust cobblestone, 64 scorched regolith or 128 regolith a raw iron."
+		""
+		"Turn the crank on its top, or set a Motor Drive there."
+	]
+	"quest.1ABA3BD89B4F4A7C.quest_subtitle": "Grind rock into iron."
+	"quest.1ABA3BD89B4F4A7C.title": "Never Run Out"
+	"quest.1D6C4052E365BF3E.quest_desc": [
+		"4 iron in the fabricator."
+	]
+	"quest.1D6C4052E365BF3E.quest_subtitle": "Every machine starts as one."
+	"quest.1D6C4052E365BF3E.title": "Machine Block"
+	"quest.1F3E7AAD737BD888.quest_desc": [
+		"A cracked helmet drains the tank twice as fast: about two minutes of air."
+		""
+		"Hold the Suit Repair Kit from the locker and use it while wearing the suit."
+	]
+	"quest.1F3E7AAD737BD888.quest_subtitle": "Fix the cracked helmet."
+	"quest.1F3E7AAD737BD888.title": "Patch Job"
+	"quest.1FE82B9925C66472.quest_desc": [
+		"Ilmenite ore needs an iron pickaxe. It sits in rust stone anywhere from bedrock up to y 40, so dig down. The fabricator turns raw titanium into ingots."
+	]
+	"quest.1FE82B9925C66472.quest_subtitle": "Black ore with silver flecks."
+	"quest.1FE82B9925C66472.title": "Titanium"
+	"quest.236DA6BE28F9228B.quest_desc": [
+		"Use it beside a rover to hitch it on. Towing costs power."
+	]
+	"quest.236DA6BE28F9228B.quest_subtitle": "27 stacks behind you."
+	"quest.236DA6BE28F9228B.title": "Trailer"
+	"quest.24B99F917B297ED7.quest_desc": [
+		"Use the generator with an empty hand. Move your suit tank into one of its four tank slots, let it fill, then put it back in the suit slot."
+		""
+		"Tick this off once you've done it."
+	]
+	"quest.24B99F917B297ED7.quest_subtitle": "The suit tank never refills by itself."
+	"quest.24B99F917B297ED7.title": "Topping Up"
+	"quest.258448ED1096EC31.quest_desc": [
+		"Generators, charge controllers and air monitors all need one."
+	]
+	"quest.258448ED1096EC31.quest_subtitle": "3 wire, a wafer and 1 iron."
+	"quest.258448ED1096EC31.title": "Circuit Board"
+	"quest.2809B356E35CD021.quest_desc": [
+		"The first comes after about four days. Solar falls to a quarter, air runs out faster outside, and the grit wears your suit."
+		""
+		"Stay inside until it passes. The RTG does not care about the weather."
+	]
+	"quest.2809B356E35CD021.quest_subtitle": "Live through a dust storm."
+	"quest.2809B356E35CD021.title": "Weathered"
+	"quest.28E14BFD04C959AB.quest_desc": [
+		"Hematite ore: grey nodules with a red streak, in the rust stone. Most common around y 40."
+		""
+		"The glowing impact slag around the crater gives raw iron quickest."
+	]
+	"quest.28E14BFD04C959AB.quest_subtitle": "Raw iron into ingots."
+	"quest.28E14BFD04C959AB.title": "Iron"
+	"quest.28E190B3237942C9.quest_desc": [
+		"40 FE a tick while it digs. It keeps ore, ice, stained rock and slag and pushes them into a locker or machine beside it. When it is full, it stops."
+		""
+		"Mind the hole."
+	]
+	"quest.28E190B3237942C9.quest_subtitle": "A 3x3 shaft to the bottom of the world."
+	"quest.28E190B3237942C9.title": "Drill Rig"
+	"quest.294859F461158D84.quest_desc": [
+		"Eat it, use it like bone meal indoors, or burn it in a methane generator. Pressed 4 at a time in the fabricator, it makes 2 Bioplastic, and that makes Tech Fabric."
+	]
+	"quest.294859F461158D84.quest_subtitle": "Algae has uses."
+	"quest.294859F461158D84.title": "Bioplastic"
+	"quest.2A6D217BDBD112C6.quest_desc": [
+		"Keep a repair kit or two for the suit pieces a storm breaks. Kits: 1 iron, 2 hull plating, by hand."
+	]
+	"quest.2A6D217BDBD112C6.quest_subtitle": "Grit wears the suit."
+	"quest.2A6D217BDBD112C6.title": "Spares"
+	"quest.2F66EF8FB7F82B75.quest_desc": [
+		"A sealed cabin you can breathe in. The hangar builds one with a Rover Cabin."
+	]
+	"quest.2F66EF8FB7F82B75.quest_subtitle": "Ride a pressurised rover."
+	"quest.2F66EF8FB7F82B75.title": "Shirtsleeves"
+	"quest.329519474DF8A146.quest_desc": [
+		"Hydrogen in at the back, CO₂ from the rooms it touches, and 10 FE a tick make methane (out of the top) and water. With its front open to the sky it draws in the planet's thin CO₂ air."
+	]
+	"quest.329519474DF8A146.quest_subtitle": "Hydrogen and CO₂ into methane."
+	"quest.329519474DF8A146.title": "Sabatier Reactor"
+	"quest.33A204033AB65C25.quest_desc": [
+		"Helmet: lamps, air analyzer, visor compass. Chest: twin tanks, rebreather, magnetic pickup. Legs: servo joints. Boots: gravity boots, shock absorbers, jump jet. Any piece: armor plating, grit seals."
+		""
+		"Each upgrade's tooltip says what it does."
+	]
+	"quest.33A204033AB65C25.quest_subtitle": "Fit a suit upgrade."
+	"quest.33A204033AB65C25.title": "Upgraded"
+	"quest.34A4DE0F49A2DFF8.quest_desc": [
+		"Warns everyone within 64 blocks 3 minutes before a dust storm or meteor shower, and gives a redstone signal while one is coming. Use it for the forecast. It needs a little power."
+	]
+	"quest.34A4DE0F49A2DFF8.quest_subtitle": "Know what's coming."
+	"quest.34A4DE0F49A2DFF8.title": "Weather Station"
+	"quest.35057211875FC832.quest_desc": [
+		"A rover needs a Rover Control Console, a seat right behind it, 4 wheels on the bottom, a Motor Drive and a Capacitor Bank."
+	]
+	"quest.35057211875FC832.quest_subtitle": "Wheels, a console, a seat."
+	"quest.35057211875FC832.title": "Rover Parts"
+	"quest.3556DAD0AB01224D.quest_desc": [
+		"Energy, items, fluid, gas, air, redstone. Put the wrench in config mode, use it on the panel, then on each block. Panels filling a rectangle join into one big screen."
+	]
+	"quest.3556DAD0AB01224D.quest_subtitle": "Readings from your blocks."
+	"quest.3556DAD0AB01224D.title": "Display Panel"
+	"quest.3AD3F485902D9037.quest_desc": [
+		"Lockers, repair kits, lamps, pneumatic doors, solar frames, airlock controllers, soil and ration bars come from the crafting grid in your inventory."
+		""
+		"Make a Glow Stick (1 glass, 1 regolith): the nights are dark."
+	]
+	"quest.3AD3F485902D9037.quest_subtitle": "Simple assemblies need no machine."
+	"quest.3AD3F485902D9037.title": "By Hand"
+	"quest.3F632BD16475D145.quest_desc": [
+		"Generators fill it once rooms are full. Use it to set it: Hold, Release (fills rooms fast, free) or Pump (draws in the room in front of its gauge, using power)."
+		""
+		"Emergency release lets it out by itself if a room falls below 70% O₂."
+	]
+	"quest.3F632BD16475D145.quest_subtitle": "Spare air, two blocks tall."
+	"quest.3F632BD16475D145.title": "Storage Tank"
+	"quest.441F9F6341E28F69.quest_desc": [
+		"Shows a room's oxygen and CO₂. The Handheld Air Monitor reads wherever you stand."
+	]
+	"quest.441F9F6341E28F69.quest_subtitle": "Know your air."
+	"quest.441F9F6341E28F69.title": "Air Monitor"
+	"quest.45476E5E92CD0AF4.quest_desc": [
+		"Brushes the dust off every panel within 4 blocks each morning, for 200 FE a panel. With a working weather station nearby it also sweeps after each dust storm."
+	]
+	"quest.45476E5E92CD0AF4.quest_subtitle": "Keep a field clean."
+	"quest.45476E5E92CD0AF4.title": "Panel Sweeper"
+	"quest.45B4B74800F79BE8.quest_desc": [
+		"Set a storage tank in the airlock wall, gauge facing in. Pump the airlock out before opening the outer door; release after closing it. An Airlock Controller does the cycle for you."
+		""
+		"Shut the outer door before you open the inner."
+	]
+	"quest.45B4B74800F79BE8.quest_subtitle": "In and out without losing the room."
+	"quest.45B4B74800F79BE8.title": "Airlock"
+	"quest.470FAF0B02A5EF4C.quest_desc": [
+		"Ice comes from permafrost. Break ice on a solid block in a pressurised room and it melts."
+	]
+	"quest.470FAF0B02A5EF4C.quest_subtitle": "Outside, water boils away."
+	"quest.470FAF0B02A5EF4C.title": "Ice to Water"
+	"quest.4B616E8C77D689A6.quest_desc": [
+		"A 2x2 pad. A rover over it charges from the pad, which cables feed, and takes on air from a storage tank beside it or on a duct run touching it."
+	]
+	"quest.4B616E8C77D689A6.quest_subtitle": "Top the rover up."
+	"quest.4B616E8C77D689A6.title": "Charging Pad"
+	"quest.4C576C0481301B23.quest_desc": [
+		"A sealed room holds no air until a running Oxygen Generator in its wall fills it. Bigger rooms fill slower."
+		""
+		"Below 70% the air is thin; below 40% it is like outside. The Air Monitor by the door shows it."
+	]
+	"quest.4C576C0481301B23.quest_subtitle": "Fill a sealed room with air."
+	"quest.4C576C0481301B23.title": "Breathing Room"
+	"quest.4D44AE50B146308A.quest_desc": [
+		"Carries water between tanks and machines. A whole run holds one bucket. Water boils away in an open pipe outside a sealed room."
+	]
+	"quest.4D44AE50B146308A.quest_subtitle": "4 from 2 iron."
+	"quest.4D44AE50B146308A.title": "Fluid Pipe"
+	"quest.518A4C7A00908FD7.quest_desc": [
+		"Aluminium and titanium make alloy: lighter and stronger, for better rovers."
+	]
+	"quest.518A4C7A00908FD7.quest_subtitle": "Bauxite smelts into aluminium."
+	"quest.518A4C7A00908FD7.title": "Aluminium"
+	"quest.53BDCEC6A9A2A70D.quest_desc": [
+		"A glowing green tank that must touch a room. It needs water. Daylight on top cleans one person's CO₂; each 10 FE a tick of grow lights adds one more, up to three. It grows Algae."
+	]
+	"quest.53BDCEC6A9A2A70D.quest_subtitle": "CO₂ back into air."
+	"quest.53BDCEC6A9A2A70D.title": "Algae Bioreactor"
+	"quest.57AADA6A8B1AD18F.quest_desc": [
+		"A Capacitor Bank: machine block, 2 titanium, 2 hull plating, 4 capacitor cells. Every face takes power in and gives it out; a wrench sets a face to input, output or off."
+	]
+	"quest.57AADA6A8B1AD18F.quest_subtitle": "Store daytime power."
+	"quest.57AADA6A8B1AD18F.title": "Night"
+	"quest.5A1662317E501D79.quest_desc": [
+		"Build it out of blocks, then use the wrench on the console. It takes every block joined to it, up to 9 across, 9 long and 5 high. Storage tanks give it air; more motors, more speed."
+		""
+		"If something is missing, the console tells you what."
+	]
+	"quest.5A1662317E501D79.quest_subtitle": "Assemble your own rover."
+	"quest.5A1662317E501D79.title": "Built to Last"
+	"quest.5B3D071E1375E17E.quest_desc": [
+		"A generator only fills rooms it touches. Run Air Ducts from it to a Supply Vent set into each room, grille facing in. More generators on the same ducts fill faster."
+	]
+	"quest.5B3D071E1375E17E.quest_subtitle": "One generator, many rooms."
+	"quest.5B3D071E1375E17E.title": "Ducts"
+	"quest.607CD42D03529B9B.quest_desc": [
+		"Plant the saplings and seeds from your locker. Bone meal only works inside, too."
+		""
+		"Trees give wood, wood gives a crafting table, and that turns your wheat into bread."
+	]
+	"quest.607CD42D03529B9B.quest_subtitle": "From a sapling."
+	"quest.607CD42D03529B9B.title": "Bread"
+	"quest.6640D39103A09322.quest_desc": [
+		"Two blocks long, power only. Put a piece on its rack and upgrades in its three slots. Fitting one costs 4000 FE; taking one out is free."
+	]
+	"quest.6640D39103A09322.quest_subtitle": "Fit upgrades into suit pieces."
+	"quest.6640D39103A09322.title": "Suit Workbench"
+	"quest.675A7F6DDAFA579F.quest_desc": [
+		"Plants grow only in a pressurised room. A glass roof still seals."
+		""
+		"Habitat Soil: 2 regolith and 1 ice. Till it with your hoe."
+	]
+	"quest.675A7F6DDAFA579F.quest_subtitle": "Nothing grows outside."
+	"quest.675A7F6DDAFA579F.title": "Habitat Soil"
+	"quest.69F47C2EB65F9F86.quest_desc": [
+		"Chalcopyrite ore: orange-brown nodules in rust stone. Silica: pale seams near the surface and in canyon walls. Any pickaxe takes both."
+		""
+		"A copper ingot makes 6 copper wire; 2 silica make a silicon wafer."
+	]
+	"quest.69F47C2EB65F9F86.quest_subtitle": "Wire and wafers."
+	"quest.69F47C2EB65F9F86.title": "Copper and Silica"
+	"quest.6B83CAEF5E43B7BA.quest_desc": [
+		"40 FE a tick. A block of methane gives 1,500 FE: about two thirds of what it took to make. Store it, don't count on it."
+	]
+	"quest.6B83CAEF5E43B7BA.quest_subtitle": "Fuel for the night."
+	"quest.6B83CAEF5E43B7BA.title": "Methane Generator"
+	"quest.6BEFB73E202094D9.quest_desc": [
+		"10 FE a tick, forever. To run anything else, pull the lever above the generator: it stops, and the RTG's power goes to your machines."
+		""
+		"Rooms keep their air with the generator off, but nothing tops them up. Watch the monitor."
+	]
+	"quest.6BEFB73E202094D9.quest_subtitle": "The RTG makes exactly what the generator uses."
+	"quest.6BEFB73E202094D9.title": "Spare Power"
+	"quest.6C6BF2A3BCA8C698.quest_desc": [
+		"30 FE a tick. One bucket makes 10 blocks of oxygen and 20 of hydrogen. Hydrogen leaves the back; oxygen leaves the other faces."
+	]
+	"quest.6C6BF2A3BCA8C698.quest_subtitle": "Water into oxygen and hydrogen."
+	"quest.6C6BF2A3BCA8C698.title": "Electrolyzer"
+	"quest.6CFC3CE412CD9F8A.quest_desc": [
+		"Solar straight into a full capacitor bank overcharges it and wears it down. Put a Solar Charge Controller between them. Capacitor Cells repair a worn bank."
+	]
+	"quest.6CFC3CE412CD9F8A.quest_subtitle": "Don't cook the bank."
+	"quest.6CFC3CE412CD9F8A.title": "Charge Controller"
+	"quest.729340D578B27796.quest_desc": [
+		"Sneak-use in the air to pick a mode: items (blue), power (yellow), gas (green) or fluids (aqua)."
+		""
+		"Use it on a machine's face to set that face: input, output, both or disconnected. On a duct or pipe it cuts or joins. Sneak-use a machine to pick it up, power and settings kept."
+	]
+	"quest.729340D578B27796.quest_subtitle": "Four modes and three uses."
+	"quest.729340D578B27796.title": "The Wrench"
+	"quest.736D841C78780079.quest_desc": [
+		"A run that joins two kinds of gas carries nothing. Cut it apart with the wrench in gas mode."
+	]
+	"quest.736D841C78780079.quest_subtitle": "One gas only."
+	"quest.736D841C78780079.title": "Hydrogen Tank"
+	"quest.750C94E681601230.quest_desc": [
+		"Use it on a hangar controller or its door to link it, then press it (or H) within 128 blocks. A bay full of air is pumped into its storage tanks, then the door opens."
+	]
+	"quest.750C94E681601230.quest_subtitle": "Pump down, open up."
+	"quest.750C94E681601230.title": "Hangar Remote"
+	"quest.776C5F53BD1DC690.quest_desc": [
+		"Through the viewport door at the back is the utility room. The oxygen generator is in its wall, but the RTG under it died in the crash."
+		""
+		"Use the Wrench on it."
+	]
+	"quest.776C5F53BD1DC690.quest_subtitle": "The generator has no power."
+	"quest.776C5F53BD1DC690.title": "Wake the RTG"
+	"quest.795C900B9167D027.quest_desc": [
+		"2 copper wire and a silica make 4. Iron cable carries 400, and a network carries what its weakest cable does: one iron cable caps the run."
+	]
+	"quest.795C900B9167D027.quest_subtitle": "4000 FE a tick."
+	"quest.795C900B9167D027.title": "Copper Cable"
+	"quest.7AB17D3AFA49F8B4.quest_desc": [
+		"The assembler also rebuilds circuit scrap into boards."
+	]
+	"quest.7AB17D3AFA49F8B4.quest_subtitle": "Too fine for a fabricator."
+	"quest.7AB17D3AFA49F8B4.title": "Microprocessor"
+	"quest.7C342EE13CBE78A0.quest_desc": [
+		"Alone in the cabin it takes about a day to matter. The CO₂ Scrubber across from the generator cleans it with filters, no power."
+		""
+		"Use the scrubber with a new filter to fit it. From 4% CO₂ you feel sick; at 8% it hurts."
+	]
+	"quest.7C342EE13CBE78A0.quest_subtitle": "Breathing fills a room with CO₂."
+	"quest.7C342EE13CBE78A0.title": "Fresh Filter"
+	"quest.7C675416EDE6A1DC.quest_desc": [
+		"Spare O₂ Tanks (4 iron, 1 glass) come out empty. Fill them at the generator before a long trip outside. Use one in your hand to swap it into your suit."
+	]
+	"quest.7C675416EDE6A1DC.quest_subtitle": "Carry a second tank."
+	"quest.7C675416EDE6A1DC.title": "Spare Air"
+	"quest.7D8BEEF5E6CB8783.quest_desc": [
+		"The cracked viewport pane at the front, and the torn plating in the utility room's back wall."
+		""
+		"Mine them out and put Hull Plating in their place. Regolith and cobble leak, so lay a floor too."
+	]
+	"quest.7D8BEEF5E6CB8783.quest_subtitle": "Two holes let the air out."
+	"quest.7D8BEEF5E6CB8783.title": "Seal the Ship"
+	"quest.7E3F45F359AA7AE8.quest_desc": [
+		"Turns ice, snow or permafrost into water for 20 FE a tick, into its own tank. An empty bucket on it takes water out."
+	]
+	"quest.7E3F45F359AA7AE8.quest_subtitle": "10 mB of water a tick."
+	"quest.7E3F45F359AA7AE8.title": "Ice Melter"
+	"quest.7F617F133FCD4499.quest_desc": [
+		"Two blocks long. It only works in a sealed room at half pressure or better, and it needs coolant: water, piped in or poured from a bucket. A tank lasts about 40 minutes of work."
+		""
+		"Only it makes Microprocessors, suit upgrades, the Suit Workbench, the Drill Rig and Multi-Junction panels."
+	]
+	"quest.7F617F133FCD4499.quest_subtitle": "Three times as fast as a fabricator."
+	"quest.7F617F133FCD4499.title": "Precision Assembler"
+}

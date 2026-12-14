@@ -1,0 +1,130 @@
+{
+	id: "64BCFF14F02C648D"
+	group: ""
+	order_index: 6
+	filename: "precision"
+	icon: { count: 1, id: "redplanet:assembler" }
+	default_quest_shape: ""
+	default_hide_dependency_lines: false
+	quests: [
+		{
+			id: "7F617F133FCD4499"
+			x: 0.0d
+			y: 0.0d
+			shape: "gear"
+			size: 1.5d
+			icon: { count: 1, id: "redplanet:assembler" }
+			dependencies: [ "1D6C4052E365BF3E" "7E3F45F359AA7AE8" ]
+			tasks: [
+				{
+					id: "35FA574FC2F744C5"
+					type: "advancement"
+					advancement: "redplanet:assembler"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "06EDB9103AB2BFAA"
+			x: 0.0d
+			y: 2.0d
+			optional: true
+			dependencies: [ "7F617F133FCD4499" ]
+			tasks: [
+				{
+					id: "043C584B3207172C"
+					type: "item"
+					item: { count: 1, id: "redplanet:reclamation_mill" }
+				}
+			]
+		}
+		{
+			id: "7AB17D3AFA49F8B4"
+			x: 2.0d
+			y: 0.0d
+			dependencies: [ "7F617F133FCD4499" ]
+			tasks: [
+				{
+					id: "3DA7341FDE44DBC2"
+					type: "item"
+					item: { count: 1, id: "redplanet:microprocessor" }
+				}
+			]
+		}
+		{
+			id: "6640D39103A09322"
+			x: 4.0d
+			y: -1.5d
+			dependencies: [ "7AB17D3AFA49F8B4" ]
+			tasks: [
+				{
+					id: "6AE386EBDD6A77CE"
+					type: "item"
+					item: { count: 1, id: "redplanet:suit_workbench" }
+				}
+			]
+		}
+		{
+			id: "33A204033AB65C25"
+			x: 6.0d
+			y: -1.5d
+			shape: "hexagon"
+			size: 1.25d
+			icon: { count: 1, id: "redplanet:suit_workbench" }
+			dependencies: [ "6640D39103A09322" ]
+			tasks: [
+				{
+					id: "293DAEBA907D1E22"
+					type: "advancement"
+					advancement: "redplanet:suit_upgraded"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "28E190B3237942C9"
+			x: 4.0d
+			y: 1.5d
+			icon: { count: 1, id: "redplanet:drill_rig" }
+			dependencies: [ "7AB17D3AFA49F8B4" ]
+			tasks: [
+				{
+					id: "1DAF29355BB4786F"
+					type: "advancement"
+					advancement: "redplanet:drill_rig"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "19B147A4C7B76E2D"
+			x: 6.0d
+			y: 1.5d
+			optional: true
+			dependencies: [ "28E190B3237942C9" ]
+			tasks: [
+				{
+					id: "44C185C802DBC622"
+					type: "item"
+					item: { count: 1, id: "redplanet:ore_scanner" }
+				}
+			]
+		}
+		{
+			id: "518A4C7A00908FD7"
+			x: 2.0d
+			y: 3.0d
+			icon: { count: 1, id: "redplanet:aluminium_ingot" }
+			dependencies: [ "7F617F133FCD4499" ]
+			tasks: [
+				{
+					id: "58D61E79C3CDEF61"
+					type: "item"
+					item: { count: 1, id: "redplanet:aluminium_ingot" }
+				}
+			]
+		}
+	]
+	quest_links: [ ]
+	images: [ ]
+}

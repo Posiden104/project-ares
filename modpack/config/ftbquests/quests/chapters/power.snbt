@@ -1,0 +1,121 @@
+{
+	id: "0D2C00893B789006"
+	group: ""
+	order_index: 2
+	filename: "power"
+	icon: { count: 1, id: "redplanet:solar_panel" }
+	default_quest_shape: ""
+	default_hide_dependency_lines: false
+	quests: [
+		{
+			id: "055299BB4F43F592"
+			x: 0.0d
+			y: 0.0d
+			shape: "gear"
+			size: 1.5d
+			icon: { count: 1, id: "redplanet:solar_panel" }
+			dependencies: [ "15DD232FAD12C0DF" ]
+			tasks: [
+				{
+					id: "714CD72996F33024"
+					type: "advancement"
+					advancement: "redplanet:solar_panel"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "795C900B9167D027"
+			x: 2.0d
+			y: -1.5d
+			icon: { count: 1, id: "redplanet:copper_cable" }
+			dependencies: [ "055299BB4F43F592" "69F47C2EB65F9F86" ]
+			tasks: [
+				{
+					id: "3CED6260EEEFC559"
+					type: "item"
+					item: { count: 1, id: "redplanet:copper_cable" }
+					count: 4L
+				}
+			]
+		}
+		{
+			id: "02434D5B6C947FBE"
+			x: 2.0d
+			y: 1.5d
+			optional: true
+			dependencies: [ "055299BB4F43F592" ]
+			tasks: [
+				{
+					id: "73AD2138E517BD75"
+					type: "item"
+					item: { count: 1, id: "minecraft:brush" }
+				}
+			]
+		}
+		{
+			id: "57AADA6A8B1AD18F"
+			x: 4.0d
+			y: 0.0d
+			shape: "hexagon"
+			size: 1.25d
+			icon: { count: 1, id: "redplanet:battery" }
+			dependencies: [ "055299BB4F43F592" "1FE82B9925C66472" "1D6C4052E365BF3E" ]
+			tasks: [
+				{
+					id: "494CC9F29360DF13"
+					type: "advancement"
+					advancement: "redplanet:battery"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "6CFC3CE412CD9F8A"
+			x: 6.0d
+			y: 0.0d
+			icon: { count: 1, id: "redplanet:charge_controller" }
+			dependencies: [ "57AADA6A8B1AD18F" "258448ED1096EC31" ]
+			tasks: [
+				{
+					id: "15F3503A1C762D40"
+					type: "item"
+					item: { count: 1, id: "redplanet:charge_controller" }
+				}
+			]
+		}
+		{
+			id: "45476E5E92CD0AF4"
+			x: 4.0d
+			y: 2.5d
+			optional: true
+			dependencies: [ "02434D5B6C947FBE" ]
+			tasks: [
+				{
+					id: "489085E66ABEE204"
+					type: "item"
+					item: { count: 1, id: "redplanet:panel_sweeper" }
+				}
+			]
+		}
+		{
+			id: "05B847C2473DC4EB"
+			x: 8.0d
+			y: 0.0d
+			shape: "gear"
+			size: 1.5d
+			icon: { count: 1, id: "redplanet:advanced_solar_panel" }
+			dependencies: [ "6CFC3CE412CD9F8A" "7F617F133FCD4499" ]
+			tasks: [
+				{
+					id: "1BF5F25642742F7F"
+					type: "advancement"
+					advancement: "redplanet:advanced_solar_panel"
+					criterion: ""
+				}
+			]
+		}
+	]
+	quest_links: [ ]
+	images: [ ]
+}

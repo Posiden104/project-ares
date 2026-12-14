@@ -3893,6 +3893,34 @@ The server loaded all advancements with no errors. Each of these was checked wit
 **Not verified in game:** Cycle Through, Built It Yourself, Tailored and Fresh Filter (their code paths only), the
 item and placement advancements other than the two above, and how the tree's layout reads once it is all unlocked.
 
+### 2026-12-08 — Modpack: a CurseForge pack with an FTB Quests book built on the advancements
+
+Owner: "Can we start building a mod pack around red planet? I'd like it to have the ftb quest mod too to guide
+the player through the complex systems were making". Builds on the advancement tab above: most quests tick
+when an advancement does, so the mod's milestones drive the book and the book needs no code.
+
+- **`modpack/`** holds the pack. FTB Quests is on CurseForge only (not on Modrinth), so it is a CurseForge pack:
+  - `modpack/mods.json`: the mods by CurseForge project and file id. FTB Quests 2101.1.41 (289412/10134835), FTB Library 2101.1.41 (404465/10116940), FTB Teams 2101.1.12 (404468/9434081), Architectury API 13.0.12 (419699/9608861), JEI 19.76.1.484 (238222/9882346), Jade 15.10.6 (324717/8591319). JEI and Jade are the versions the dev runs use. Ids looked up through api.cfwidget.com. Name and author are placeholders.
+  - `modpack/config/`: copied into the pack's overrides. So far only the quest book.
+- **`./gradlew modpackZip`** builds `build/modpack/RedPlanet-<version>.zip`: `manifest.json` (NeoForge 21.1.267, the mods above), `overrides/config`, and this build's jar in `overrides/mods`. It doesn't bump the version. Import it in the CurseForge app with Create Custom Profile, then Import.
+- **Dev runs load FTB Quests** (`withFtbQuests=true` in gradle.properties; off with `-PwithFtbQuests=false`): the four jars from FTB's Maven (`maven.ftb.dev/releases`) and Architectury's, `localRuntime` and not transitive, so nothing is compiled against or published. FTB Quests 2101.1.41 asks for Architectury 13.0.11 in its pom; 13.0.12 is used to match the pack.
+- **`syncQuests`** (a `Sync` task, run before `runClient`, `runServer` and `runGameTestServer`) replaces `run/config/ftbquests/quests` with the pack's. In-game quest edits in `run/` are lost on the next run.
+- **`tools/gen_quests.py` writes the book** and is its source. Quests are data in the script. Each object's id is a SHA-1 of its key (`quest/<chapter>/<name>`, `task/...`, `chapter/...`), so ids stay put when quests are reworded or moved, and progress keeps. Text goes in `lang/en_us.snbt` as `quest.<id>.title` / `quest_subtitle` / `quest_desc` and `chapter.<id>.title` / `chapter_subtitle`: FTB Quests 2101 reads quest text from there, not from the chapter files. Format read from the FTB Quests `1.21.1/main` source (`BaseQuestFile`, `TranslationManager`, quest file version 13). The script stops on an unknown dependency or an item missing from the mod's lang file.
+- **The book**: 8 chapters, 64 quests, in the manual's order: Crash Site (9), Workshop (11), Power (7), Weather (4), Habitat (8), Chemistry (8), Precision Work (8), Rovers (9). Quests can depend on ones in earlier chapters (Multi-Junction needs the assembler; Rover Parts needs tech fabric for the seat).
+  - Tasks: 33 advancement tasks (one for every advancement in the tab), item tasks that only check the inventory (`default_consume_items: false`), and checkmarks for 3 things nothing can see yet (pulling the generator lever, filling the suit tank, wrench modes).
+  - Text is taken from the survival manual and item tooltips. The weather station, panel sweeper, ore scanner and charging pad quests were checked against their tooltips and MODLOG entries.
+  - Rewards on 3 quests only: a CO₂ filter for Breathing Room, a repair kit for Weathered, 100 XP for Shirtsleeves. Rewards are claimed by hand (`default_autoclaim_rewards: "disabled"`), per player. 13 quests are optional side quests.
+
+**Verified** on `runServer` in a throwaway world `questtest` (deleted afterwards, `level-name` put back to `world`):
+- FTB Quests logged `Loaded 1 chapter groups, 8 chapters, 64 quests, 0 reward tables` and its translation table, with no FTB warnings or errors.
+- `ftbquests reload` over RCON reloaded the book cleanly.
+- Every advancement a quest names has a datagen JSON.
+- FTB Quests rewrote the files in `run/` on shutdown in its own layout (sorted keys, CRLF). The two copies have the same number of tasks, advancements, dependencies, positions and descriptions: only the formatting changed.
+- `modpackZip` built a 2 MB zip with the manifest, quest book and jar.
+- `runGameTestServer` can't be used to check this: with no game tests registered it stops with "No test functions were given!". The FTB jars did resolve and load in that run.
+
+**Not verified:** the book in a client (layout, how quests and icons look, the text wrapping), any quest ticking in play, importing the zip into the CurseForge app, and a fresh pack install outside the dev setup.
+
 ### 2026-12-08 — Display panel: machine readings, totals, alerts with redstone, big and graph lines
 
 Owner: "Keep adding to the panel". Built the five display follow-ups in `ideas.md`.

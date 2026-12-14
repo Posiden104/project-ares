@@ -1,0 +1,155 @@
+{
+	id: "3592D41E7962C845"
+	group: ""
+	order_index: 0
+	filename: "crash_site"
+	icon: { count: 1, id: "redplanet:space_suit_helmet" }
+	default_quest_shape: ""
+	default_hide_dependency_lines: false
+	quests: [
+		{
+			id: "0D9049E6CAF916A8"
+			x: 0.0d
+			y: 0.0d
+			shape: "gear"
+			size: 1.5d
+			icon: { count: 1, id: "redplanet:space_suit_helmet" }
+			tasks: [
+				{
+					id: "6229426CE52D78EA"
+					type: "advancement"
+					advancement: "redplanet:root"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "02929D30A7BECD78"
+			x: -2.0d
+			y: -1.5d
+			optional: true
+			dependencies: [ "0D9049E6CAF916A8" ]
+			tasks: [
+				{
+					id: "0B897E145F27766B"
+					type: "advancement"
+					advancement: "redplanet:crash_log"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "1F3E7AAD737BD888"
+			x: 2.0d
+			y: 0.0d
+			icon: { count: 1, id: "redplanet:suit_repair_kit" }
+			dependencies: [ "0D9049E6CAF916A8" ]
+			tasks: [
+				{
+					id: "57B6C36B673F8BE5"
+					type: "advancement"
+					advancement: "redplanet:suit_repaired"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "7D8BEEF5E6CB8783"
+			x: 4.0d
+			y: -1.5d
+			dependencies: [ "1F3E7AAD737BD888" ]
+			tasks: [
+				{
+					id: "1F2C18F3604E7944"
+					type: "item"
+					item: { count: 1, id: "redplanet:hull_plating" }
+					count: 2L
+				}
+			]
+		}
+		{
+			id: "776C5F53BD1DC690"
+			x: 4.0d
+			y: 1.5d
+			icon: { count: 1, id: "redplanet:rtg" }
+			dependencies: [ "1F3E7AAD737BD888" ]
+			tasks: [
+				{
+					id: "3665785AC889F520"
+					type: "advancement"
+					advancement: "redplanet:rtg_repaired"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "4C576C0481301B23"
+			x: 6.0d
+			y: 0.0d
+			shape: "hexagon"
+			size: 1.5d
+			icon: { count: 1, id: "redplanet:oxygen_generator" }
+			dependencies: [ "7D8BEEF5E6CB8783" "776C5F53BD1DC690" ]
+			tasks: [
+				{
+					id: "6FD618E4FBA688EC"
+					type: "advancement"
+					advancement: "redplanet:room_air"
+					criterion: ""
+				}
+			]
+			rewards: [
+				{
+					id: "52616A5D17BB5791"
+					type: "item"
+					item: { count: 1, id: "redplanet:co2_filter" }
+				}
+			]
+		}
+		{
+			id: "24B99F917B297ED7"
+			x: 8.0d
+			y: -1.5d
+			icon: { count: 1, id: "redplanet:oxygen_generator" }
+			dependencies: [ "4C576C0481301B23" ]
+			tasks: [
+				{
+					id: "28A15C5B4AD7E0D3"
+					type: "checkmark"
+				}
+			]
+		}
+		{
+			id: "7C675416EDE6A1DC"
+			x: 8.0d
+			y: 0.0d
+			icon: { count: 1, id: "redplanet:oxygen_tank" }
+			dependencies: [ "4C576C0481301B23" ]
+			tasks: [
+				{
+					id: "54B3321CE4A15050"
+					type: "advancement"
+					advancement: "redplanet:spare_tank"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "7C342EE13CBE78A0"
+			x: 8.0d
+			y: 1.5d
+			icon: { count: 1, id: "redplanet:co2_filter" }
+			dependencies: [ "4C576C0481301B23" ]
+			tasks: [
+				{
+					id: "161A3153C70DBFB9"
+					type: "advancement"
+					advancement: "redplanet:fresh_filter"
+					criterion: ""
+				}
+			]
+		}
+	]
+	quest_links: [ ]
+	images: [ ]
+}

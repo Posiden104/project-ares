@@ -1,0 +1,181 @@
+{
+	id: "31E326E631562E6B"
+	group: ""
+	order_index: 1
+	filename: "workshop"
+	icon: { count: 1, id: "redplanet:fabricator" }
+	default_quest_shape: ""
+	default_hide_dependency_lines: false
+	quests: [
+		{
+			id: "6BEFB73E202094D9"
+			x: 0.0d
+			y: 0.0d
+			icon: { count: 1, id: "minecraft:lever" }
+			dependencies: [ "4C576C0481301B23" ]
+			tasks: [
+				{
+					id: "2A9801F1FF4EBF4C"
+					type: "checkmark"
+				}
+			]
+		}
+		{
+			id: "15DD232FAD12C0DF"
+			x: 2.0d
+			y: 0.0d
+			shape: "gear"
+			size: 1.5d
+			icon: { count: 1, id: "redplanet:fabricator" }
+			dependencies: [ "6BEFB73E202094D9" ]
+			tasks: [
+				{
+					id: "2EFA83044E5958E6"
+					type: "advancement"
+					advancement: "redplanet:fabricator"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "28E14BFD04C959AB"
+			x: 4.0d
+			y: -1.0d
+			icon: { count: 1, id: "minecraft:iron_ingot" }
+			dependencies: [ "15DD232FAD12C0DF" ]
+			tasks: [
+				{
+					id: "040DCC294CDE0877"
+					type: "advancement"
+					advancement: "redplanet:iron"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "1ABA3BD89B4F4A7C"
+			x: 4.0d
+			y: 1.0d
+			optional: true
+			dependencies: [ "15DD232FAD12C0DF" ]
+			tasks: [
+				{
+					id: "6E42D39C2B2DBEE5"
+					type: "item"
+					item: { count: 1, id: "redplanet:recycler" }
+				}
+			]
+		}
+		{
+			id: "3AD3F485902D9037"
+			x: 2.0d
+			y: 2.0d
+			optional: true
+			dependencies: [ "15DD232FAD12C0DF" ]
+			tasks: [
+				{
+					id: "1557873763E8422F"
+					type: "item"
+					item: { count: 1, id: "redplanet:glow_stick" }
+				}
+			]
+		}
+		{
+			id: "1FE82B9925C66472"
+			x: 6.0d
+			y: -2.0d
+			icon: { count: 1, id: "redplanet:titanium_ingot" }
+			dependencies: [ "28E14BFD04C959AB" ]
+			tasks: [
+				{
+					id: "21751CDF250E1F2E"
+					type: "advancement"
+					advancement: "redplanet:titanium"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "69F47C2EB65F9F86"
+			x: 6.0d
+			y: 0.0d
+			icon: { count: 1, id: "redplanet:copper_wire" }
+			dependencies: [ "28E14BFD04C959AB" ]
+			tasks: [
+				{
+					id: "0C1C789A55D41A8B"
+					type: "item"
+					item: { count: 1, id: "redplanet:copper_wire" }
+				}
+				{
+					id: "77C84EF61522D634"
+					type: "item"
+					item: { count: 1, id: "redplanet:silicon_wafer" }
+				}
+			]
+		}
+		{
+			id: "258448ED1096EC31"
+			x: 8.0d
+			y: 0.0d
+			icon: { count: 1, id: "redplanet:circuit_board" }
+			dependencies: [ "69F47C2EB65F9F86" ]
+			tasks: [
+				{
+					id: "52B3AD2188BC723C"
+					type: "advancement"
+					advancement: "redplanet:circuit_board"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "1D6C4052E365BF3E"
+			x: 10.0d
+			y: 0.0d
+			shape: "hexagon"
+			size: 1.25d
+			icon: { count: 1, id: "redplanet:machine_block" }
+			dependencies: [ "258448ED1096EC31" ]
+			tasks: [
+				{
+					id: "61D27BDD18A0CBE9"
+					type: "advancement"
+					advancement: "redplanet:machine_block"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "729340D578B27796"
+			x: 10.0d
+			y: 2.0d
+			icon: { count: 1, id: "redplanet:wrench" }
+			dependencies: [ "1D6C4052E365BF3E" ]
+			tasks: [
+				{
+					id: "62BB2B7948CA4F02"
+					type: "checkmark"
+				}
+			]
+		}
+		{
+			id: "3556DAD0AB01224D"
+			x: 12.0d
+			y: 1.0d
+			optional: true
+			icon: { count: 1, id: "redplanet:display_panel" }
+			dependencies: [ "1D6C4052E365BF3E" ]
+			tasks: [
+				{
+					id: "71AF74E1DDED782A"
+					type: "advancement"
+					advancement: "redplanet:display_panel"
+					criterion: ""
+				}
+			]
+		}
+	]
+	quest_links: [ ]
+	images: [ ]
+}
