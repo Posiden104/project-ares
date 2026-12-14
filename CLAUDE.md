@@ -1,4 +1,4 @@
-# Red Planet — notes for Claude
+# Project Ares — notes for Claude
 
 ## Where ideas go
 

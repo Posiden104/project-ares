@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates Red Planet's sounds.
+"""Generates Project Ares's sounds.
 
 Like the textures, the sounds are drawn in code: no recordings to license, and a sound that needs
 to be quieter or shorter is one number here. Everything is seeded, so a re-run gives the same audio.

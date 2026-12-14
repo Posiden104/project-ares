@@ -104,7 +104,7 @@ public final class RedPlanetCommands {
     private static int stormStatus(CommandContext<CommandSourceStack> ctx) {
         ServerLevel level = planet(ctx);
         if (level == null) {
-            ctx.getSource().sendFailure(Component.literal("This world has no Red Planet."));
+            ctx.getSource().sendFailure(Component.literal("This world has no Vermillion."));
             return 0;
         }
         DustStorm storm = DustStorm.get(level);
@@ -117,7 +117,7 @@ public final class RedPlanetCommands {
     private static int setStorm(CommandContext<CommandSourceStack> ctx, DustStorm.Phase phase) {
         ServerLevel level = planet(ctx);
         if (level == null) {
-            ctx.getSource().sendFailure(Component.literal("This world has no Red Planet."));
+            ctx.getSource().sendFailure(Component.literal("This world has no Vermillion."));
             return 0;
         }
         DustStorm.get(level).enter(level, phase, level.getRandom());
@@ -129,7 +129,7 @@ public final class RedPlanetCommands {
     private static int calmFor(CommandContext<CommandSourceStack> ctx, boolean meteors) {
         ServerLevel level = planet(ctx);
         if (level == null) {
-            ctx.getSource().sendFailure(Component.literal("This world has no Red Planet."));
+            ctx.getSource().sendFailure(Component.literal("This world has no Vermillion."));
             return 0;
         }
         int seconds = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "seconds");
@@ -146,7 +146,7 @@ public final class RedPlanetCommands {
     private static int meteorStatus(CommandContext<CommandSourceStack> ctx) {
         ServerLevel level = planet(ctx);
         if (level == null) {
-            ctx.getSource().sendFailure(Component.literal("This world has no Red Planet."));
+            ctx.getSource().sendFailure(Component.literal("This world has no Vermillion."));
             return 0;
         }
         MeteorShower shower = MeteorShower.get(level);
@@ -158,7 +158,7 @@ public final class RedPlanetCommands {
     private static int setMeteors(CommandContext<CommandSourceStack> ctx, boolean shower) {
         ServerLevel level = planet(ctx);
         if (level == null) {
-            ctx.getSource().sendFailure(Component.literal("This world has no Red Planet."));
+            ctx.getSource().sendFailure(Component.literal("This world has no Vermillion."));
             return 0;
         }
         MeteorShower.get(level).set(level, shower);
@@ -170,7 +170,7 @@ public final class RedPlanetCommands {
     private static int meteorStrike(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         if (!(player.level() instanceof ServerLevel level) || level.dimension() != RedPlanetDimensions.RED_PLANET) {
-            ctx.getSource().sendFailure(Component.literal("Only on the Red Planet."));
+            ctx.getSource().sendFailure(Component.literal("Only on Vermillion."));
             return 0;
         }
         if (!MeteorShower.impactClear(level, player, level.getRandom(), true)) {
@@ -185,7 +185,7 @@ public final class RedPlanetCommands {
     private static int meteorStrikeAt(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         if (!(player.level() instanceof ServerLevel level) || level.dimension() != RedPlanetDimensions.RED_PLANET) {
-            ctx.getSource().sendFailure(Component.literal("Only on the Red Planet."));
+            ctx.getSource().sendFailure(Component.literal("Only on Vermillion."));
             return 0;
         }
         BlockPos pos = BlockPosArgument.getBlockPos(ctx, "pos");

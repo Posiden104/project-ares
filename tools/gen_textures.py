@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates Red Planet's 16x16 block textures.
+"""Generates Project Ares's 16x16 block textures.
 
 Art in code rather than an image editor: the whole set stays consistent, a palette change is one
 edit, and nothing needs to be redrawn by hand when a block's look changes. Everything is drawn from

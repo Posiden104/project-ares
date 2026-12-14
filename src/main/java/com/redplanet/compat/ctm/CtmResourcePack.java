@@ -43,7 +43,7 @@ public final class CtmResourcePack {
         event.addPackFinders(
                 RedPlanet.id("resourcepacks/ctm"),
                 PackType.CLIENT_RESOURCES,
-                Component.literal("Red Planet connected textures"),
+                Component.literal("Project Ares connected textures"),
                 PackSource.BUILT_IN,
                 true,
                 Pack.Position.TOP);

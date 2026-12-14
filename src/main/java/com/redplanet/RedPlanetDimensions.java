@@ -13,7 +13,7 @@ public final class RedPlanetDimensions {
     private RedPlanetDimensions() {}
 
     /**
-     * The Red Planet. Named after vanilla's own {@code the_nether} / {@code the_end} pattern.
+     * Vermillion, the red planet. Its ID is named after vanilla's own {@code the_nether} / {@code the_end} pattern.
      *
      * <p>It is not Mars and is not trying to be. Mars is the inspiration — the colour, the dust, the
      * thin air, the feeling of being somewhere that does not want you — but the rules here are
@@ -22,7 +22,7 @@ public final class RedPlanetDimensions {
     public static final ResourceKey<Level> RED_PLANET =
             ResourceKey.create(Registries.DIMENSION, RedPlanet.id("the_red_planet"));
 
-    /** The Red Planet's dimension type. */
+    /** Vermillion's dimension type. */
     public static final ResourceKey<DimensionType> RED_PLANET_TYPE =
             ResourceKey.create(Registries.DIMENSION_TYPE, RedPlanet.id("the_red_planet"));
 

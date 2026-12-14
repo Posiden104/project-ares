@@ -7,7 +7,7 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 description='''
-The Red Planet is where you start, and it does not want you there. Build sealed habitats, generate
+Vermillion is where you start, and it does not want you there. Build sealed habitats, generate
 your own oxygen, farm under a bio dome, and keep the lights on through the dust storms. Standalone,
 with optional integrations for Mekanism, JEI, Jade and WTHIT when they are installed.
 '''
@@ -32,7 +32,7 @@ config="${mod_id}.mixins.json"
     side="BOTH"
 
 # --- Optional integrations ---
-# None of these are needed for Red Planet to work. Each is handled by an isolated class under
+# None of these are needed for Project Ares to work. Each is handled by an isolated class under
 # com.redplanet.compat that is only ever reached through the host mod's own plugin entrypoint, so
 # nothing in these packages loads when the mod is absent.
 
@@ -57,7 +57,7 @@ config="${mod_id}.mixins.json"
 [[dependencies.${mod_id}]]
     modId="jei"
     type="optional"
-    reason="Recipe pages for Red Planet machines."
+    reason="Recipe pages for Project Ares machines."
     versionRange="*"
     ordering="AFTER"
     side="CLIENT"

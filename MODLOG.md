@@ -1,4 +1,4 @@
-# Red Planet — MODLOG
+# Project Ares — MODLOG
 
 Working journal for the Red Planet mod. Anything not written here is lost at the next context
 compaction. Keep paths, IDs, exact versions, what failed and why, and the next step.
@@ -4314,3 +4314,30 @@ stand.
 **Not verified:** the textures in a client, Jade lines, item tooltips, the manual pages, the Mekanism
 path (Mekanism isn't in the dev run), an oxygen propellant tank refusing air with CO2 through a duct, the
 fabricator recipes, and two players at one loader (the multiplayer checks in `ideas.md`).
+
+### 2026-12-14 — Planet and moons named: Vermillion, Vanguard, Sentinel
+
+Owner: the planet is **Vermillion** (their spelling, two l's), the big fast moon **Vanguard** (was Phobos)
+and the small slow one **Sentinel** (was Deimos).
+
+- Players see "Vermillion" as the dimension name, in the `/redplanet` "no planet here" failures, and in the
+  mod description. README too.
+- Moon textures renamed to `vanguard.png` / `sentinel.png`, along with `Moons.java` and `tools/gen_moons.py`.
+  No in-game text names the moons yet.
+- Unchanged on purpose: the mod's display name "Red Planet" (tab, config, advancement tab) and the IDs
+  `redplanet` / `the_red_planet`, so existing worlds still load. "Ares Frontier" is the mod-name candidate,
+  not applied.
+- `compileJava processResources` passes. Not checked in a client.
+
+### 2026-12-14 — Mod renamed: Project Ares
+
+Owner: the mod is **Project Ares** (was Red Planet). This replaces the "Ares Frontier" candidate and the
+"unchanged on purpose" note about the display name in the entry above.
+
+- Renamed: `mod_name`, the creative tab, config screen, key category, advancement tab, connected-textures
+  pack, mod description, README, survival manual title, modpack name and zip (`ProjectAres-<version>.zip`),
+  and the version commit message build.gradle writes ("Project Ares x.y.z").
+- Unchanged: mod id `redplanet`, the jar name, Java packages and class names. Older entries and `ideas.md`
+  still say Red Planet.
+- A CurseForge modpack is already called "Project: Ares"; the owner was told.
+- `compileJava processResources manualToMarkdown -PnoBump` passes. Not checked in a client.

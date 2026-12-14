@@ -11,8 +11,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 /**
- * Takes vanilla's moon out of the Red Planet's sky: the moon is drawn with a blank texture there.
- * {@code com.redplanet.client.Moons} draws Phobos and Deimos in its place. Every other dimension
+ * Takes vanilla's moon out of Vermillion's sky: the moon is drawn with a blank texture there.
+ * {@code com.redplanet.client.Moons} draws Vanguard and Sentinel in its place. Every other dimension
  * keeps its moon.
  */
 @Mixin(LevelRenderer.class)

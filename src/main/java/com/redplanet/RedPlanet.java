@@ -17,7 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Red Planet: a world that does not want you on it, and the habitat you build anyway.
+ * Project Ares: a world that does not want you on it, and the habitat you build anyway.
  *
  * <p>Everything that decides outcomes — oxygen, gravity, habitat sealing, weather — runs on the
  * server. The client is told what happened so it can draw it. Nothing in this mod reads client
@@ -26,7 +26,7 @@ import org.slf4j.LoggerFactory;
 @Mod(RedPlanet.MOD_ID)
 public class RedPlanet {
     public static final String MOD_ID = "redplanet";
-    public static final Logger LOGGER = LoggerFactory.getLogger("Red Planet");
+    public static final Logger LOGGER = LoggerFactory.getLogger("Project Ares");
 
     public RedPlanet(IEventBus modBus) {
         RedPlanetAttachments.ATTACHMENT_TYPES.register(modBus);

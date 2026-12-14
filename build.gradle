@@ -28,7 +28,7 @@ if (!project.hasProperty('noBump')
         propsFile.write(text.substring(0, found.start()) + "mod_version=" + next + text.substring(found.end()), 'UTF-8')
         project.ext.mod_version = next
         project.ext.versionBumped = true
-        logger.lifecycle("Red Planet version ${next}")
+        logger.lifecycle("Project Ares version ${next}")
     } else {
         logger.warn("mod_version in gradle.properties is not major.minor.patch; not bumping it")
     }
@@ -37,7 +37,7 @@ if (!project.hasProperty('noBump')
 version = mod_version
 
 // Once a bumped build's jar is packaged and the manual written, the version bump is committed
-// ("Red Planet 0.2.2"), and that commit gets an annotated tag, v0.2.2, so a jar can be traced back to
+// ("Project Ares 0.2.2"), and that commit gets an annotated tag, v0.2.2, so a jar can be traced back to
 // the code it was built from. The commit holds gradle.properties, MODLOG.md (with the version tags this
 // build added) and docs/survival-manual.md, each as it is in the working copy, so any other unwritten-up
 // MODLOG edits go in too. Anything else changed or staged is left as it was. Builds with -PnoBump neither
@@ -67,7 +67,7 @@ if (project.findProperty('versionBumped')) {
                     log.warn("Tagging ${tagName}, but ${dirty.size()} tracked file(s) have uncommitted changes, " +
                             "so the jar holds code the tagged commit does not")
                 }
-                def message = "Red Planet ${tagVersion}".toString()
+                def message = "Project Ares ${tagVersion}".toString()
                 def commit = git(['commit', '--only', '-m', message, '--'] + versionFiles)
                 if (commit.code != 0) {
                     log.warn("Could not commit the version bump, so not tagging ${tagName}: ${commit.err ?: commit.out}")
@@ -440,7 +440,7 @@ def manualToMarkdown = tasks.register("manualToMarkdown", Exec) {
             }.join('\n\n')
         }
         def out = new StringBuilder(manual.getText('UTF-8').replaceAll(/\s+$/, ''))
-        out << "\n\n---\n\n## Changes in Red Planet ${ver}\n\n"
+        out << "\n\n---\n\n## Changes in Project Ares ${ver}\n\n"
         out << "*The MODLOG.md entries for this build, copied here by Gradle.*\n\n"
         out << (mine ? render(mine) : "No MODLOG.md entries are tagged v${ver}.")
         out << '\n'
@@ -485,7 +485,7 @@ idea {
 // ---------------------------------------------------------------------------------------------------
 // Modpack
 //
-// modpack/ holds the Red Planet modpack: mods.json lists the CurseForge mods it pulls in (FTB Quests is
+// modpack/ holds the Project Ares modpack: mods.json lists the CurseForge mods it pulls in (FTB Quests is
 // on CurseForge only, so the pack is a CurseForge pack), and config/ holds its config, chiefly the FTB
 // Quests book that tools/gen_quests.py writes.
 
@@ -505,12 +505,12 @@ tasks.matching { it.name in ['runClient', 'runServer', 'runGameTestServer'] }.co
 }
 
 // Builds the CurseForge modpack zip: manifest.json (the mods in modpack/mods.json, by project and file id),
-// and overrides/ holding modpack/config and this build's Red Planet jar. Import it in the CurseForge app
+// and overrides/ holding modpack/config and this build's Project Ares jar. Import it in the CurseForge app
 // (Create Custom Profile, Import) or upload it to CurseForge as a modpack file. It does not bump the
 // version: run build first for a new one.
 def modpackZip = tasks.register('modpackZip', Zip) {
     group = 'modpack'
-    description = 'Builds the Red Planet modpack as a CurseForge modpack zip in build/modpack.'
+    description = 'Builds the Project Ares modpack as a CurseForge modpack zip in build/modpack.'
     dependsOn 'jar'
     def packVersion = mod_version.toString()
     def manifestDir = layout.buildDirectory.dir('modpack-manifest')
@@ -519,7 +519,7 @@ def modpackZip = tasks.register('modpackZip', Zip) {
     def modsFile = file('modpack/mods.json')
     inputs.file modsFile
     inputs.property 'packVersion', packVersion
-    archiveFileName = "RedPlanet-${packVersion}.zip"
+    archiveFileName = "ProjectAres-${packVersion}.zip"
     destinationDirectory = layout.buildDirectory.dir('modpack')
     doFirst {
         def pack = new groovy.json.JsonSlurper().parse(modsFile)

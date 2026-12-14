@@ -22,13 +22,13 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 
 /**
- * The Red Planet's two moons, in place of vanilla's (which {@code LevelRendererMixin} hides there).
+ * Vermillion's two moons, in place of vanilla's (which {@code LevelRendererMixin} hides there).
  *
  * <ul>
- *   <li><b>Phobos</b>: a dark, lumpy rock with a great crater at one end. It orbits faster than the
+ *   <li><b>Vanguard</b>: a dark, lumpy rock with a great crater at one end. It orbits faster than the
  *       planet turns, so it crosses the sky the wrong way, rising in the west and setting in the east,
  *       a little over twice a day.
- *   <li><b>Deimos</b>: small, pale and far out. It drifts the usual way, so slowly that it stays up for
+ *   <li><b>Sentinel</b>: small, pale and far out. It drifts the usual way, so slowly that it stays up for
  *       days at a time; from the ground it is not much more than a bright star.
  * </ul>
  *
@@ -40,13 +40,13 @@ import org.joml.Matrix4f;
 public final class Moons {
     private Moons() {}
 
-    private static final ResourceLocation PHOBOS = RedPlanet.id("textures/environment/phobos.png");
-    private static final ResourceLocation DEIMOS = RedPlanet.id("textures/environment/deimos.png");
+    private static final ResourceLocation VANGUARD = RedPlanet.id("textures/environment/vanguard.png");
+    private static final ResourceLocation SENTINEL = RedPlanet.id("textures/environment/sentinel.png");
     private static final float DISTANCE = 100.0F;
 
     /** Sky turns a moon makes per day, against the stars' one: negative is backwards across the sky. */
-    private static final double PHOBOS_TURNS_PER_DAY = -2.2;
-    private static final double DEIMOS_TURNS_PER_DAY = 0.19;
+    private static final double VANGUARD_TURNS_PER_DAY = -2.2;
+    private static final double SENTINEL_TURNS_PER_DAY = 0.19;
 
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent event) {
@@ -65,8 +65,8 @@ public final class Moons {
         }
         double days = (level.getDayTime() + (double) partialTick) / 24000.0;
 
-        float phobos = angle(days, PHOBOS_TURNS_PER_DAY, 40.0);
-        float deimos = angle(days, DEIMOS_TURNS_PER_DAY, 205.0);
+        float vanguard = angle(days, VANGUARD_TURNS_PER_DAY, 40.0);
+        float sentinel = angle(days, SENTINEL_TURNS_PER_DAY, 205.0);
 
         RenderSystem.enableBlend();
         RenderSystem.depthMask(false);
@@ -81,16 +81,16 @@ public final class Moons {
             RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
                     GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, Math.min(1.0F, stars * 2.0F));
-            draw(event, PHOBOS, phobos, 18.0F, 9.0F);
-            draw(event, DEIMOS, deimos, -9.0F, 3.0F);
+            draw(event, VANGUARD, vanguard, 18.0F, 9.0F);
+            draw(event, SENTINEL, sentinel, -9.0F, 3.0F);
         }
 
         // Then the moons themselves, added on as light.
         RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE,
                 GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
-        draw(event, PHOBOS, phobos, 18.0F, 9.0F);
-        draw(event, DEIMOS, deimos, -9.0F, 3.0F);
+        draw(event, VANGUARD, vanguard, 18.0F, 9.0F);
+        draw(event, SENTINEL, sentinel, -9.0F, 3.0F);
 
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.enableCull();

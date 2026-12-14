@@ -1,4 +1,4 @@
-"""Draws the Red Planet's two moons, Phobos and Deimos, and the blank texture that hides vanilla's moon.
+"""Draws Vermillion's two moons, Vanguard and Sentinel, and the blank texture that hides vanilla's moon.
 
 Plain Python (zlib and struct only), so it runs without Pillow:
 
@@ -91,25 +91,25 @@ def blank():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    # Phobos: a dark, elongated lump, with Stickney's great crater at one end and grooves across it.
-    phobos = body(32, 14.5, 11.5,
+    # Vanguard: a dark, elongated lump, with a great crater at one end and grooves across it.
+    vanguard = body(32, 14.5, 11.5,
                   lumps=[(0.07, 3, 0.4), (0.05, 5, 1.9), (0.03, 7, 0.2)],
                   colour=(196, 172, 150),
                   craters=[(0.48, 0.05, 0.34, 0.5), (-0.35, -0.42, 0.14, 0.4), (-0.1, 0.45, 0.12, 0.4),
                            (-0.55, 0.15, 0.10, 0.35), (0.1, -0.2, 0.09, 0.35)],
                   grooves=[(0.92, -0.38, 0.16, 0.18)],
                   seed=4)
-    write_png(os.path.join(OUT, "phobos.png"), 32, 32, phobos)
-    # Deimos: smaller, smoother and paler, its craters filled in with dust.
-    deimos = body(16, 6.8, 5.6,
+    write_png(os.path.join(OUT, "vanguard.png"), 32, 32, vanguard)
+    # Sentinel: smaller, smoother and paler, its craters filled in with dust.
+    sentinel = body(16, 6.8, 5.6,
                   lumps=[(0.06, 3, 1.1), (0.04, 4, 2.6)],
                   colour=(226, 206, 184),
                   craters=[(0.3, 0.25, 0.22, 0.25), (-0.35, -0.2, 0.18, 0.2)],
                   grooves=[],
                   seed=9)
-    write_png(os.path.join(OUT, "deimos.png"), 16, 16, deimos)
+    write_png(os.path.join(OUT, "sentinel.png"), 16, 16, sentinel)
     write_png(os.path.join(OUT, "no_moon.png"), 4, 4, blank())
-    print("wrote phobos.png, deimos.png, no_moon.png to", os.path.normpath(OUT))
+    print("wrote vanguard.png, sentinel.png, no_moon.png to", os.path.normpath(OUT))
 
 
 if __name__ == "__main__":

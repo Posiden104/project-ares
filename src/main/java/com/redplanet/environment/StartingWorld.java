@@ -21,7 +21,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * The game starts on the Red Planet.
+ * The game starts on Vermillion.
  *
  * <p>Vanilla hard-codes the overworld as where a new player appears, and changing that properly
  * means patching player placement. Instead, a player who has never arrived is moved on their first
@@ -58,7 +58,7 @@ public final class StartingWorld {
             // Mark them arrived anyway so this does not run the check every tick forever.
             player.setData(RedPlanetAttachments.ARRIVED, true);
             RedPlanet.LOGGER.warn(
-                    "No Red Planet dimension in this world, so {} stays in the overworld.",
+                    "No Vermillion dimension in this world, so {} stays in the overworld.",
                     player.getGameProfile().getName());
             return;
         }
@@ -163,7 +163,7 @@ public final class StartingWorld {
         BlockPos landing = home(target);
         place(player, target, landing);
         RedPlanet.LOGGER.info(
-                "{} respawned off-world, returned to the Red Planet at {}",
+                "{} respawned off-world, returned to Vermillion at {}",
                 player.getGameProfile().getName(), landing);
     }
 

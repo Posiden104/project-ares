@@ -6,7 +6,7 @@ Prepares the dev server and the auto-joining dev client. Run once per clone.
 Both run directories are gitignored, so these two files have to be written rather than committed.
 Neither setting is guessable, and without them the harness quietly does not work:
 
-- `run/server.properties` turns RCON on, which is how anything involving the Red Planet gets tested
+- `run/server.properties` turns RCON on, which is how anything involving Vermillion gets tested
   (a datapack dimension does not exist on the GameTest server).
 - `run-client-autojoin/options.txt` turns the accessibility-onboarding screen off. Minecraft only
   runs `--quickPlayMultiplayer` after every initial screen has been dismissed, so with a fresh
@@ -39,7 +39,7 @@ max-players=4
 view-distance=6
 simulation-distance=6
 sync-chunk-writes=false
-motd=Red Planet dev server
+motd=Project Ares dev server
 "@ | Out-File -FilePath (Join-Path $runDir "server.properties") -Encoding ascii
 Write-Host "wrote run/server.properties (RCON on port $RconPort)"
 

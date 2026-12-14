@@ -1,4 +1,4 @@
-"""Writes the Red Planet modpack's FTB Quests book into modpack/config/ftbquests/quests.
+"""Writes the Project Ares modpack's FTB Quests book into modpack/config/ftbquests/quests.
 
 The quests live here as data, and this script is their source: run it after changing them, and the
 Gradle dev runs copy the result into run/ (the syncQuests task). Edits made in the in-game quest editor
