@@ -350,6 +350,48 @@ public final class RedPlanetBlocks {
             com.redplanet.rocket.PropellantTestStandBlock::new,
             gasTank());
 
+    // --- Astrogation Mainframe (R3) ---
+
+    /** The mainframe's shell: every edge and corner of the 6x6x6 frame, and any face position. */
+    public static final DeferredBlock<Block> MAINFRAME_CASING = registerBlock("mainframe_casing", Block::new, gasTank());
+
+    /** A face position you can see the racks through. */
+    public static final DeferredBlock<net.minecraft.world.level.block.TransparentBlock> MAINFRAME_GLASS = registerBlock(
+            "mainframe_glass",
+            net.minecraft.world.level.block.TransparentBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.NONE)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.GLASS)
+                    .noOcclusion()
+                    .isValidSpawn((state, level, pos, type) -> false)
+                    .isRedstoneConductor((state, level, pos) -> false)
+                    .isSuffocating((state, level, pos) -> false)
+                    .isViewBlocking((state, level, pos) -> false));
+
+    /** The mainframe's screen and controls: exactly one per frame. */
+    public static final DeferredBlock<com.redplanet.mainframe.MainframeTerminalBlock> MAINFRAME_TERMINAL = registerBlock(
+            "mainframe_terminal",
+            com.redplanet.mainframe.MainframeTerminalBlock::new,
+            gasTank().lightLevel(state -> state.getValue(com.redplanet.mainframe.MainframeTerminalBlock.FORMED) ? 7 : 0));
+
+    /** Takes FE from cables on any side for the mainframe. */
+    public static final DeferredBlock<com.redplanet.mainframe.MainframePortBlock> MAINFRAME_POWER_PORT = registerBlock(
+            "mainframe_power_port",
+            com.redplanet.mainframe.MainframePortBlock::new,
+            gasTank().lightLevel(state -> state.getValue(com.redplanet.mainframe.MainframePortBlock.FORMED) ? 4 : 0));
+
+    // --- Launch pad (R3) ---
+
+    /** Blast-proof pad block: a 3x3 of them is a launch pad. */
+    public static final DeferredBlock<Block> LAUNCH_PAD = registerBlock("launch_pad", Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(5.0F, 1200.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL));
+
     // --- Water ---
 
     /** Carries water between tanks and machines. Its water boils away where it runs outside a pressurised room. */

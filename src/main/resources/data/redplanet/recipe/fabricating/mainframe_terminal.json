@@ -1,0 +1,23 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:machine_block"
+    },
+    {
+      "item": "redplanet:microprocessor",
+      "count": 2
+    },
+    {
+      "item": "redplanet:display_panel"
+    },
+    {
+      "item": "redplanet:circuit_board",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:mainframe_terminal"
+  },
+  "time": 400
+}

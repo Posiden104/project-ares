@@ -94,6 +94,9 @@ public final class RedPlanetCommands {
                                         .then(Commands.literal("at")
                                                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                                         .executes(RedPlanetCommands::meteorStrikeAt)))))
+                        .then(Commands.literal("mainframe").then(Commands.literal("check").then(Commands.argument("pos",
+                                net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
+                                .executes(RedPlanetCommands::checkMainframe))))
                         .then(com.redplanet.prefab.PrefabCommands.node()));
     }
 
@@ -366,5 +369,19 @@ public final class RedPlanetCommands {
         AirSpaces.setCo2(level, room, percent / 100.0);
         ctx.getSource().sendSuccess(() -> Component.literal("Room CO2 set to " + percent + "%."), true);
         return 1;
+    }
+
+    /** Checks the mainframe whose terminal is at {@code pos}, as a wrench on it would. */
+    private static int checkMainframe(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        net.minecraft.core.BlockPos pos = net.minecraft.commands.arguments.coordinates.BlockPosArgument.getLoadedBlockPos(ctx, "pos");
+        net.minecraft.server.level.ServerLevel level = ctx.getSource().getLevel();
+        if (!(level.getBlockEntity(pos) instanceof com.redplanet.mainframe.MainframeTerminalBlockEntity terminal)) {
+            ctx.getSource().sendFailure(net.minecraft.network.chat.Component.literal("No mainframe terminal there."));
+            return 0;
+        }
+        net.minecraft.network.chat.Component message = terminal.assemble(level, null);
+        ctx.getSource().sendSuccess(() -> message, false);
+        return terminal.formed() ? 1 : 0;
     }
 }

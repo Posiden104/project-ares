@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=east,formed=false,powered=false,working=false": {
+      "model": "redplanet:block/mainframe_terminal",
+      "y": 90
+    },
+    "facing=east,formed=false,powered=false,working=true": {
+      "model": "redplanet:block/mainframe_terminal",
+      "y": 90
+    },
+    "facing=east,formed=false,powered=true,working=false": {
+      "model": "redplanet:block/mainframe_terminal",
+      "y": 90
+    },
+    "facing=east,formed=false,powered=true,working=true": {
+      "model": "redplanet:block/mainframe_terminal",
+      "y": 90
+    },
+    "facing=east,formed=true,powered=false,working=false": {
+      "model": "redplanet:block/mainframe_terminal_formed",
+      "y": 90
+    },
+    "facing=east,formed=true,powered=false,working=true": {
+      "model": "redplanet:block/mainframe_terminal_on",
+      "y": 90
+    },
+    "facing=east,formed=true,powered=true,working=false": {
+      "model": "redplanet:block/mainframe_terminal_formed",
+      "y": 90
+    },
+    "facing=east,formed=true,powered=true,working=true": {
+      "model": "redplanet:block/mainframe_terminal_on",
+      "y": 90
+    },
+    "facing=north,formed=false,powered=false,working=false": {
+      "model": "redplanet:block/mainframe_terminal"
+    },
+    "facing=north,formed=false,powered=false,working=true": {
+      "model": "redplanet:block/mainframe_terminal"
+    },
+    "facing=north,formed=false,powered=true,working=false": {
+      "model": "redplanet:block/mainframe_terminal"
+    },
+    "facing=north,formed=false,powered=true,working=true": {
+      "model": "redplanet:block/mainframe_terminal"
+    },
+    "facing=north,formed=true,powered=false,working=false": {
+      "model": "redplanet:block/mainframe_terminal_formed"
+    },
+    "facing=north,formed=true,powered=false,working=true": {
+      "model": "redplanet:block/mainframe_terminal_on"
+    },
+    "facing=north,formed=true,powered=true,working=false": {
+      "model": "redplanet:block/mainframe_terminal_formed"
+    },
+    "facing=north,formed=true,powered=true,working=true": {
+      "model": "redplanet:block/mainframe_terminal_on"
+    },
+    "facing=south,formed=false,powered=false,working=false": {
+      "model": "redplanet:block/mainframe_terminal",
+      "y": 180
+    },
+    "facing=south,formed=false,powered=false,working=true": {
+      "model": "redplanet:block/mainframe_terminal",
+      "y": 180
+    },
+    "facing=south,formed=false,powered=true,working=false": {
+      "model": "redplanet:block/mainframe_terminal",
+      "y": 180
+    },
+    "facing=south,formed=false,powered=true,working=true": {
+      "model": "redplanet:block/mainframe_terminal",
+      "y": 180
+    },
+    "facing=south,formed=true,powered=false,working=false": {
+      "model": "redplanet:block/mainframe_terminal_formed",
+      "y": 180
+    },
+    "facing=south,formed=true,powered=false,working=true": {
+      "model": "redplanet:block/mainframe_terminal_on",
+      "y": 180
+    },
+    "facing=south,formed=true,powered=true,working=false": {
+      "model": "redplanet:block/mainframe_terminal_formed",
+      "y": 180
+    },
+    "facing=south,formed=true,powered=true,working=true": {
+      "model": "redplanet:block/mainframe_terminal_on",
+      "y": 180
+    },
+    "facing=west,formed=false,powered=false,working=false": {
+      "model": "redplanet:block/mainframe_terminal",
+      "y": 270
+    },
+    "facing=west,formed=false,powered=false,working=true": {
+      "model": "redplanet:block/mainframe_terminal",
+      "y": 270
+    },
+    "facing=west,formed=false,powered=true,working=false": {
+      "model": "redplanet:block/mainframe_terminal",
+      "y": 270
+    },
+    "facing=west,formed=false,powered=true,working=true": {
+      "model": "redplanet:block/mainframe_terminal",
+      "y": 270
+    },
+    "facing=west,formed=true,powered=false,working=false": {
+      "model": "redplanet:block/mainframe_terminal_formed",
+      "y": 270
+    },
+    "facing=west,formed=true,powered=false,working=true": {
+      "model": "redplanet:block/mainframe_terminal_on",
+      "y": 270
+    },
+    "facing=west,formed=true,powered=true,working=false": {
+      "model": "redplanet:block/mainframe_terminal_formed",
+      "y": 270
+    },
+    "facing=west,formed=true,powered=true,working=true": {
+      "model": "redplanet:block/mainframe_terminal_on",
+      "y": 270
+    }
+  }
+}

@@ -129,6 +129,7 @@ public final class RedPlanetClient {
         event.register(RedPlanetMenus.RECYCLER.get(), RecyclerScreen::new);
         event.register(RedPlanetMenus.OXYGEN_GENERATOR.get(), OxygenGeneratorScreen::new);
         event.register(RedPlanetMenus.RESISTOR.get(), ResistorScreen::new);
+        event.register(RedPlanetMenus.MAINFRAME.get(), MainframeScreen::new);
         event.register(RedPlanetMenus.SUIT_WORKBENCH.get(), SuitWorkbenchScreen::new);
         event.register(RedPlanetMenus.RECLAMATION_MILL.get(), MillScreen::new);
         event.register(RedPlanetMenus.ELECTROLYZER.get(), ElectrolyzerScreen::new);
@@ -237,6 +238,23 @@ public final class RedPlanetClient {
                     String.format("%.0f", com.redplanet.Tuning.PROPELLANT_OXYGEN_PER_METHANE)).withStyle(ChatFormatting.GRAY));
         } else if (event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.PROPELLANT_TEST_STAND.asItem())) {
             event.getToolTip().add(Component.translatable("tooltip.redplanet.propellant_test_stand").withStyle(ChatFormatting.GRAY));
+        } else if (event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.MAINFRAME_TERMINAL.asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.redplanet.mainframe_terminal").withStyle(ChatFormatting.GRAY));
+            java.util.Map<com.redplanet.mainframe.Route, Long> saved =
+                    event.getItemStack().get(RedPlanetDataComponents.COURSE_PROGRESS.get());
+            if (saved != null) {
+                saved.forEach((route, fe) -> event.getToolTip().add(Component.translatable(
+                        "tooltip.redplanet.mainframe_terminal.progress", route.title(),
+                        String.format("%.1f", Math.min(100.0, fe * 100.0 / route.defaultCost()))).withStyle(ChatFormatting.AQUA)));
+            }
+        } else if (event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.MAINFRAME_CASING.asItem())
+                || event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.MAINFRAME_GLASS.asItem())
+                || event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.MAINFRAME_POWER_PORT.asItem())
+                || event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.LAUNCH_PAD.asItem())
+                || event.getItemStack().is(com.redplanet.item.RedPlanetItems.BLANK_DATA_CHIP.get())) {
+            event.getToolTip().add(Component.translatable("tooltip.redplanet."
+                    + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem()).getPath())
+                    .withStyle(ChatFormatting.GRAY));
         } else if (event.getItemStack().getItem() instanceof net.minecraft.world.item.BlockItem block
                 && block.getBlock() instanceof com.redplanet.power.CableBlock cable) {
             event.getToolTip().add(Component.translatable("tooltip.redplanet.cable.throughput", cable.throughput())

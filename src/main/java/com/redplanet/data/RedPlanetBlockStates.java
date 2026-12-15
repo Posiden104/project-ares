@@ -502,6 +502,33 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         itemFromBlockModel(RedPlanetBlocks.FUEL_LOADER.get());
         simpleBlockWithItem(RedPlanetBlocks.PROPELLANT_TEST_STAND.get(), models().cubeColumn("propellant_test_stand",
                 modBlock("propellant_test_stand_side"), modBlock("propellant_tank_top")));
+
+        // The Astrogation Mainframe (R3).
+        simpleBlockWithItem(RedPlanetBlocks.MAINFRAME_CASING.get(), models().cubeAll("mainframe_casing", modBlock("mainframe_casing")));
+        seeThroughCube(RedPlanetBlocks.MAINFRAME_GLASS, "translucent");
+        ModelFile terminalOff = models().orientable("mainframe_terminal", modBlock("mainframe_casing"),
+                modBlock("mainframe_terminal_front"), modBlock("mainframe_casing"));
+        ModelFile terminalIdle = models().orientable("mainframe_terminal_formed", modBlock("mainframe_casing"),
+                modBlock("mainframe_terminal_front_formed"), modBlock("mainframe_casing"));
+        ModelFile terminalOn = models().orientable("mainframe_terminal_on", modBlock("mainframe_casing"),
+                modBlock("mainframe_terminal_front_on"), modBlock("mainframe_casing"));
+        horizontalBlock(RedPlanetBlocks.MAINFRAME_TERMINAL.get(), state -> !state.getValue(
+                com.redplanet.mainframe.MainframeTerminalBlock.FORMED) ? terminalOff
+                : state.getValue(com.redplanet.mainframe.MainframeTerminalBlock.WORKING) ? terminalOn : terminalIdle);
+        itemFromBlockModel(RedPlanetBlocks.MAINFRAME_TERMINAL.get());
+        ModelFile portOff = models().cubeAll("mainframe_power_port", modBlock("mainframe_power_port"));
+        ModelFile portOn = models().cubeAll("mainframe_power_port_on", modBlock("mainframe_power_port_on"));
+        getVariantBuilder(RedPlanetBlocks.MAINFRAME_POWER_PORT.get()).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(com.redplanet.mainframe.MainframePortBlock.FORMED) ? portOn : portOff).build());
+        itemFromBlockModel(RedPlanetBlocks.MAINFRAME_POWER_PORT.get());
+        simpleBlockWithItem(RedPlanetBlocks.LAUNCH_PAD.get(), models().cubeBottomTop("launch_pad",
+                modBlock("launch_pad_side"), modBlock("launch_pad_side"), modBlock("launch_pad_top")));
+        for (var item : java.util.List.of(com.redplanet.item.RedPlanetItems.BLANK_DATA_CHIP, com.redplanet.item.RedPlanetItems.COURSE_PLOT,
+                com.redplanet.item.RedPlanetItems.NOSE_CONE, com.redplanet.item.RedPlanetItems.ROCKET_FUEL_TANK,
+                com.redplanet.item.RedPlanetItems.ROCKET_ENGINE, com.redplanet.item.RedPlanetItems.ROCKET_FINS,
+                com.redplanet.item.RedPlanetItems.FLIGHT_COMPUTER, com.redplanet.item.RedPlanetItems.ROCKET)) {
+            itemModels().basicItem(item.get());
+        }
         solidCube(RedPlanetBlocks.DENSE_REGOLITH);
         solidCube(RedPlanetBlocks.LOOSE_REGOLITH);
         itemModels().basicItem(RedPlanetItems.NUTRIENT_BAR.get());

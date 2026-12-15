@@ -1,0 +1,15 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:circuit_board"
+    },
+    {
+      "item": "redplanet:silicon_wafer"
+    }
+  ],
+  "result": {
+    "id": "redplanet:blank_data_chip"
+  },
+  "time": 100
+}

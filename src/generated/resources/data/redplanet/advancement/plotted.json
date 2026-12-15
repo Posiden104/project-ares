@@ -1,0 +1,34 @@
+{
+  "parent": "redplanet:mainframe_online",
+  "criteria": {
+    "has": {
+      "conditions": {
+        "items": [
+          {
+            "items": "redplanet:course_plot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.plotted.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "redplanet:course_plot"
+    },
+    "title": {
+      "translate": "advancements.redplanet.plotted.title"
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

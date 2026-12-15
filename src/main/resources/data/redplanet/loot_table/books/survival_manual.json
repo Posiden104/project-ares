@@ -154,10 +154,28 @@
                   "translate": "book.redplanet.survival_manual.methane_generator"
                 },
                 {
+                  "translate": "book.redplanet.survival_manual.mainframe"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.mainframe_faces"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.mainframe_power"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.mainframe_plot"
+                },
+                {
                   "translate": "book.redplanet.survival_manual.rocket_fuel"
                 },
                 {
                   "translate": "book.redplanet.survival_manual.fuel_loader"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.rocket_parts"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.launch_pad"
                 },
                 {
                   "translate": "book.redplanet.survival_manual.algae"

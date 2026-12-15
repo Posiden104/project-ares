@@ -1,0 +1,19 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:mainframe_casing"
+    },
+    {
+      "item": "redplanet:copper_cable",
+      "count": 2
+    },
+    {
+      "item": "redplanet:circuit_board"
+    }
+  ],
+  "result": {
+    "id": "redplanet:mainframe_power_port"
+  },
+  "time": 200
+}

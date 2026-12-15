@@ -1,0 +1,25 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:nose_cone"
+    },
+    {
+      "item": "redplanet:rocket_fuel_tank",
+      "count": 2
+    },
+    {
+      "item": "redplanet:rocket_engine"
+    },
+    {
+      "item": "redplanet:rocket_fins"
+    },
+    {
+      "item": "redplanet:flight_computer"
+    }
+  ],
+  "result": {
+    "id": "redplanet:rocket"
+  },
+  "time": 1200
+}

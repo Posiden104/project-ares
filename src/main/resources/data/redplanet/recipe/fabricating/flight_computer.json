@@ -1,0 +1,23 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:microprocessor",
+      "count": 2
+    },
+    {
+      "item": "redplanet:circuit_board",
+      "count": 2
+    },
+    {
+      "item": "redplanet:display_panel"
+    },
+    {
+      "item": "redplanet:battery_cell"
+    }
+  ],
+  "result": {
+    "id": "redplanet:flight_computer"
+  },
+  "time": 400
+}

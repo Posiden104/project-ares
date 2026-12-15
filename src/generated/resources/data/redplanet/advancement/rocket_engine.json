@@ -1,0 +1,33 @@
+{
+  "parent": "redplanet:plotted",
+  "criteria": {
+    "has": {
+      "conditions": {
+        "items": [
+          {
+            "items": "redplanet:rocket_engine"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.rocket_engine.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:rocket_engine"
+    },
+    "title": {
+      "translate": "advancements.redplanet.rocket_engine.title"
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

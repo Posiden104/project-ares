@@ -305,6 +305,17 @@ public final class MachineTooltips {
             }
             return lines;
         }
+        if (blockEntity instanceof com.redplanet.mainframe.MainframeTerminalBlockEntity terminal) {
+            int status = terminal.status();
+            ChatFormatting colour = status == com.redplanet.mainframe.MainframeTerminalBlockEntity.STATUS_CALCULATING
+                    ? ChatFormatting.GREEN
+                    : status == com.redplanet.mainframe.MainframeTerminalBlockEntity.STATUS_UNFORMED
+                            || status == com.redplanet.mainframe.MainframeTerminalBlockEntity.STATUS_NO_POWER
+                            ? ChatFormatting.RED : ChatFormatting.YELLOW;
+            return List.of(Component.translatable(com.redplanet.mainframe.MainframeTerminalBlockEntity.statusKey(status)).withStyle(colour),
+                    Component.translatable("tooltip.redplanet.mainframe_terminal.progress", terminal.route().title(),
+                            String.format("%.1f", terminal.syncedPercent())).withStyle(ChatFormatting.AQUA));
+        }
         if (blockEntity instanceof com.redplanet.rocket.PropellantTestStandBlockEntity stand) {
             return List.of(propellantLine("methane", stand.methane(), stand.methaneCapacity()),
                     propellantLine("oxygen", stand.oxygen(), stand.oxygenCapacity()));

@@ -36,6 +36,8 @@
     "redplanet:methane_propellant_tank",
     "redplanet:oxygen_propellant_tank",
     "redplanet:fuel_loader",
+    "redplanet:mainframe_terminal",
+    "redplanet:mainframe_power_port",
     "redplanet:sealed_fluid_pipe",
     "redplanet:ice_melter",
     "redplanet:electrolyzer",

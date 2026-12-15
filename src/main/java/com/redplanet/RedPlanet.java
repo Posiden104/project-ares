@@ -28,7 +28,8 @@ public class RedPlanet {
     public static final String MOD_ID = "redplanet";
     public static final Logger LOGGER = LoggerFactory.getLogger("Project Ares");
 
-    public RedPlanet(IEventBus modBus) {
+    public RedPlanet(IEventBus modBus, net.neoforged.fml.ModContainer container) {
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, RedPlanetServerConfig.SPEC);
         RedPlanetAttachments.ATTACHMENT_TYPES.register(modBus);
         RedPlanetBlocks.register(modBus);
         RedPlanetDataComponents.register(modBus);

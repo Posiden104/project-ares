@@ -1,0 +1,17 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:hull_plating",
+      "count": 4
+    },
+    {
+      "tag": "c:ingots/titanium"
+    }
+  ],
+  "result": {
+    "id": "redplanet:launch_pad",
+    "count": 4
+  },
+  "time": 160
+}

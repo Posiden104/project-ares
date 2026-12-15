@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "redplanet:block/mainframe_power_port"
+    },
+    "formed=true": {
+      "model": "redplanet:block/mainframe_power_port_on"
+    }
+  }
+}

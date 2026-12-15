@@ -1,0 +1,34 @@
+{
+  "parent": "redplanet:plotted",
+  "criteria": {
+    "placed": {
+      "conditions": {
+        "location": [
+          {
+            "block": "redplanet:launch_pad",
+            "condition": "minecraft:block_state_property"
+          }
+        ]
+      },
+      "trigger": "minecraft:placed_block"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.launch_pad.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:launch_pad"
+    },
+    "title": {
+      "translate": "advancements.redplanet.launch_pad.title"
+    }
+  },
+  "requirements": [
+    [
+      "placed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

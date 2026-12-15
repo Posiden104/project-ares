@@ -179,6 +179,14 @@ public final class RedPlanetBlockEntities {
             BLOCK_ENTITY_TYPES.register("propellant_test_stand", () -> BlockEntityType.Builder.of(
                     com.redplanet.rocket.PropellantTestStandBlockEntity::new, RedPlanetBlocks.PROPELLANT_TEST_STAND.get()).build(null));
 
+    public static final Supplier<BlockEntityType<com.redplanet.mainframe.MainframeTerminalBlockEntity>> MAINFRAME_TERMINAL =
+            BLOCK_ENTITY_TYPES.register("mainframe_terminal", () -> BlockEntityType.Builder.of(
+                    com.redplanet.mainframe.MainframeTerminalBlockEntity::new, RedPlanetBlocks.MAINFRAME_TERMINAL.get()).build(null));
+
+    public static final Supplier<BlockEntityType<com.redplanet.mainframe.MainframePortBlockEntity>> MAINFRAME_POWER_PORT =
+            BLOCK_ENTITY_TYPES.register("mainframe_power_port", () -> BlockEntityType.Builder.of(
+                    com.redplanet.mainframe.MainframePortBlockEntity::new, RedPlanetBlocks.MAINFRAME_POWER_PORT.get()).build(null));
+
     public static void register(IEventBus modBus) {
         BLOCK_ENTITY_TYPES.register(modBus);
     }

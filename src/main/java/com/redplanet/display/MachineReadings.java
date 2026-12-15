@@ -29,7 +29,7 @@ import org.jetbrains.annotations.Nullable;
  * fabricator's queue, the hangar bay's air and door, the drill's depth, a solar panel's output and the
  * weather station's forecast.
  */
-final class MachineReadings {
+public final class MachineReadings {
     private MachineReadings() {}
 
     static final String STATUS = "status";
@@ -43,6 +43,7 @@ final class MachineReadings {
     static final String SUN = "sun";
     static final String STORM = "storm";
     static final String METEORS = "meteors";
+    static final String TIME_LEFT = "time_left";
 
     /** Adds the machine readings the block entity offers. */
     static void available(BlockEntity entity, List<String> out) {
@@ -54,6 +55,7 @@ final class MachineReadings {
             case RecyclerBlockEntity recycler -> out.add(PROGRESS);
             case SolarPanelBlockEntity panel -> out.addAll(List.of(SOLAR_OUTPUT, SUN));
             case WeatherStationBlock.Entity station -> out.addAll(List.of(STORM, METEORS));
+            case com.redplanet.mainframe.MainframeTerminalBlockEntity terminal -> out.addAll(List.of(STATUS, PROGRESS, TIME_LEFT));
             default -> {
             }
         }
@@ -108,6 +110,7 @@ final class MachineReadings {
                     ? new Value(panel.sunPercent() + "%", panel.sunPercent() / 100.0F,
                             panel.sunPercent() > 0 ? DisplayReadings.NORMAL : DisplayReadings.OFFLINE, panel.sunPercent())
                     : null;
+            case TIME_LEFT -> entity instanceof com.redplanet.mainframe.MainframeTerminalBlockEntity terminal ? timeLeft(terminal) : null;
             case STORM, METEORS -> entity instanceof WeatherStationBlock.Entity ? weather(level, entity.getBlockState(), reading) : null;
             default -> null;
         };
@@ -165,10 +168,33 @@ final class MachineReadings {
                 };
                 return new Value(text(key), -1.0F, colour, status);
             }
+            case com.redplanet.mainframe.MainframeTerminalBlockEntity terminal -> {
+                int status = terminal.status();
+                int colour = switch (status) {
+                    case com.redplanet.mainframe.MainframeTerminalBlockEntity.STATUS_CALCULATING -> DisplayReadings.NORMAL;
+                    case com.redplanet.mainframe.MainframeTerminalBlockEntity.STATUS_NEEDS_CHIP,
+                            com.redplanet.mainframe.MainframeTerminalBlockEntity.STATUS_OUTPUT_FULL,
+                            com.redplanet.mainframe.MainframeTerminalBlockEntity.STATUS_PAUSED,
+                            com.redplanet.mainframe.MainframeTerminalBlockEntity.STATUS_LIMIT_ZERO -> DisplayReadings.WARNING;
+                    case com.redplanet.mainframe.MainframeTerminalBlockEntity.STATUS_UNFORMED -> DisplayReadings.OFFLINE;
+                    default -> DisplayReadings.DANGER;
+                };
+                return new Value(text(com.redplanet.mainframe.MainframeTerminalBlockEntity.statusKey(status)), -1.0F, colour, status);
+            }
             default -> {
                 return null;
             }
         }
+    }
+
+    /** The mainframe's time left on its route at the power coming in now. */
+    private static Value timeLeft(com.redplanet.mainframe.MainframeTerminalBlockEntity terminal) {
+        long ticks = terminal.ticksLeft();
+        if (ticks < 0) {
+            return new Value(text("display.redplanet.time_left.never"), -1.0F, DisplayReadings.OFFLINE, Double.NaN);
+        }
+        long minutes = (ticks + 1199) / 1200;
+        return new Value(duration(ticks), -1.0F, DisplayReadings.NORMAL, minutes);
     }
 
     /** How far along the work in hand is, from the machine's own progress figures. */
@@ -192,6 +218,11 @@ final class MachineReadings {
             case RecyclerBlockEntity recycler -> {
                 done = recycler.data().get(RecyclerBlockEntity.DATA_PROGRESS);
                 needed = recycler.data().get(RecyclerBlockEntity.DATA_MAX_PROGRESS);
+            }
+            case com.redplanet.mainframe.MainframeTerminalBlockEntity terminal -> {
+                // Per mille, so a 100 million FE route still moves visibly.
+                done = (int) Math.round(terminal.fraction() * 1000.0);
+                needed = 1000;
             }
             default -> {
                 return null;
@@ -248,6 +279,20 @@ final class MachineReadings {
         }
         return new Value(text("display.redplanet.weather.in", minutes), 0.0F,
                 shower.remaining() <= Tuning.WEATHER_STATION_LEAD ? DisplayReadings.WARNING : DisplayReadings.NORMAL, minutes);
+    }
+
+    /** Real time from ticks, at 20 a second: "2h 05m", "14m 30s", "40s". */
+    public static String duration(long ticks) {
+        long seconds = (ticks + 19) / 20;
+        long hours = seconds / 3600;
+        long minutes = seconds / 60 % 60;
+        if (hours > 0) {
+            return String.format("%dh %02dm", hours, minutes);
+        }
+        if (minutes > 0) {
+            return String.format("%dm %02ds", minutes, seconds % 60);
+        }
+        return seconds + "s";
     }
 
     /** Ticks as whole minutes, at least one: as the weather station says them. */

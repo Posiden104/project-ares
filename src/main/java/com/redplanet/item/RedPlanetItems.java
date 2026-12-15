@@ -224,6 +224,30 @@ public final class RedPlanetItems {
     public static final DeferredItem<com.redplanet.rover.WreckedRoverItem> WRECKED_PRESSURISED_ROVER = ITEMS.registerItem(
             "wrecked_pressurised_rover", props -> new com.redplanet.rover.WreckedRoverItem(props, () -> PRESSURISED_ROVER.get()));
 
+    // --- Astrogation Mainframe and rocket parts (R3) ---
+
+    /** A circuit board and a silicon wafer: what a mainframe prints a course plot into. */
+    public static final DeferredItem<Item> BLANK_DATA_CHIP = ITEMS.registerSimpleItem("blank_data_chip");
+
+    /** A route, plotted by the mainframe. Never used up. */
+    public static final DeferredItem<com.redplanet.mainframe.CoursePlotItem> COURSE_PLOT = ITEMS.registerItem(
+            "course_plot", com.redplanet.mainframe.CoursePlotItem::new);
+
+    public static final DeferredItem<com.redplanet.rocket.RocketPartItem> NOSE_CONE = ITEMS.registerItem(
+            "nose_cone", com.redplanet.rocket.RocketPartItem::new);
+    public static final DeferredItem<com.redplanet.rocket.RocketPartItem> ROCKET_FUEL_TANK = ITEMS.registerItem(
+            "rocket_fuel_tank", com.redplanet.rocket.RocketPartItem::new);
+    /** The gate item: the most titanium of any part. */
+    public static final DeferredItem<com.redplanet.rocket.RocketPartItem> ROCKET_ENGINE = ITEMS.registerItem(
+            "rocket_engine", com.redplanet.rocket.RocketPartItem::new);
+    public static final DeferredItem<com.redplanet.rocket.RocketPartItem> ROCKET_FINS = ITEMS.registerItem(
+            "rocket_fins", com.redplanet.rocket.RocketPartItem::new);
+    public static final DeferredItem<com.redplanet.rocket.RocketPartItem> FLIGHT_COMPUTER = ITEMS.registerItem(
+            "flight_computer", com.redplanet.rocket.RocketPartItem::new);
+    /** A tier 1 rocket, assembled from the five parts. Placed only on a finished launch pad. */
+    public static final DeferredItem<com.redplanet.rocket.RocketItem> ROCKET = ITEMS.registerItem(
+            "rocket", com.redplanet.rocket.RocketItem::new);
+
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);
     }

@@ -1,0 +1,30 @@
+{
+  "parent": "redplanet:machine_block",
+  "criteria": {
+    "mainframe_online": {
+      "conditions": {
+        "milestone": "mainframe_online"
+      },
+      "trigger": "redplanet:milestone"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.mainframe_online.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "redplanet:mainframe_terminal"
+    },
+    "title": {
+      "translate": "advancements.redplanet.mainframe_online.title"
+    }
+  },
+  "requirements": [
+    [
+      "mainframe_online"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

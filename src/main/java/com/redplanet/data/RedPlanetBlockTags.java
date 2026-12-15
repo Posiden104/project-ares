@@ -119,6 +119,8 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.METHANE_PROPELLANT_TANK.get(),
                         RedPlanetBlocks.OXYGEN_PROPELLANT_TANK.get(),
                         RedPlanetBlocks.FUEL_LOADER.get(),
+                        RedPlanetBlocks.MAINFRAME_TERMINAL.get(),
+                        RedPlanetBlocks.MAINFRAME_POWER_PORT.get(),
                         RedPlanetBlocks.SEALED_FLUID_PIPE.get(),
                         RedPlanetBlocks.ICE_MELTER.get(),
                         RedPlanetBlocks.ELECTROLYZER.get(),
@@ -133,7 +135,10 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.ELECTROLYZER.get(), RedPlanetBlocks.ALGAE_BIOREACTOR.get(),
                         RedPlanetBlocks.SABATIER_REACTOR.get(), RedPlanetBlocks.METHANE_GENERATOR.get(),
                         RedPlanetBlocks.METHANE_PROPELLANT_TANK.get(), RedPlanetBlocks.OXYGEN_PROPELLANT_TANK.get(),
-                        RedPlanetBlocks.FUEL_LOADER.get(), RedPlanetBlocks.PROPELLANT_TEST_STAND.get());
+                        RedPlanetBlocks.FUEL_LOADER.get(), RedPlanetBlocks.PROPELLANT_TEST_STAND.get(),
+                        RedPlanetBlocks.MAINFRAME_CASING.get(), RedPlanetBlocks.MAINFRAME_GLASS.get(),
+                        RedPlanetBlocks.MAINFRAME_TERMINAL.get(), RedPlanetBlocks.MAINFRAME_POWER_PORT.get(),
+                        RedPlanetBlocks.LAUNCH_PAD.get());
 
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(RedPlanetBlocks.VENT.get(), RedPlanetBlocks.AIR_MONITOR.get(), RedPlanetBlocks.CO2_SCRUBBER.get(), RedPlanetBlocks.DUCT.get(), RedPlanetBlocks.SEALED_DUCT.get(), RedPlanetBlocks.SUPPLY_VENT.get(), RedPlanetBlocks.STORAGE_TANK.get(), RedPlanetBlocks.HYDROGEN_TANK.get(), RedPlanetBlocks.METHANE_TANK.get(), RedPlanetBlocks.BROKEN_RTG.get(), RedPlanetBlocks.RESISTOR.get(),

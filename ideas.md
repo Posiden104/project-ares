@@ -91,31 +91,31 @@ Decided name: **Astrogation Mainframe**.
 
 **The multiblock:**
 
-- A 6×6×6 hollow cube: 152 blocks of shell around an empty 4×4×4 inside.
-- Edges and corners are always **mainframe casing**. Every other block is a face position: the 4×4 middle of each face, 16 per face and 96 in all. Each face position takes casing or any of the blocks below.
-- **Mainframe glass:** lets the blinking racks inside be seen. The inside is just for show.
-- **Mainframe terminal:** exactly one. The screen and controls.
-- **Power ports:** they take FE from cables on any side. A whole face of them is allowed.
+- A 6×6×6 hollow cube: 152 blocks of shell around an empty 4×4×4 inside. — **Implemented** ([MODLOG.md:4383](MODLOG.md#L4383))
+- Edges and corners are always **mainframe casing**. Every other block is a face position: the 4×4 middle of each face, 16 per face and 96 in all. Each face position takes casing or any of the blocks below. — **Implemented** ([MODLOG.md:4383](MODLOG.md#L4383))
+- **Mainframe glass:** lets the blinking racks inside be seen. The inside is just for show. — **Implemented** ([MODLOG.md:4380](MODLOG.md#L4380)): the glass; the racks inside aren't drawn.
+- **Mainframe terminal:** exactly one. The screen and controls. — **Implemented** ([MODLOG.md:4380](MODLOG.md#L4380))
+- **Power ports:** they take FE from cables on any side. A whole face of them is allowed. — **Implemented** ([MODLOG.md:4391](MODLOG.md#L4391))
 - **Network ports:** they link this frame to another frame or to an antenna (see "Linked frames" below).
 - **Chunk loaders:** they keep the mainframe's chunks running with nobody nearby (see "Chunk loader" below).
-- Assembly works like the build-your-own rover: use the wrench on the terminal. It checks the cube and says what is missing and where.
-- Ship it as a prefab blueprint as well, so players can build it with the ghost and a kit instead of placing 152 blocks by hand.
+- Assembly works like the build-your-own rover: use the wrench on the terminal. It checks the cube and says what is missing and where. — **Implemented** ([MODLOG.md:4383](MODLOG.md#L4383))
+- Ship it as a prefab blueprint as well, so players can build it with the ghost and a kit instead of placing 152 blocks by hand. — **Implemented** ([MODLOG.md:4421](MODLOG.md#L4421))
 
 **Getting power in:**
 
 - Each power port is an endpoint of whatever cable network touches it. Today cables that touch each other always join into one network, and a network carries only as much as its weakest cable: 400 FE a tick for iron (`CABLE_THROUGHPUT`) and 4,000 for copper. So a face of ports fed by cables laid side by side would still get only 4,000 FE a tick.
-- **The wrench separates cables:** used on a face of an ordinary cable, it disconnects that face (and connects it again), as it already does for sealed cables (`SealedCableBlock`). Side-by-side runs stay separate networks, and each carries its full amount to its own port.
+- **The wrench separates cables:** used on a face of an ordinary cable, it disconnects that face (and connects it again), as it already does for sealed cables (`SealedCableBlock`). Side-by-side runs stay separate networks, and each carries its full amount to its own port. — Not built yet: see `### Rockets` under Claude and ([MODLOG.md:4393](MODLOG.md#L4393)).
 - A full face of 16 ports, each on its own copper run, takes 64,000 FE a tick: 100 million FE in 78 seconds. That's the reward for a big power setup.
 - Repo check: solar panels are conduits with no throughput limit, so a solar field touching a power port is not capped by any cable. That is fine, but it is the one way around the cable limits.
 
 **How a calculation runs:**
 
-- Pick a route on the terminal: two worlds, from a list of all four. A course works both ways, so there are six routes: Red Planet–Phobos, Red Planet–Deimos, Red Planet–Overworld, Phobos–Deimos, Phobos–Overworld, Deimos–Overworld. The last three are optional: they let a rocket fly between them without stopping at the Red Planet.
-- It takes any power that reaches it, with no upper limit of its own, and never loses progress. Progress is kept for each route, so switching routes halfway doesn't throw anything away. Breaking the terminal keeps the progress in the block's item, like a filled tank.
-- **Power limit:** a slider in the screen sets the most FE a tick it may take, from 0 (paused) up to unlimited, so it doesn't drain the base's air supply.
-- **Redstone pause:** a redstone signal pauses it. A display panel line can already give a redstone signal when a reading drops below a number, so watching the batteries can stop the mainframe before the oxygen generators go short.
-- The screen shows the route, its progress, the power coming in, and the time left at that rate. It is also a display panel reading (progress and time left), like the other machines.
-- When a route finishes, the terminal prints a **course plot** into a blank data chip in its output slot. A blank chip is a circuit board and a silicon wafer. The mainframe doesn't remember finished routes.
+- Pick a route on the terminal: two worlds, from a list of all four. A course works both ways, so there are six routes: Red Planet–Phobos, Red Planet–Deimos, Red Planet–Overworld, Phobos–Deimos, Phobos–Overworld, Deimos–Overworld. The last three are optional: they let a rocket fly between them without stopping at the Red Planet. — **Implemented** ([MODLOG.md:4412](MODLOG.md#L4412)): a list of the six routes rather than two picks.
+- It takes any power that reaches it, with no upper limit of its own, and never loses progress. Progress is kept for each route, so switching routes halfway doesn't throw anything away. Breaking the terminal keeps the progress in the block's item, like a filled tank. — **Implemented** ([MODLOG.md:4397](MODLOG.md#L4397))
+- **Power limit:** a slider in the screen sets the most FE a tick it may take, from 0 (paused) up to unlimited, so it doesn't drain the base's air supply. — **Implemented** ([MODLOG.md:4397](MODLOG.md#L4397))
+- **Redstone pause:** a redstone signal pauses it. A display panel line can already give a redstone signal when a reading drops below a number, so watching the batteries can stop the mainframe before the oxygen generators go short. — **Implemented** ([MODLOG.md:4397](MODLOG.md#L4397))
+- The screen shows the route, its progress, the power coming in, and the time left at that rate. It is also a display panel reading (progress and time left), like the other machines. — **Implemented** ([MODLOG.md:4408](MODLOG.md#L4408))
+- When a route finishes, the terminal prints a **course plot** into a blank data chip in its output slot. A blank chip is a circuit board and a silicon wafer. The mainframe doesn't remember finished routes. — **Implemented** ([MODLOG.md:4397](MODLOG.md#L4397))
 
 **Route costs** — **Decided** (owner, 2026-12-13): scaled by route, with these values, and set in a config file so pack makers can change them.
 
@@ -126,7 +126,7 @@ Decided name: **Astrogation Mainframe**.
 | Phobos–Deimos | 15 million FE | 33 minutes | 13 minutes | 12 seconds |
 | Any world–Overworld | 100 million FE | 3.7 hours | 83 minutes | 78 seconds |
 
-- Repo check: the mod has only a client config today (`RedPlanetClientConfig`). Route costs need a server config (NeoForge `ModConfigSpec`, type SERVER). It is saved per world under `serverconfig/`, and a pack ships its own values in `defaultconfigs/`. The copier's share, the chunk loader's upkeep and its limit belong in the same file.
+- Repo check: the mod has only a client config today (`RedPlanetClientConfig`). Route costs need a server config (NeoForge `ModConfigSpec`, type SERVER). It is saved per world under `serverconfig/`, and a pack ships its own values in `defaultconfigs/`. The copier's share, the chunk loader's upkeep and its limit belong in the same file. — Done ([MODLOG.md:4412](MODLOG.md#L4412)): the server config exists, but NeoForge 21.1 keeps it in `config/`, not per world.
 
 **What 100 million FE looks like:**
 
@@ -145,8 +145,8 @@ The first course (Red Planet–Phobos) comes before any full RTG, because uraniu
 
 **The course plot:**
 
-- An item that names its route. It goes in the rocket's flight computer slots, or in the launch pad's course slot. A pad's plot works for any rocket that launches from that pad. A rocket's plot travels with it, for the flight back.
-- It is never used up. Losing it means plotting the route again, or copying a plot you still have.
+- An item that names its route. It goes in the rocket's flight computer slots, or in the launch pad's course slot. A pad's plot works for any rocket that launches from that pad. A rocket's plot travels with it, for the flight back. — **Implemented** ([MODLOG.md:4415](MODLOG.md#L4415)): the item; the rocket and pad slots are R4.
+- It is never used up. Losing it means plotting the route again, or copying a plot you still have. — **Implemented** ([MODLOG.md:4415](MODLOG.md#L4415))
 - The rocket's flight computer lists only the routes it has a plot for that its tier can fly.
 
 **Route copier** (Joel's idea, 2026-12-13): a single-block machine. Put in a course plot and a blank chip, and it makes a second plot of the same route for 1/100 of that route's power: 100,000 FE for Red Planet–Phobos, 1 million for the Overworld. That's enough for a second rocket or a spare chip for a pad. It takes power at up to 2,000 FE a tick, like an ordinary machine, so an Overworld copy takes about 25 seconds at that rate, or 4 minutes on one full RTG. The 1/100 share is in the config.
@@ -171,21 +171,21 @@ The first course (Red Planet–Phobos) comes before any full RTG, because uraniu
 
 **Mainframe first** (Joel, 2026-12-13): the advancements, quests and manual lead players to build the mainframe before any rocket part or launch pad.
 
-- **Advancements:** "Mainframe Online" (assembled) → "Plotted" (first course plot) → the launch pad and every rocket part advancement → "Liftoff". In the advancement tab the rocket branch hangs off "Plotted", so it stays hidden until there is a plot.
+- **Advancements:** "Mainframe Online" (assembled) → "Plotted" (first course plot) → the launch pad and every rocket part advancement → "Liftoff". In the advancement tab the rocket branch hangs off "Plotted", so it stays hidden until there is a plot. — **Implemented** ([MODLOG.md:4431](MODLOG.md#L4431))
 - **Quests:** the "Liftoff" chapter opens with the mainframe: casing, terminal, ports, assembly, first plot. The launch pad and rocket part quests depend on the first-plot quest, so they stay locked until it is done.
-- **Survival manual:** a page on the mainframe comes before the rocket pages, and says plainly: plot your course first, it takes the longest.
-- **Tooltips:** the launch pad kit, every rocket part and the flight computer say that a rocket needs a course plot from an Astrogation Mainframe to launch.
-- **Recipes:** nothing is locked by recipe. A player who builds a rocket first only finds that it won't launch, and the launch refusal says why.
+- **Survival manual:** a page on the mainframe comes before the rocket pages, and says plainly: plot your course first, it takes the longest. — **Implemented** ([MODLOG.md:4431](MODLOG.md#L4431))
+- **Tooltips:** the launch pad kit, every rocket part and the flight computer say that a rocket needs a course plot from an Astrogation Mainframe to launch. — **Implemented** ([MODLOG.md:4415](MODLOG.md#L4415)): the parts, rocket and pad block; the kits have no tooltip of their own.
+- **Recipes:** nothing is locked by recipe. A player who builds a rocket first only finds that it won't launch, and the launch refusal says why. — **Implemented** ([MODLOG.md:4431](MODLOG.md#L4431))
 
 ### R3: Rocket parts and launch pad
 
 The Astrogation Mainframe above is built first in R3. Then build the rocket the way rovers are built: parts from the fabricator, assembled into one placeable item, with the pad as a prefab so players get the same ghost-and-build flow they already know.
 
-- **Nose cone, fuel tank section, engine, fins** (items, fabricator recipes): titanium-heavy, so ilmenite mining matters late game. The engine is the gate item.
-- **Flight computer** (item): uses the existing circuit parts; later it can hold the destination list.
-- **Assembled rocket** (item): combines the parts. Placing it on a finished pad spawns the rocket entity.
-- **Launch pad** (prefab): 3 by 3 pad blocks plus the fuel loader slot; uses the prefab ghost, bedrock check and wrench turn.
-- **Pad blocks** (block): blast-proof and flat. The pad only counts as finished when every block is in place.
+- **Nose cone, fuel tank section, engine, fins** (items, fabricator recipes): titanium-heavy, so ilmenite mining matters late game. The engine is the gate item. — **Implemented** ([MODLOG.md:4415](MODLOG.md#L4415))
+- **Flight computer** (item): uses the existing circuit parts; later it can hold the destination list. — **Implemented** ([MODLOG.md:4415](MODLOG.md#L4415))
+- **Assembled rocket** (item): combines the parts. Placing it on a finished pad spawns the rocket entity. — **Implemented** ([MODLOG.md:4418](MODLOG.md#L4418)): checks the pad; spawning the entity is R4.
+- **Launch pad** (prefab): 3 by 3 pad blocks plus the fuel loader slot; uses the prefab ghost, bedrock check and wrench turn. — **Implemented** ([MODLOG.md:4421](MODLOG.md#L4421))
+- **Pad blocks** (block): blast-proof and flat. The pad only counts as finished when every block is in place. — **Implemented** ([MODLOG.md:4418](MODLOG.md#L4418))
 
 These are the tier 1 parts, made of aluminium alloy and titanium. A tier 1 rocket reaches Phobos and no further (see the rocket tiers below).
 
@@ -399,7 +399,7 @@ The gas system is built, but nothing makes methane yet, and hydrogen has no use 
 - The Sabatier reactor's faces are fixed (hydrogen back, methane top). The electrolyzer has wrench-set faces; the reactor could too.
 - Methane as rover fuel (the fuel-cell idea under Rover) would give it a use beyond the generator. — **Implemented** ([MODLOG.md:3764](MODLOG.md#L3764))
 
-### Rocket fuel
+### Rockets
 
 Left open by R2 (2026-12-14). What was built is in MODLOG.md.
 
@@ -408,6 +408,14 @@ Left open by R2 (2026-12-14). What was built is in MODLOG.md.
 - The oxygen propellant tank refuses air with any CO2 in it. It could take the oxygen and leave the CO2, as the loader does from air tanks.
 - The "Liftoff" quest chapter and its fuel quests, and a fuel advancement, aren't written yet; the plan puts them with R3 and R4.
 - A duct run carries hydrogen to a Sabatier reactor only through a hydrogen tank on the run. A new player building the fuel chain may expect a bare duct to work.
+
+- **R3 left open** (2026-12-14):
+  - The wrench separating ordinary cables isn't built: a cut value per face would take each cable block from 5,832 to 32,768 states. Options: a block entity per cut cable, or a separate "isolated cable" block. Sealed cables already do it per face.
+  - Route copier, chunk loader, network ports, linked frames, the antenna link and the thinframe aren't built.
+  - The quests (Liftoff chapter) aren't written.
+  - The prefab kits weren't run in a game: check that both build, and that the mainframe one's terminal comes out unlit.
+  - The mainframe's 152 blocks cost about 76 hull plating in casing: unplayed, may be too dear or too cheap.
+  - The terminal item's tooltip shows progress against the default costs (the client has no server config).
 
 ### Oxygen and rooms
 

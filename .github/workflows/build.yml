@@ -6,11 +6,18 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          fetch-tags: true
+      # A plain clone rather than actions/checkout, which can't fetch a SHA-256 repository; git clone picks up
+      # the object format from the remote by itself.
+      - name: Clone
+        env:
+          TOKEN: ${{ github.token }}
+          REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $auth" clone \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch origin "$REF" || true
+          git checkout --detach "$REF"
 
       - name: Setup JDK 21
         uses: actions/setup-java@v4
@@ -21,5 +28,6 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      # -PnoBump: a CI build must not bump the version or commit and tag it.
       - name: Build with Gradle
-        run: ./gradlew build
+        run: chmod +x gradlew && ./gradlew build -PnoBump

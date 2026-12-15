@@ -167,6 +167,17 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropSelf(RedPlanetBlocks.SUPPLY_VENT.get());
         dropSelf(RedPlanetBlocks.FUEL_LOADER.get());
         dropSelf(RedPlanetBlocks.PROPELLANT_TEST_STAND.get());
+        dropSelf(RedPlanetBlocks.MAINFRAME_CASING.get());
+        dropSelf(RedPlanetBlocks.MAINFRAME_GLASS.get());
+        dropSelf(RedPlanetBlocks.MAINFRAME_POWER_PORT.get());
+        dropSelf(RedPlanetBlocks.LAUNCH_PAD.get());
+        // The terminal keeps every route's progress.
+        add(RedPlanetBlocks.MAINFRAME_TERMINAL.get(), dropped -> LootTable.lootTable().withPool(applyExplosionCondition(dropped,
+                LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(dropped)
+                                .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                        .include(RedPlanetDataComponents.COURSE_PROGRESS.get()))))));
         // Hydrogen and methane tanks keep their gas and their face settings.
         for (net.minecraft.world.level.block.Block tank : java.util.List.of(RedPlanetBlocks.HYDROGEN_TANK.get(), RedPlanetBlocks.METHANE_TANK.get(),
                 RedPlanetBlocks.METHANE_PROPELLANT_TANK.get(), RedPlanetBlocks.OXYGEN_PROPELLANT_TANK.get())) {

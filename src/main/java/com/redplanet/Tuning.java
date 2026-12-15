@@ -916,6 +916,13 @@ public final class Tuning {
     /** The largest blueprint, in blocks along each side. */
     public static final int PREFAB_MAX_SIZE = 48;
 
+    // --- Astrogation Mainframe (R3) ---
+
+    /** How fast the mainframe's power-in average follows the real figure, each tick (for its time left). */
+    public static final double MAINFRAME_INPUT_SMOOTHING = 0.05;
+    /** How often, in ticks, a working mainframe checks its frame is still whole. */
+    public static final int MAINFRAME_RECHECK_TICKS = 40;
+
     /** Blocks a building kit places per tick. */
     public static final int PREFAB_BLOCKS_PER_TICK = 1;
 

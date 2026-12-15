@@ -221,6 +221,11 @@ public final class RedPlanetCapabilities {
                 com.redplanet.gas.GasHandler.BLOCK,
                 RedPlanetBlockEntities.ELECTROLYZER.get(),
                 (electrolyzer, side) -> electrolyzer.gas(side));
+        // The mainframe's power ports pass everything to their terminal.
+        event.registerBlockEntity(
+                Capabilities.EnergyStorage.BLOCK,
+                RedPlanetBlockEntities.MAINFRAME_POWER_PORT.get(),
+                (port, side) -> port);
         // Rocket fuel: what a fuel loader fills.
         event.registerBlockEntity(
                 com.redplanet.rocket.PropellantHandler.BLOCK,

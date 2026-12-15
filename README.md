@@ -24,7 +24,7 @@ the rest of a tech pack plug into it.
 | M2 | Crew bed, supply locker, oxygen generator, airlocks and proper airtightness | bunk, locker, doors, oxygen generator and RTG done; tooltips and the crash site next |
 | M3 | Bio dome farm, fabricator, ore recipes | not started |
 | M4 | Dust storms (power and visibility penalties), solar power, night penalties | not started |
-| M5 | Rocket build and launch, the Moon | started: rocket fuel (R2) in 0.2.11 |
+| M5 | Rocket build and launch, the Moon | started: rocket fuel (R2) in 0.2.11; Astrogation Mainframe, rocket parts and launch pad (R3) in 0.2.12 |
 | M6 | Return trips, full progression loop | not started |
 
 The terrain is rolling red plains broken by flat-topped mesas whose cliffs show bare rust stone,
@@ -243,6 +243,7 @@ Operator commands (permission level 2). Travel is a development tool — M5 repl
 /redplanet meteors status|start|end   # the meteor shower cycle
 /redplanet meteors strike    # one ore-carrying meteor onto clear ground near you
 /redplanet meteors strike at <x y z>  # one onto exactly that spot, whatever is there
+/redplanet mainframe check <x y z>    # check the Astrogation Mainframe whose terminal is there, as a wrench would
 /loot give @s loot redplanet:books/survival_manual  # another copy of the Survival Manual
 ```
 

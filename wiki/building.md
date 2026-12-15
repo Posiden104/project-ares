@@ -29,8 +29,12 @@ A **Prefab Kit** builds a whole building for you, one block at a time.
 Sneak-use a wrench on the kit to pick it up before it starts. It keeps its blueprint and drops what you
 loaded.
 
-Kits are made in the fabricator. The first is the **Survey Hut**, a small sealed shelter with a door,
-windows and a lamp.
+Kits are made in the fabricator:
+
+- **Survey Hut:** a small sealed shelter with a door, windows and a lamp.
+- **Launch Pad:** a 3×3 launch pad with a fuel loader at its edge (see [Rockets](rockets.md#launch-pad)).
+- **Astrogation Mainframe:** the whole 6×6×6 frame, with its terminal, glass and four power ports (see
+  [Rockets](rockets.md#astrogation-mainframe)).
 
 ## Cryo bunk
 

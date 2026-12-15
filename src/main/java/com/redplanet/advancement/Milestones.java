@@ -40,6 +40,8 @@ public final class Milestones {
     public static final String AIRLOCK_CYCLED = "airlock_cycled";
     /** Assembled a rover from blocks at its console. */
     public static final String ROVER_ASSEMBLED = "rover_assembled";
+    /** Brought an Astrogation Mainframe online with a wrench. */
+    public static final String MAINFRAME_ONLINE = "mainframe_online";
     /** Fitted an upgrade into a suit piece at the suit workbench. */
     public static final String SUIT_UPGRADED = "suit_upgraded";
     /** Was near a pressurised room when it was breached and its air started rushing out. */

@@ -1,0 +1,20 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:hull_plating",
+      "count": 8
+    },
+    {
+      "item": "redplanet:circuit_board",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:prefab_kit",
+    "components": {
+      "redplanet:blueprint": "redplanet:astrogation_mainframe"
+    }
+  },
+  "time": 200
+}

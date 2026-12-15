@@ -32,6 +32,7 @@ Travel is a stand-in until rockets are finished.
 | `/redplanet meteors status\|start\|end` | Check or control the meteor shower cycle |
 | `/redplanet meteors strike` | Drop one ore-carrying meteor on clear ground near you |
 | `/redplanet meteors strike at <x y z>` | Drop one on exactly that spot |
+| `/redplanet mainframe check <x y z>` | Check the Astrogation Mainframe whose terminal is there, as a wrench would |
 
 ## Items
 

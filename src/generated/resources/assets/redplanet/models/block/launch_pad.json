@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "redplanet:block/launch_pad_side",
+    "side": "redplanet:block/launch_pad_side",
+    "top": "redplanet:block/launch_pad_top"
+  }
+}

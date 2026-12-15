@@ -97,6 +97,14 @@ public final class RedPlanetAdvancements implements AdvancementProvider.Advancem
         s.placed("methane_generator", sabatier, RedPlanetBlocks.METHANE_GENERATOR.get(), AdvancementType.TASK);
         s.placed("algae_bioreactor", electrolyzer, RedPlanetBlocks.ALGAE_BIOREACTOR.get(), AdvancementType.TASK);
 
+        // --- Rocket (R3): the mainframe comes first; the rocket branch hangs off the first plot ---
+        AdvancementHolder mainframe = s.milestone("mainframe_online", machine, RedPlanetBlocks.MAINFRAME_TERMINAL.get(),
+                AdvancementType.GOAL, Milestones.MAINFRAME_ONLINE);
+        AdvancementHolder plotted = s.has("plotted", mainframe, RedPlanetItems.COURSE_PLOT.get(), AdvancementType.GOAL);
+        s.placed("launch_pad", plotted, RedPlanetBlocks.LAUNCH_PAD.get(), AdvancementType.TASK);
+        AdvancementHolder engine = s.has("rocket_engine", plotted, RedPlanetItems.ROCKET_ENGINE.get(), AdvancementType.TASK);
+        s.has("rocket", engine, RedPlanetItems.ROCKET.get(), AdvancementType.CHALLENGE);
+
         // --- Tier 2 ---
         AdvancementHolder assembler = s.placed("assembler", machine, RedPlanetBlocks.ASSEMBLER.get(), AdvancementType.TASK);
         s.milestone("suit_upgraded", assembler, RedPlanetBlocks.SUIT_WORKBENCH.get(), AdvancementType.GOAL, Milestones.SUIT_UPGRADED);

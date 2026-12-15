@@ -44,7 +44,9 @@ public final class Prefabs {
 
     /** The blueprints that ship, for the creative tab. Each also needs a recipe and a name. */
     public static final List<ResourceLocation> SHIPPED = List.of(
-            RedPlanet.id("survey_hut"));
+            RedPlanet.id("survey_hut"),
+            RedPlanet.id("launch_pad"),
+            RedPlanet.id("astrogation_mainframe"));
 
     /** One block of a blueprint, in template coordinates. Air is a "dig this out" step. */
     public record Entry(BlockPos pos, BlockState state) {}

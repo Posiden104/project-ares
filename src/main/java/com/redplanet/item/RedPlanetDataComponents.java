@@ -41,6 +41,19 @@ public final class RedPlanetDataComponents {
             builder -> builder.persistent(net.minecraft.resources.ResourceLocation.CODEC)
                     .networkSynchronized(net.minecraft.resources.ResourceLocation.STREAM_CODEC));
 
+    /** The route a course plot holds. */
+    public static final Supplier<DataComponentType<com.redplanet.mainframe.Route>> ROUTE = COMPONENTS.registerComponentType(
+            "route",
+            builder -> builder.persistent(com.redplanet.mainframe.Route.CODEC)
+                    .networkSynchronized(com.redplanet.mainframe.Route.STREAM_CODEC));
+
+    /** A mainframe terminal item's progress on each route, in FE, so breaking it loses nothing. */
+    public static final Supplier<DataComponentType<java.util.Map<com.redplanet.mainframe.Route, Long>>> COURSE_PROGRESS =
+            COMPONENTS.registerComponentType("course_progress",
+                    builder -> builder.persistent(Codec.unboundedMap(com.redplanet.mainframe.Route.CODEC, Codec.LONG))
+                            .networkSynchronized(ByteBufCodecs.map(java.util.HashMap::new,
+                                    com.redplanet.mainframe.Route.STREAM_CODEC, ByteBufCodecs.VAR_LONG)));
+
     /** A rover item's air, in suit-tank units. */
     public static final Supplier<DataComponentType<Integer>> ROVER_AIR = COMPONENTS.registerComponentType(
             "rover_air",

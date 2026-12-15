@@ -437,9 +437,43 @@ Burns methane from any face for 40 FE a tick. A block of methane gives 1,500 FE:
 
 ---
 
-## Rocket fuel
+## Astrogation mainframe
 
 -# Page 46
+
+No rocket leaves without a course plot. Plot your course first: it takes the longest.
+
+Build a 6×6×6 hollow cube of Mainframe Casing.
+
+---
+
+-# Page 47
+
+Edges and corners must be casing. The middle of each face can be casing, glass, power ports, and one Terminal, screen out.
+
+Use a wrench on the terminal to check the frame.
+
+---
+
+-# Page 48
+
+Power ports take any power cables give them. Cables that touch join into one run, so feed each port with its own run of sealed cable.
+
+A redstone signal on the terminal pauses it.
+
+---
+
+-# Page 49
+
+Pick a route on the terminal. Vermillion – Vanguard takes 10 million FE.
+
+Put in a Blank Data Chip. When the route is done, the terminal prints a Course Plot into it.
+
+---
+
+## Rocket fuel
+
+-# Page 50
 
 A rocket burns methane with twice as much oxygen.
 
@@ -449,7 +483,7 @@ Fill a Methane Propellant Tank from a Sabatier reactor and an Oxygen Propellant 
 
 ## Fuel loader
 
--# Page 47
+-# Page 51
 
 Place it facing the pad, with the propellant tanks against its sides or back. It loads what is in front of its nozzle, oxygen and methane together.
 
@@ -457,9 +491,27 @@ A comparator reads how full the rocket is.
 
 ---
 
+## Rocket
+
+-# Page 52
+
+A nose cone, two fuel tank sections, an engine, fins and a flight computer make a Tier 1 Rocket. It reaches Vanguard.
+
+The engine needs the most titanium.
+
+---
+
+## Launch pad
+
+-# Page 53
+
+A 3×3 of Launch Pad blocks; a rocket stands only on a finished pad. The prefab kit lays one out with a fuel loader at its edge.
+
+---
+
 ## Algae bioreactor
 
--# Page 48
+-# Page 54
 
 A glowing green tank that must touch a room. It turns the room's CO2 back into air, and grows Algae.
 
@@ -469,7 +521,7 @@ It needs water. Daylight on top cleans 1 person's CO2; each 10 FE a tick of grow
 
 ## Using algae
 
--# Page 49
+-# Page 55
 
 Eat it: a little food.
 
@@ -483,7 +535,7 @@ Press 4 in the fabricator into 2 Bioplastic, which makes Tech Fabric.
 
 ## Tier 2 machines
 
--# Page 50
+-# Page 56
 
 The Precision Assembler and Reclamation Mill are two blocks long. They run hot and fine-tolerance: they only work in a sealed room at half pressure or better.
 
@@ -491,7 +543,7 @@ They also need coolant: water, piped in or poured from a bucket.
 
 ---
 
--# Page 51
+-# Page 57
 
 The assembler makes what a fabricator makes, three times as fast, for less power a craft.
 
@@ -501,7 +553,7 @@ A tank of coolant lasts about 40 minutes of work.
 
 ---
 
--# Page 52
+-# Page 58
 
 Some work is too fine for a fabricator. Only the assembler makes Microprocessors, suit upgrades, the Suit Workbench, the Drill Rig and Multi-Junction panels, or rebuilds circuit scrap into boards.
 
@@ -509,13 +561,13 @@ Some work is too fine for a fabricator. Only the assembler makes Microprocessors
 
 ## Suit upgrades
 
--# Page 53
+-# Page 59
 
 A Suit Workbench (two blocks long, power only) fits upgrades into suit pieces. Put a piece on its rack and upgrades in its three slots. Fitting one costs 4000 FE; taking one out is free.
 
 ---
 
--# Page 54
+-# Page 60
 
 Helmet: lamps, air analyzer, visor compass, auto-feeder.  
 Chest: twin tanks, rebreather, magnetic pickup.  
@@ -529,7 +581,7 @@ Each upgrade's tooltip says what it does.
 
 ## Eating
 
--# Page 55
+-# Page 61
 
 You can't eat with your helmet on.
 
@@ -539,7 +591,7 @@ A helmet Auto-Feeder feeds you Nutrient Paste through it when you get hungry. Th
 
 ## MULTI-JUNCTION solar
 
--# Page 56
+-# Page 62
 
 Three times a basic panel: 24 FE a tick at midday. A dust shield turns most of the dust away.
 
@@ -549,7 +601,7 @@ It joins a field of basic panels, and stands on frames and trackers.
 
 ## Drill rig
 
--# Page 57
+-# Page 63
 
 Bores a 3x3 shaft straight down under itself, for 40 FE a tick while it digs: to the bottom of the world, or to the depth set on its screen.
 
@@ -557,7 +609,7 @@ It keeps ore, ice, stained rock and slag and throws the rest away; its screen sw
 
 ---
 
--# Page 58
+-# Page 64
 
 It pushes what it digs into a locker or machine beside it or on top, and pipes can pull from it. When it is full, it stops.
 
@@ -567,13 +619,13 @@ Mind the hole: nothing stops you falling in.
 
 ## Rovers
 
--# Page 59
+-# Page 65
 
 A Hangar Controller builds rovers in a hull bay with a door at the far end. The bay can be 5 to 11 wide, 8 to 16 deep and 3 to 6 high. Hangar Door blocks open for a rover you drive up to them, or for redstone.
 
 ---
 
--# Page 60
+-# Page 66
 
 Fit upgrades by using them on a rover:  
 Roof solar panel: charges in daylight. Dust settles on it; wipe it with a brush.  
@@ -582,7 +634,7 @@ An alloy chassis makes the rover faster and cheaper to run.
 
 ---
 
--# Page 61
+-# Page 67
 
 A trailer carries 27 stacks. Use it beside a rover to hitch it on; towing costs power.
 
@@ -594,7 +646,7 @@ Bauxite smelts into aluminium for alloy.
 
 ## Hangar remote
 
--# Page 62
+-# Page 68
 
 Use a Hangar Remote on a hangar controller or its door to link it, then press it (or H) within 128 blocks. A bay full of air is pumped into the storage tanks it touches, then the door opens. Otherwise the door shuts and the bay fills from them.
 
@@ -602,7 +654,7 @@ Use a Hangar Remote on a hangar controller or its door to link it, then press it
 
 ## Display panel
 
--# Page 63
+-# Page 69
 
 Shows readings from linked blocks. Config wrench: use it on the panel, then each block. Use the panel to pick lines: text, bar, big or graph. An alert (< >) blinks and gives redstone. Panels in a rectangle make one screen.
 
@@ -610,7 +662,7 @@ Shows readings from linked blocks. Config wrench: use it on the panel, then each
 
 ## More tips
 
--# Page 64
+-# Page 70
 
 Shut the outer airlock door before you open the inner.
 
@@ -618,7 +670,7 @@ A breach drains a room in seconds and pulls you to the hole: patch it fast. A Ve
 
 ---
 
--# Page 65
+-# Page 71
 
 Running out of air is not instant death. You slow down, feel sick, and take damage until you get back to air.
 
@@ -626,7 +678,7 @@ Sleep in a cryo bunk to skip the night and wake there.
 
 ---
 
--# Page 66
+-# Page 72
 
 Gravity is low: you jump higher, and falls hurt less.
 
@@ -1113,3 +1165,139 @@ and the small slow one **Sentinel** (was Deimos).
   `redplanet` / `the_red_planet`, so existing worlds still load. "Ares Frontier" is the mod-name candidate,
   not applied.
 - `compileJava processResources` passes. Not checked in a client.
+
+### 2026-12-14 — Mod renamed: Project Ares
+
+Owner: the mod is **Project Ares** (was Red Planet). This replaces the "Ares Frontier" candidate and the
+"unchanged on purpose" note about the display name in the entry above.
+
+- Renamed: `mod_name`, the creative tab, config screen, key category, advancement tab, connected-textures
+  pack, mod description, README, survival manual title, modpack name and zip (`ProjectAres-<version>.zip`),
+  and the version commit message build.gradle writes ("Project Ares x.y.z").
+- Unchanged: mod id `redplanet`, the jar name, Java packages and class names. Older entries and `ideas.md`
+  still say Red Planet.
+- A CurseForge modpack is already called "Project: Ares"; the owner was told.
+- `compileJava processResources manualToMarkdown -PnoBump` passes. Not checked in a client.
+
+### 2026-12-14 — Repository converted to SHA-256
+
+The GitHub remote (`Posiden104/project-ares`) is a SHA-256 repository. Converted with `git fast-export` into
+a new `--object-format=sha256` repo: 78 commits and 10 tags, and the export streams of old and new were
+identical. Every commit id changed, so older short ids written down anywhere refer to the SHA-1 repo, kept
+at `E:\Git\mc_mod-sha1-backup.git`.
+
+### 2026-12-14 — Player wiki on GitHub Pages
+
+Owner: "can you make a github pages wiki so its easy to figure out how to use the mod?"
+
+- `wiki/` holds 16 Markdown pages, organised by topic: installing, the first hour, air (rooms, CO₂, ducts and
+  tanks, airlocks), suit, power, materials, gas and water, farming, advanced machines, rovers, building,
+  hazards, other mods and commands. `mkdocs.yml` at the root builds them with MkDocs Material. It's not in
+  `docs/`, which holds only the generated survival manual.
+- The text is written by hand from the Survival Manual, README and MODLOG, so it does **not** update
+  itself. When a feature changes, its wiki page needs editing too.
+- `.github/workflows/wiki.yml` builds with `mkdocs build --strict` and deploys to Pages on any push to
+  `main` that touches the wiki. It clones with plain `git clone` instead of `actions/checkout`, because the
+  repo is SHA-256. MkDocs is pinned below 2.0, which Material doesn't support.
+- Site: https://posiden104.github.io/project-ares/ once the repo's Pages source is set to "GitHub Actions".
+- A strict local build passes. The workflow hasn't run yet, since nothing is pushed.
+
+### 2026-12-14 — CI build: clone without actions/checkout
+
+The Build workflow had failed on every push since the repository went SHA-256: `actions/checkout` can't
+fetch a SHA-256 repository. `.github/workflows/build.yml` now clones with plain `git clone` (as `wiki.yml`
+already does) and checks out the pushed or pull-request commit. It builds with `-PnoBump`, so CI never bumps
+the version or commits and tags. Not run yet; it runs on the next push.
+
+### 2026-12-14 — R3: Astrogation Mainframe, course plots, tier 1 rocket parts, launch pad
+
+Owner: "nice, keep going!" after R2, so R3 (`ideas.md`, Milestones): the Astrogation Mainframe first, then
+the tier 1 parts and the launch pad. The rocket entity is R4, so the assembled rocket only checks the pad.
+
+- **Mainframe blocks** (`mainframe/`): Mainframe Casing, Mainframe Glass (translucent), Mainframe Terminal
+  (faces the player who placed it; `FORMED` and `WORKING` states pick its screen texture) and Mainframe Power
+  Port (`FORMED` lights it).
+- **The frame** (`MainframeStructure`): a 6×6×6 hollow cube. Edges and corners must be casing; the 96 face
+  positions take casing, glass, ports or the terminal; exactly one terminal; the inside isn't checked. The
+  terminal's face is known from its facing, so all 16 places it could sit on that face are tried and the
+  closest to complete is reported: how many blocks are wrong and the nearest one's position.
+  - A wrench on the terminal (it is `Wrenchable`) checks it. Complete: "Astrogation Mainframe online · N
+    power ports", the "Mainframe Online" milestone, and each port is linked to the terminal. A working frame
+    re-checks itself every 40 ticks (`MAINFRAME_RECHECK_TICKS`) and goes offline if a block is gone.
+  - `/redplanet mainframe check <pos>` (op) runs the same check, for admins and for testing without a player.
+- **Power in:** a port is an `IEnergyStorage` that hands everything to its terminal, so each port is an
+  endpoint of whatever cable network touches it, with no limit of its own.
+  - Not built: the wrench separating ordinary cables. Cable state is drawn from its neighbours with three
+    link values per face; a "cut" value per face would take each cable block from 5,832 to 32,768 states.
+    Sealed cables already disconnect per face, so side-by-side copper runs into ports work today. Left in
+    `ideas.md`.
+- **Terminal** (`MainframeTerminalBlockEntity`): progress is kept per route (all six), never lost on
+  switching, and rides on the item when the terminal is broken (`redplanet:course_progress`, copied by the
+  loot table). It takes all power offered, up to the limit and what the route still needs.
+  - Limit steps (`LIMIT_STEPS`): paused, 100, 250, 500, 1,000, 2,000, 4,000, 8,000, 16,000, 32,000, 64,000
+    FE/t, or none (the default). A redstone signal on the terminal pauses it.
+  - When the route has all its power and a Blank Data Chip is in the chip slot, it prints a Course Plot of
+    that route into the plot slot and starts the route again from zero. With no chip, or the plot slot full,
+    it waits at 100% and takes nothing.
+  - Status: not assembled, plotting, no power, paused (redstone), paused (limit 0), needs a chip, take the
+    plot. Shown on the screen, in the look-at line (Jade, WTHIT), and as display panel readings (status,
+    progress, time left). A comparator reads progress.
+- **Screen** (`MainframeMenu`, `client/MainframeScreen`): route between ‹ › arrows, progress bar, power in
+  (averaged, `MAINFRAME_INPUT_SMOOTHING`), time left, status, the limit slider, chip and plot slots,
+  inventory. Route and limit go to the server as vanilla menu-button clicks (0–5 routes, 100+ limit steps).
+  Big numbers are synced as two shorts each.
+- **Routes** (`Route`): Vermillion, Vanguard, Sentinel and the Overworld, six routes. Costs are the owner's
+  (10, 25, 15 and 3 × 100 million FE) and live in a new server config, `RedPlanetServerConfig`. NeoForge 21.1
+  writes it to `config/redplanet-server.toml`, not per world under `serverconfig/` as `ideas.md` assumed.
+- **Items:** Blank Data Chip (circuit board + silicon wafer); Course Plot (holds a `redplanet:route`, named
+  "Course Plot: Vermillion – Vanguard", foil, never used up); Nose Cone, Fuel Tank Section, Rocket Engine,
+  Rocket Fins, Flight Computer; Tier 1 Rocket. Every part and the rocket say a course plot is needed.
+- **Launch Pad** block: hardness 5, blast resistance 1,200. `LaunchPads` finds a finished 3×3 around any pad
+  block. The rocket, used on a pad: "The pad is ready…" on a finished one (it stays in the hand until R4),
+  "isn't finished: N of 9 pad blocks" otherwise, "stands only on a launch pad" off one.
+- **Prefabs:** `launch_pad` (3×3 pad, a hull plating apron, a fuel loader on the apron facing the pad, front
+  on the loader side) and `astrogation_mainframe` (152 blocks: terminal at eye level on the front, a row of
+  glass round three sides, four power ports low on the back). Both are in `Prefabs.SHIPPED` with kit recipes.
+- **Recipes** (fabricating): casing ×8 = 4 hull plating, titanium, copper wire; glass ×4 = 4 glass,
+  titanium; terminal = machine block, 2 microprocessors, display panel, 2 circuit boards; port = casing,
+  2 copper cable, circuit board; nose cone = 6 alloy plating, 2 titanium; fuel tank section = 8 alloy
+  plating, 4 titanium, 2 ducts; engine = 12 titanium, 4 alloy ingots, 2 motors, microprocessor; fins =
+  4 alloy plating, 2 titanium; flight computer = 2 microprocessors, 2 circuit boards, display panel, battery
+  cell; rocket = nose cone, 2 fuel tank sections, engine, fins, flight computer; launch pad ×4 = 4 hull
+  plating, titanium; kits = hull plating and circuit boards.
+- **Advancements:** Mainframe Online (off Machine Block) → Plotted (have a course plot) → Clear the Pad and
+  Main Engine → Ready for Liftoff (have a rocket). The rocket branch hangs off Plotted, as designed.
+- **Manual:** four mainframe pages before Rocket Fuel, then Rocket and Launch Pad pages after the fuel
+  loader. Art: `tools/gen_mainframe.py` (9 block and 8 item textures).
+- **Wiki:** new Rockets page; Gas, water and fuel, Building tools and Commands updated. A strict MkDocs
+  build passes.
+
+**Verified** on `runServer` in `claude_r3_test`, with the route cost lowered to 30,000 FE in the config:
+- The check found a missing corner, glass on an edge, and a second terminal, each with the right count and
+  position, ignored a block inside, and passed the finished frame.
+- Three ports: two RTGs touching ports and one through a 3-block cable run gave exactly 36 FE/t (3 × 12); a
+  fourth RTG touching only casing gave nothing.
+- Limit 0 and, separately, a redstone block held progress still for 100 ticks.
+- At 30,000 it used one of two chips, printed a plot with `redplanet:route` `vermillion_vanguard`, and
+  restarted that route from 0. Done again with the plot slot full, it stopped at 30,000 and kept the chip.
+- Taking a corner away turned the terminal and ports dark within 40 ticks; the check then named that corner.
+- Switching routes kept Vanguard at 30,000 while Sentinel climbed. Breaking the terminal dropped it with both
+  routes' progress on the item, plus the plot and the spare chip.
+- After a restart: formed, the port list, the ports' links and lit state, the limit and the progress were
+  all kept, and plotting resumed.
+- Both blueprints saved with every block unlit.
+
+**Verified** in `runClientAutoJoin` (854×480) against `runServer` in `claude_r3_client` (both test worlds
+deleted afterwards; `level-name` put back):
+- Wrench on the terminal: "online · 4 power ports" and the "Mainframe Online" toast. The screen, glass and
+  port textures render; Jade shows "Plotting" and "Vermillion – Vanguard: 0.0%".
+- The screen: 48 FE/t from four RTGs and "Time left: 2h 52m" for 10 million FE. The › arrow switched the
+  server to Vermillion – Sentinel and a click on the slider set 500 FE/t.
+- Placing a terminal item holding 5,000,000 FE of progress gave the placed terminal that progress.
+- The rocket on a finished pad gave the "ready" line and the Ready for Liftoff toast; with one pad block
+  swapped out, "8 of 9 pad blocks".
+
+**Not verified:** the prefab kits building either blueprint, the "stands only on a launch pad" line,
+display panel readings, WTHIT, shift-clicking chips, the fabricator recipes in survival, and power from
+solar or batteries through a port (only RTGs). The terminal item's tooltip shows progress against the
+default costs, since the client doesn't have the server config.

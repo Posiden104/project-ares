@@ -54,8 +54,7 @@ A rocket burns methane with twice as much oxygen.
   oxygen and methane together into whatever is in front of its nozzle. A comparator reads how full the
   rocket is, and a redstone signal holds it.
 
-!!! info "Coming later"
-    Rockets themselves, the launch pad and trips to Vanguard and Sentinel are still being built.
+The rest of a rocket, the course plot it needs and the launch pad are on [Rockets](rockets.md).
 
 ## Mekanism
 

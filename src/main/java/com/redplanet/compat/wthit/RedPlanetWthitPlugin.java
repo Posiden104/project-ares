@@ -48,6 +48,7 @@ public class RedPlanetWthitPlugin implements IWailaClientPlugin {
         registrar.body(GasTankProvider.INSTANCE, com.redplanet.habitat.GasTankBlock.class);
         registrar.body(RocketFuelProvider.INSTANCE, com.redplanet.rocket.FuelLoaderBlock.class);
         registrar.body(RocketFuelProvider.INSTANCE, com.redplanet.rocket.PropellantTestStandBlock.class);
+        registrar.body(RocketFuelProvider.INSTANCE, com.redplanet.mainframe.MainframeTerminalBlock.class);
         registrar.body(WaterProvider.INSTANCE, com.redplanet.machine.water.WaterMachineBlock.class);
         registrar.body(Tier2Provider.INSTANCE, com.redplanet.machine.tier2.LongMachineBlock.class);
         registrar.body(DrillProvider.INSTANCE, com.redplanet.machine.drill.DrillRigBlock.class);
