@@ -33,7 +33,20 @@ public final class RedPlanetFeatures {
     public static final DeferredHolder<Feature<?>, SealedCaveFeature> SEALED_CAVE =
             FEATURES.register("sealed_cave", () -> new SealedCaveFeature(NoneFeatureConfiguration.CODEC));
 
+    /** Dry ice on the floors of Vanguard's deeper craters, where the sun never reaches. */
+    public static final DeferredHolder<Feature<?>, DryIceFeature> DRY_ICE =
+            FEATURES.register("dry_ice", () -> new DryIceFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final DeferredRegister<com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.levelgen.DensityFunction>>
+            DENSITY_FUNCTION_TYPES = DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, RedPlanet.MOD_ID);
+
+    /** Vanguard's ground: craters, grooves and the great crater. */
+    public static final DeferredHolder<com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.levelgen.DensityFunction>,
+            com.mojang.serialization.MapCodec<VanguardTerrain>> VANGUARD_TERRAIN =
+            DENSITY_FUNCTION_TYPES.register("vanguard_terrain", () -> VanguardTerrain.DATA_CODEC);
+
     public static void register(IEventBus modBus) {
         FEATURES.register(modBus);
+        DENSITY_FUNCTION_TYPES.register(modBus);
     }
 }

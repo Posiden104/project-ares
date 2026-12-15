@@ -23,7 +23,7 @@ public final class RocketEvents {
                 || !(event.getEntityMounting() instanceof Player player)) {
             return;
         }
-        if (rocket.flying() && !rocket.isRemoved() && player.isAlive() && player.isShiftKeyDown()) {
+        if (rocket.flying() && !rocket.travelling() && !rocket.isRemoved() && player.isAlive() && player.isShiftKeyDown()) {
             event.setCanceled(true);
             if (!player.level().isClientSide) {
                 player.displayClientMessage(Component.translatable("message.redplanet.launch.stay_seated")

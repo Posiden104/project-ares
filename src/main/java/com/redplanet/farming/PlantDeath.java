@@ -77,7 +77,7 @@ public final class PlantDeath {
 
     /** Whether the air around this position is too thin for a plant. Off the Red Planet, never. */
     public static boolean airTooThin(ServerLevel level, BlockPos pos) {
-        return level.dimension() == RedPlanetDimensions.RED_PLANET
+        return RedPlanetDimensions.isAirless(level.dimension())
                 && AirSpaces.readAround(level, pos).o2Pressure() < Tuning.THIN_O2_PRESSURE;
     }
 

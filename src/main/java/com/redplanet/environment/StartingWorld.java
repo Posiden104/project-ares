@@ -132,7 +132,8 @@ public final class StartingWorld {
     }
 
     /** Where someone who has arrived belongs: the wreck if there is one, otherwise open ground. */
-    private static BlockPos home(ServerLevel target) {
+    /** Where a player arriving on Vermillion is put: the crash site, once it is built. */
+    public static BlockPos home(ServerLevel target) {
         CrashSiteData site = CrashSiteData.get(target);
         return site.isBuilt() ? CrashSite.landing(site) : Landing.find(target, 0, 0);
     }
@@ -151,7 +152,8 @@ public final class StartingWorld {
         if (!player.getData(RedPlanetAttachments.ARRIVED)) {
             return;
         }
-        if (RedPlanetDimensions.RED_PLANET.equals(player.level().dimension())) {
+        if (RedPlanetDimensions.isAirless(player.level().dimension())) {
+            // On Vermillion, or on a moon at a bunk they slept in there.
             return;
         }
 

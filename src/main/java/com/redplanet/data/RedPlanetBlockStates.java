@@ -88,6 +88,26 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         solidCube(RedPlanetBlocks.HEMATITE_ORE);
         solidCube(RedPlanetBlocks.ILMENITE_ORE);
         solidCube(RedPlanetBlocks.PERMAFROST);
+        // Vanguard (R5).
+        solidCube(RedPlanetBlocks.VANGUARD_REGOLITH);
+        solidCube(RedPlanetBlocks.VANGUARD_ROCK);
+        solidCube(RedPlanetBlocks.PENTLANDITE_ORE);
+        solidCube(RedPlanetBlocks.URANINITE_ORE);
+        solidCube(RedPlanetBlocks.VANGUARD_HEMATITE_ORE);
+        solidCube(RedPlanetBlocks.HYDRATED_CLAY);
+        solidCube(RedPlanetBlocks.DRY_ICE);
+        simpleBlockWithItem(
+                RedPlanetBlocks.URANIUM_RTG.get(),
+                models().cubeBottomTop("uranium_rtg", modBlock("uranium_rtg_side"), modBlock("uranium_rtg_top"),
+                        modBlock("uranium_rtg_top")));
+        for (net.minecraft.world.item.Item item : new net.minecraft.world.item.Item[] {
+                RedPlanetItems.RAW_NICKEL.get(), RedPlanetItems.NICKEL_INGOT.get(), RedPlanetItems.RAW_URANIUM.get(),
+                RedPlanetItems.URANIUM_PELLET.get(), RedPlanetItems.NITINOL_INGOT.get(), RedPlanetItems.RTG_CASING.get(),
+                RedPlanetItems.NITINOL_NOSE_CONE.get(), RedPlanetItems.NITINOL_FUEL_TANK.get(),
+                RedPlanetItems.NITINOL_ROCKET_ENGINE.get(), RedPlanetItems.NITINOL_FINS.get(),
+                RedPlanetItems.ADVANCED_FLIGHT_COMPUTER.get(), RedPlanetItems.TIER_2_ROCKET.get()}) {
+            itemModels().basicItem(item);
+        }
         itemModels().basicItem(RedPlanetItems.RAW_TITANIUM.get());
         itemModels().basicItem(RedPlanetItems.TITANIUM_INGOT.get());
         lcdItem(RedPlanetItems.OXYGEN_TANK.get());

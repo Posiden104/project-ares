@@ -49,10 +49,23 @@ public enum Route implements StringRepresentable {
             if (com.redplanet.RedPlanetDimensions.RED_PLANET.equals(level)) {
                 return VERMILLION;
             }
+            if (com.redplanet.RedPlanetDimensions.VANGUARD.equals(level)) {
+                return VANGUARD;
+            }
             if (net.minecraft.world.level.Level.OVERWORLD.equals(level)) {
                 return OVERWORLD;
             }
             return null;
+        }
+
+        /** The level this world is, or null for one not built yet (Sentinel, until R6). */
+        public @org.jetbrains.annotations.Nullable net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> level() {
+            return switch (this) {
+                case VERMILLION -> com.redplanet.RedPlanetDimensions.RED_PLANET;
+                case VANGUARD -> com.redplanet.RedPlanetDimensions.VANGUARD;
+                case SENTINEL -> null;
+                case OVERWORLD -> net.minecraft.world.level.Level.OVERWORLD;
+            };
         }
 
         /** The plain name, for the config file's comments, which are not translated. */

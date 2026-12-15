@@ -84,6 +84,7 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
         tag(RedPlanetTags.WRENCH_PICKUP)
                 .add(
                         RedPlanetBlocks.RTG.get(),
+                        RedPlanetBlocks.URANIUM_RTG.get(),
                         RedPlanetBlocks.OXYGEN_GENERATOR.get(),
                         RedPlanetBlocks.BOTTLE_FILLER.get(),
                         RedPlanetBlocks.FABRICATOR.get(),
@@ -193,6 +194,17 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.HANGAR_REMOTE_PANEL.get(), RedPlanetBlocks.DISPLAY_PANEL.get());
         tag(BlockTags.NEEDS_STONE_TOOL).add(RedPlanetBlocks.HEMATITE_ORE.get(), RedPlanetBlocks.BAUXITE_ORE.get());
         tag(BlockTags.NEEDS_IRON_TOOL).add(RedPlanetBlocks.ILMENITE_ORE.get());
+
+        // Vanguard (R5).
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(RedPlanetBlocks.VANGUARD_ROCK.get(), RedPlanetBlocks.PENTLANDITE_ORE.get(),
+                RedPlanetBlocks.URANINITE_ORE.get(), RedPlanetBlocks.VANGUARD_HEMATITE_ORE.get(),
+                RedPlanetBlocks.DRY_ICE.get(), RedPlanetBlocks.URANIUM_RTG.get());
+        tag(BlockTags.MINEABLE_WITH_SHOVEL).add(RedPlanetBlocks.VANGUARD_REGOLITH.get(), RedPlanetBlocks.HYDRATED_CLAY.get());
+        tag(BlockTags.NEEDS_STONE_TOOL).add(RedPlanetBlocks.VANGUARD_HEMATITE_ORE.get());
+        tag(BlockTags.NEEDS_IRON_TOOL).add(RedPlanetBlocks.PENTLANDITE_ORE.get(), RedPlanetBlocks.URANINITE_ORE.get());
+        tag(Tags.Blocks.ORES).add(RedPlanetBlocks.PENTLANDITE_ORE.get(), RedPlanetBlocks.URANINITE_ORE.get(),
+                RedPlanetBlocks.VANGUARD_HEMATITE_ORE.get());
+        tag(Tags.Blocks.ORES_IRON).add(RedPlanetBlocks.VANGUARD_HEMATITE_ORE.get());
 
         // Shared tags, so ore-processing mods (Mekanism's enrichment, any grinder) know what these are.
         tag(Tags.Blocks.ORES).add(RedPlanetBlocks.HEMATITE_ORE.get(), RedPlanetBlocks.ILMENITE_ORE.get(),

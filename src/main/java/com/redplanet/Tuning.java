@@ -71,11 +71,17 @@ public final class Tuning {
     /** 12, not 10: the oxygen generator's 10 and the CO2 scrubber's 2 together. */
     public static final int RTG_OUTPUT_PER_TICK = 12;
 
+    /**
+     * A uranium RTG's output, per tick (owner, 2026-12-12): about 20 oxygen generators or 13 fabricators.
+     * The reward for reaching Vanguard, and what keeps an outpost there running through its eclipses.
+     */
+    public static final int URANIUM_RTG_OUTPUT_PER_TICK = 200;
+
     /** How much an RTG can store before its output has nowhere to go. */
     public static final int RTG_BUFFER = 4000;
 
     /** The most an RTG pushes into each neighbour per tick. */
-    public static final int RTG_PUSH_PER_TICK = 100;
+    public static final int RTG_PUSH_PER_TICK = 400;
 
     /** What an oxygen generator draws while running, per tick. */
     public static final int OXYGEN_GENERATOR_COST_PER_TICK = 10;
@@ -699,6 +705,8 @@ public final class Tuning {
     public static final int ROCKET_COUNTDOWN_TICKS = 200;
     /** How far above the world's build height a climbing rocket goes before it counts as in orbit. */
     public static final int ROCKET_ORBIT_ABOVE_BUILD = 64;
+    /** How far above the far world's build height an arriving rocket appears, in blocks. */
+    public static final int ROCKET_ARRIVAL_ABOVE_BUILD = 16;
     /** A climbing rocket's speed grows by this each tick, blocks a tick, up to {@link #ROCKET_CLIMB_MAX_SPEED}. */
     public static final double ROCKET_CLIMB_ACCELERATION = 0.012;
     public static final double ROCKET_CLIMB_MAX_SPEED = 1.6;
@@ -729,6 +737,27 @@ public final class Tuning {
     public static final int ICE_MELTER_TANK = 8000;
     /** Water an ice melter makes in a tick while it has ice, in mB. */
     public static final int ICE_MELTER_RATE = 10;
+
+    /** Water in a block of Vanguard's hydrated clay, in mB: a quarter of a block of permafrost. */
+    public static final int HYDRATED_CLAY_WATER = 250;
+
+    // --- Vanguard (R5) ---
+
+    /**
+     * CO2 a block of dry ice gives a sealed room on each of its random ticks (about once a minute), in blocks.
+     * Four of them and it is gone: 16 a block, enough for 16 methane in a Sabatier reactor.
+     */
+    public static final double DRY_ICE_CO2_PER_STEP = 4.0;
+    /** Dry ice stops turning to gas once its room is this full (1.0 is a full room). */
+    public static final double DRY_ICE_ROOM_PRESSURE = 1.0;
+
+    /**
+     * Vermillion's size in Vanguard's sky, as the half-width of its disc at the sky's distance of 100: about 24
+     * degrees across each way. The sun's path crosses it once a day, a little before noon.
+     */
+    public static final float VERMILLION_DISC_HALF = 45.0F;
+    /** Where Vermillion hangs on the sun's path, in degrees from noon (negative: the morning side). */
+    public static final float VERMILLION_SKY_ANGLE = -25.0F;
     /** Power an ice melter uses in a tick while melting, in FE. */
     public static final int ICE_MELTER_COST_PER_TICK = 20;
 
@@ -845,6 +874,13 @@ public final class Tuning {
      * jump around in, not less.
      */
     public static final double GRAVITY_FACTOR = 0.379;
+
+    /**
+     * Vanguard's gravity, as a share of the Overworld's: much lower than Vermillion's, so a jump clears a
+     * few blocks. Not the real moon's (which is a thousandth), which would make walking impossible. Fall
+     * damage on Vanguard scales by the same share.
+     */
+    public static final double VANGUARD_GRAVITY_FACTOR = 0.2;
 
     /** Fall damage multiplier — you land at a lower speed, so you take less of it. */
     public static final double FALL_DAMAGE_FACTOR = 0.379;

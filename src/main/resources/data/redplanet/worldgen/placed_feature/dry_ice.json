@@ -1,0 +1,8 @@
+{
+  "feature": "redplanet:dry_ice",
+  "placement": [
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

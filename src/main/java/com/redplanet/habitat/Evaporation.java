@@ -33,7 +33,7 @@ public final class Evaporation {
 
     @SubscribeEvent
     public static void onBlockChanged(BlockEvent.NeighborNotifyEvent event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || !RedPlanetDimensions.RED_PLANET.equals(level.dimension())) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !RedPlanetDimensions.isAirless(level.dimension())) {
             return;
         }
         BlockState state = event.getState();

@@ -62,7 +62,8 @@ public final class RocketHud {
                 colour = COLOUR_GOOD;
             }
             case RocketEntity.LANDING -> {
-                status = Component.translatable("hud.redplanet.rocket.landing", Mth.floor(rocket.getY()));
+                status = Component.translatable(com.redplanet.RedPlanetDimensions.isMoon(rocket.level().dimension())
+                        ? "hud.redplanet.rocket.landing_burn" : "hud.redplanet.rocket.landing", Mth.floor(rocket.getY()));
                 colour = COLOUR_OXYGEN;
             }
             default -> {

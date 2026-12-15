@@ -1,6 +1,7 @@
 {
   "values": [
     "redplanet:rtg",
+    "redplanet:uranium_rtg",
     "redplanet:oxygen_generator",
     "redplanet:bottle_filler",
     "redplanet:fabricator",

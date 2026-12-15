@@ -39,7 +39,7 @@ public final class PlantAir {
 
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != RedPlanetDimensions.RED_PLANET) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !RedPlanetDimensions.isAirless(level.dimension())) {
             return;
         }
         List<AirSpace> rooms = AirData.get(level).spaces();

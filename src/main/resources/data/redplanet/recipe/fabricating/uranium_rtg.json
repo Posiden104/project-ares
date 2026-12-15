@@ -1,0 +1,26 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:machine_block"
+    },
+    {
+      "item": "redplanet:rtg_casing"
+    },
+    {
+      "item": "redplanet:copper_wire",
+      "count": 4
+    },
+    {
+      "item": "redplanet:silicon_wafer",
+      "count": 2
+    },
+    {
+      "item": "redplanet:uranium_pellet"
+    }
+  ],
+  "result": {
+    "id": "redplanet:uranium_rtg"
+  },
+  "time": 800
+}

@@ -4,6 +4,8 @@
     "redplanet:black_box_recorder",
     "redplanet:dense_rock",
     "redplanet:reinforced_bulkhead",
-    "redplanet:ilmenite_ore"
+    "redplanet:ilmenite_ore",
+    "redplanet:pentlandite_ore",
+    "redplanet:uraninite_ore"
   ]
 }

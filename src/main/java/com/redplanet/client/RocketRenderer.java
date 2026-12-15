@@ -21,6 +21,8 @@ import net.minecraft.util.Mth;
  */
 public class RocketRenderer extends EntityRenderer<RocketEntity> {
     private static final ResourceLocation TEXTURE = RedPlanet.id("textures/entity/rocket.png");
+    /** Tier 2: the same rocket in nitinol, pale gold-grey with blue bands. */
+    private static final ResourceLocation TEXTURE_TIER_2 = RedPlanet.id("textures/entity/rocket_tier_2.png");
 
     private final RocketModel model;
 
@@ -50,12 +52,12 @@ public class RocketRenderer extends EntityRenderer<RocketEntity> {
         boolean inside = minecraft.options.getCameraType().isFirstPerson() && minecraft.getCameraEntity() != null
                 && rocket.hasPassenger(minecraft.getCameraEntity());
         if (!inside) {
-            model.renderToBuffer(poseStack, buffers.getBuffer(RenderType.entitySolid(TEXTURE)), packedLight,
+            model.renderToBuffer(poseStack, buffers.getBuffer(RenderType.entitySolid(getTextureLocation(rocket))), packedLight,
                     OverlayTexture.NO_OVERLAY, -1);
         }
         if (state == RocketEntity.CLIMBING) {
             float flicker = 0.85F + 0.3F * Mth.sin((rocket.tickCount + partialTick) * 1.7F);
-            model.renderFlame(poseStack, buffers.getBuffer(RenderType.entityTranslucentEmissive(TEXTURE)),
+            model.renderFlame(poseStack, buffers.getBuffer(RenderType.entityTranslucentEmissive(getTextureLocation(rocket))),
                     LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, flicker);
         }
         poseStack.popPose();
@@ -70,6 +72,6 @@ public class RocketRenderer extends EntityRenderer<RocketEntity> {
 
     @Override
     public ResourceLocation getTextureLocation(RocketEntity rocket) {
-        return TEXTURE;
+        return rocket.tier() >= 2 ? TEXTURE_TIER_2 : TEXTURE;
     }
 }

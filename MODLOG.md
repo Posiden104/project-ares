@@ -4542,3 +4542,86 @@ world deleted afterwards; `level-name` put back):
 **Not verified:** a second player watching (the countdown over the rocket, particles, the engine sound
 for a listener), a player arriving mid-countdown, the multiplayer launch checks in `ideas.md`, the plume
 seen from below, and the landing message when the pad is gone.
+
+### 2026-12-15 — R5: rocket travel, the moon Vanguard, nickel and uranium, the uranium RTG, tier 2 parts · v0.2.14
+
+Owner: "keep going with r5". R5 (`ideas.md`, Milestones) is the first trip to another world. The plan calls
+the moon Phobos. The game has called it Vanguard since the rename (Vermillion's two moons are Vanguard and
+Sentinel), so code, lang and quests say Vanguard. The advancement is "Moonfall", not "Fear".
+
+- **Travel** (`rocket/RocketEntity`, new `rocket/RocketLandings`):
+  - At orbit, a rocket whose plot leads somewhere it can go moves to the other world of the route
+    (`Route.World.level()`). It uses vanilla's `changeDimension(DimensionTransition)`, which in 1.21.1 carries
+    the riders across and remounts them. While `travelling` is set, the rule that keeps the pilot seated in
+    flight lets that move's dismount through; the flag is saved, so a save taken mid-move loads cleanly.
+  - It arrives high (at least 16 above the build limit's top ground, and 40 above the ground) and comes down
+    in the landing state. Sentinel and the Overworld have no `level()` yet, so a plot there is refused with
+    "unreachable".
+  - Where it lands (`RocketLandings.pick`): the pad it last launched from in that world, if still finished
+    and free; else, on a moon, the last landing site there (`redplanet_rocket_landings` saved data), else
+    near 0, 0; on Vermillion, 24 blocks east of the crash site. From that point a square spiral (step 4, out
+    to 64) looks for a flat, solid, free spot: the 3 by 3 level, the 5 by 5 within one block.
+  - Each rocket remembers its last pad per world (`LastPads`), so a rocket flown home lands on the pad it left.
+  - On a moon a rocket stands and launches on any solid ground, with no pad (`no_ground` if it is in the air).
+    Its launch costs `MOON_LAUNCH_SHARE` of the fuel, so one tank does a round trip: 750 → 150 → 0.
+  - Landing on a moon is a retro-burn: flame below the rocket instead of the parachute, and the panel says
+    "Landing burn".
+  - Messages name the world: "Orbit reached. Course set for Vanguard.", "Arriving at Vanguard. Coming
+    down.", "Touchdown on Vanguard.". A flight with nowhere to go still returns to its pad (`orbit_return`).
+- **The moon** (`redplanet:vanguard`, data like the Red Planet):
+  - Terrain from a new density function, `worldgen/VanguardTerrain`: a gently rolling plain with two sizes of
+    craters (rims and bowls), long parallel grooves, and one great crater 150 blocks across at 700, -520. Two
+    blocks of Vanguard regolith over Vanguard rock. Fixed biome `vanguard_plains`, no caves.
+  - No air (`isAirless` now covers the moon), so water boils, plants need domes, and the rooms work as at
+    home. Gravity 0.2 of the Overworld's (`VANGUARD_GRAVITY_FACTOR`; `RedPlanetDimensions.gravityFactor`), and
+    fall damage scaled the same. No storms, meteors or dust there (still Vermillion only).
+  - A player who dies on the moon respawns at their bunk there, if they set one (`StartingWorld.onRespawn`
+    no longer pulls them back to Vermillion).
+  - Sky (`client/VanguardSky`, `VanguardSkyEffects`): black, with the Red Planet's star field brighter,
+    Sentinel, and Vermillion as a large disc 25° from the zenith, lit by phase. Vanilla's moon is hidden.
+  - **Eclipses** (`environment/Eclipse`): once a day, a little before noon, the sun passes behind Vermillion. It
+    fades over a few minutes and is fully hidden for close to a minute. Solar panels on the moon lose the
+    covered share of their output, and the land goes dark.
+- **Ores and blocks** (textures from `tools/gen_vanguard.py`): pentlandite (raw nickel, iron tool),
+  uraninite (raw uranium, iron tool, faint glow), Vanguard hematite (raw iron, stone tool), hydrated clay
+  (250 mB of water in the ice melter), and dry ice on the floors of deep craters (`worldgen/DryIceFeature`).
+- **Dry ice** (`block/DryIceBlock`): placed in a sealed room, it sublimates over four stages and adds pure CO2
+  to the room each time (`DRY_ICE_CO2_PER_STEP`), which the Sabatier reactor takes as it does any room's CO2.
+- **Uranium RTG:** 200 FE a tick (`URANIUM_RTG_OUTPUT_PER_TICK`) against the salvaged RTG's 12, and
+  `RTG_PUSH_PER_TICK` raised from 100 to 400 so it doesn't fill up. Made from a machine block, an RTG casing,
+  copper wire, silicon wafers and a uranium pellet, or from a salvaged RTG, a pellet and a casing. The wrench
+  picks it up with its charge.
+- **Items:** raw nickel and nickel ingot (smelted), raw uranium and the uranium pellet, nitinol ingot
+  (titanium + nickel, tier 2 fabricator), RTG casing, and the tier 2 parts: nitinol nose cone, fuel tank, engine
+  and fins, and the advanced flight computer.
+- **Tier 2 rocket:** the R4 rocket item now carries a tier. The Tier 2 Rocket is assembled from the nitinol
+  parts only, so its tier is its weakest part's by construction. It is drawn in a steel-and-blue livery
+  (`rocket_tier_2.png`, from `tools/gen_rocket.py`), and it keeps its tier when the wrench picks it up.
+- **Advancements:** Moonfall (land on Vanguard), Moon Metal (nickel), Shape Memory (nitinol), Further Out
+  (a tier 2 rocket), Hot Rock (uranium) and Power for Decades (place a uranium RTG). Liftoff is now their
+  parent.
+- **Quests** (`tools/gen_quests.py`): the "Liftoff" chapter (7 quests: mainframe, plot, propellant, pad, engine,
+  rocket, launch), written at last, and a "Vanguard" chapter (8 quests).
+- **Manual:** pages on Vanguard, its ores, water and CO2, and the uranium RTG. **Wiki:** a Vanguard page.
+
+**Verified** on `runServer` in `claude_r5_test`, with `runClientAutoJoin` for the flight (test world deleted
+afterwards; `level-name` put back):
+- A tier 1 rocket with a Vermillion–Vanguard plot launched from a pad. Orbit, the move to Vanguard with the
+  pilot still seated, the descent, touchdown near 0, 0 and the Moonfall challenge. Fuel 750 → 150.
+- On the moon, a launch with no pad, the move back with the pilot, and touchdown on the very pad it left on
+  Vermillion. Fuel 150 → 0.
+- The server stopped while the rocket was coming down on Vanguard: after restart the rocket was landed
+  there and the pilot beside it, unharmed, with the "cut short" message.
+- Gravity attribute 0.016 and fall damage multiplier 0.2 on the moon.
+- Terrain from above: craters with rims, grooves, flat ground between. Pentlandite, uraninite, hematite and
+  hydrated clay all generate (about 60–90, 7–11, 95–126 and 12–27 blocks a chunk).
+- Dry ice in a sealed 3 by 3 by 3 box turned it into a room full of CO2.
+- The uranium RTG stored 4,000 FE in the time the salvaged one stored 2,052 (its buffer fills at once).
+- The eclipse: at day time 3,757 the sun was hidden behind Vermillion and the land dark.
+- First found and fixed: Vermillion's disc had a green cast from its shading; dry ice did nothing in a sealed
+  room nobody had filled yet (it looked only for tracked rooms); the regolith texture was too contrasty.
+
+**Not verified:** two players (one travelling while the other stays; a player joining mid-flight), the
+uranium RTG's 200 FE a tick under load, solar output during an eclipse in numbers, dry ice found by
+worldgen in a crater (none in the four chunks counted), the recipes in survival, and the tier 2 rocket
+flying (it reaches nothing a tier 1 can't until R6).

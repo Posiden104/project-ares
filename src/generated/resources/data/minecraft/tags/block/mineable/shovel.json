@@ -4,6 +4,8 @@
     "redplanet:scorched_regolith",
     "redplanet:regolith",
     "redplanet:habitat_soil",
-    "redplanet:loose_regolith"
+    "redplanet:loose_regolith",
+    "redplanet:vanguard_regolith",
+    "redplanet:hydrated_clay"
   ]
 }

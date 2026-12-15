@@ -1,0 +1,33 @@
+{
+  "parent": "redplanet:vanguard_landing",
+  "criteria": {
+    "has": {
+      "conditions": {
+        "items": [
+          {
+            "items": "redplanet:uranium_pellet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.uranium.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:uranium_pellet"
+    },
+    "title": {
+      "translate": "advancements.redplanet.uranium.title"
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

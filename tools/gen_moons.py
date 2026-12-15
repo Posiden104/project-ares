@@ -1,4 +1,5 @@
-"""Draws Vermillion's two moons, Vanguard and Sentinel, and the blank texture that hides vanilla's moon.
+"""Draws Vermillion's two moons, Vanguard and Sentinel, the blank texture that hides vanilla's moon, and
+Vermillion itself as it hangs in Vanguard's sky.
 
 Plain Python (zlib and struct only), so it runs without Pillow:
 
@@ -85,6 +86,45 @@ def body(size, half_w, half_h, lumps, colour, craters, grooves, seed, rim_light=
     return rows
 
 
+def vermillion(size=128, seed=21):
+    """Vermillion as Vanguard sees it: a big rust-red disc, evenly lit (the sky dims it by phase), with dark
+    mesas and pale dust basins, a white polar cap and a thin bright rim of air. Opaque, so it hides the sun
+    and the stars behind it."""
+    rng = random.Random(seed)
+    c = (size - 1) / 2.0
+    r0 = size / 2.0 - 2.0
+    # Big soft patches: dark highlands and pale basins, placed on the disc.
+    patches = [(rng.uniform(-0.8, 0.8), rng.uniform(-0.8, 0.8), rng.uniform(0.12, 0.35),
+                rng.choice((-0.32, -0.22, 0.18))) for _ in range(16)]
+    rows = []
+    for y in range(size):
+        row = []
+        for x in range(size):
+            u, v = (x - c) / r0, (y - c) / r0
+            d = math.hypot(u, v)
+            if d > 1.04:
+                row.append((0, 0, 0, 0))
+                continue
+            if d > 1.0:
+                # The thin air at the limb, glowing.
+                a = int(200 * (1.04 - d) / 0.04)
+                row.append((255, 170, 120, a))
+                continue
+            tone = 1.0
+            for (px, py, pr, k) in patches:
+                pd = math.hypot(u - px, v - py) / pr
+                if pd < 1.0:
+                    tone += k * (1.0 - pd * pd)
+            tone *= 0.92 + rng.random() * 0.12
+            limb = 0.55 + 0.45 * math.sqrt(max(0.0, 1.0 - d * d))
+            r, g, b = 196 * tone * limb, 84 * tone * limb, 52 * tone * limb
+            if v < -0.82 + 0.05 * math.sin(u * 9.0):
+                r, g, b = 236 * limb, 226 * limb, 220 * limb
+            row.append((min(255, int(r)), min(255, int(g)), min(255, int(b)), 255))
+        rows.append(row)
+    return rows
+
+
 def blank():
     return [[(0, 0, 0, 0)] * 4 for _ in range(4)]
 
@@ -109,7 +149,8 @@ def main():
                   seed=9)
     write_png(os.path.join(OUT, "sentinel.png"), 16, 16, sentinel)
     write_png(os.path.join(OUT, "no_moon.png"), 4, 4, blank())
-    print("wrote vanguard.png, sentinel.png, no_moon.png to", os.path.normpath(OUT))
+    write_png(os.path.join(OUT, "vermillion.png"), 128, 128, vermillion())
+    print("wrote vanguard.png, sentinel.png, no_moon.png, vermillion.png to", os.path.normpath(OUT))
 
 
 if __name__ == "__main__":

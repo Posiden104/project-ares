@@ -237,7 +237,7 @@ public class RedPlanetJadePlugin implements IWailaPlugin {
 
         @Override
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-            MachineTooltips.rtg().forEach(tooltip::add);
+            MachineTooltips.rtg(accessor.getBlockState()).forEach(tooltip::add);
         }
 
         @Override

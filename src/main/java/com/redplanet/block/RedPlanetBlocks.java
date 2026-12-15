@@ -519,6 +519,20 @@ public final class RedPlanetBlocks {
                     // A faint glow, so it reads as live even in the dark.
                     .lightLevel(state -> 3));
 
+    /**
+     * A full RTG (R5): built new, or a salvaged one refurbished, with a uranium pellet from Vanguard.
+     * {@link com.redplanet.Tuning#URANIUM_RTG_OUTPUT_PER_TICK} forever.
+     */
+    public static final DeferredBlock<RtgBlock> URANIUM_RTG = registerBlock(
+            "uranium_rtg",
+            RtgBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(3.5F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> 6));
+
     /** The ship's RTG as the crash left it: dead until a wrench puts it right. */
     public static final DeferredBlock<BrokenRtgBlock> BROKEN_RTG = registerBlock(
             "broken_rtg",
@@ -997,6 +1011,80 @@ public final class RedPlanetBlocks {
                     .strength(1.5F, 6.0F)
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.STONE));
+
+    // --- Vanguard (R5) ---
+
+    /** Vanguard's dust: dark grey, fine, a couple of blocks deep over its rock. */
+    public static final DeferredBlock<Block> VANGUARD_REGOLITH = registerBlock(
+            "vanguard_regolith",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(0.5F, 0.5F)
+                    .sound(SoundType.SAND));
+
+    /** The moon's rock, all the way down. */
+    public static final DeferredBlock<Block> VANGUARD_ROCK = registerBlock(
+            "vanguard_rock",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DEEPSLATE)
+                    .strength(1.5F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.DEEPSLATE));
+
+    /** Nickel ore, Vanguard's only. Needs an iron pickaxe. */
+    public static final DeferredBlock<Block> PENTLANDITE_ORE = registerBlock(
+            "pentlandite_ore",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DEEPSLATE)
+                    .strength(3.0F, 3.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.DEEPSLATE));
+
+    /** Uranium ore: rare and deep, faintly green. Needs an iron pickaxe. */
+    public static final DeferredBlock<Block> URANINITE_ORE = registerBlock(
+            "uraninite_ore",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DEEPSLATE)
+                    .strength(3.5F, 3.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.DEEPSLATE)
+                    .lightLevel(state -> 2));
+
+    /** Hematite in Vanguard's rock, so ordinary iron work goes on there. Drops raw iron. */
+    public static final DeferredBlock<Block> VANGUARD_HEMATITE_ORE = registerBlock(
+            "vanguard_hematite_ore",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DEEPSLATE)
+                    .strength(3.0F, 3.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.DEEPSLATE));
+
+    /** Clay with a little water locked in it, just under Vanguard's dust: the ice melter gets some out. */
+    public static final DeferredBlock<Block> HYDRATED_CLAY = registerBlock(
+            "hydrated_clay",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.CLAY)
+                    .strength(0.6F, 0.6F)
+                    .sound(SoundType.GRAVEL));
+
+    /**
+     * Frozen CO2 from the floors of craters the sun never reaches. Placed in a sealed room it turns to
+     * gas, a little at a time, which a Sabatier reactor touching that room takes in.
+     */
+    public static final DeferredBlock<com.redplanet.block.DryIceBlock> DRY_ICE = registerBlock(
+            "dry_ice",
+            com.redplanet.block.DryIceBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SNOW)
+                    .strength(0.5F, 0.5F)
+                    .sound(SoundType.GLASS)
+                    .randomTicks());
 
     // --- Ores ---
 

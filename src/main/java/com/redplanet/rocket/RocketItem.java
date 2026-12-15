@@ -18,13 +18,21 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 /**
- * An assembled tier 1 rocket, from its five parts. Used on a finished launch pad (a 3×3 of pad blocks) it
- * stands up in the middle as a {@link RocketEntity}; anywhere else the player is told why not. A rocket
+ * An assembled rocket, from its parts: tier 1 from aluminium alloy, tier 2 from nitinol. Used on a finished
+ * launch pad (a 3×3 of pad blocks) it stands up in the middle as a {@link RocketEntity}; on a moon it stands
+ * on any solid ground, as it does when it lands there. Anywhere else the player is told why not. A rocket
  * picked back up with a wrench keeps its fuel on the item.
  */
 public class RocketItem extends RocketPartItem {
-    public RocketItem(Item.Properties properties) {
+    private final int tier;
+
+    public RocketItem(Item.Properties properties, int tier) {
         super(properties.stacksTo(1));
+        this.tier = tier;
+    }
+
+    public int tier() {
+        return tier;
     }
 
     @Override
@@ -35,18 +43,24 @@ public class RocketItem extends RocketPartItem {
         if (level.isClientSide || player == null) {
             return InteractionResult.SUCCESS;
         }
-        if (!LaunchPads.isPad(level, clicked)) {
+        BlockPos centre;
+        if (LaunchPads.isPad(level, clicked)) {
+            LaunchPads.Found pad = LaunchPads.find(level, clicked);
+            if (!pad.finished()) {
+                player.displayClientMessage(Component.translatable("message.redplanet.rocket.pad_unfinished", pad.best(),
+                        LaunchPads.SIZE * LaunchPads.SIZE).withStyle(ChatFormatting.RED), true);
+                return InteractionResult.FAIL;
+            }
+            centre = pad.centre();
+        } else if (com.redplanet.RedPlanetDimensions.isMoon(level.dimension())
+                && context.getClickedFace() == net.minecraft.core.Direction.UP
+                && level.getBlockState(clicked).isFaceSturdy(level, clicked, net.minecraft.core.Direction.UP)) {
+            centre = clicked;
+        } else {
             player.displayClientMessage(Component.translatable("message.redplanet.rocket.needs_pad")
                     .withStyle(ChatFormatting.RED), true);
             return InteractionResult.FAIL;
         }
-        LaunchPads.Found pad = LaunchPads.find(level, clicked);
-        if (!pad.finished()) {
-            player.displayClientMessage(Component.translatable("message.redplanet.rocket.pad_unfinished", pad.best(),
-                    LaunchPads.SIZE * LaunchPads.SIZE).withStyle(ChatFormatting.RED), true);
-            return InteractionResult.FAIL;
-        }
-        BlockPos centre = pad.centre();
         double x = centre.getX() + 0.5;
         double y = centre.getY() + 1.0;
         double z = centre.getZ() + 0.5;
@@ -73,7 +87,8 @@ public class RocketItem extends RocketPartItem {
         if (fuel != null) {
             rocket.setPropellant(fuel.methane(), fuel.oxygen());
         }
-        rocket.setPad(centre);
+        rocket.setTier(tier);
+        rocket.setPad(LaunchPads.isPad(level, centre) ? centre : null);
         ((ServerLevel) level).addFreshEntity(rocket);
         level.playSound(null, x, y, z, net.minecraft.sounds.SoundEvents.NETHERITE_BLOCK_PLACE,
                 net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.6F);

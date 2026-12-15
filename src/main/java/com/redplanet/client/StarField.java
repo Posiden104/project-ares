@@ -23,7 +23,8 @@ import org.joml.Vector3f;
 
 /**
  * More of the night sky: a thick scatter of faint stars over vanilla's, and a Milky Way, a band of
- * crowded stars and glow across the sky. The Red Planet has almost no air to blur them.
+ * crowded stars and glow across the sky. The Red Planet has almost no air to blur them, and Vanguard none,
+ * so there they stay out by day as well.
  *
  * <p>Drawn after the vanilla sky, turning with the sky and fading with it at dawn. Dimmed by weather
  * and dust storms. The stars are a fixed arrangement, made once from a fixed seed, so the sky is the
@@ -48,12 +49,27 @@ public final class StarField {
         }
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
-        if (level == null || !RedPlanetDimensions.RED_PLANET.equals(level.dimension())) {
+        if (level == null) {
             return;
         }
-        float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        float brightness = level.getStarBrightness(partialTick) * (1.0F - level.getRainLevel(partialTick));
-        brightness *= 1.0F - ClientStormState.intensity(partialTick);
+        // On Vanguard, VanguardSky draws the stars itself, before Vermillion, so the planet hides them.
+        if (!RedPlanetDimensions.RED_PLANET.equals(level.dimension())) {
+            return;
+        }
+        render(event, level, event.getPartialTick().getGameTimeDeltaPartialTick(false));
+    }
+
+    /** Draws the star field over the sky just drawn. */
+    static void render(RenderLevelStageEvent event, ClientLevel level, float partialTick) {
+        boolean moon = RedPlanetDimensions.VANGUARD.equals(level.dimension());
+        float brightness;
+        if (moon) {
+            // No air at all: the stars are out by day too, a little washed out by the sun.
+            brightness = Math.max(level.getStarBrightness(partialTick) * 2.0F, 0.55F);
+        } else {
+            brightness = level.getStarBrightness(partialTick) * (1.0F - level.getRainLevel(partialTick));
+            brightness *= 1.0F - ClientStormState.intensity(partialTick);
+        }
         if (brightness <= 0.0F) {
             return;
         }

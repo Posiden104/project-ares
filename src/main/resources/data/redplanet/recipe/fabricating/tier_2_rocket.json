@@ -1,0 +1,25 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:nitinol_nose_cone"
+    },
+    {
+      "item": "redplanet:nitinol_fuel_tank",
+      "count": 2
+    },
+    {
+      "item": "redplanet:nitinol_rocket_engine"
+    },
+    {
+      "item": "redplanet:nitinol_fins"
+    },
+    {
+      "item": "redplanet:advanced_flight_computer"
+    }
+  ],
+  "result": {
+    "id": "redplanet:tier_2_rocket"
+  },
+  "time": 1200
+}

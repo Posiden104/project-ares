@@ -246,7 +246,40 @@ public final class RedPlanetItems {
             "flight_computer", com.redplanet.rocket.RocketPartItem::new);
     /** A tier 1 rocket, assembled from the five parts. Placed only on a finished launch pad. */
     public static final DeferredItem<com.redplanet.rocket.RocketItem> ROCKET = ITEMS.registerItem(
-            "rocket", com.redplanet.rocket.RocketItem::new);
+            "rocket", props -> new com.redplanet.rocket.RocketItem(props, 1));
+
+    // --- Vanguard (R5): nickel, uranium, nitinol, the uranium RTG, tier 2 parts ---
+
+    /** What pentlandite ore breaks into. Smelts to a nickel ingot. */
+    public static final DeferredItem<Item> RAW_NICKEL = ITEMS.registerSimpleItem("raw_nickel");
+    public static final DeferredItem<Item> NICKEL_INGOT = ITEMS.registerSimpleItem("nickel_ingot");
+    /** What uraninite ore breaks into. The fabricator presses it into pellets; a furnace can't. */
+    public static final DeferredItem<Item> RAW_URANIUM = ITEMS.registerSimpleItem("raw_uranium");
+    public static final DeferredItem<Item> URANIUM_PELLET = ITEMS.registerSimpleItem("uranium_pellet");
+    /** Titanium and nickel, in the fabricator: the tier 2 rocket's metal. */
+    public static final DeferredItem<Item> NITINOL_INGOT = ITEMS.registerSimpleItem("nitinol_ingot");
+    /** The shielded shell a uranium RTG is built in. */
+    public static final DeferredItem<Item> RTG_CASING = ITEMS.registerSimpleItem("rtg_casing");
+
+    public static final DeferredItem<com.redplanet.rocket.RocketPartItem> NITINOL_NOSE_CONE = ITEMS.registerItem(
+            "nitinol_nose_cone", com.redplanet.rocket.RocketPartItem::new);
+    public static final DeferredItem<com.redplanet.rocket.RocketPartItem> NITINOL_FUEL_TANK = ITEMS.registerItem(
+            "nitinol_fuel_tank", com.redplanet.rocket.RocketPartItem::new);
+    public static final DeferredItem<com.redplanet.rocket.RocketPartItem> NITINOL_ROCKET_ENGINE = ITEMS.registerItem(
+            "nitinol_rocket_engine", com.redplanet.rocket.RocketPartItem::new);
+    public static final DeferredItem<com.redplanet.rocket.RocketPartItem> NITINOL_FINS = ITEMS.registerItem(
+            "nitinol_fins", com.redplanet.rocket.RocketPartItem::new);
+    /** A flight computer that knows the way to Sentinel. */
+    public static final DeferredItem<com.redplanet.rocket.RocketPartItem> ADVANCED_FLIGHT_COMPUTER = ITEMS.registerItem(
+            "advanced_flight_computer", com.redplanet.rocket.RocketPartItem::new);
+    /** A tier 2 rocket, from the nitinol parts: reaches Sentinel. */
+    public static final DeferredItem<com.redplanet.rocket.RocketItem> TIER_2_ROCKET = ITEMS.registerItem(
+            "tier_2_rocket", props -> new com.redplanet.rocket.RocketItem(props, 2));
+
+    /** The rocket item for a tier. */
+    public static Item rocket(int tier) {
+        return tier >= 2 ? TIER_2_ROCKET.get() : ROCKET.get();
+    }
 
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);

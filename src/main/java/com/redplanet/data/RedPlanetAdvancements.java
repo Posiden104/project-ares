@@ -104,7 +104,17 @@ public final class RedPlanetAdvancements implements AdvancementProvider.Advancem
         s.placed("launch_pad", plotted, RedPlanetBlocks.LAUNCH_PAD.get(), AdvancementType.TASK);
         AdvancementHolder engine = s.has("rocket_engine", plotted, RedPlanetItems.ROCKET_ENGINE.get(), AdvancementType.TASK);
         AdvancementHolder rocket = s.has("rocket", engine, RedPlanetItems.ROCKET.get(), AdvancementType.CHALLENGE);
-        s.milestone("liftoff", rocket, RedPlanetItems.ROCKET.get(), AdvancementType.CHALLENGE, Milestones.LIFTOFF);
+        AdvancementHolder liftoff = s.milestone("liftoff", rocket, RedPlanetItems.ROCKET.get(), AdvancementType.CHALLENGE,
+                Milestones.LIFTOFF);
+
+        // --- Vanguard (R5): the landing, then what the moon gives ---
+        AdvancementHolder vanguard = s.milestone("vanguard_landing", liftoff, RedPlanetBlocks.VANGUARD_REGOLITH.get(),
+                AdvancementType.CHALLENGE, Milestones.VANGUARD_LANDING);
+        AdvancementHolder nickel = s.has("nickel", vanguard, RedPlanetItems.NICKEL_INGOT.get(), AdvancementType.TASK);
+        s.has("nitinol", nickel, RedPlanetItems.NITINOL_INGOT.get(), AdvancementType.TASK);
+        AdvancementHolder uranium = s.has("uranium", vanguard, RedPlanetItems.URANIUM_PELLET.get(), AdvancementType.TASK);
+        s.placed("uranium_rtg", uranium, RedPlanetBlocks.URANIUM_RTG.get(), AdvancementType.GOAL);
+        s.has("tier_2_rocket", nickel, RedPlanetItems.TIER_2_ROCKET.get(), AdvancementType.CHALLENGE);
 
         // --- Tier 2 ---
         AdvancementHolder assembler = s.placed("assembler", machine, RedPlanetBlocks.ASSEMBLER.get(), AdvancementType.TASK);

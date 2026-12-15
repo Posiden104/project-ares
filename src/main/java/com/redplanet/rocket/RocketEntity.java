@@ -44,8 +44,8 @@ import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A tier 1 rocket standing on a launch pad. One seat, two propellant tanks the fuel loader fills, and a
- * flight computer slot for a course plot.
+ * A rocket standing on a launch pad, or on bare ground on a moon. One seat, two propellant tanks the fuel
+ * loader fills, and a flight computer slot for a course plot. Tier 1 reaches Vanguard, tier 2 Sentinel.
  *
  * <p>The server owns the whole flight. The pilot's client sends one launch request
  * ({@link com.redplanet.network.RocketLaunchPayload}), which {@link #requestLaunch} checks: the sender is
@@ -53,8 +53,11 @@ import org.jetbrains.annotations.Nullable;
  * it and its tier reaches the far end, and the tanks hold a launch. Then a 10 second countdown, which the
  * pilot can stop by pressing the key again or leaving the seat, ignition, and a climb to orbit.
  *
- * <p>Travel to another world is R5. Until then a rocket that reaches orbit says so and comes back down to
- * its pad under parachutes, which on Vermillion costs no fuel.
+ * <p>At orbit height the rocket and its rider move to the far world together, arrive high above it and
+ * come down slowly to the spot {@link RocketLandings} picks: the pad it last left from there, a moon's last
+ * landing site, or a flat spot. Landing costs no fuel. A launch from a moon needs no pad and burns
+ * {@link Tuning#MOON_LAUNCH_SHARE} of a launch from Vermillion, so a full tank gets there and back. If the far
+ * world isn't built yet the rocket comes back down to its pad.
  *
  * <p>A rocket saved mid-flight (a restart, its chunk unloading, the pilot logging out) loads back on its
  * pad, landed, and puts its rider down beside it.
@@ -87,6 +90,10 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
     private int climbTicks;
     /** Loaded mid-flight: put the rider down beside the pad on the first tick. */
     private boolean setDownRider;
+    /** The pad it last launched from in each world, by dimension id, so it lands back on it. */
+    private final java.util.Map<String, BlockPos> lastPads = new java.util.HashMap<>();
+    /** Set for the moment it is copied into another world, so the copy keeps flying. */
+    private boolean travelling;
 
     // Client: smoothing between the server's position updates, as boats do.
     private int lerpSteps;
@@ -137,6 +144,15 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
         return tier;
     }
 
+    public void setTier(int tier) {
+        this.tier = Math.max(1, tier);
+    }
+
+    /** Whether it is being carried into another world this tick: its rider must not be held in the seat. */
+    public boolean travelling() {
+        return travelling;
+    }
+
     public @Nullable BlockPos pad() {
         return pad;
     }
@@ -161,9 +177,9 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
         entityData.set(ROUTE, route == null ? -1 : route.ordinal());
     }
 
-    /** What one launch from here burns, as a share of a launch from Vermillion. Moons come with R5. */
+    /** What one launch from here burns, as a share of a launch from Vermillion: less from a moon. */
     public double launchShare() {
-        return 1.0;
+        return com.redplanet.RedPlanetDimensions.isMoon(level().dimension()) ? Tuning.MOON_LAUNCH_SHARE : 1.0;
     }
 
     public double methaneForLaunch() {
@@ -272,15 +288,23 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
     public @Nullable Component launchProblem() {
         Level level = level();
         BlockPos below = BlockPos.containing(getX(), getY() - 0.5, getZ());
-        if (!LaunchPads.isPad(level, below)) {
+        BlockPos centre;
+        if (LaunchPads.isPad(level, below)) {
+            LaunchPads.Found found = LaunchPads.find(level, below);
+            if (!found.finished()) {
+                return Component.translatable("message.redplanet.rocket.pad_unfinished", found.best(),
+                        LaunchPads.SIZE * LaunchPads.SIZE);
+            }
+            centre = found.centre();
+        } else if (com.redplanet.RedPlanetDimensions.isMoon(level.dimension())) {
+            // A moon's low gravity needs no pad: bare, solid ground will do.
+            if (!onGround() || level.getBlockState(below).isAir()) {
+                return Component.translatable("message.redplanet.launch.no_ground");
+            }
+            centre = below;
+        } else {
             return Component.translatable("message.redplanet.launch.no_pad");
         }
-        LaunchPads.Found found = LaunchPads.find(level, below);
-        if (!found.finished()) {
-            return Component.translatable("message.redplanet.rocket.pad_unfinished", found.best(),
-                    LaunchPads.SIZE * LaunchPads.SIZE);
-        }
-        BlockPos centre = found.centre();
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, centre.getX() + dx, centre.getZ() + dz);
@@ -300,13 +324,25 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
         if (route.tier() > tier) {
             return Component.translatable("message.redplanet.launch.tier", route.other(here).title(), route.tier(), tier);
         }
+        if (destination(route, here) == null) {
+            return Component.translatable("message.redplanet.launch.unreachable", route.other(here).title());
+        }
         if (methane < methaneForLaunch() - 1.0E-6 || oxygen < oxygenForLaunch() - 1.0E-6) {
             return Component.translatable("message.redplanet.launch.fuel",
                     String.format("%.0f", methaneForLaunch()), String.format("%.0f", oxygenForLaunch()),
                     String.format("%.0f", methane), String.format("%.0f", oxygen));
         }
-        setPad(centre);
+        setPad(LaunchPads.isPad(level, centre) ? centre : null);
         return null;
+    }
+
+    /** The level at the far end of a route from here, or null if that world isn't built or loaded. */
+    private @Nullable ServerLevel destination(Route route, Route.World here) {
+        if (!(level() instanceof ServerLevel server)) {
+            return null;
+        }
+        net.minecraft.resources.ResourceKey<Level> key = route.other(here).level();
+        return key == null ? null : server.getServer().getLevel(key);
     }
 
     private static void refuse(Player player, Component why) {
@@ -344,6 +380,11 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
         ServerLevel level = (ServerLevel) level();
         if (setDownRider) {
             setDownRider = false;
+            if (pad == null) {
+                // Saved in the air over bare ground: put it down on the ground before its rider.
+                int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(getX()), Mth.floor(getZ()));
+                setPos(getX(), Math.max(top, level.getMinBuildHeight() + 1), getZ());
+            }
             setDownPassengers(Component.translatable("message.redplanet.launch.restored"));
         }
         switch (state()) {
@@ -398,6 +439,7 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
         BlockPos centre = pad;
         if (centre != null) {
             setPos(centre.getX() + 0.5, centre.getY() + 1.0, centre.getZ() + 0.5);
+            lastPads.put(level.dimension().location().toString(), centre.immutable());
         }
         climbTicks = 0;
         noPhysics = true;
@@ -429,22 +471,68 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
     private void reachOrbit() {
         Route route = route();
         Route.World here = Route.World.of(level().dimension());
-        Component where = route != null && here != null ? route.other(here).title() : Component.literal("?");
-        for (Entity passenger : getPassengers()) {
-            if (passenger instanceof Player player) {
-                player.sendSystemMessage(Component.translatable("message.redplanet.launch.orbit", where)
-                        .withStyle(ChatFormatting.AQUA));
-            }
+        ServerLevel far = route != null && here != null ? destination(route, here) : null;
+        if (far == null) {
+            // Nowhere to go (the far world went away during the climb): back down to the pad.
+            tellRiders(Component.translatable("message.redplanet.launch.orbit_return").withStyle(ChatFormatting.YELLOW));
+            noPhysics = false;
+            setDeltaMovement(Vec3.ZERO);
+            setState(LANDING);
+            return;
         }
+        tellRiders(Component.translatable("message.redplanet.launch.orbit", route.other(here).title())
+                .withStyle(ChatFormatting.AQUA));
+        travelTo(far);
+    }
+
+    /**
+     * Carries the rocket and its rider into another world, high above the landing spot, still flying. Vanilla's
+     * {@link Entity#changeDimension} moves the riders first and seats them again in the copy it makes.
+     */
+    private void travelTo(ServerLevel far) {
+        RocketLandings.Target target = RocketLandings.pick(far, lastPads.get(far.dimension().location().toString()));
+        BlockPos ground = target.ground();
+        double arriveY = Math.max(far.getMaxBuildHeight() + Tuning.ROCKET_ARRIVAL_ABOVE_BUILD, ground.getY() + 40.0);
+        travelling = true;
+        Entity moved = changeDimension(new net.minecraft.world.level.portal.DimensionTransition(far,
+                new Vec3(ground.getX() + 0.5, arriveY, ground.getZ() + 0.5), Vec3.ZERO, getYRot(), 0.0F,
+                net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING));
+        travelling = false;
+        if (moved instanceof RocketEntity copy) {
+            copy.arrive(target);
+        }
+    }
+
+    /** Just arrived in this world: coming down onto {@code target}. */
+    private void arrive(RocketLandings.Target target) {
+        travelling = false;
+        setDownRider = false;
+        climbTicks = 0;
+        setPad(target.pad());
+        landingGround = target.ground().immutable();
         noPhysics = false;
         setDeltaMovement(Vec3.ZERO);
         setState(LANDING);
+        tellRiders(Component.translatable("message.redplanet.launch.arriving",
+                Route.World.of(level().dimension()) == null ? Component.literal("?")
+                        : Route.World.of(level().dimension()).title()).withStyle(ChatFormatting.AQUA));
     }
+
+    private void tellRiders(Component message) {
+        for (Entity passenger : getPassengers()) {
+            if (passenger instanceof Player player) {
+                player.sendSystemMessage(message);
+            }
+        }
+    }
+
+    /** Where an arriving rocket is coming down, when it isn't a pad. */
+    private @Nullable BlockPos landingGround;
 
     private void tickLanding(ServerLevel level) {
         noPhysics = false;
-        double ground = pad != null ? pad.getY() + 1.0 : level.getHeight(Heightmap.Types.MOTION_BLOCKING,
-                Mth.floor(getX()), Mth.floor(getZ()));
+        double ground = pad != null ? pad.getY() + 1.0 : landingGround != null ? landingGround.getY() + 1.0
+                : level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(getX()), Mth.floor(getZ()));
         double height = Math.max(0.0, getY() - ground);
         double speed = Mth.clamp(height / 30.0, Tuning.ROCKET_LANDING_MIN_SPEED, Tuning.ROCKET_LANDING_MAX_SPEED);
         setDeltaMovement(0.0, -speed, 0.0);
@@ -458,11 +546,22 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
         setDeltaMovement(Vec3.ZERO);
         setState(IDLE);
         pilot = null;
+        landingGround = null;
+        RocketLandings.landed(level, blockPosition().below());
+        if (com.redplanet.RedPlanetDimensions.VANGUARD.equals(level.dimension())) {
+            for (Entity passenger : getPassengers()) {
+                if (passenger instanceof Player player) {
+                    Milestones.award(player, Milestones.VANGUARD_LANDING);
+                }
+            }
+        }
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.NEUTRAL, 1.0F, 0.5F);
         level.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 0.2, getZ(), 30, 1.0, 0.1, 1.0, 0.05);
         for (Entity passenger : getPassengers()) {
             if (passenger instanceof Player player) {
-                player.sendSystemMessage(Component.translatable("message.redplanet.launch.landed")
+                Route.World world = Route.World.of(level.dimension());
+                player.sendSystemMessage(Component.translatable("message.redplanet.launch.landed",
+                                world == null ? level.dimension().location().toString() : world.title())
                         .withStyle(ChatFormatting.GREEN));
             }
         }
@@ -550,6 +649,13 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
                     level.addParticle(ParticleTypes.LARGE_SMOKE, x, getPadTopClient(y), z, Math.cos(angle) * 0.4,
                             0.02, Math.sin(angle) * 0.4);
                 }
+            }
+        } else if (state == LANDING && com.redplanet.RedPlanetDimensions.isMoon(level.dimension())) {
+            // No air for parachutes: a gentle burn all the way down.
+            for (int i = 0; i < 2; i++) {
+                double ox = (random.nextDouble() - 0.5) * 0.5;
+                double oz = (random.nextDouble() - 0.5) * 0.5;
+                level.addParticle(ParticleTypes.FLAME, x + ox, y - 0.1, z + oz, ox * 0.1, -0.4, oz * 0.1);
             }
         } else if (state == LANDING && random.nextInt(4) == 0) {
             level.addParticle(ParticleTypes.WHITE_ASH, x, y + 4.5, z, 0.0, 0.0, 0.0);
@@ -658,7 +764,7 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
     }
 
     private void pickUp(Player player) {
-        ItemStack item = new ItemStack(RedPlanetItems.ROCKET.get());
+        ItemStack item = new ItemStack(RedPlanetItems.rocket(tier));
         if (methane > 1.0E-6 || oxygen > 1.0E-6) {
             item.set(RedPlanetDataComponents.ROCKET_PROPELLANT.get(), new Propellant(methane, oxygen));
         }
@@ -711,7 +817,7 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
 
     @Override
     public ItemStack getPickResult() {
-        return new ItemStack(RedPlanetItems.ROCKET.get());
+        return new ItemStack(RedPlanetItems.rocket(tier));
     }
 
     // --- Saving ---
@@ -728,6 +834,14 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
         if (!plot.isEmpty()) {
             tag.put("Plot", plot.save(registryAccess()));
         }
+        if (!lastPads.isEmpty()) {
+            CompoundTag pads = new CompoundTag();
+            lastPads.forEach((world, at) -> pads.put(world, NbtUtils.writeBlockPos(at)));
+            tag.put("LastPads", pads);
+        }
+        if (travelling) {
+            tag.putBoolean("Travelling", true);
+        }
     }
 
     @Override
@@ -736,7 +850,17 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
         tier = tag.contains("Tier") ? tag.getInt("Tier") : 1;
         pad = NbtUtils.readBlockPos(tag, "Pad").orElse(null);
         setPlot(tag.contains("Plot") ? ItemStack.parseOptional(registryAccess(), tag.getCompound("Plot")) : ItemStack.EMPTY);
+        lastPads.clear();
+        CompoundTag pads = tag.getCompound("LastPads");
+        for (String world : pads.getAllKeys()) {
+            NbtUtils.readBlockPos(pads, world).ifPresent(at -> lastPads.put(world, at));
+        }
         int saved = tag.getInt("State");
+        if (tag.getBoolean("Travelling")) {
+            // The copy made in another world: it keeps flying, and arrive() sets it up.
+            setState(saved);
+            return;
+        }
         if (saved != IDLE) {
             // Saved mid-flight: it comes back landed on its pad, and its rider is put down safely.
             if (pad != null) {

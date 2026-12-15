@@ -1,0 +1,33 @@
+{
+  "parent": "redplanet:nickel",
+  "criteria": {
+    "has": {
+      "conditions": {
+        "items": [
+          {
+            "items": "redplanet:nitinol_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.nitinol.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:nitinol_ingot"
+    },
+    "title": {
+      "translate": "advancements.redplanet.nitinol.title"
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -407,6 +407,72 @@ CHAPTERS = [
               [adv("pressurised_rover")], deps=["hangar"], icon="rover_cabin", shape="gear", size=1.5,
               rewards=[xp(100)]),
     ]),
+    dict(name="liftoff", title="Liftoff", subtitle="A course, a rocket, fuel and a pad.",
+         icon="rocket", quests=[
+        quest("mainframe", 0, 0, "Astrogation Mainframe", "Plotting a course takes a lot of power.",
+              ["A 7x7x4 room of Mainframe Casing and Glass with a terminal and a power port in its walls. Build it,"
+               " or fabricate its prefab kit, then use the wrench on the terminal.",
+               "",
+               "Vermillion – Vanguard takes 10 million FE."],
+              [adv("mainframe_online")], deps=["precision/microprocessor"], icon="mainframe_terminal",
+              shape="gear", size=1.5),
+        quest("plotted", 2, 0, "Plotted", "Print a course plot.",
+              ["Pick a route on the terminal and put in a Blank Data Chip. When the route is done the terminal prints"
+               " a Course Plot. It is never used up."],
+              [adv("plotted")], deps=["mainframe"], icon="course_plot"),
+        quest("fuel", 2, -2, "Propellant", "Methane and oxygen, 1 to 2.",
+              ["A Sabatier reactor makes methane; an electrolyzer makes oxygen. Pipe them into a Methane and an"
+               " Oxygen Propellant Tank. A launch from Vermillion burns 600 methane and 1,200 oxygen."],
+              [item("methane_propellant_tank"), item("oxygen_propellant_tank")],
+              deps=["chemistry/sabatier"], icon="methane_propellant_tank"),
+        quest("pad", 4, -2, "Launch Pad", "A 3x3 of pad blocks.",
+              ["The prefab kit lays one out with a Fuel Loader at its edge. The loader fills a rocket on the pad from"
+               " the propellant tanks beside it."],
+              [adv("launch_pad")], deps=["fuel"], icon="launch_pad"),
+        quest("engine", 4, 0, "Main Engine", "The hardest part.",
+              ["A nose cone, two fuel tank sections, an engine, fins and a flight computer make a Tier 1 Rocket."],
+              [adv("rocket_engine")], deps=["plotted"], icon="rocket_engine"),
+        quest("rocket", 6, 0, "Ready for Liftoff", "Assemble a tier 1 rocket.",
+              ["Use it on a finished pad. Fill it from the loader and use the course plot on it."],
+              [adv("rocket")], deps=["engine", "pad"], icon="rocket", shape="hexagon", size=1.25),
+        quest("liftoff", 8, 0, "Liftoff", "Ride a rocket off its pad.",
+              ["Sit in it and press the launch key (R). Ten seconds to go. Wear your suit: the rocket has no cabin"
+               " air."],
+              [adv("liftoff")], deps=["rocket"], icon="rocket", shape="gear", size=1.5, rewards=[xp(200)]),
+    ]),
+    dict(name="vanguard", title="Vanguard", subtitle="The inner moon: nickel, uranium, eclipses.",
+         icon="vanguard_regolith", quests=[
+        quest("landing", 0, 0, "Moonfall", "Land on Vanguard.",
+              ["No air, very low gravity, no storms. The rocket lands on bare ground, and launches from it again"
+               " without a pad, for a quarter of the fuel. A tank filled at home gets you back.",
+               "",
+               "Once a day Vermillion hides the sun for a few minutes. Solar panels stop."],
+              [adv("vanguard_landing")], deps=["liftoff/liftoff"], icon="vanguard_regolith", shape="gear",
+              size=1.5, rewards=[xp(200)]),
+        quest("nickel", 2, -1.5, "Moon Metal", "Pentlandite smelts into nickel.",
+              ["Pentlandite needs an iron pickaxe. It is found only here."],
+              [adv("nickel")], deps=["landing"], icon="nickel_ingot"),
+        quest("nitinol", 4, -1.5, "Nitinol", "Titanium and nickel.",
+              ["Made on the precision assembler, as alloy is. The tier 2 rocket's metal."],
+              [adv("nitinol")], deps=["nickel"], icon="nitinol_ingot"),
+        quest("tier_2", 6, -1.5, "Further Out", "Assemble a tier 2 rocket.",
+              ["Nitinol parts and an Advanced Flight Computer. It reaches Sentinel."],
+              [adv("tier_2_rocket")], deps=["nitinol"], icon="tier_2_rocket", shape="hexagon", size=1.25),
+        quest("uranium", 2, 1.5, "Hot Rock", "Uraninite, deep down.",
+              ["Raw uranium presses into pellets in the fabricator; a furnace can't do it."],
+              [adv("uranium")], deps=["landing"], icon="uranium_pellet"),
+        quest("rtg", 4, 1.5, "Uranium RTG", "200 FE a tick, for ever.",
+              ["Build one from a machine block, an RTG casing, copper wire, wafers and a pellet. Or refurbish a"
+               " Salvaged RTG with a pellet and a casing."],
+              [adv("uranium_rtg")], deps=["uranium"], icon="uranium_rtg", shape="gear", size=1.5),
+        quest("water", 2, 3, "Moon Water", "Hydrated clay, just under the dust.",
+              ["The ice melter gets a quarter of a bucket out of each block."],
+              [item("hydrated_clay", 8)], deps=["landing"], optional=True),
+        quest("dry_ice", 4, 3, "Dry Ice", "CO₂ from the dark.",
+              ["It lies on the floors of deep craters. Put it in a sealed room: it turns to CO₂, which a Sabatier"
+               " reactor touching the room takes in. Mind the CO₂."],
+              [item("dry_ice", 4)], deps=["landing"], optional=True),
+    ]),
 ]
 
 

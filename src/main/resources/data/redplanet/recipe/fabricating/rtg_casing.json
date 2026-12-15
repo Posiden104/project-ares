@@ -1,0 +1,21 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/titanium",
+      "count": 4
+    },
+    {
+      "item": "redplanet:nickel_ingot",
+      "count": 4
+    },
+    {
+      "item": "redplanet:hull_plating",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:rtg_casing"
+  },
+  "time": 400
+}

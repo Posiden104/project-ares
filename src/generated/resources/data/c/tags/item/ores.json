@@ -2,6 +2,9 @@
   "values": [
     "redplanet:silica_deposit",
     "redplanet:copper_ore",
+    "redplanet:pentlandite_ore",
+    "redplanet:uraninite_ore",
+    "redplanet:vanguard_hematite_ore",
     "redplanet:hematite_ore",
     "redplanet:ilmenite_ore",
     "redplanet:bauxite_ore"

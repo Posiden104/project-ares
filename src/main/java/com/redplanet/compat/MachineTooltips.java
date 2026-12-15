@@ -334,8 +334,10 @@ public final class MachineTooltips {
                 : Component.translatable("tooltip.redplanet.methane_generator.idle").withStyle(ChatFormatting.GRAY));
     }
 
-    public static List<Component> rtg() {
-        return List.of(Component.translatable("tooltip.redplanet.rtg.output", Tuning.RTG_OUTPUT_PER_TICK)
+    public static List<Component> rtg(BlockState state) {
+        int output = state.is(com.redplanet.block.RedPlanetBlocks.URANIUM_RTG.get())
+                ? Tuning.URANIUM_RTG_OUTPUT_PER_TICK : Tuning.RTG_OUTPUT_PER_TICK;
+        return List.of(Component.translatable("tooltip.redplanet.rtg.output", output)
                 .withStyle(ChatFormatting.GOLD));
     }
 }

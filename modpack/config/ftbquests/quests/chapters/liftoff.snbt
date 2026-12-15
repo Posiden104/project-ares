@@ -1,0 +1,135 @@
+{
+	id: "66CDC1D18F102D7F"
+	group: ""
+	order_index: 8
+	filename: "liftoff"
+	icon: { count: 1, id: "redplanet:rocket" }
+	default_quest_shape: ""
+	default_hide_dependency_lines: false
+	quests: [
+		{
+			id: "6E1427D73903DEBD"
+			x: 0.0d
+			y: 0.0d
+			shape: "gear"
+			size: 1.5d
+			icon: { count: 1, id: "redplanet:mainframe_terminal" }
+			dependencies: [ "7AB17D3AFA49F8B4" ]
+			tasks: [
+				{
+					id: "3AE4FB59ACC5B39A"
+					type: "advancement"
+					advancement: "redplanet:mainframe_online"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "6CB08C75F7825019"
+			x: 2.0d
+			y: 0.0d
+			icon: { count: 1, id: "redplanet:course_plot" }
+			dependencies: [ "6E1427D73903DEBD" ]
+			tasks: [
+				{
+					id: "0D6BBFB401F36D8B"
+					type: "advancement"
+					advancement: "redplanet:plotted"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "4DF22CD3D8D9972E"
+			x: 2.0d
+			y: -2.0d
+			icon: { count: 1, id: "redplanet:methane_propellant_tank" }
+			dependencies: [ "329519474DF8A146" ]
+			tasks: [
+				{
+					id: "3004D5D677286539"
+					type: "item"
+					item: { count: 1, id: "redplanet:methane_propellant_tank" }
+				}
+				{
+					id: "607C060494B2F095"
+					type: "item"
+					item: { count: 1, id: "redplanet:oxygen_propellant_tank" }
+				}
+			]
+		}
+		{
+			id: "4127D3AD4CE5231B"
+			x: 4.0d
+			y: -2.0d
+			icon: { count: 1, id: "redplanet:launch_pad" }
+			dependencies: [ "4DF22CD3D8D9972E" ]
+			tasks: [
+				{
+					id: "6180605F60684CB0"
+					type: "advancement"
+					advancement: "redplanet:launch_pad"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "5441B836C526F9AB"
+			x: 4.0d
+			y: 0.0d
+			icon: { count: 1, id: "redplanet:rocket_engine" }
+			dependencies: [ "6CB08C75F7825019" ]
+			tasks: [
+				{
+					id: "7838E5E69ABA22F5"
+					type: "advancement"
+					advancement: "redplanet:rocket_engine"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "2D79212FF87DBFBA"
+			x: 6.0d
+			y: 0.0d
+			shape: "hexagon"
+			size: 1.25d
+			icon: { count: 1, id: "redplanet:rocket" }
+			dependencies: [ "5441B836C526F9AB" "4127D3AD4CE5231B" ]
+			tasks: [
+				{
+					id: "4FE202D25F039102"
+					type: "advancement"
+					advancement: "redplanet:rocket"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "783452C12987E882"
+			x: 8.0d
+			y: 0.0d
+			shape: "gear"
+			size: 1.5d
+			icon: { count: 1, id: "redplanet:rocket" }
+			dependencies: [ "2D79212FF87DBFBA" ]
+			tasks: [
+				{
+					id: "7161D260016EB96C"
+					type: "advancement"
+					advancement: "redplanet:liftoff"
+					criterion: ""
+				}
+			]
+			rewards: [
+				{
+					id: "3DA2CBCEB1D5A79A"
+					type: "xp"
+					xp: 200
+				}
+			]
+		}
+	]
+	quest_links: [ ]
+	images: [ ]
+}

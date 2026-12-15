@@ -31,7 +31,8 @@ public final class RedPlanetBlockEntities {
 
     public static final Supplier<BlockEntityType<RtgBlockEntity>> RTG = BLOCK_ENTITY_TYPES.register(
             "rtg",
-            () -> BlockEntityType.Builder.of(RtgBlockEntity::new, RedPlanetBlocks.RTG.get()).build(null));
+            () -> BlockEntityType.Builder.of(RtgBlockEntity::new, RedPlanetBlocks.RTG.get(),
+                    RedPlanetBlocks.URANIUM_RTG.get()).build(null));
 
     public static final Supplier<BlockEntityType<OxygenGeneratorBlockEntity>> OXYGEN_GENERATOR = BLOCK_ENTITY_TYPES.register(
             "oxygen_generator",

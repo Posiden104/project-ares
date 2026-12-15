@@ -50,6 +50,14 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         add(RedPlanetBlocks.HEMATITE_ORE.get(), block -> createOreDrop(block, Items.RAW_IRON));
         add(RedPlanetBlocks.ILMENITE_ORE.get(), block -> createOreDrop(block, RedPlanetItems.RAW_TITANIUM.get()));
         add(RedPlanetBlocks.BAUXITE_ORE.get(), block -> createOreDrop(block, RedPlanetItems.RAW_BAUXITE.get()));
+        // Vanguard (R5).
+        add(RedPlanetBlocks.PENTLANDITE_ORE.get(), block -> createOreDrop(block, RedPlanetItems.RAW_NICKEL.get()));
+        add(RedPlanetBlocks.URANINITE_ORE.get(), block -> createOreDrop(block, RedPlanetItems.RAW_URANIUM.get()));
+        add(RedPlanetBlocks.VANGUARD_HEMATITE_ORE.get(), block -> createOreDrop(block, Items.RAW_IRON));
+        dropSelf(RedPlanetBlocks.VANGUARD_REGOLITH.get());
+        dropSelf(RedPlanetBlocks.VANGUARD_ROCK.get());
+        dropSelf(RedPlanetBlocks.HYDRATED_CLAY.get());
+        dropSelf(RedPlanetBlocks.DRY_ICE.get());
         dropSelf(RedPlanetBlocks.ALLOY_PLATING.get());
         dropSelf(RedPlanetBlocks.HANGAR_DOOR.get());
         dropSelf(RedPlanetBlocks.HANGAR_REMOTE_PANEL.get());
@@ -62,6 +70,7 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropSelf(RedPlanetBlocks.ROVER_CONSOLE.get());
         dropSelf(RedPlanetBlocks.ROVER_SEAT.get());
         keepsPower(RedPlanetBlocks.RTG.get());
+        keepsPower(RedPlanetBlocks.URANIUM_RTG.get());
         keepsPower(RedPlanetBlocks.OXYGEN_GENERATOR.get());
         keepsPower(RedPlanetBlocks.FABRICATOR.get());
         keepsSides(RedPlanetBlocks.RECYCLER.get());

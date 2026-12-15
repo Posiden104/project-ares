@@ -98,7 +98,7 @@ public final class DomeGrowth {
 
     /** Whether a plant at this position may grow. Anywhere but the Red Planet, always. */
     public static boolean canGrow(LevelAccessor accessor, BlockPos pos) {
-        if (!(accessor instanceof ServerLevel level) || level.dimension() != RedPlanetDimensions.RED_PLANET) {
+        if (!(accessor instanceof ServerLevel level) || !RedPlanetDimensions.isAirless(level.dimension())) {
             return true;
         }
         long now = level.getGameTime();

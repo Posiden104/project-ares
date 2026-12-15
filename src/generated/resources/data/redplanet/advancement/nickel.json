@@ -1,0 +1,33 @@
+{
+  "parent": "redplanet:vanguard_landing",
+  "criteria": {
+    "has": {
+      "conditions": {
+        "items": [
+          {
+            "items": "redplanet:nickel_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.nickel.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:nickel_ingot"
+    },
+    "title": {
+      "translate": "advancements.redplanet.nickel.title"
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

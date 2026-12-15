@@ -1,0 +1,35 @@
+{
+  "parent": "redplanet:uranium",
+  "criteria": {
+    "placed": {
+      "conditions": {
+        "location": [
+          {
+            "block": "redplanet:uranium_rtg",
+            "condition": "minecraft:block_state_property"
+          }
+        ]
+      },
+      "trigger": "minecraft:placed_block"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.uranium_rtg.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "redplanet:uranium_rtg"
+    },
+    "title": {
+      "translate": "advancements.redplanet.uranium_rtg.title"
+    }
+  },
+  "requirements": [
+    [
+      "placed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,34 @@
+{
+  "parent": "redplanet:nickel",
+  "criteria": {
+    "has": {
+      "conditions": {
+        "items": [
+          {
+            "items": "redplanet:tier_2_rocket"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.tier_2_rocket.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "redplanet:tier_2_rocket"
+    },
+    "title": {
+      "translate": "advancements.redplanet.tier_2_rocket.title"
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,21 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:nitinol_ingot",
+      "count": 8
+    },
+    {
+      "tag": "c:ingots/titanium",
+      "count": 4
+    },
+    {
+      "item": "redplanet:duct",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:nitinol_fuel_tank"
+  },
+  "time": 400
+}

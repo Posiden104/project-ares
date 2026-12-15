@@ -176,7 +176,7 @@ def flame(im):
         fill(im, x, y, w, h, (255, 200, 120, 160 if name == "up" else 0))
 
 
-def main() -> None:
+def draw() -> Image.Image:
     im = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
     body(im)
     nose(im, 0, 68, 16, 8, 16, RED, RED_LIGHT, RED_DARK)
@@ -187,9 +187,29 @@ def main() -> None:
     fin(im, 104, 0, 10, 24, 2)
     engine(im)
     flame(im)
+    return im
+
+
+# Tier 2 (R5): the same rocket in nitinol, a pale gold-grey, with blue bands where tier 1 has red.
+TIER_2 = {
+    "HULL": (214, 206, 184, 255), "HULL_LIGHT": (230, 224, 206, 255), "HULL_DARK": (184, 176, 156, 255),
+    "SEAM": (156, 150, 132, 255), "RIVET": (132, 126, 110, 255),
+    "RED": (44, 92, 176, 255), "RED_LIGHT": (70, 122, 206, 255), "RED_DARK": (28, 62, 128, 255),
+}
+
+
+def main() -> None:
+    im = draw()
     OUT.parent.mkdir(parents=True, exist_ok=True)
     im.save(OUT)
     print("wrote", OUT)
+    tier_1 = {name: globals()[name] for name in TIER_2}
+    globals().update(TIER_2)
+    tier_2 = draw()
+    globals().update(tier_1)
+    out_2 = OUT.with_name("rocket_tier_2.png")
+    tier_2.save(out_2)
+    print("wrote", out_2)
     # A 4x preview for checking by eye.
     im.resize((512, 512), Image.NEAREST).save(Path(__file__).resolve().parent.parent / "build" / "rocket_texture_preview.png")
 

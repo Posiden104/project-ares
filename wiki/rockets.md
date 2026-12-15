@@ -8,10 +8,9 @@ The way off Vermillion is a rocket. A rocket needs three things:
 
 Plot your course first, because it takes the longest.
 
-!!! info "Still being built"
-    Everything up to the launch works: the mainframe, course plots, fuel, parts, the pad, and a launch to
-    orbit. The trip to another world is the next update. Until then a rocket that reaches orbit comes back
-    down to its pad. A tier 1 rocket will reach **Vanguard**, the big moon.
+!!! info "Where you can go"
+    A tier 1 rocket reaches **[Vanguard](vanguard.md)**, the big moon, and back. Sentinel, the outer moon,
+    and the Overworld come in later updates; a course there is refused for now.
 
 ## Astrogation Mainframe
 
@@ -117,14 +116,19 @@ propellant tanks against the loader's sides or back.
 At zero the engine lights and the rocket climbs to orbit. You can't get out in flight. Wear your suit:
 the rocket has no cabin air.
 
+At orbit the rocket sets course for the other end of its plot, arrives high above that world, and comes
+down: under a parachute on Vermillion, on its engine on a moon. It lands on the pad it last left from in
+that world if it can, otherwise on flat ground nearby. On a moon a rocket needs no pad, so it can launch
+from where it landed. See [Vanguard](vanguard.md) for the round trip.
+
 If the launch is refused, the message says why: you aren't seated, the rocket isn't on a finished pad,
 something blocks the sky above the pad, there's no course plot or it's for the wrong world or tier, or
 there isn't enough fuel.
 
-If the game stops or you disconnect in flight, the rocket comes back landed on its pad and you're put
-down beside it.
+If the game stops or you disconnect in flight, the rocket comes back landed (on its pad, or where it was
+coming down) and you're put down beside it.
 
-To pick a rocket up, sneak-use it with a wrench while it's empty and on its pad. It keeps its fuel; the
+To pick a rocket up, sneak-use it with a wrench while it's empty and landed. It keeps its fuel; the
 course plot comes out too.
 
 ## For server owners

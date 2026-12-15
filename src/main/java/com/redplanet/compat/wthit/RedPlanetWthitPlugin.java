@@ -162,7 +162,7 @@ public class RedPlanetWthitPlugin implements IWailaClientPlugin {
 
         @Override
         public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
-            MachineTooltips.rtg().forEach(tooltip::addLine);
+            MachineTooltips.rtg(accessor.getBlockState()).forEach(tooltip::addLine);
         }
     }
 }

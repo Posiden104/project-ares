@@ -11,6 +11,9 @@ uses. It doesn't care about weather or night. It is the one room you can always 
 The **lever** above the generator switches the generator off, so the RTG's power goes to your other
 machines instead.
 
+A **Uranium RTG** makes **200 FE a tick**. It needs uranium from the moon: see
+[Vanguard](vanguard.md#the-uranium-rtg).
+
 ## Solar panels
 
 | Panel | Output at midday | Recipe |
@@ -23,6 +26,7 @@ machines instead.
 - **Dust** builds up and cuts their output. Clean one with an empty hand, or a 3×3 patch with a brush.
   A dust shield on a multi-junction panel turns most of it away.
 - In a [dust storm](hazards.md#dust-storms) solar drops to a quarter.
+- On [Vanguard](vanguard.md#eclipses) the sun goes behind Vermillion once a day, and panels stop for a minute.
 - Panels can stand on **solar frames** and **trackers**.
 
 Two basic panels beside the RTG run the generator and the fabricator together by day.

@@ -31,6 +31,14 @@
 		"Fine tolerances, sealed rooms and coolant."
 	]
 	"chapter.64BCFF14F02C648D.title": "Precision Work"
+	"chapter.66CDC1D18F102D7F.chapter_subtitle": [
+		"A course, a rocket, fuel and a pad."
+	]
+	"chapter.66CDC1D18F102D7F.title": "Liftoff"
+	"chapter.7A8BF2D8D6DD1727.chapter_subtitle": [
+		"The inner moon: nickel, uranium, eclipses."
+	]
+	"chapter.7A8BF2D8D6DD1727.title": "Vanguard"
 	"quest.02434D5B6C947FBE.quest_desc": [
 		"Clean a panel with an empty hand, or a 3x3 with a brush. A Panel Sweeper does it for you."
 	]
@@ -53,6 +61,11 @@
 	]
 	"quest.02C1CB51BEFB8384.quest_subtitle": "Use them on a rover."
 	"quest.02C1CB51BEFB8384.title": "Rover Upgrades"
+	"quest.05305639E3E02512.quest_desc": [
+		"The ice melter gets a quarter of a bucket out of each block."
+	]
+	"quest.05305639E3E02512.quest_subtitle": "Hydrated clay, just under the dust."
+	"quest.05305639E3E02512.title": "Moon Water"
 	"quest.055299BB4F43F592.quest_desc": [
 		"A Basic Solar Panel (2 glass, 1 iron, 1 silica) needs open sky, and makes nothing at night. Panels that touch share their power."
 		""
@@ -82,6 +95,11 @@
 	]
 	"quest.06F73536139479C1.quest_subtitle": "No eating with your helmet on."
 	"quest.06F73536139479C1.title": "Auto-Feeder"
+	"quest.08B13A8EC1666815.quest_desc": [
+		"Raw uranium presses into pellets in the fabricator; a furnace can't do it."
+	]
+	"quest.08B13A8EC1666815.quest_subtitle": "Uraninite, deep down."
+	"quest.08B13A8EC1666815.title": "Hot Rock"
 	"quest.094617E359619B9D.quest_desc": [
 		"Put the duct in a Sealed Access Panel: use the duct on the panel. Cable, fluid pipe and signal wire go through walls the same way."
 	]
@@ -111,6 +129,11 @@
 	]
 	"quest.15DD232FAD12C0DF.quest_subtitle": "Your furnace and workshop."
 	"quest.15DD232FAD12C0DF.title": "The Fabricator"
+	"quest.180A92F79F8FCEB4.quest_desc": [
+		"Made on the precision assembler, as alloy is. The tier 2 rocket's metal."
+	]
+	"quest.180A92F79F8FCEB4.quest_subtitle": "Titanium and nickel."
+	"quest.180A92F79F8FCEB4.title": "Nitinol"
 	"quest.19B147A4C7B76E2D.quest_desc": [
 		"Use it to find the nearest ore within 24 blocks. Put a raw ore in its slot (sneak-use in the air) to look for just that one. 25 scans a capacitor cell."
 	]
@@ -188,11 +211,21 @@
 	]
 	"quest.2A6D217BDBD112C6.quest_subtitle": "Grit wears the suit."
 	"quest.2A6D217BDBD112C6.title": "Spares"
+	"quest.2D79212FF87DBFBA.quest_desc": [
+		"Use it on a finished pad. Fill it from the loader and use the course plot on it."
+	]
+	"quest.2D79212FF87DBFBA.quest_subtitle": "Assemble a tier 1 rocket."
+	"quest.2D79212FF87DBFBA.title": "Ready for Liftoff"
 	"quest.2F66EF8FB7F82B75.quest_desc": [
 		"A sealed cabin you can breathe in. The hangar builds one with a Rover Cabin."
 	]
 	"quest.2F66EF8FB7F82B75.quest_subtitle": "Ride a pressurised rover."
 	"quest.2F66EF8FB7F82B75.title": "Shirtsleeves"
+	"quest.32097D5E9B85FC65.quest_desc": [
+		"Build one from a machine block, an RTG casing, copper wire, wafers and a pellet. Or refurbish a Salvaged RTG with a pellet and a casing."
+	]
+	"quest.32097D5E9B85FC65.quest_subtitle": "200 FE a tick, for ever."
+	"quest.32097D5E9B85FC65.title": "Uranium RTG"
 	"quest.329519474DF8A146.quest_desc": [
 		"Hydrogen in at the back, CO₂ from the rooms it touches, and 10 FE a tick make methane (out of the top) and water. With its front open to the sky it draws in the planet's thin CO₂ air."
 	]
@@ -234,6 +267,11 @@
 	]
 	"quest.3F632BD16475D145.quest_subtitle": "Spare air, two blocks tall."
 	"quest.3F632BD16475D145.title": "Storage Tank"
+	"quest.4127D3AD4CE5231B.quest_desc": [
+		"The prefab kit lays one out with a Fuel Loader at its edge. The loader fills a rocket on the pad from the propellant tanks beside it."
+	]
+	"quest.4127D3AD4CE5231B.quest_subtitle": "A 3x3 of pad blocks."
+	"quest.4127D3AD4CE5231B.title": "Launch Pad"
 	"quest.441F9F6341E28F69.quest_desc": [
 		"Shows a room's oxygen and CO₂. The Handheld Air Monitor reads wherever you stand."
 	]
@@ -285,6 +323,11 @@
 	]
 	"quest.4D44AE50B146308A.quest_subtitle": "4 from 2 iron."
 	"quest.4D44AE50B146308A.title": "Fluid Pipe"
+	"quest.4DF22CD3D8D9972E.quest_desc": [
+		"A Sabatier reactor makes methane; an electrolyzer makes oxygen. Pipe them into a Methane and an Oxygen Propellant Tank. A launch from Vermillion burns 600 methane and 1,200 oxygen."
+	]
+	"quest.4DF22CD3D8D9972E.quest_subtitle": "Methane and oxygen, 1 to 2."
+	"quest.4DF22CD3D8D9972E.title": "Propellant"
 	"quest.518A4C7A00908FD7.quest_desc": [
 		"Aluminium and titanium make alloy: lighter and stronger, for better rovers."
 	]
@@ -295,6 +338,11 @@
 	]
 	"quest.53BDCEC6A9A2A70D.quest_subtitle": "CO₂ back into air."
 	"quest.53BDCEC6A9A2A70D.title": "Algae Bioreactor"
+	"quest.5441B836C526F9AB.quest_desc": [
+		"A nose cone, two fuel tank sections, an engine, fins and a flight computer make a Tier 1 Rocket."
+	]
+	"quest.5441B836C526F9AB.quest_subtitle": "The hardest part."
+	"quest.5441B836C526F9AB.title": "Main Engine"
 	"quest.57AADA6A8B1AD18F.quest_desc": [
 		"A Capacitor Bank: machine block, 2 titanium, 2 hull plating, 4 capacitor cells. Every face takes power in and gives it out; a wrench sets a face to input, output or off."
 	]
@@ -319,6 +367,11 @@
 	]
 	"quest.607CD42D03529B9B.quest_subtitle": "From a sapling."
 	"quest.607CD42D03529B9B.title": "Bread"
+	"quest.6208DB6D651B5419.quest_desc": [
+		"Nitinol parts and an Advanced Flight Computer. It reaches Sentinel."
+	]
+	"quest.6208DB6D651B5419.quest_subtitle": "Assemble a tier 2 rocket."
+	"quest.6208DB6D651B5419.title": "Further Out"
 	"quest.6640D39103A09322.quest_desc": [
 		"Two blocks long, power only. Put a piece on its rack and upgrades in its three slots. Fitting one costs 4000 FE; taking one out is free."
 	]
@@ -355,11 +408,30 @@
 	]
 	"quest.6C6BF2A3BCA8C698.quest_subtitle": "Water into oxygen and hydrogen."
 	"quest.6C6BF2A3BCA8C698.title": "Electrolyzer"
+	"quest.6CB08C75F7825019.quest_desc": [
+		"Pick a route on the terminal and put in a Blank Data Chip. When the route is done the terminal prints a Course Plot. It is never used up."
+	]
+	"quest.6CB08C75F7825019.quest_subtitle": "Print a course plot."
+	"quest.6CB08C75F7825019.title": "Plotted"
 	"quest.6CFC3CE412CD9F8A.quest_desc": [
 		"Solar straight into a full capacitor bank overcharges it and wears it down. Put a Solar Charge Controller between them. Capacitor Cells repair a worn bank."
 	]
 	"quest.6CFC3CE412CD9F8A.quest_subtitle": "Don't cook the bank."
 	"quest.6CFC3CE412CD9F8A.title": "Charge Controller"
+	"quest.6E1427D73903DEBD.quest_desc": [
+		"A 7x7x4 room of Mainframe Casing and Glass with a terminal and a power port in its walls. Build it, or fabricate its prefab kit, then use the wrench on the terminal."
+		""
+		"Vermillion – Vanguard takes 10 million FE."
+	]
+	"quest.6E1427D73903DEBD.quest_subtitle": "Plotting a course takes a lot of power."
+	"quest.6E1427D73903DEBD.title": "Astrogation Mainframe"
+	"quest.706BFC4EC833995C.quest_desc": [
+		"No air, very low gravity, no storms. The rocket lands on bare ground, and launches from it again without a pad, for a quarter of the fuel. A tank filled at home gets you back."
+		""
+		"Once a day Vermillion hides the sun for a few minutes. Solar panels stop."
+	]
+	"quest.706BFC4EC833995C.quest_subtitle": "Land on Vanguard."
+	"quest.706BFC4EC833995C.title": "Moonfall"
 	"quest.729340D578B27796.quest_desc": [
 		"Sneak-use in the air to pick a mode: items (blue), power (yellow), gas (green) or fluids (aqua)."
 		""
@@ -367,6 +439,11 @@
 	]
 	"quest.729340D578B27796.quest_subtitle": "Four modes and three uses."
 	"quest.729340D578B27796.title": "The Wrench"
+	"quest.72E6DCA66A7009FA.quest_desc": [
+		"It lies on the floors of deep craters. Put it in a sealed room: it turns to CO₂, which a Sabatier reactor touching the room takes in. Mind the CO₂."
+	]
+	"quest.72E6DCA66A7009FA.quest_subtitle": "CO₂ from the dark."
+	"quest.72E6DCA66A7009FA.title": "Dry Ice"
 	"quest.736D841C78780079.quest_desc": [
 		"A run that joins two kinds of gas carries nothing. Cut it apart with the wrench in gas mode."
 	]
@@ -384,6 +461,11 @@
 	]
 	"quest.776C5F53BD1DC690.quest_subtitle": "The generator has no power."
 	"quest.776C5F53BD1DC690.title": "Wake the RTG"
+	"quest.783452C12987E882.quest_desc": [
+		"Sit in it and press the launch key (R). Ten seconds to go. Wear your suit: the rocket has no cabin air."
+	]
+	"quest.783452C12987E882.quest_subtitle": "Ride a rocket off its pad."
+	"quest.783452C12987E882.title": "Liftoff"
 	"quest.795C900B9167D027.quest_desc": [
 		"2 copper wire and a silica make 4. Iron cable carries 400, and a network carries what its weakest cable does: one iron cable caps the run."
 	]
@@ -406,6 +488,11 @@
 	]
 	"quest.7C675416EDE6A1DC.quest_subtitle": "Carry a second tank."
 	"quest.7C675416EDE6A1DC.title": "Spare Air"
+	"quest.7D7E900523BB78D8.quest_desc": [
+		"Pentlandite needs an iron pickaxe. It is found only here."
+	]
+	"quest.7D7E900523BB78D8.quest_subtitle": "Pentlandite smelts into nickel."
+	"quest.7D7E900523BB78D8.title": "Moon Metal"
 	"quest.7D8BEEF5E6CB8783.quest_desc": [
 		"The cracked viewport pane at the front, and the torn plating in the utility room's back wall."
 		""

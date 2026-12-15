@@ -244,32 +244,32 @@ The first trip off the planet: getting a rocket and its rider to another world, 
 
 Travel (moved here from Home and back, since this is the first flight to another world):
 
-- **Destination** (server logic): the flight computer's list of worlds, filled by the rocket's tier.
-- **Dimension change** (server logic): move rocket and rider together with vanilla's `DimensionTransition`. If the rider doesn't follow, dismount, move both, then remount.
-- **Landing spot** (server logic): on a moon, the first landing picks a flat spot near the world's centre, and later landings go to the last landing site or a landing beacon. On the Red Planet: the crash site or a landing beacon.
-- **Landing** (server logic): arrive high, descend slowly, settle on the ground. The rocket stays as an entity for the return.
+- **Destination** (server logic): the flight computer's list of worlds, filled by the rocket's tier. — **Implemented** ([MODLOG.md:4552](MODLOG.md#L4552)): the plot's route is the destination, and the tier is checked at launch, as R3 and R4 built it.
+- **Dimension change** (server logic): move rocket and rider together with vanilla's `DimensionTransition`. If the rider doesn't follow, dismount, move both, then remount. — **Implemented** ([MODLOG.md:4552](MODLOG.md#L4552)): vanilla carries the rider; no manual remount was needed.
+- **Landing spot** (server logic): on a moon, the first landing picks a flat spot near the world's centre, and later landings go to the last landing site or a landing beacon. On the Red Planet: the crash site or a landing beacon. — **Implemented** ([MODLOG.md:4560](MODLOG.md#L4560)): the last pad first; no landing beacons yet.
+- **Landing** (server logic): arrive high, descend slowly, settle on the ground. The rocket stays as an entity for the return. — **Implemented** ([MODLOG.md:4552](MODLOG.md#L4552)): on a moon it burns down rather than gliding.
 
 The moon:
 
-- **World** (`redplanet:phobos`, data like `the_red_planet`): no air, and much lower gravity than the Red Planet. Dark grey regolith cut by long, parallel grooves, and one huge crater, matching its sky texture. The Red Planet fills a big part of its sky.
-- **Power:** no weather, so no dust storms, but Phobos passes through the planet's shadow several times a day. Each short eclipse cuts solar power, so steady power there means an RTG. This is the job that makes the real RTG matter.
-- **Water:** no ice. **Hydrated clay**, a new Phobos block, gives a little water in the ice melter. Otherwise water comes from home in tanks.
-- **CO2:** there is no air to draw it from, so the Sabatier reactor's sky intake does nothing here. **Dry ice**, a new block found on the floors of always-shadowed craters on both moons, turns into CO2 in the room it is placed in. The Sabatier reactor already takes CO2 from the rooms it touches, so a room with dry ice in it feeds the reactor with no new machine.
-- **Refuelling:** with an electrolyzer, a Sabatier reactor, dry ice and water, an outpost can make methane and oxygen. On Phobos it is slow, because hydrated clay gives little water.
-- **Ores:** pentlandite (nickel), uraninite (uranium) and hematite (iron), so ordinary building works. No titanium, copper or silica, so an outpost depends on supplies from home.
+- **World** (`redplanet:phobos`, data like `the_red_planet`): no air, and much lower gravity than the Red Planet. Dark grey regolith cut by long, parallel grooves, and one huge crater, matching its sky texture. The Red Planet fills a big part of its sky. — **Implemented** ([MODLOG.md:4571](MODLOG.md#L4571)): as `redplanet:vanguard`, gravity 0.2.
+- **Power:** no weather, so no dust storms, but Phobos passes through the planet's shadow several times a day. Each short eclipse cuts solar power, so steady power there means an RTG. This is the job that makes the real RTG matter. — **Implemented** ([MODLOG.md:4582](MODLOG.md#L4582)): one eclipse a day, not several.
+- **Water:** no ice. **Hydrated clay**, a new Phobos block, gives a little water in the ice melter. Otherwise water comes from home in tanks. — **Implemented** ([MODLOG.md:4585](MODLOG.md#L4585))
+- **CO2:** there is no air to draw it from, so the Sabatier reactor's sky intake does nothing here. **Dry ice**, a new block found on the floors of always-shadowed craters on both moons, turns into CO2 in the room it is placed in. The Sabatier reactor already takes CO2 from the rooms it touches, so a room with dry ice in it feeds the reactor with no new machine. — **Implemented** ([MODLOG.md:4588](MODLOG.md#L4588)): dry ice generates on Vanguard only until R6 adds the other moon.
+- **Refuelling:** with an electrolyzer, a Sabatier reactor, dry ice and water, an outpost can make methane and oxygen. On Phobos it is slow, because hydrated clay gives little water. — **Implemented** ([MODLOG.md:4588](MODLOG.md#L4588)): the pieces are all there; not played through.
+- **Ores:** pentlandite (nickel), uraninite (uranium) and hematite (iron), so ordinary building works. No titanium, copper or silica, so an outpost depends on supplies from home. — **Implemented** ([MODLOG.md:4585](MODLOG.md#L4585))
 
 New items and blocks:
 
-- **Nickel ingot:** pentlandite → raw nickel → smelted.
-- **Uranium pellet:** uraninite → raw uranium → pellet in the fabricator.
-- **RTG casing** (item): titanium and nickel plating, in the fabricator.
-- **RTG**, craftable at last: a machine block, an RTG casing, thermocouples (copper wire and silicon wafers) and a uranium pellet. It makes 200 FE a tick, forever, against the salvaged RTG's 12.
-- **Refurbished RTG:** a salvaged RTG, a uranium pellet and an RTG casing, in the fabricator, make a full RTG. That is cheaper than building one, because the salvaged RTG already has its machine block and thermocouples. The casing could be left out to make it cheaper still.
-- Repo check: at 200 FE a tick, `RTG_PUSH_PER_TICK` (100) has to rise to at least 200, or the RTG fills up and wastes the rest. A basic cable network carries 400 FE a tick (`CABLE_THROUGHPUT`), so two RTGs fill one; a copper cable carries 4,000. One RTG runs about 20 oxygen generators or 13 fabricators, so it is a big jump in power, which is the reward for reaching Phobos.
-- **Nitinol ingot:** titanium + nickel, in the fabricator, as aluminium alloy is made today.
-- **Tier 2 rocket parts:** the R3 set (nose cone, fuel tank section, engine, fins) in nitinol, and a flight computer that lists Deimos.
-- **Quest chapter** "Phobos" in `tools/gen_quests.py`, and an advancement, "Fear" (what Phobos means), for the first landing.
-- Repo check: several places hard-code the Red Planet and need a decision for each moon. `isAirless` and `hasLowGravity` in `RedPlanetDimensions` (their comment already expects a moon), the sky (`StarField`, `Moons`, `LevelRendererMixin`), water boiling away (`Evaporation`), fluid pipes (`FluidNetworks`), the Sabatier sky intake, and `StartingWorld.onRespawn`, which sends a player who dies on a moon back to the Red Planet. A bunk on a moon could be a respawn point.
+- **Nickel ingot:** pentlandite → raw nickel → smelted. — **Implemented** ([MODLOG.md:4594](MODLOG.md#L4594))
+- **Uranium pellet:** uraninite → raw uranium → pellet in the fabricator. — **Implemented** ([MODLOG.md:4594](MODLOG.md#L4594))
+- **RTG casing** (item): titanium and nickel plating, in the fabricator. — **Implemented** ([MODLOG.md:4594](MODLOG.md#L4594))
+- **RTG**, craftable at last: a machine block, an RTG casing, thermocouples (copper wire and silicon wafers) and a uranium pellet. It makes 200 FE a tick, forever, against the salvaged RTG's 12. — **Implemented** ([MODLOG.md:4590](MODLOG.md#L4590))
+- **Refurbished RTG:** a salvaged RTG, a uranium pellet and an RTG casing, in the fabricator, make a full RTG. That is cheaper than building one, because the salvaged RTG already has its machine block and thermocouples. The casing could be left out to make it cheaper still. — **Implemented** ([MODLOG.md:4590](MODLOG.md#L4590)): the casing is in.
+- Repo check: at 200 FE a tick, `RTG_PUSH_PER_TICK` (100) has to rise to at least 200, or the RTG fills up and wastes the rest. A basic cable network carries 400 FE a tick (`CABLE_THROUGHPUT`), so two RTGs fill one; a copper cable carries 4,000. One RTG runs about 20 oxygen generators or 13 fabricators, so it is a big jump in power, which is the reward for reaching Phobos. — **Implemented** ([MODLOG.md:4590](MODLOG.md#L4590)): raised to 400.
+- **Nitinol ingot:** titanium + nickel, in the fabricator, as aluminium alloy is made today. — **Implemented** ([MODLOG.md:4594](MODLOG.md#L4594))
+- **Tier 2 rocket parts:** the R3 set (nose cone, fuel tank section, engine, fins) in nitinol, and a flight computer that lists Deimos. — **Implemented** ([MODLOG.md:4597](MODLOG.md#L4597))
+- **Quest chapter** "Phobos" in `tools/gen_quests.py`, and an advancement, "Fear" (what Phobos means), for the first landing. — **Implemented** ([MODLOG.md:4600](MODLOG.md#L4600)): named "Moonfall", and the chapter "Vanguard".
+- Repo check: several places hard-code the Red Planet and need a decision for each moon. `isAirless` and `hasLowGravity` in `RedPlanetDimensions` (their comment already expects a moon), the sky (`StarField`, `Moons`, `LevelRendererMixin`), water boiling away (`Evaporation`), fluid pipes (`FluidNetworks`), the Sabatier sky intake, and `StartingWorld.onRespawn`, which sends a player who dies on a moon back to the Red Planet. A bunk on a moon could be a respawn point. — **Implemented** ([MODLOG.md:4571](MODLOG.md#L4571))
 
 **Done when:** a tier 1 rocket flies to Phobos and back on one tank, a player builds a sealed outpost there powered by a crafted RTG, and they make nitinol and a full set of tier 2 parts from Phobos nickel.
 
@@ -365,7 +365,7 @@ The APIs the rocket work leans on. Many doc pages now default to later versions,
 | Player data | Data attachments registered through `NeoForgeRegistries.ATTACHMENT_TYPES`; in 1.21.1 there is no automatic sync, so send a payload yourself | [Data Attachments 1.21.1](https://docs.neoforged.net/docs/1.21.1/datastorage/attachments) |
 | Mekanism | 1.21.1 releases target NeoForge, so the existing bridge stays usable | [Mekanism on Modrinth](https://modrinth.com/mod/mekanism/version/5KzzycBT) |
 
-`DimensionTransition` is the right name in 1.21.1: `StartingWorld` and `RedPlanetCommands` already use it to move players. Whether it carries a vehicle's riders across dimensions is not checked, so test that early in R5.
+`DimensionTransition` is the right name in 1.21.1: `StartingWorld` and `RedPlanetCommands` already use it to move players. Whether it carries a vehicle's riders across dimensions is not checked, so test that early in R5. — **Done** ([MODLOG.md:4552](MODLOG.md#L4552)): it does carry them.
 
 The moons can be data packs like the Red Planet: a `dimension`, `dimension_type`, `worldgen/noise_settings` and `worldgen/biome` file each, under `data/redplanet/`.
 
@@ -406,13 +406,13 @@ Left open by R2 (2026-12-14). What was built is in MODLOG.md.
 - The numbers are unplayed: 600 methane a launch (2.5 days of one reactor), 750 / 1,500 in a tier 1 rocket, 800 and 1,600 in the propellant tanks, 0.5 methane a tick through the loader.
 - The fuel loader uses no power. It could cost a little FE a tick, as the storage tank's pump does.
 - The oxygen propellant tank refuses air with any CO2 in it. It could take the oxygen and leave the CO2, as the loader does from air tanks.
-- The "Liftoff" quest chapter and its fuel quests, and a fuel advancement, aren't written yet; the plan puts them with R3 and R4.
+- The "Liftoff" quest chapter and its fuel quests, and a fuel advancement, aren't written yet; the plan puts them with R3 and R4. — **Implemented** ([MODLOG.md:4603](MODLOG.md#L4603)): the chapter and its fuel quest; no fuel advancement.
 - A duct run carries hydrogen to a Sabatier reactor only through a hydrogen tank on the run. A new player building the fuel chain may expect a bare duct to work.
 
 - **R3 left open** (2026-12-14):
   - The wrench separating ordinary cables isn't built: a cut value per face would take each cable block from 5,832 to 32,768 states. Options: a block entity per cut cable, or a separate "isolated cable" block. Sealed cables already do it per face.
   - Route copier, chunk loader, network ports, linked frames, the antenna link and the thinframe aren't built.
-  - The quests (Liftoff chapter) aren't written.
+  - The quests (Liftoff chapter) aren't written. — **Implemented** ([MODLOG.md:4603](MODLOG.md#L4603))
   - The prefab kits weren't run in a game: check that both build, and that the mainframe one's terminal comes out unlit.
   - The mainframe's 152 blocks cost about 76 hull plating in casing: unplayed, may be too dear or too cheap.
   - The terminal item's tooltip shows progress against the default costs (the client has no server config).
@@ -421,9 +421,18 @@ Left open by R2 (2026-12-14). What was built is in MODLOG.md.
   - Not tested with two players: the countdown over the rocket, the climb and particles seen by a second player, a player arriving mid-countdown, and the engine sound for a listener. The multiplayer checks for R4 above are still open.
   - The pad has no course slot; the plot goes in the rocket. A pad slot would let one plot serve every rocket launched from that pad.
   - The rocket has no cabin air, so the pilot breathes from their suit in flight. A pressurised capsule could come with a later tier.
-  - The rocket's tier is fixed at 1. It should come from its parts (the weakest one) once tier 2 parts exist in R5.
+  - The rocket's tier is fixed at 1. It should come from its parts (the weakest one) once tier 2 parts exist in R5. — **Implemented** ([MODLOG.md:4597](MODLOG.md#L4597))
   - In first person the pilot sees no hull at all. A cockpit frame drawn around the view would feel more like sitting in a rocket.
-  - The "Liftoff" quest chapter still isn't written.
+  - The "Liftoff" quest chapter still isn't written. — **Implemented** ([MODLOG.md:4603](MODLOG.md#L4603))
+
+- **R5 left open** (2026-12-15):
+  - Landing beacons: the plan had a beacon to land by, on the moon and at home. Today a rocket lands on its last pad, else the moon's last landing site, else near the crash site.
+  - One eclipse a day, about a minute dark, against the plan's "several times a day". More would need the sun's path, the disc and the light to agree on a faster orbit.
+  - Vanguard has no caves, carvers or structures; dry ice is rare (only in deep crater floors) and wasn't seen in the chunks counted. It may need more.
+  - Two players untried: one flying while the other stays, a join mid-flight, and the four R5 multiplayer checks above.
+  - The uranium RTG's 200 FE a tick wasn't measured under load, nor solar output through an eclipse.
+  - The tier 2 rocket flies nowhere a tier 1 can't until Sentinel exists (R6); routes to Sentinel or the Overworld are refused as unreachable.
+  - No rover or other vehicle goes with the rocket; an outpost's first blocks come in the player's inventory.
 
 ### Oxygen and rooms
 

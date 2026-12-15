@@ -1,0 +1,146 @@
+{
+	id: "7A8BF2D8D6DD1727"
+	group: ""
+	order_index: 9
+	filename: "vanguard"
+	icon: { count: 1, id: "redplanet:vanguard_regolith" }
+	default_quest_shape: ""
+	default_hide_dependency_lines: false
+	quests: [
+		{
+			id: "706BFC4EC833995C"
+			x: 0.0d
+			y: 0.0d
+			shape: "gear"
+			size: 1.5d
+			icon: { count: 1, id: "redplanet:vanguard_regolith" }
+			dependencies: [ "783452C12987E882" ]
+			tasks: [
+				{
+					id: "721F91F89FF13333"
+					type: "advancement"
+					advancement: "redplanet:vanguard_landing"
+					criterion: ""
+				}
+			]
+			rewards: [
+				{
+					id: "4ABE102205D5E9A2"
+					type: "xp"
+					xp: 200
+				}
+			]
+		}
+		{
+			id: "7D7E900523BB78D8"
+			x: 2.0d
+			y: -1.5d
+			icon: { count: 1, id: "redplanet:nickel_ingot" }
+			dependencies: [ "706BFC4EC833995C" ]
+			tasks: [
+				{
+					id: "35730E38CD2494B0"
+					type: "advancement"
+					advancement: "redplanet:nickel"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "180A92F79F8FCEB4"
+			x: 4.0d
+			y: -1.5d
+			icon: { count: 1, id: "redplanet:nitinol_ingot" }
+			dependencies: [ "7D7E900523BB78D8" ]
+			tasks: [
+				{
+					id: "1862EC8A5D321BC5"
+					type: "advancement"
+					advancement: "redplanet:nitinol"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "6208DB6D651B5419"
+			x: 6.0d
+			y: -1.5d
+			shape: "hexagon"
+			size: 1.25d
+			icon: { count: 1, id: "redplanet:tier_2_rocket" }
+			dependencies: [ "180A92F79F8FCEB4" ]
+			tasks: [
+				{
+					id: "1F4CA4014D3E1F49"
+					type: "advancement"
+					advancement: "redplanet:tier_2_rocket"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "08B13A8EC1666815"
+			x: 2.0d
+			y: 1.5d
+			icon: { count: 1, id: "redplanet:uranium_pellet" }
+			dependencies: [ "706BFC4EC833995C" ]
+			tasks: [
+				{
+					id: "19BA5EC86C0BC47A"
+					type: "advancement"
+					advancement: "redplanet:uranium"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "32097D5E9B85FC65"
+			x: 4.0d
+			y: 1.5d
+			shape: "gear"
+			size: 1.5d
+			icon: { count: 1, id: "redplanet:uranium_rtg" }
+			dependencies: [ "08B13A8EC1666815" ]
+			tasks: [
+				{
+					id: "3DC21CD61506B483"
+					type: "advancement"
+					advancement: "redplanet:uranium_rtg"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "05305639E3E02512"
+			x: 2.0d
+			y: 3.0d
+			optional: true
+			dependencies: [ "706BFC4EC833995C" ]
+			tasks: [
+				{
+					id: "6F98DE3D2CD19610"
+					type: "item"
+					item: { count: 1, id: "redplanet:hydrated_clay" }
+					count: 8L
+				}
+			]
+		}
+		{
+			id: "72E6DCA66A7009FA"
+			x: 4.0d
+			y: 3.0d
+			optional: true
+			dependencies: [ "706BFC4EC833995C" ]
+			tasks: [
+				{
+					id: "607E8F83556039C2"
+					type: "item"
+					item: { count: 1, id: "redplanet:dry_ice" }
+					count: 4L
+				}
+			]
+		}
+	]
+	quest_links: [ ]
+	images: [ ]
+}

@@ -1,0 +1,17 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/titanium"
+    },
+    {
+      "item": "redplanet:nickel_ingot"
+    }
+  ],
+  "result": {
+    "id": "redplanet:nitinol_ingot",
+    "count": 2
+  },
+  "time": 200,
+  "tier": 2
+}

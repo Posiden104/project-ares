@@ -209,7 +209,9 @@ public class SolarPanelBlockEntity extends PoweredBlockEntity {
         int darkness = level.getSkyDarken();
         float sun = Tuning.SOLAR_PEAK_PER_TICK * (11 - darkness) / 11.0F;
         float storm = 1.0F - Tuning.STORM_SOLAR_PENALTY * DustStorm.intensity(level);
-        return Math.max(0.0F, sun * storm * roof);
+        // On Vanguard, Vermillion hides the sun once a day.
+        float eclipse = 1.0F - com.redplanet.environment.Eclipse.shade(level, 1.0F);
+        return Math.max(0.0F, sun * storm * roof * eclipse);
     }
 
     /**

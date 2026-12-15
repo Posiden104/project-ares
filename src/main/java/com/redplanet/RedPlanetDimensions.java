@@ -27,17 +27,42 @@ public final class RedPlanetDimensions {
             ResourceKey.create(Registries.DIMENSION_TYPE, RedPlanet.id("the_red_planet"));
 
     /**
-     * Whether this world has no breathable atmosphere, so the oxygen system applies.
-     *
-     * <p>The Moon joins this list in M5. Keeping the question in one place means every system agrees
-     * on the answer.
+     * Vanguard, Vermillion's inner moon (R5): airless, grey, grooved and cratered, with Vermillion hanging
+     * still in its sky. Reached by a tier 1 rocket.
+     */
+    public static final ResourceKey<Level> VANGUARD =
+            ResourceKey.create(Registries.DIMENSION, RedPlanet.id("vanguard"));
+
+    /** Vanguard's dimension type. */
+    public static final ResourceKey<DimensionType> VANGUARD_TYPE =
+            ResourceKey.create(Registries.DIMENSION_TYPE, RedPlanet.id("vanguard"));
+
+    /**
+     * Whether this world has no breathable atmosphere, so the oxygen system applies: Vermillion and its
+     * moons. Keeping the question in one place means every system agrees on the answer.
      */
     public static boolean isAirless(ResourceKey<Level> level) {
-        return RED_PLANET.equals(level);
+        return RED_PLANET.equals(level) || VANGUARD.equals(level);
     }
 
     /** Whether this world has reduced gravity. */
     public static boolean hasLowGravity(ResourceKey<Level> level) {
-        return RED_PLANET.equals(level);
+        return gravityFactor(level) < 1.0;
+    }
+
+    /** This world's gravity, as a share of the Overworld's. */
+    public static double gravityFactor(ResourceKey<Level> level) {
+        if (RED_PLANET.equals(level)) {
+            return com.redplanet.Tuning.GRAVITY_FACTOR;
+        }
+        if (VANGUARD.equals(level)) {
+            return com.redplanet.Tuning.VANGUARD_GRAVITY_FACTOR;
+        }
+        return 1.0;
+    }
+
+    /** Whether this is one of the mod's moons: no pad needed to launch, no weather, its own sky. */
+    public static boolean isMoon(ResourceKey<Level> level) {
+        return VANGUARD.equals(level);
     }
 }

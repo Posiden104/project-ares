@@ -1,0 +1,13 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:raw_uranium",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:uranium_pellet"
+  },
+  "time": 400
+}

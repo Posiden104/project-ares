@@ -37,6 +37,7 @@ public final class RedPlanetClient {
     @SubscribeEvent
     public static void registerDimensionEffects(RegisterDimensionSpecialEffectsEvent event) {
         event.register(RedPlanet.id("the_red_planet"), new RedPlanetSkyEffects());
+        event.register(RedPlanet.id("vanguard"), new VanguardSkyEffects());
     }
 
     /** Lets a broken suit piece's item model switch to its cracked texture, and the wrench show its mode. */

@@ -42,6 +42,7 @@ public class IceMelterBlockEntity extends WaterMachineBlockEntity {
         if (stack.is(Items.SNOW_BLOCK)) return 500;
         if (stack.is(Items.SNOWBALL)) return 125;
         if (stack.is(RedPlanetBlocks.PERMAFROST.asItem())) return 1000;
+        if (stack.is(RedPlanetBlocks.HYDRATED_CLAY.asItem())) return com.redplanet.Tuning.HYDRATED_CLAY_WATER;
         return 0;
     }
 

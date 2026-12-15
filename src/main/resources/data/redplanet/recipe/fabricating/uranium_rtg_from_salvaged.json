@@ -1,0 +1,18 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:rtg"
+    },
+    {
+      "item": "redplanet:uranium_pellet"
+    },
+    {
+      "item": "redplanet:rtg_casing"
+    }
+  ],
+  "result": {
+    "id": "redplanet:uranium_rtg"
+  },
+  "time": 400
+}

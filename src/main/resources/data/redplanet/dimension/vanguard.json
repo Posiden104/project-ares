@@ -1,0 +1,11 @@
+{
+  "type": "redplanet:vanguard",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "redplanet:vanguard",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "redplanet:vanguard_plains"
+    }
+  }
+}

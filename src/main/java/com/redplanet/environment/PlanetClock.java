@@ -23,7 +23,7 @@ public final class PlanetClock {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onSleepFinished(SleepFinishedTimeEvent event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != RedPlanetDimensions.RED_PLANET) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !RedPlanetDimensions.isAirless(level.dimension())) {
             return;
         }
         ServerLevel overworld = level.getServer().overworld();

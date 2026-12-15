@@ -1,0 +1,30 @@
+{
+  "parent": "redplanet:liftoff",
+  "criteria": {
+    "vanguard_landing": {
+      "conditions": {
+        "milestone": "vanguard_landing"
+      },
+      "trigger": "redplanet:milestone"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.vanguard_landing.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "redplanet:vanguard_regolith"
+    },
+    "title": {
+      "translate": "advancements.redplanet.vanguard_landing.title"
+    }
+  },
+  "requirements": [
+    [
+      "vanguard_landing"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -17,7 +17,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 /**
- * The RTG's buffer and its push to neighbours.
+ * The RTG's buffer and its push to neighbours. One block entity for both RTGs: the salvaged one makes
+ * {@link Tuning#RTG_OUTPUT_PER_TICK}, a uranium RTG {@link Tuning#URANIUM_RTG_OUTPUT_PER_TICK}.
  *
  * <p>It pushes rather than waiting to be pulled ({@link EnergyPush}), so a plain oxygen generator
  * placed against it just works.
@@ -61,7 +62,8 @@ public class RtgBlockEntity extends PoweredBlockEntity implements MachineSides.H
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, RtgBlockEntity rtg) {
-        rtg.energy.generate(Tuning.RTG_OUTPUT_PER_TICK);
+        rtg.energy.generate(state.is(com.redplanet.block.RedPlanetBlocks.URANIUM_RTG.get())
+                ? Tuning.URANIUM_RTG_OUTPUT_PER_TICK : Tuning.RTG_OUTPUT_PER_TICK);
 
         for (Direction side : Direction.values()) {
             if (rtg.sides.get(side) == MachineSides.Mode.OUTPUT) {

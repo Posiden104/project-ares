@@ -16,7 +16,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /**
- * Low gravity on the Red Planet.
+ * Low gravity on the Red Planet and its moons, each world its own share.
  *
  * <p>Done with vanilla's gravity attribute rather than by nudging velocity each tick. The attribute
  * is syncable, so the client predicts movement with the same number the server uses and there is no
@@ -44,15 +44,18 @@ public final class PlanetGravity {
      */
     public static void refresh(LivingEntity player) {
         // Gravity boots hold their wearer down to full gravity, fall damage and all.
-        boolean lowGravity = RedPlanetDimensions.hasLowGravity(player.level().dimension())
+        double factor = RedPlanetDimensions.gravityFactor(player.level().dimension());
+        boolean lowGravity = factor < 1.0
                 && !com.redplanet.item.SuitUpgrade.gravityOn(
                         player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET));
 
         set(player, Attributes.GRAVITY, GRAVITY_ID,
-                Tuning.GRAVITY_FACTOR - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, lowGravity);
+                factor - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, lowGravity);
 
+        // Vermillion's fall damage share is its own tuning value; a moon's is its gravity.
+        double fall = RedPlanetDimensions.RED_PLANET.equals(player.level().dimension()) ? Tuning.FALL_DAMAGE_FACTOR : factor;
         set(player, Attributes.FALL_DAMAGE_MULTIPLIER, FALL_DAMAGE_ID,
-                Tuning.FALL_DAMAGE_FACTOR - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, lowGravity);
+                fall - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, lowGravity);
 
         set(player, Attributes.SAFE_FALL_DISTANCE, SAFE_FALL_ID,
                 Tuning.EXTRA_SAFE_FALL_DISTANCE, AttributeModifier.Operation.ADD_VALUE, lowGravity);
@@ -71,7 +74,8 @@ public final class PlanetGravity {
             return;
         }
         if (wanted) {
-            if (!instance.hasModifier(id)) {
+            AttributeModifier current = instance.getModifier(id);
+            if (current == null || current.amount() != amount) {
                 instance.addOrUpdateTransientModifier(new AttributeModifier(id, amount, operation));
             }
         } else if (instance.hasModifier(id)) {

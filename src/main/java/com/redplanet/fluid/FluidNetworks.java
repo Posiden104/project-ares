@@ -258,7 +258,7 @@ public final class FluidNetworks {
             return;
         }
         Set<Network> seen = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
-        boolean planet = RedPlanetDimensions.RED_PLANET.equals(level.dimension());
+        boolean planet = RedPlanetDimensions.isAirless(level.dimension());
         for (Network network : new ArrayList<>(cache.values())) {
             if (!seen.add(network) || network.buffer.isEmpty()) {
                 continue;
