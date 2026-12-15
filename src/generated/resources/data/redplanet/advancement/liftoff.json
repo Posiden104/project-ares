@@ -1,0 +1,30 @@
+{
+  "parent": "redplanet:rocket",
+  "criteria": {
+    "liftoff": {
+      "conditions": {
+        "milestone": "liftoff"
+      },
+      "trigger": "redplanet:milestone"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.liftoff.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "redplanet:rocket"
+    },
+    "title": {
+      "translate": "advancements.redplanet.liftoff.title"
+    }
+  },
+  "requirements": [
+    [
+      "liftoff"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

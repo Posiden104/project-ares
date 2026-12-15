@@ -23,17 +23,36 @@ public enum Route implements StringRepresentable {
 
     /** The four worlds a course can join. */
     public enum World {
-        VERMILLION("vermillion", "Vermillion"),
-        VANGUARD("vanguard", "Vanguard"),
-        SENTINEL("sentinel", "Sentinel"),
-        OVERWORLD("overworld", "the Overworld");
+        VERMILLION("vermillion", "Vermillion", 0),
+        VANGUARD("vanguard", "Vanguard", 1),
+        SENTINEL("sentinel", "Sentinel", 2),
+        OVERWORLD("overworld", "the Overworld", 3);
 
         private final String name;
         private final String english;
+        private final int tier;
 
-        World(String name, String english) {
+        World(String name, String english, int tier) {
             this.name = name;
             this.english = english;
+            this.tier = tier;
+        }
+
+        /** The rocket tier that first reaches it: 1 Vanguard, 2 Sentinel, 3 the Overworld. */
+        public int tier() {
+            return tier;
+        }
+
+        /** The world a level is, or null for a level no course leads from (the Nether, a moon not built yet). */
+        public static @org.jetbrains.annotations.Nullable World of(
+                net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> level) {
+            if (com.redplanet.RedPlanetDimensions.RED_PLANET.equals(level)) {
+                return VERMILLION;
+            }
+            if (net.minecraft.world.level.Level.OVERWORLD.equals(level)) {
+                return OVERWORLD;
+            }
+            return null;
         }
 
         /** The plain name, for the config file's comments, which are not translated. */
@@ -66,6 +85,20 @@ public enum Route implements StringRepresentable {
 
     public World to() {
         return to;
+    }
+
+    /** The rocket tier a flight on it needs: that of the harder of its two worlds to reach. */
+    public int tier() {
+        return Math.max(from.tier(), to.tier());
+    }
+
+    public boolean touches(World world) {
+        return from == world || to == world;
+    }
+
+    /** The end of the route that isn't {@code here}. */
+    public World other(World here) {
+        return from == here ? to : from;
     }
 
     public long defaultCost() {

@@ -42,6 +42,8 @@ public final class Milestones {
     public static final String ROVER_ASSEMBLED = "rover_assembled";
     /** Brought an Astrogation Mainframe online with a wrench. */
     public static final String MAINFRAME_ONLINE = "mainframe_online";
+    /** Rode a rocket off its pad. */
+    public static final String LIFTOFF = "liftoff";
     /** Fitted an upgrade into a suit piece at the suit workbench. */
     public static final String SUIT_UPGRADED = "suit_upgraded";
     /** Was near a pressurised room when it was breached and its air started rushing out. */

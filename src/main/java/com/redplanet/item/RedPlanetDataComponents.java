@@ -152,6 +152,12 @@ public final class RedPlanetDataComponents {
             builder -> builder.persistent(com.redplanet.gas.GasStack.CODEC)
                     .networkSynchronized(com.redplanet.gas.GasStack.STREAM_CODEC));
 
+    /** A rocket item's methane and oxygen, so picking a rocket up keeps its fuel. Absent is empty. */
+    public static final Supplier<DataComponentType<com.redplanet.rocket.RocketEntity.Propellant>> ROCKET_PROPELLANT =
+            COMPONENTS.registerComponentType("rocket_propellant",
+                    builder -> builder.persistent(com.redplanet.rocket.RocketEntity.Propellant.CODEC)
+                            .networkSynchronized(com.redplanet.rocket.RocketEntity.Propellant.STREAM_CODEC));
+
     /** The dust on a rover item's roof panel, 0 to 3. Absent is clean. */
     public static final Supplier<DataComponentType<Integer>> ROVER_DUST = COMPONENTS.registerComponentType(
             "rover_dust",

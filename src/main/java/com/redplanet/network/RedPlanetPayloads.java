@@ -28,7 +28,8 @@ public final class RedPlanetPayloads {
     // 11: player actions (the light key, opening a fabricator's locker).
     // 12: signal beacon markers.
     // 13: prefab kit bills.
-    private static final String PROTOCOL_VERSION = "13";
+    // 14: rocket launch requests.
+    private static final String PROTOCOL_VERSION = "14";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -58,6 +59,17 @@ public final class RedPlanetPayloads {
                 PrefabBillRequestPayload.TYPE, PrefabBillRequestPayload.STREAM_CODEC, RedPlanetPayloads::receiveBillRequest);
         registrar.playToClient(
                 PrefabBillPayload.TYPE, PrefabBillPayload.STREAM_CODEC, RedPlanetPayloads::receiveBillOnClient);
+        registrar.playToServer(
+                RocketLaunchPayload.TYPE, RocketLaunchPayload.STREAM_CODEC, RedPlanetPayloads::receiveLaunch);
+    }
+
+    /** The launch key: everything about it is checked by the rocket, on the server. */
+    private static void receiveLaunch(RocketLaunchPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                com.redplanet.rocket.RocketEntity.requestLaunch(player);
+            }
+        });
     }
 
     private static void receiveBillRequest(PrefabBillRequestPayload payload, IPayloadContext context) {

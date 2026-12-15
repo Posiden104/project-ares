@@ -242,6 +242,12 @@ public final class DevControl {
                         com.redplanet.network.PlayerActionPayload.HANGAR_REMOTE, 0));
                 RedPlanet.LOGGER.info("[devcontrol] remote");
             }
+            case "launch" -> {
+                // The launch key's request, sent whether or not the player is in a rocket, to test refusals.
+                net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                        com.redplanet.network.RocketLaunchPayload.INSTANCE);
+                RedPlanet.LOGGER.info("[devcontrol] launch");
+            }
             case "light" -> {
                 net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.redplanet.network.PlayerActionPayload(
                         com.redplanet.network.PlayerActionPayload.TOGGLE_LIGHT, 0));

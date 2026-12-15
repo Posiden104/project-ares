@@ -1,0 +1,781 @@
+package com.redplanet.rocket;
+
+import com.redplanet.RedPlanetSounds;
+import com.redplanet.Tuning;
+import com.redplanet.advancement.Milestones;
+import com.redplanet.item.RedPlanetDataComponents;
+import com.redplanet.item.RedPlanetItems;
+import com.redplanet.item.SpaceSuit;
+import com.redplanet.item.WrenchItem;
+import com.redplanet.mainframe.CoursePlotItem;
+import com.redplanet.mainframe.Route;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * A tier 1 rocket standing on a launch pad. One seat, two propellant tanks the fuel loader fills, and a
+ * flight computer slot for a course plot.
+ *
+ * <p>The server owns the whole flight. The pilot's client sends one launch request
+ * ({@link com.redplanet.network.RocketLaunchPayload}), which {@link #requestLaunch} checks: the sender is
+ * seated, the rocket is on a finished pad with open sky, a course plot for a route from this world is in
+ * it and its tier reaches the far end, and the tanks hold a launch. Then a 10 second countdown, which the
+ * pilot can stop by pressing the key again or leaving the seat, ignition, and a climb to orbit.
+ *
+ * <p>Travel to another world is R5. Until then a rocket that reaches orbit says so and comes back down to
+ * its pad under parachutes, which on Vermillion costs no fuel.
+ *
+ * <p>A rocket saved mid-flight (a restart, its chunk unloading, the pilot logging out) loads back on its
+ * pad, landed, and puts its rider down beside it.
+ */
+public class RocketEntity extends Entity implements PropellantHandler, IEntityWithComplexSpawn {
+    public static final int IDLE = 0;
+    public static final int COUNTDOWN = 1;
+    public static final int CLIMBING = 2;
+    public static final int LANDING = 3;
+
+    private static final EntityDataAccessor<Integer> STATE =
+            SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> COUNTDOWN_LEFT =
+            SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> METHANE =
+            SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> OXYGEN =
+            SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.FLOAT);
+    /** The course plot's route as an ordinal, or -1 with no plot in. */
+    private static final EntityDataAccessor<Integer> ROUTE =
+            SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.INT);
+
+    private double methane;
+    private double oxygen;
+    private int tier = 1;
+    /** The middle block of the pad it stands on or left from, or null before it is first placed. */
+    private @Nullable BlockPos pad;
+    private ItemStack plot = ItemStack.EMPTY;
+    private @Nullable UUID pilot;
+    private int climbTicks;
+    /** Loaded mid-flight: put the rider down beside the pad on the first tick. */
+    private boolean setDownRider;
+
+    // Client: smoothing between the server's position updates, as boats do.
+    private int lerpSteps;
+    private double lerpX;
+    private double lerpY;
+    private double lerpZ;
+    private float lerpYRot;
+    private boolean engineSoundPlaying;
+
+    public RocketEntity(EntityType<? extends RocketEntity> type, Level level) {
+        super(type, level);
+        this.blocksBuilding = true;
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(STATE, IDLE);
+        builder.define(COUNTDOWN_LEFT, 0);
+        builder.define(METHANE, 0.0F);
+        builder.define(OXYGEN, 0.0F);
+        builder.define(ROUTE, -1);
+    }
+
+    // --- State ---
+
+    public int state() {
+        return entityData.get(STATE);
+    }
+
+    private void setState(int state) {
+        entityData.set(STATE, state);
+    }
+
+    public boolean idle() {
+        return state() == IDLE;
+    }
+
+    public boolean flying() {
+        return state() == CLIMBING || state() == LANDING;
+    }
+
+    /** Ticks left before ignition, during the countdown. */
+    public int countdownLeft() {
+        return entityData.get(COUNTDOWN_LEFT);
+    }
+
+    public int tier() {
+        return tier;
+    }
+
+    public @Nullable BlockPos pad() {
+        return pad;
+    }
+
+    public void setPad(@Nullable BlockPos pad) {
+        this.pad = pad == null ? null : pad.immutable();
+    }
+
+    /** The plot's route, on either side. */
+    public @Nullable Route route() {
+        int ordinal = entityData.get(ROUTE);
+        return ordinal < 0 ? null : Route.byOrdinal(ordinal);
+    }
+
+    public ItemStack plot() {
+        return plot;
+    }
+
+    private void setPlot(ItemStack stack) {
+        plot = stack;
+        Route route = CoursePlotItem.route(stack);
+        entityData.set(ROUTE, route == null ? -1 : route.ordinal());
+    }
+
+    /** What one launch from here burns, as a share of a launch from Vermillion. Moons come with R5. */
+    public double launchShare() {
+        return 1.0;
+    }
+
+    public double methaneForLaunch() {
+        return Tuning.LAUNCH_METHANE * launchShare();
+    }
+
+    public double oxygenForLaunch() {
+        return Tuning.LAUNCH_OXYGEN * launchShare();
+    }
+
+    public @Nullable Player pilot() {
+        return getFirstPassenger() instanceof Player player ? player : null;
+    }
+
+    // --- Propellant ---
+
+    @Override
+    public double methane() {
+        return level().isClientSide ? entityData.get(METHANE) : methane;
+    }
+
+    @Override
+    public double oxygen() {
+        return level().isClientSide ? entityData.get(OXYGEN) : oxygen;
+    }
+
+    @Override
+    public double methaneCapacity() {
+        return Tuning.ROCKET_METHANE_CAPACITY;
+    }
+
+    @Override
+    public double oxygenCapacity() {
+        return Tuning.ROCKET_OXYGEN_CAPACITY;
+    }
+
+    /** Only a rocket standing still takes fuel. */
+    @Override
+    public double methaneSpace() {
+        return idle() ? PropellantHandler.super.methaneSpace() : 0.0;
+    }
+
+    @Override
+    public double oxygenSpace() {
+        return idle() ? PropellantHandler.super.oxygenSpace() : 0.0;
+    }
+
+    @Override
+    public void fill(double addMethane, double addOxygen) {
+        setPropellant(methane + addMethane, oxygen + addOxygen);
+    }
+
+    public void setPropellant(double methane, double oxygen) {
+        this.methane = Mth.clamp(methane, 0.0, methaneCapacity());
+        this.oxygen = Mth.clamp(oxygen, 0.0, oxygenCapacity());
+        entityData.set(METHANE, (float) this.methane);
+        entityData.set(OXYGEN, (float) this.oxygen);
+    }
+
+    // --- The launch request ---
+
+    /**
+     * The pilot's launch key. Starts the countdown if everything is ready, stops it if it is running, and
+     * otherwise tells the player why not. Every check is made here, on the server.
+     */
+    public static void requestLaunch(ServerPlayer player) {
+        if (!(player.getVehicle() instanceof RocketEntity rocket)) {
+            refuse(player, Component.translatable("message.redplanet.launch.not_seated"));
+            return;
+        }
+        rocket.launchPressed(player);
+    }
+
+    private void launchPressed(ServerPlayer player) {
+        if (pilot() != player) {
+            refuse(player, Component.translatable("message.redplanet.launch.not_seated"));
+            return;
+        }
+        if (state() == COUNTDOWN) {
+            abort(Component.translatable("message.redplanet.launch.aborted"));
+            return;
+        }
+        if (!idle()) {
+            refuse(player, Component.translatable("message.redplanet.launch.flying"));
+            return;
+        }
+        Component problem = launchProblem();
+        if (problem != null) {
+            refuse(player, problem);
+            return;
+        }
+        pilot = player.getUUID();
+        entityData.set(COUNTDOWN_LEFT, Tuning.ROCKET_COUNTDOWN_TICKS);
+        setState(COUNTDOWN);
+        Route route = route();
+        Route.World here = Route.World.of(level().dimension());
+        player.sendSystemMessage(Component.translatable("message.redplanet.launch.countdown",
+                route.other(here).title()).withStyle(ChatFormatting.GOLD));
+        if (!player.isCreative() && !SpaceSuit.isComplete(player)) {
+            player.sendSystemMessage(Component.translatable("message.redplanet.launch.no_suit")
+                    .withStyle(ChatFormatting.YELLOW));
+        }
+    }
+
+    /** Why this rocket can't launch now, or null if it can. */
+    public @Nullable Component launchProblem() {
+        Level level = level();
+        BlockPos below = BlockPos.containing(getX(), getY() - 0.5, getZ());
+        if (!LaunchPads.isPad(level, below)) {
+            return Component.translatable("message.redplanet.launch.no_pad");
+        }
+        LaunchPads.Found found = LaunchPads.find(level, below);
+        if (!found.finished()) {
+            return Component.translatable("message.redplanet.rocket.pad_unfinished", found.best(),
+                    LaunchPads.SIZE * LaunchPads.SIZE);
+        }
+        BlockPos centre = found.centre();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, centre.getX() + dx, centre.getZ() + dz);
+                if (top > centre.getY() + 1) {
+                    return Component.translatable("message.redplanet.launch.sky_blocked", top - 1);
+                }
+            }
+        }
+        Route route = route();
+        if (route == null) {
+            return Component.translatable("message.redplanet.launch.no_plot");
+        }
+        Route.World here = Route.World.of(level.dimension());
+        if (here == null || !route.touches(here)) {
+            return Component.translatable("message.redplanet.launch.wrong_plot", route.title());
+        }
+        if (route.tier() > tier) {
+            return Component.translatable("message.redplanet.launch.tier", route.other(here).title(), route.tier(), tier);
+        }
+        if (methane < methaneForLaunch() - 1.0E-6 || oxygen < oxygenForLaunch() - 1.0E-6) {
+            return Component.translatable("message.redplanet.launch.fuel",
+                    String.format("%.0f", methaneForLaunch()), String.format("%.0f", oxygenForLaunch()),
+                    String.format("%.0f", methane), String.format("%.0f", oxygen));
+        }
+        setPad(centre);
+        return null;
+    }
+
+    private static void refuse(Player player, Component why) {
+        player.sendSystemMessage(why.copy().withStyle(ChatFormatting.RED));
+    }
+
+    private void abort(Component why) {
+        setState(IDLE);
+        entityData.set(COUNTDOWN_LEFT, 0);
+        Player told = pilotPlayer();
+        if (told != null) {
+            told.sendSystemMessage(why.copy().withStyle(ChatFormatting.YELLOW));
+        }
+        pilot = null;
+    }
+
+    private @Nullable Player pilotPlayer() {
+        Player seated = pilot();
+        if (seated != null) {
+            return seated;
+        }
+        return pilot == null ? null : level().getPlayerByUUID(pilot);
+    }
+
+    // --- Ticking ---
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide) {
+            tickLerp();
+            clientEffects();
+            return;
+        }
+        ServerLevel level = (ServerLevel) level();
+        if (setDownRider) {
+            setDownRider = false;
+            setDownPassengers(Component.translatable("message.redplanet.launch.restored"));
+        }
+        switch (state()) {
+            case COUNTDOWN -> tickCountdown(level);
+            case CLIMBING -> tickClimb(level);
+            case LANDING -> tickLanding(level);
+            default -> tickIdle();
+        }
+        if (flying()) {
+            resetFallDistance();
+            for (Entity passenger : getPassengers()) {
+                passenger.resetFallDistance();
+            }
+        }
+    }
+
+    private void tickIdle() {
+        noPhysics = false;
+        Vec3 motion = getDeltaMovement();
+        double fall = onGround() ? 0.0 : motion.y - 0.04;
+        setDeltaMovement(0.0, Math.max(fall, -2.0), 0.0);
+        move(MoverType.SELF, getDeltaMovement());
+        if (onGround()) {
+            setDeltaMovement(Vec3.ZERO);
+        }
+    }
+
+    private void tickCountdown(ServerLevel level) {
+        if (pilot() == null) {
+            abort(Component.translatable("message.redplanet.launch.pilot_left"));
+            return;
+        }
+        int left = countdownLeft() - 1;
+        entityData.set(COUNTDOWN_LEFT, left);
+        if (left > 0 && left % 20 == 0) {
+            level.playSound(null, getX(), getY(), getZ(), RedPlanetSounds.ROCKET_COUNTDOWN.get(), SoundSource.NEUTRAL,
+                    2.0F, left <= 60 ? 1.3F : 1.0F);
+        }
+        if (left <= 0) {
+            ignite(level);
+        }
+    }
+
+    private void ignite(ServerLevel level) {
+        // Checked again at ignition: the pad or the tanks could have changed during the countdown.
+        Component problem = launchProblem();
+        if (problem != null) {
+            abort(problem);
+            return;
+        }
+        setPropellant(methane - methaneForLaunch(), oxygen - oxygenForLaunch());
+        BlockPos centre = pad;
+        if (centre != null) {
+            setPos(centre.getX() + 0.5, centre.getY() + 1.0, centre.getZ() + 0.5);
+        }
+        climbTicks = 0;
+        noPhysics = true;
+        setState(CLIMBING);
+        level.playSound(null, getX(), getY(), getZ(), RedPlanetSounds.ROCKET_IGNITION.get(), SoundSource.NEUTRAL,
+                6.0F, 1.0F);
+        for (Entity passenger : getPassengers()) {
+            if (passenger instanceof Player player) {
+                Milestones.award(player, Milestones.LIFTOFF);
+            }
+        }
+    }
+
+    private void tickClimb(ServerLevel level) {
+        noPhysics = true;
+        climbTicks++;
+        double speed = Math.min(Tuning.ROCKET_CLIMB_MAX_SPEED, Tuning.ROCKET_CLIMB_ACCELERATION * climbTicks);
+        setDeltaMovement(0.0, speed, 0.0);
+        setPos(getX(), getY() + speed, getZ());
+        if (getY() >= orbitHeight()) {
+            reachOrbit();
+        }
+    }
+
+    private double orbitHeight() {
+        return level().getMaxBuildHeight() + Tuning.ROCKET_ORBIT_ABOVE_BUILD;
+    }
+
+    private void reachOrbit() {
+        Route route = route();
+        Route.World here = Route.World.of(level().dimension());
+        Component where = route != null && here != null ? route.other(here).title() : Component.literal("?");
+        for (Entity passenger : getPassengers()) {
+            if (passenger instanceof Player player) {
+                player.sendSystemMessage(Component.translatable("message.redplanet.launch.orbit", where)
+                        .withStyle(ChatFormatting.AQUA));
+            }
+        }
+        noPhysics = false;
+        setDeltaMovement(Vec3.ZERO);
+        setState(LANDING);
+    }
+
+    private void tickLanding(ServerLevel level) {
+        noPhysics = false;
+        double ground = pad != null ? pad.getY() + 1.0 : level.getHeight(Heightmap.Types.MOTION_BLOCKING,
+                Mth.floor(getX()), Mth.floor(getZ()));
+        double height = Math.max(0.0, getY() - ground);
+        double speed = Mth.clamp(height / 30.0, Tuning.ROCKET_LANDING_MIN_SPEED, Tuning.ROCKET_LANDING_MAX_SPEED);
+        setDeltaMovement(0.0, -speed, 0.0);
+        move(MoverType.SELF, getDeltaMovement());
+        if (onGround() || getY() <= level.getMinBuildHeight()) {
+            land(level);
+        }
+    }
+
+    private void land(ServerLevel level) {
+        setDeltaMovement(Vec3.ZERO);
+        setState(IDLE);
+        pilot = null;
+        level.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.NEUTRAL, 1.0F, 0.5F);
+        level.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 0.2, getZ(), 30, 1.0, 0.1, 1.0, 0.05);
+        for (Entity passenger : getPassengers()) {
+            if (passenger instanceof Player player) {
+                player.sendSystemMessage(Component.translatable("message.redplanet.launch.landed")
+                        .withStyle(ChatFormatting.GREEN));
+            }
+        }
+    }
+
+    /** Puts every rider down beside the rocket, safe, and tells them why. */
+    private void setDownPassengers(Component why) {
+        List<Entity> riders = new ArrayList<>(getPassengers());
+        ejectPassengers();
+        for (Entity rider : riders) {
+            Vec3 spot = rider instanceof LivingEntity living ? getDismountLocationForPassenger(living)
+                    : position().add(2.0, 0.0, 0.0);
+            rider.resetFallDistance();
+            rider.setDeltaMovement(Vec3.ZERO);
+            rider.teleportTo(spot.x, spot.y, spot.z);
+            if (rider instanceof Player player) {
+                player.sendSystemMessage(why.copy().withStyle(ChatFormatting.YELLOW));
+            }
+        }
+    }
+
+    // --- Client ---
+
+    private void tickLerp() {
+        if (lerpSteps > 0) {
+            double x = getX() + (lerpX - getX()) / lerpSteps;
+            double y = getY() + (lerpY - getY()) / lerpSteps;
+            double z = getZ() + (lerpZ - getZ()) / lerpSteps;
+            setYRot(getYRot() + Mth.wrapDegrees(lerpYRot - getYRot()) / lerpSteps);
+            lerpSteps--;
+            setPos(x, y, z);
+        }
+    }
+
+    @Override
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+        lerpX = x;
+        lerpY = y;
+        lerpZ = z;
+        lerpYRot = yRot;
+        lerpSteps = Math.max(1, steps);
+    }
+
+    @Override
+    public double lerpTargetX() {
+        return lerpSteps > 0 ? lerpX : getX();
+    }
+
+    @Override
+    public double lerpTargetY() {
+        return lerpSteps > 0 ? lerpY : getY();
+    }
+
+    @Override
+    public double lerpTargetZ() {
+        return lerpSteps > 0 ? lerpZ : getZ();
+    }
+
+    private void clientEffects() {
+        Level level = level();
+        int state = state();
+        double x = getX();
+        double y = getY();
+        double z = getZ();
+        if (state == COUNTDOWN && countdownLeft() < 60) {
+            // Venting before ignition.
+            if (random.nextInt(2) == 0) {
+                level.addParticle(ParticleTypes.CLOUD, x + (random.nextDouble() - 0.5) * 1.2, y + 0.3,
+                        z + (random.nextDouble() - 0.5) * 1.2, (random.nextDouble() - 0.5) * 0.2, 0.02,
+                        (random.nextDouble() - 0.5) * 0.2);
+            }
+        } else if (state == CLIMBING) {
+            for (int i = 0; i < 6; i++) {
+                double ox = (random.nextDouble() - 0.5) * 0.6;
+                double oz = (random.nextDouble() - 0.5) * 0.6;
+                level.addParticle(ParticleTypes.FLAME, x + ox, y - 0.1, z + oz, ox * 0.2, -0.6 - random.nextDouble() * 0.4,
+                        oz * 0.2);
+                level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, x + ox * 2.0, y - 0.6,
+                        z + oz * 2.0, ox * 0.05, -0.05, oz * 0.05);
+            }
+            // Smoke spreading over the pad in the first seconds.
+            if (climbTicksClient++ < 60) {
+                for (int i = 0; i < 4; i++) {
+                    double angle = random.nextDouble() * Math.PI * 2.0;
+                    level.addParticle(ParticleTypes.LARGE_SMOKE, x, getPadTopClient(y), z, Math.cos(angle) * 0.4,
+                            0.02, Math.sin(angle) * 0.4);
+                }
+            }
+        } else if (state == LANDING && random.nextInt(4) == 0) {
+            level.addParticle(ParticleTypes.WHITE_ASH, x, y + 4.5, z, 0.0, 0.0, 0.0);
+        }
+        if (state != CLIMBING) {
+            climbTicksClient = 0;
+        }
+        boolean engine = state == CLIMBING;
+        if (engine && !engineSoundPlaying) {
+            com.redplanet.client.RocketSounds.playEngine(this);
+        }
+        engineSoundPlaying = engine;
+    }
+
+    private int climbTicksClient;
+
+    private double getPadTopClient(double fallback) {
+        return pad != null ? pad.getY() + 1.1 : fallback;
+    }
+
+    // --- Riding ---
+
+    @Override
+    protected boolean canAddPassenger(Entity passenger) {
+        return getPassengers().isEmpty() && passenger instanceof Player;
+    }
+
+    @Override
+    public @Nullable LivingEntity getControllingPassenger() {
+        // Nobody steers: the server flies it, so the client never takes over its movement.
+        return null;
+    }
+
+    @Override
+    protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float partialTick) {
+        return new Vec3(0.0, 2.2, 0.0);
+    }
+
+    @Override
+    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        // Off the pad, on the side the window faces.
+        float yaw = getYRot() * Mth.DEG_TO_RAD;
+        double dx = -Mth.sin(yaw) * 2.5;
+        double dz = Mth.cos(yaw) * 2.5;
+        BlockPos base = pad != null ? pad.above() : blockPosition();
+        Vec3 spot = new Vec3(base.getX() + 0.5 + dx, base.getY(), base.getZ() + 0.5 + dz);
+        if (level().noCollision(passenger, passenger.getBoundingBox().move(spot.subtract(passenger.position())))) {
+            return spot;
+        }
+        return super.getDismountLocationForPassenger(passenger);
+    }
+
+    // --- Using it ---
+
+    @Override
+    public InteractionResult interact(Player player, InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        boolean client = level().isClientSide;
+        if (held.getItem() instanceof WrenchItem && player.isShiftKeyDown()) {
+            if (!client) {
+                if (!idle() || isVehicle()) {
+                    player.displayClientMessage(Component.translatable("message.redplanet.rocket.busy")
+                            .withStyle(ChatFormatting.RED), true);
+                } else {
+                    pickUp(player);
+                }
+            }
+            return InteractionResult.sidedSuccess(client);
+        }
+        if (held.getItem() instanceof CoursePlotItem && CoursePlotItem.route(held) != null) {
+            if (!client) {
+                if (!idle()) {
+                    return InteractionResult.FAIL;
+                }
+                ItemStack old = plot;
+                setPlot(held.split(1));
+                if (!old.isEmpty() && !player.getInventory().add(old)) {
+                    player.drop(old, false);
+                }
+                player.displayClientMessage(Component.translatable("message.redplanet.rocket.plot_in",
+                        route().title()).withStyle(ChatFormatting.AQUA), true);
+            }
+            return InteractionResult.sidedSuccess(client);
+        }
+        if (player.isShiftKeyDown()) {
+            if (!client && idle() && !plot.isEmpty()) {
+                ItemStack out = plot;
+                setPlot(ItemStack.EMPTY);
+                if (!player.getInventory().add(out)) {
+                    player.drop(out, false);
+                }
+                player.displayClientMessage(Component.translatable("message.redplanet.rocket.plot_out"), true);
+            }
+            return InteractionResult.sidedSuccess(client);
+        }
+        if (!client) {
+            if (!idle()) {
+                return InteractionResult.FAIL;
+            }
+            if (player.startRiding(this)) {
+                player.displayClientMessage(Component.translatable("message.redplanet.rocket.boarded",
+                        Component.keybind("key.redplanet.launch")), true);
+            }
+        }
+        return InteractionResult.sidedSuccess(client);
+    }
+
+    private void pickUp(Player player) {
+        ItemStack item = new ItemStack(RedPlanetItems.ROCKET.get());
+        if (methane > 1.0E-6 || oxygen > 1.0E-6) {
+            item.set(RedPlanetDataComponents.ROCKET_PROPELLANT.get(), new Propellant(methane, oxygen));
+        }
+        if (!player.getInventory().add(item)) {
+            player.drop(item, false);
+        }
+        if (!plot.isEmpty()) {
+            ItemStack out = plot;
+            plot = ItemStack.EMPTY;
+            if (!player.getInventory().add(out)) {
+                player.drop(out, false);
+            }
+        }
+        discard();
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        return false;
+    }
+
+    /**
+     * No fall damage, to it or (as vanilla passes a vehicle's fall on) to its rider: it comes down under
+     * parachutes.
+     */
+    @Override
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+        return false;
+    }
+
+    @Override
+    public boolean isPickable() {
+        return !isRemoved();
+    }
+
+    @Override
+    public boolean canBeCollidedWith() {
+        return true;
+    }
+
+    @Override
+    public boolean isPushable() {
+        return false;
+    }
+
+    @Override
+    public boolean fireImmune() {
+        return true;
+    }
+
+    @Override
+    public ItemStack getPickResult() {
+        return new ItemStack(RedPlanetItems.ROCKET.get());
+    }
+
+    // --- Saving ---
+
+    @Override
+    protected void addAdditionalSaveData(CompoundTag tag) {
+        tag.putInt("State", state());
+        tag.putDouble("Methane", methane);
+        tag.putDouble("Oxygen", oxygen);
+        tag.putInt("Tier", tier);
+        if (pad != null) {
+            tag.put("Pad", NbtUtils.writeBlockPos(pad));
+        }
+        if (!plot.isEmpty()) {
+            tag.put("Plot", plot.save(registryAccess()));
+        }
+    }
+
+    @Override
+    protected void readAdditionalSaveData(CompoundTag tag) {
+        setPropellant(tag.getDouble("Methane"), tag.getDouble("Oxygen"));
+        tier = tag.contains("Tier") ? tag.getInt("Tier") : 1;
+        pad = NbtUtils.readBlockPos(tag, "Pad").orElse(null);
+        setPlot(tag.contains("Plot") ? ItemStack.parseOptional(registryAccess(), tag.getCompound("Plot")) : ItemStack.EMPTY);
+        int saved = tag.getInt("State");
+        if (saved != IDLE) {
+            // Saved mid-flight: it comes back landed on its pad, and its rider is put down safely.
+            if (pad != null) {
+                setPos(pad.getX() + 0.5, pad.getY() + 1.0, pad.getZ() + 0.5);
+            }
+            setDownRider = true;
+        }
+        setState(IDLE);
+        entityData.set(COUNTDOWN_LEFT, 0);
+        setDeltaMovement(Vec3.ZERO);
+        noPhysics = false;
+    }
+
+    @Override
+    public void writeSpawnData(RegistryFriendlyByteBuf buffer) {
+        buffer.writeVarInt(tier);
+        buffer.writeBoolean(pad != null);
+        if (pad != null) {
+            buffer.writeBlockPos(pad);
+        }
+    }
+
+    @Override
+    public void readSpawnData(RegistryFriendlyByteBuf buffer) {
+        tier = buffer.readVarInt();
+        pad = buffer.readBoolean() ? buffer.readBlockPos() : null;
+    }
+
+    /** A rocket item's propellant, so picking a rocket up keeps its fuel. */
+    public record Propellant(double methane, double oxygen) {
+        public static final com.mojang.serialization.Codec<Propellant> CODEC =
+                com.mojang.serialization.codecs.RecordCodecBuilder.create(i -> i.group(
+                        com.mojang.serialization.Codec.DOUBLE.fieldOf("methane").forGetter(Propellant::methane),
+                        com.mojang.serialization.Codec.DOUBLE.fieldOf("oxygen").forGetter(Propellant::oxygen))
+                        .apply(i, Propellant::new));
+        public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, Propellant> STREAM_CODEC =
+                net.minecraft.network.codec.StreamCodec.composite(
+                        net.minecraft.network.codec.ByteBufCodecs.DOUBLE, Propellant::methane,
+                        net.minecraft.network.codec.ByteBufCodecs.DOUBLE, Propellant::oxygen,
+                        Propellant::new);
+    }
+}

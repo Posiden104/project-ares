@@ -153,8 +153,19 @@ public class FuelLoaderBlockEntity extends BlockEntity {
         if (!level.isLoaded(cell)) {
             return null;
         }
-        // R4: the rocket will be an entity here, with the same interface as an entity capability.
-        return level.getCapability(PropellantHandler.BLOCK, cell, front.getOpposite());
+        PropellantHandler block = level.getCapability(PropellantHandler.BLOCK, cell, front.getOpposite());
+        if (block != null) {
+            return block;
+        }
+        // A rocket standing in front of the nozzle: on a pad its body reaches over the pad's edge.
+        for (net.minecraft.world.entity.Entity entity : level.getEntities((net.minecraft.world.entity.Entity) null,
+                new net.minecraft.world.phys.AABB(cell).inflate(0.5))) {
+            PropellantHandler handler = entity.getCapability(PropellantHandler.ENTITY);
+            if (handler != null) {
+                return handler;
+            }
+        }
+        return null;
     }
 
     /** What touches its five other faces and gives out {@code kind}. */

@@ -231,6 +231,10 @@ public final class RedPlanetCapabilities {
                 com.redplanet.rocket.PropellantHandler.BLOCK,
                 RedPlanetBlockEntities.PROPELLANT_TEST_STAND.get(),
                 (stand, side) -> stand);
+        event.registerEntity(
+                com.redplanet.rocket.PropellantHandler.ENTITY,
+                com.redplanet.weather.RedPlanetEntities.ROCKET.get(),
+                (rocket, context) -> rocket);
 
         event.registerBlockEntity(
                 com.redplanet.gas.GasHandler.BLOCK,

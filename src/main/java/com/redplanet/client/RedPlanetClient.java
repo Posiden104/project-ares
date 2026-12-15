@@ -65,6 +65,7 @@ public final class RedPlanetClient {
         event.registerLayerDefinition(RoverModel.LAYER, RoverModel::createLayer);
         event.registerLayerDefinition(PressurisedRoverModel.LAYER, PressurisedRoverModel::createLayer);
         event.registerLayerDefinition(TrailerModel.LAYER, TrailerModel::createLayer);
+        event.registerLayerDefinition(RocketModel.LAYER, RocketModel::createLayer);
     }
 
     @SubscribeEvent
@@ -74,6 +75,7 @@ public final class RedPlanetClient {
         event.registerEntityRenderer(com.redplanet.weather.RedPlanetEntities.PRESSURISED_ROVER.get(), PressurisedRoverRenderer::new);
         event.registerEntityRenderer(com.redplanet.weather.RedPlanetEntities.BUILT_ROVER.get(), BuiltRoverRenderer::new);
         event.registerEntityRenderer(com.redplanet.weather.RedPlanetEntities.TRAILER.get(), TrailerRenderer::new);
+        event.registerEntityRenderer(com.redplanet.weather.RedPlanetEntities.ROCKET.get(), RocketRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.AIR_MONITOR.get(), AirMonitorRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.DISPLAY_PANEL.get(), DisplayPanelRenderer::new);
         event.registerBlockEntityRenderer(com.redplanet.block.RedPlanetBlockEntities.PREFAB_KIT.get(), PrefabGhostRenderer::new);
@@ -146,6 +148,7 @@ public final class RedPlanetClient {
         event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, RedPlanet.id("beacon_markers"), BeaconHud::render);
         event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, RedPlanet.id("visor_compass"), CompassHud::render);
         event.registerAbove(VanillaGuiLayers.AIR_LEVEL, RedPlanet.id("rover_dashboard"), RoverHud::render);
+        event.registerAbove(VanillaGuiLayers.AIR_LEVEL, RedPlanet.id("rocket_panel"), RocketHud::render);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, RedPlanet.id("prefab_materials"), PrefabHud::render);
     }
 

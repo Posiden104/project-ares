@@ -278,6 +278,50 @@ def grit_on_glass() -> None:
     write_ogg("grit_on_glass", (0.35 * hiss + ticks) * gust, 0.6)
 
 
+def rocket_countdown() -> None:
+    """One second of the countdown: a single clean, mid-high beep."""
+    out = np.concatenate([tone(1046.5, 0.16, 0.15), silence(0.05)])
+    write_ogg("rocket_countdown", out, 0.6)
+
+
+def rocket_ignition() -> None:
+    """The engine lighting: a deep boom, then a rising roar that settles over four seconds."""
+    rng = np.random.default_rng(0x1617)
+    seconds = 4.0
+    n = int(RATE * seconds)
+    t = np.arange(n) / RATE
+    boom = circular_filtered_noise(rng, n, lambda f: band(f, 20, 110, 20))
+    roar = circular_filtered_noise(rng, n, lambda f: band(f, 60, 700, 80))
+    crackle = circular_filtered_noise(rng, n, lambda f: band(f, 900, 3500, 300))
+    boom /= np.std(boom)
+    roar /= np.std(roar)
+    crackle /= np.std(crackle)
+    attack = np.minimum(1.0, t / 0.01)
+    swell = np.minimum(1.0, t / 0.6)
+    tail = np.exp(-np.maximum(0.0, t - 2.4) / 0.6)
+    pops = (rng.random(n) < 0.0015).astype(float)
+    pops = np.convolve(pops, np.exp(-np.arange(400) / 60.0), mode="same")
+    out = attack * (2.2 * boom * np.exp(-t / 0.35) + swell * tail * (roar + 0.3 * crackle * (0.5 + pops)))
+    out[-int(RATE * 0.05):] *= np.linspace(1, 0, int(RATE * 0.05))
+    write_ogg("rocket_ignition", out, 0.95)
+
+
+def rocket_engine() -> None:
+    """The engine burning: a heavy, rumbling roar with a crackle on top. Loops seamlessly."""
+    rng = np.random.default_rng(0xE461)
+    seconds = 3
+    n = RATE * seconds
+    t = np.arange(n) / RATE
+    rumble = circular_filtered_noise(rng, n, lambda f: band(f, 25, 180, 30))
+    roar = circular_filtered_noise(rng, n, lambda f: band(f, 120, 900, 120))
+    crackle = circular_filtered_noise(rng, n, lambda f: band(f, 1000, 4500, 400))
+    rumble /= np.std(rumble)
+    roar /= np.std(roar)
+    crackle /= np.std(crackle)
+    pulse = 0.9 + 0.1 * np.sin(2 * np.pi * 7 * t / seconds)
+    write_ogg("rocket_engine", (1.4 * rumble + roar + 0.35 * crackle) * pulse, 0.85)
+
+
 def main() -> None:
     if shutil.which("ffmpeg") is None:
         raise SystemExit("ffmpeg is not on the PATH")
@@ -293,6 +337,9 @@ def main() -> None:
     pressure_equalise()
     airlock_cycle()
     grit_on_glass()
+    rocket_countdown()
+    rocket_ignition()
+    rocket_engine()
 
 
 if __name__ == "__main__":

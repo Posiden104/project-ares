@@ -56,6 +56,15 @@ public final class RedPlanetSounds {
     /** Wind-blown grit pattering on glass and on the suit, looped while a storm blows. */
     public static final DeferredHolder<SoundEvent, SoundEvent> GRIT_ON_GLASS = register("weather.grit_on_glass");
 
+    /** One second of a rocket's countdown. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROCKET_COUNTDOWN = register("rocket.countdown");
+
+    /** A rocket's engine lighting: a deep boom into a roar. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROCKET_IGNITION = register("rocket.ignition");
+
+    /** A rocket's engine while it climbs, looped on the client and following it up. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROCKET_ENGINE = register("rocket.engine");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(RedPlanet.id(name)));
     }

@@ -9,8 +9,9 @@ The way off Vermillion is a rocket. A rocket needs three things:
 Plot your course first, because it takes the longest.
 
 !!! info "Still being built"
-    You can build the mainframe, plot courses, make the fuel, the parts and the pad. The rocket can't stand
-    on the pad or fly yet. That's the next update. A tier 1 rocket will reach **Vanguard**, the big moon.
+    Everything up to the launch works: the mainframe, course plots, fuel, parts, the pad, and a launch to
+    orbit. The trip to another world is the next update. Until then a rocket that reaches orbit comes back
+    down to its pad. A tier 1 rocket will reach **Vanguard**, the big moon.
 
 ## Astrogation Mainframe
 
@@ -99,6 +100,32 @@ pad; use one on an unfinished pad and it tells you how many pad blocks are in pl
 
 The **Launch Pad** prefab kit lays out the pad with a fuel loader at its edge, nozzle facing in. Put the
 propellant tanks against the loader's sides or back.
+
+## Launching
+
+1. **Stand the rocket up:** use the Tier 1 Rocket item on a finished pad. It stands in the middle, its
+   window toward you. One rocket per pad.
+2. **Fuel it:** a fuel loader at the pad's edge fills it, as long as its nozzle faces the rocket. A full
+   rocket holds 750 methane and 1,500 oxygen. One launch from Vermillion burns 600 and 1,200, so a full
+   rocket has a moon launch left for the way back.
+3. **Load the course:** use a course plot on the rocket. Sneak-use it with an empty hand to take the plot
+   out. A tier 1 rocket takes the Vermillion – Vanguard course; the others need a stronger rocket.
+4. **Get in and launch:** use the rocket to sit in it, and press the **launch key** (R; change it in
+   Controls). The panel on the right shows both tanks, with a mark at what a launch burns, and the course.
+   A 10-second countdown starts. Press the key again, or get out, to stop it.
+
+At zero the engine lights and the rocket climbs to orbit. You can't get out in flight. Wear your suit:
+the rocket has no cabin air.
+
+If the launch is refused, the message says why: you aren't seated, the rocket isn't on a finished pad,
+something blocks the sky above the pad, there's no course plot or it's for the wrong world or tier, or
+there isn't enough fuel.
+
+If the game stops or you disconnect in flight, the rocket comes back landed on its pad and you're put
+down beside it.
+
+To pick a rocket up, sneak-use it with a wrench while it's empty and on its pad. It keeps its fuel; the
+course plot comes out too.
 
 ## For server owners
 

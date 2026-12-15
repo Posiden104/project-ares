@@ -103,7 +103,8 @@ public final class RedPlanetAdvancements implements AdvancementProvider.Advancem
         AdvancementHolder plotted = s.has("plotted", mainframe, RedPlanetItems.COURSE_PLOT.get(), AdvancementType.GOAL);
         s.placed("launch_pad", plotted, RedPlanetBlocks.LAUNCH_PAD.get(), AdvancementType.TASK);
         AdvancementHolder engine = s.has("rocket_engine", plotted, RedPlanetItems.ROCKET_ENGINE.get(), AdvancementType.TASK);
-        s.has("rocket", engine, RedPlanetItems.ROCKET.get(), AdvancementType.CHALLENGE);
+        AdvancementHolder rocket = s.has("rocket", engine, RedPlanetItems.ROCKET.get(), AdvancementType.CHALLENGE);
+        s.milestone("liftoff", rocket, RedPlanetItems.ROCKET.get(), AdvancementType.CHALLENGE, Milestones.LIFTOFF);
 
         // --- Tier 2 ---
         AdvancementHolder assembler = s.placed("assembler", machine, RedPlanetBlocks.ASSEMBLER.get(), AdvancementType.TASK);

@@ -9,12 +9,17 @@ import org.jetbrains.annotations.Nullable;
  * Something a fuel loader fills: a rocket's tanks of methane and oxygen. Amounts are in blocks of gas at
  * full pressure, as everywhere else.
  *
- * <p>Exposed as {@link #BLOCK} by the propellant test stand today. The rocket, when it exists, will expose
- * the same interface as an entity capability, so the loader fills either without knowing which.
+ * <p>Exposed as {@link #BLOCK} by the propellant test stand, and as {@link #ENTITY} by the rocket, so the
+ * loader fills either without knowing which.
  */
 public interface PropellantHandler {
     BlockCapability<PropellantHandler, @Nullable Direction> BLOCK =
             BlockCapability.createSided(RedPlanet.id("propellant"), PropellantHandler.class);
+
+    /** The same, on an entity: the rocket. */
+    net.neoforged.neoforge.capabilities.EntityCapability<PropellantHandler, @Nullable Void> ENTITY =
+            net.neoforged.neoforge.capabilities.EntityCapability.createVoid(RedPlanet.id("propellant"),
+                    PropellantHandler.class);
 
     double methane();
 

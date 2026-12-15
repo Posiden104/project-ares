@@ -195,12 +195,12 @@ These are the tier 1 parts, made of aluminium alloy and titanium. A tier 1 rocke
 
 The server owns the whole flight. The client sends one request to launch and otherwise only draws what the entity's synced data tells it.
 
-- **Rocket** (entity, model, renderer): one seat; fuel, state (idle, countdown, climbing, landing) and countdown in `SynchedEntityData`.
-- **Spawn data** (`IEntityWithComplexSpawn`): values the client needs once, such as the rocket's tier and the pad it stands on.
-- **Launch request** (payload, client to server): registered with `playToServer`. The handler checks that the sender is the seated pilot, the rocket is fueled and on a finished pad, and a course plot for the chosen route is in the rocket or the pad (see the Astrogation Mainframe above). A refused launch says why.
-- **Countdown and climb** (server logic): 10 seconds of countdown, then a server-driven climb with particles and sound. Cancel if the pilot dismounts.
-- **Suit check** (server logic): reuse the oxygen system, so a pilot without a sealed suit gets a warning before launch.
-- **Saving** (entity data): a rocket saved mid-flight comes back landed and safe, with its rider dismounted nearby.
+- **Rocket** (entity, model, renderer): one seat; fuel, state (idle, countdown, climbing, landing) and countdown in `SynchedEntityData`. — **Implemented** ([MODLOG.md:4474](MODLOG.md#L4474))
+- **Spawn data** (`IEntityWithComplexSpawn`): values the client needs once, such as the rocket's tier and the pad it stands on. — **Implemented** ([MODLOG.md:4474](MODLOG.md#L4474))
+- **Launch request** (payload, client to server): registered with `playToServer`. The handler checks that the sender is the seated pilot, the rocket is fueled and on a finished pad, and a course plot for the chosen route is in the rocket or the pad (see the Astrogation Mainframe above). A refused launch says why. — **Implemented** ([MODLOG.md:4489](MODLOG.md#L4489)): the plot goes in the rocket; the pad has no course slot.
+- **Countdown and climb** (server logic): 10 seconds of countdown, then a server-driven climb with particles and sound. Cancel if the pilot dismounts. — **Implemented** ([MODLOG.md:4503](MODLOG.md#L4503)): the climb reaches orbit and comes back down to the pad until R5 adds travel.
+- **Suit check** (server logic): reuse the oxygen system, so a pilot without a sealed suit gets a warning before launch. — **Implemented** ([MODLOG.md:4500](MODLOG.md#L4500))
+- **Saving** (entity data): a rocket saved mid-flight comes back landed and safe, with its rider dismounted nearby. — **Implemented** ([MODLOG.md:4510](MODLOG.md#L4510))
 
 **Done when:** a seated, suited player launches a fueled rocket, a second player watches the countdown and climb, a launch request from an unseated or unfueled state, or without a course plot, is refused, and a restart mid-flight leaves rocket and player safe.
 
@@ -416,6 +416,14 @@ Left open by R2 (2026-12-14). What was built is in MODLOG.md.
   - The prefab kits weren't run in a game: check that both build, and that the mainframe one's terminal comes out unlit.
   - The mainframe's 152 blocks cost about 76 hull plating in casing: unplayed, may be too dear or too cheap.
   - The terminal item's tooltip shows progress against the default costs (the client has no server config).
+
+- **R4 left open** (2026-12-14):
+  - Not tested with two players: the countdown over the rocket, the climb and particles seen by a second player, a player arriving mid-countdown, and the engine sound for a listener. The multiplayer checks for R4 above are still open.
+  - The pad has no course slot; the plot goes in the rocket. A pad slot would let one plot serve every rocket launched from that pad.
+  - The rocket has no cabin air, so the pilot breathes from their suit in flight. A pressurised capsule could come with a later tier.
+  - The rocket's tier is fixed at 1. It should come from its parts (the weakest one) once tier 2 parts exist in R5.
+  - In first person the pilot sees no hull at all. A cockpit frame drawn around the view would feel more like sitting in a rocket.
+  - The "Liftoff" quest chapter still isn't written.
 
 ### Oxygen and rooms
 

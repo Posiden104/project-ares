@@ -178,6 +178,12 @@
                   "translate": "book.redplanet.survival_manual.launch_pad"
                 },
                 {
+                  "translate": "book.redplanet.survival_manual.launching"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.launching_2"
+                },
+                {
                   "translate": "book.redplanet.survival_manual.algae"
                 },
                 {

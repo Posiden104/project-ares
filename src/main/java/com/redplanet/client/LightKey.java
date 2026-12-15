@@ -35,8 +35,13 @@ public final class LightKey {
     public static final KeyMapping HANGAR = new KeyMapping("key.redplanet.hangar_remote", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, "key.categories.redplanet");
 
+    /** The launch key (R by default): in a rocket's seat, starts its countdown, or stops a countdown running. */
+    public static final KeyMapping LAUNCH = new KeyMapping("key.redplanet.launch", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.redplanet");
+
     @SubscribeEvent
     public static void register(RegisterKeyMappingsEvent event) {
+        event.register(LAUNCH);
         event.register(TOGGLE);
         event.register(GRAVITY);
         event.register(HANGAR);
@@ -48,6 +53,13 @@ public final class LightKey {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) {
             return;
+        }
+        boolean launch = false;
+        while (LAUNCH.consumeClick()) {
+            launch = true;
+        }
+        if (launch && minecraft.player.getVehicle() instanceof com.redplanet.rocket.RocketEntity) {
+            PacketDistributor.sendToServer(com.redplanet.network.RocketLaunchPayload.INSTANCE);
         }
         boolean hangar = false;
         while (HANGAR.consumeClick()) {

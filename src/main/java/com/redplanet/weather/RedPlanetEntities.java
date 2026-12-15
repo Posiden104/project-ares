@@ -54,6 +54,20 @@ public final class RedPlanetEntities {
                             .fireImmune()
                             .build("built_rover"));
 
+    /**
+     * A tier 1 rocket on its pad: about five blocks tall. Its position goes out every tick while it climbs,
+     * and it is tracked out to ten chunks so the whole climb can be watched.
+     */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.redplanet.rocket.RocketEntity>> ROCKET =
+            ENTITY_TYPES.register("rocket",
+                    () -> EntityType.Builder.<com.redplanet.rocket.RocketEntity>of(
+                                    com.redplanet.rocket.RocketEntity::new, MobCategory.MISC)
+                            .sized(1.4F, 5.0F)
+                            .clientTrackingRange(10)
+                            .updateInterval(1)
+                            .fireImmune()
+                            .build("rocket"));
+
     /** A rover's cargo trailer: two wheels and a tow bar. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.redplanet.rover.TrailerEntity>> TRAILER =
             ENTITY_TYPES.register("trailer",

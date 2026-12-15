@@ -509,9 +509,27 @@ A 3×3 of Launch Pad blocks; a rocket stands only on a finished pad. The prefab 
 
 ---
 
-## Algae bioreactor
+## Launching
 
 -# Page 54
+
+Stand the rocket on a finished pad, fill it from the fuel loader, and use a course plot on it. Sit in it and press the launch key (R): 10 seconds to go.
+
+---
+
+## Launching ii
+
+-# Page 55
+
+A launch burns 600 methane and 1,200 oxygen. The sky above the pad must be open.
+
+Press the key again, or get out, to stop the countdown. Wear your suit.
+
+---
+
+## Algae bioreactor
+
+-# Page 56
 
 A glowing green tank that must touch a room. It turns the room's CO2 back into air, and grows Algae.
 
@@ -521,7 +539,7 @@ It needs water. Daylight on top cleans 1 person's CO2; each 10 FE a tick of grow
 
 ## Using algae
 
--# Page 55
+-# Page 57
 
 Eat it: a little food.
 
@@ -535,7 +553,7 @@ Press 4 in the fabricator into 2 Bioplastic, which makes Tech Fabric.
 
 ## Tier 2 machines
 
--# Page 56
+-# Page 58
 
 The Precision Assembler and Reclamation Mill are two blocks long. They run hot and fine-tolerance: they only work in a sealed room at half pressure or better.
 
@@ -543,7 +561,7 @@ They also need coolant: water, piped in or poured from a bucket.
 
 ---
 
--# Page 57
+-# Page 59
 
 The assembler makes what a fabricator makes, three times as fast, for less power a craft.
 
@@ -553,7 +571,7 @@ A tank of coolant lasts about 40 minutes of work.
 
 ---
 
--# Page 58
+-# Page 60
 
 Some work is too fine for a fabricator. Only the assembler makes Microprocessors, suit upgrades, the Suit Workbench, the Drill Rig and Multi-Junction panels, or rebuilds circuit scrap into boards.
 
@@ -561,13 +579,13 @@ Some work is too fine for a fabricator. Only the assembler makes Microprocessors
 
 ## Suit upgrades
 
--# Page 59
+-# Page 61
 
 A Suit Workbench (two blocks long, power only) fits upgrades into suit pieces. Put a piece on its rack and upgrades in its three slots. Fitting one costs 4000 FE; taking one out is free.
 
 ---
 
--# Page 60
+-# Page 62
 
 Helmet: lamps, air analyzer, visor compass, auto-feeder.  
 Chest: twin tanks, rebreather, magnetic pickup.  
@@ -581,7 +599,7 @@ Each upgrade's tooltip says what it does.
 
 ## Eating
 
--# Page 61
+-# Page 63
 
 You can't eat with your helmet on.
 
@@ -591,7 +609,7 @@ A helmet Auto-Feeder feeds you Nutrient Paste through it when you get hungry. Th
 
 ## MULTI-JUNCTION solar
 
--# Page 62
+-# Page 64
 
 Three times a basic panel: 24 FE a tick at midday. A dust shield turns most of the dust away.
 
@@ -601,7 +619,7 @@ It joins a field of basic panels, and stands on frames and trackers.
 
 ## Drill rig
 
--# Page 63
+-# Page 65
 
 Bores a 3x3 shaft straight down under itself, for 40 FE a tick while it digs: to the bottom of the world, or to the depth set on its screen.
 
@@ -609,7 +627,7 @@ It keeps ore, ice, stained rock and slag and throws the rest away; its screen sw
 
 ---
 
--# Page 64
+-# Page 66
 
 It pushes what it digs into a locker or machine beside it or on top, and pipes can pull from it. When it is full, it stops.
 
@@ -619,13 +637,13 @@ Mind the hole: nothing stops you falling in.
 
 ## Rovers
 
--# Page 65
+-# Page 67
 
 A Hangar Controller builds rovers in a hull bay with a door at the far end. The bay can be 5 to 11 wide, 8 to 16 deep and 3 to 6 high. Hangar Door blocks open for a rover you drive up to them, or for redstone.
 
 ---
 
--# Page 66
+-# Page 68
 
 Fit upgrades by using them on a rover:  
 Roof solar panel: charges in daylight. Dust settles on it; wipe it with a brush.  
@@ -634,7 +652,7 @@ An alloy chassis makes the rover faster and cheaper to run.
 
 ---
 
--# Page 67
+-# Page 69
 
 A trailer carries 27 stacks. Use it beside a rover to hitch it on; towing costs power.
 
@@ -646,7 +664,7 @@ Bauxite smelts into aluminium for alloy.
 
 ## Hangar remote
 
--# Page 68
+-# Page 70
 
 Use a Hangar Remote on a hangar controller or its door to link it, then press it (or H) within 128 blocks. A bay full of air is pumped into the storage tanks it touches, then the door opens. Otherwise the door shuts and the bay fills from them.
 
@@ -654,7 +672,7 @@ Use a Hangar Remote on a hangar controller or its door to link it, then press it
 
 ## Display panel
 
--# Page 69
+-# Page 71
 
 Shows readings from linked blocks. Config wrench: use it on the panel, then each block. Use the panel to pick lines: text, bar, big or graph. An alert (< >) blinks and gives redstone. Panels in a rectangle make one screen.
 
@@ -662,7 +680,7 @@ Shows readings from linked blocks. Config wrench: use it on the panel, then each
 
 ## More tips
 
--# Page 70
+-# Page 72
 
 Shut the outer airlock door before you open the inner.
 
@@ -670,7 +688,7 @@ A breach drains a room in seconds and pulls you to the hole: patch it fast. A Ve
 
 ---
 
--# Page 71
+-# Page 73
 
 Running out of air is not instant death. You slow down, feel sick, and take damage until you get back to air.
 
@@ -678,7 +696,7 @@ Sleep in a cryo bunk to skip the night and wake there.
 
 ---
 
--# Page 72
+-# Page 74
 
 Gravity is low: you jump higher, and falls hurt less.
 
@@ -842,3 +860,87 @@ deleted afterwards; `level-name` put back):
 display panel readings, WTHIT, shift-clicking chips, the fabricator recipes in survival, and power from
 solar or batteries through a port (only RTGs). The terminal item's tooltip shows progress against the
 default costs, since the client doesn't have the server config.
+
+---
+
+## Not yet in a numbered build
+
+*Written after the last tagged build; the next bumped build tags them.*
+
+### 2026-12-14 — R4: the rocket entity, a server-checked launch, countdown and climb
+
+Owner: "keep going with r4". R4 (`ideas.md`, Milestones) puts the rocket on the pad and flies it. Travel to
+another world is R5, so for now a flight climbs to orbit, says the way on isn't open yet, and comes back down
+to its pad.
+
+- **Rocket entity** (`rocket/RocketEntity`): a plain `Entity`, 1.4 × 5 blocks, one seat. `SynchedEntityData`
+  carries the state (idle, countdown, climbing, landing), the countdown, both tanks and the plot's route.
+  Tier and pad go once in the spawn packet (`IEntityWithComplexSpawn`), as the design asked.
+  - It has no controlling passenger, so the server always moves it and the pilot's client never takes over.
+    The client smooths the server's per-tick updates as boats do.
+  - It can't be hurt, pushed or set alight. `/kill` still removes it.
+- **Placing:** the Tier 1 Rocket item, used on a finished pad, stands a rocket in the middle with its window
+  toward the player. One rocket per pad. Sneak-using a wrench on an empty, idle rocket picks it up; the item
+  keeps its fuel (`redplanet:rocket_propellant`) and the plot comes out.
+- **Fuel:** the rocket is a `PropellantHandler` entity capability (`PropellantHandler.ENTITY`). The fuel loader
+  now fills any entity with that capability within half a block of the cell in front of its nozzle, so the
+  launch pad prefab's loader reaches a rocket standing on the pad. It takes fuel only while idle.
+- **Course plot:** use a plot on the rocket to load it (one at a time, the old one comes back); sneak-use
+  with an empty hand takes it out. The pad's own course slot from the design isn't built: the rocket's slot
+  does the job.
+- **Launch request** (`network/RocketLaunchPayload`, protocol 14, `playToServer`): carries nothing. The server
+  finds the rocket from what the sender is riding and checks, in order:
+  - the sender is its seated pilot;
+  - it stands on a finished pad;
+  - the sky above all nine pad blocks is open (motion-blocking heightmap);
+  - a plot is loaded, its route touches this world, and the rocket's tier reaches the far end
+    (`Route.tier()`: Vanguard 1, Sentinel 2, the Overworld 3);
+  - the tanks hold one launch (600 methane, 1,200 oxygen from Vermillion).
+  Each refusal names its reason. Pressing the key during the countdown stops it.
+- **Launch key:** R by default (`key.redplanet.launch`). Sent only while riding a rocket; DevControl's
+  `launch` sends it regardless, to test refusals.
+- **Countdown:** 10 seconds (`ROCKET_COUNTDOWN_TICKS`), a beep each second, the last three higher. Leaving
+  the seat stops it. The checks run again at ignition, so a pad broken during the countdown stops it too.
+  Without a whole suit the pilot is warned, as the design asked, but not stopped: the rocket has no cabin air.
+- **Climb:** fuel is taken at ignition. Speed grows by 0.012 a tick to 1.6 blocks a tick, straight up and
+  through anything (the sky was checked), to 64 blocks over the build height. Then the orbit message, and a
+  parachute descent onto the pad (0.9 down to 0.12 blocks a tick). Landing costs no fuel on Vermillion, as
+  the tier design says.
+  - Sneaking doesn't dismount in flight (`RocketEvents`, cancelling `EntityMountEvent`). Only a sneaking
+    rider is held, so death, `/tp` and removing the rocket still take them out.
+  - Vanilla passes a vehicle's fall damage to its riders; the rocket opts out (`causeFallDamage`).
+- **Saving mid-flight:** a rocket loaded in any state but idle is put back on its pad, idle, and its rider
+  is put down beside it with a message. This covers a restart, the chunk unloading, and the pilot logging
+  out (vanilla saves the vehicle with the player and brings it back at login).
+- **Liftoff:** the milestone and a challenge advancement under Ready for Liftoff, for every rider at
+  ignition.
+- **Client:** model and renderer (`RocketModel`, `RocketRenderer`, texture from `tools/gen_rocket.py`), with a
+  full-bright plume while climbing and a shudder in the last two seconds. The countdown floats over the
+  rocket for anyone near. The pilot in first person sees no hull, which would otherwise show the insides of
+  the fins and nose, only the plume. The pilot's panel (`RocketHud`) shows the tanks with a mark at one
+  launch, the course, the next key, and the countdown large. Flame, smoke and venting particles; a looping
+  engine sound follows the rocket up (`RocketSounds`). Three new sounds from `tools/gen_sounds.py`.
+- **Manual:** two "Launching" pages after the launch pad. **Wiki:** a Launching section on the Rockets page.
+
+**Verified** on `runServer` in `claude_r4_test`, with `runClientAutoJoin` for the player parts (the test
+world deleted afterwards; `level-name` put back):
+- The pad prefab's layout, with full propellant tanks: the loader filled a rocket on the pad to exactly 750
+  and 1,500, and the tanks lost exactly that.
+- A rocket summoned at y 330 in the climbing state loaded on its pad, idle.
+- Refusals, each with its message: not seated, no plot, a Vermillion – Sentinel plot (tier 2), a block over
+  the pad at y 315, and too little fuel.
+- Countdown with the panel and "T-7"; pressing the key again stopped it; leaving the seat stopped it.
+- A full flight: ignition, the Liftoff challenge, climb, the orbit message at y 384, the descent, touchdown on
+  the pad with 150 / 300 left. Sneaking in flight showed "You can't leave the rocket in flight" and kept the
+  pilot seated.
+- The server stopped while the rocket climbed past y 318: after restart and relog the rocket was on its pad,
+  idle, with the burn spent, and the pilot was beside it at full health with the "cut short" message.
+- The suit warning appeared without a suit and not with one.
+- Wrench pick-up gave the rocket item with 150 / 300 and the plot; placing that item on the pad gave a
+  rocket with 150 methane; using it on the floor said it needs a pad; a plot used on the rocket loaded.
+- First found and fixed: the pilot died of fall damage on touchdown (vanilla hands a vehicle's fall to its
+  riders), and the first-person view from inside the hull was blocked by the fins and nose.
+
+**Not verified:** a second player watching (the countdown over the rocket, particles, the engine sound
+for a listener), a player arriving mid-countdown, the multiplayer launch checks in `ideas.md`, the plume
+seen from below, and the landing message when the pad is gone.

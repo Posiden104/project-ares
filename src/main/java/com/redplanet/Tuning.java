@@ -695,6 +695,17 @@ public final class Tuning {
     /** Oxygen a tier 1 or 2 rocket's tanks hold, in the burn ratio. */
     public static final double ROCKET_OXYGEN_CAPACITY = ROCKET_METHANE_CAPACITY * PROPELLANT_OXYGEN_PER_METHANE;
 
+    /** Ticks from a launch request to ignition: 10 seconds, as the design says. */
+    public static final int ROCKET_COUNTDOWN_TICKS = 200;
+    /** How far above the world's build height a climbing rocket goes before it counts as in orbit. */
+    public static final int ROCKET_ORBIT_ABOVE_BUILD = 64;
+    /** A climbing rocket's speed grows by this each tick, blocks a tick, up to {@link #ROCKET_CLIMB_MAX_SPEED}. */
+    public static final double ROCKET_CLIMB_ACCELERATION = 0.012;
+    public static final double ROCKET_CLIMB_MAX_SPEED = 1.6;
+    /** A rocket coming down under its parachutes: fast high up, slowing to this over the last blocks. */
+    public static final double ROCKET_LANDING_MAX_SPEED = 0.9;
+    public static final double ROCKET_LANDING_MIN_SPEED = 0.12;
+
     /** Methane a methane propellant tank holds, in blocks: a full rocket's worth with a little over. */
     public static final double METHANE_PROPELLANT_TANK_CAPACITY = 800.0;
     /** Oxygen an oxygen propellant tank holds: twice the methane tank, so one of each fills a rocket. */

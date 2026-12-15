@@ -79,5 +79,26 @@
         "stream": true
       }
     ]
+  },
+  "rocket.countdown": {
+    "subtitle": "subtitles.redplanet.rocket.countdown",
+    "sounds": [
+      "redplanet:rocket_countdown"
+    ]
+  },
+  "rocket.ignition": {
+    "subtitle": "subtitles.redplanet.rocket.ignition",
+    "sounds": [
+      "redplanet:rocket_ignition"
+    ]
+  },
+  "rocket.engine": {
+    "subtitle": "subtitles.redplanet.rocket.engine",
+    "sounds": [
+      {
+        "name": "redplanet:rocket_engine",
+        "stream": true
+      }
+    ]
   }
 }
