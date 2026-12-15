@@ -4465,7 +4465,7 @@ display panel readings, WTHIT, shift-clicking chips, the fabricator recipes in s
 solar or batteries through a port (only RTGs). The terminal item's tooltip shows progress against the
 default costs, since the client doesn't have the server config.
 
-### 2026-12-14 — R4: the rocket entity, a server-checked launch, countdown and climb
+### 2026-12-14 — R4: the rocket entity, a server-checked launch, countdown and climb · v0.2.13
 
 Owner: "keep going with r4". R4 (`ideas.md`, Milestones) puts the rocket on the pad and flies it. Travel to
 another world is R5, so for now a flight climbs to orbit, says the way on isn't open yet, and comes back down
