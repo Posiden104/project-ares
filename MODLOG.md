@@ -4315,7 +4315,7 @@ stand.
 path (Mekanism isn't in the dev run), an oxygen propellant tank refusing air with CO2 through a duct, the
 fabricator recipes, and two players at one loader (the multiplayer checks in `ideas.md`).
 
-### 2026-12-14 — Planet and moons named: Vermillion, Vanguard, Sentinel
+### 2026-12-14 — Planet and moons named: Vermillion, Vanguard, Sentinel · v0.2.12
 
 Owner: the planet is **Vermillion** (their spelling, two l's), the big fast moon **Vanguard** (was Phobos)
 and the small slow one **Sentinel** (was Deimos).
@@ -4329,7 +4329,7 @@ and the small slow one **Sentinel** (was Deimos).
   not applied.
 - `compileJava processResources` passes. Not checked in a client.
 
-### 2026-12-14 — Mod renamed: Project Ares
+### 2026-12-14 — Mod renamed: Project Ares · v0.2.12
 
 Owner: the mod is **Project Ares** (was Red Planet). This replaces the "Ares Frontier" candidate and the
 "unchanged on purpose" note about the display name in the entry above.
@@ -4342,14 +4342,14 @@ Owner: the mod is **Project Ares** (was Red Planet). This replaces the "Ares Fro
 - A CurseForge modpack is already called "Project: Ares"; the owner was told.
 - `compileJava processResources manualToMarkdown -PnoBump` passes. Not checked in a client.
 
-### 2026-12-14 — Repository converted to SHA-256
+### 2026-12-14 — Repository converted to SHA-256 · v0.2.12
 
 The GitHub remote (`Posiden104/project-ares`) is a SHA-256 repository. Converted with `git fast-export` into
 a new `--object-format=sha256` repo: 78 commits and 10 tags, and the export streams of old and new were
 identical. Every commit id changed, so older short ids written down anywhere refer to the SHA-1 repo, kept
 at `E:\Git\mc_mod-sha1-backup.git`.
 
-### 2026-12-14 — Player wiki on GitHub Pages
+### 2026-12-14 — Player wiki on GitHub Pages · v0.2.12
 
 Owner: "can you make a github pages wiki so its easy to figure out how to use the mod?"
 
@@ -4365,14 +4365,14 @@ Owner: "can you make a github pages wiki so its easy to figure out how to use th
 - Site: https://posiden104.github.io/project-ares/ once the repo's Pages source is set to "GitHub Actions".
 - A strict local build passes. The workflow hasn't run yet, since nothing is pushed.
 
-### 2026-12-14 — CI build: clone without actions/checkout
+### 2026-12-14 — CI build: clone without actions/checkout · v0.2.12
 
 The Build workflow had failed on every push since the repository went SHA-256: `actions/checkout` can't
 fetch a SHA-256 repository. `.github/workflows/build.yml` now clones with plain `git clone` (as `wiki.yml`
 already does) and checks out the pushed or pull-request commit. It builds with `-PnoBump`, so CI never bumps
 the version or commits and tags. Not run yet; it runs on the next push.
 
-### 2026-12-14 — R3: Astrogation Mainframe, course plots, tier 1 rocket parts, launch pad
+### 2026-12-14 — R3: Astrogation Mainframe, course plots, tier 1 rocket parts, launch pad · v0.2.12
 
 Owner: "nice, keep going!" after R2, so R3 (`ideas.md`, Milestones): the Astrogation Mainframe first, then
 the tier 1 parts and the launch pad. The rocket entity is R4, so the assembled rocket only checks the pad.
