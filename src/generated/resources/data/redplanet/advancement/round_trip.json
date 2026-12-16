@@ -1,0 +1,30 @@
+{
+  "parent": "redplanet:home_landing",
+  "criteria": {
+    "round_trip": {
+      "conditions": {
+        "milestone": "round_trip"
+      },
+      "trigger": "redplanet:milestone"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.round_trip.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "redplanet:tier_3_rocket"
+    },
+    "title": {
+      "translate": "advancements.redplanet.round_trip.title"
+    }
+  },
+  "requirements": [
+    [
+      "round_trip"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

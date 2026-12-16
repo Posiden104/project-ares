@@ -123,7 +123,12 @@ public final class RedPlanetAdvancements implements AdvancementProvider.Advancem
         AdvancementHolder triad = s.has("triad_alloy", tungsten, RedPlanetItems.TRIAD_ALLOY_INGOT.get(), AdvancementType.GOAL);
         AdvancementHolder nuclear = s.has("nuclear_engine", triad, RedPlanetItems.NUCLEAR_METHANE_ENGINE.get(),
                 AdvancementType.GOAL);
-        s.has("tier_3_rocket", nuclear, RedPlanetItems.TIER_3_ROCKET.get(), AdvancementType.CHALLENGE);
+        AdvancementHolder ship = s.has("tier_3_rocket", nuclear, RedPlanetItems.TIER_3_ROCKET.get(), AdvancementType.CHALLENGE);
+
+        // --- Home (R7) ---
+        AdvancementHolder home = s.milestone("home_landing", ship, Items.GRASS_BLOCK, AdvancementType.CHALLENGE,
+                Milestones.HOME_LANDING);
+        s.milestone("round_trip", home, RedPlanetItems.TIER_3_ROCKET.get(), AdvancementType.CHALLENGE, Milestones.ROUND_TRIP);
 
         // --- Tier 2 ---
         AdvancementHolder assembler = s.placed("assembler", machine, RedPlanetBlocks.ASSEMBLER.get(), AdvancementType.TASK);

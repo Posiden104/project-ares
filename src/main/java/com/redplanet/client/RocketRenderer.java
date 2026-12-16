@@ -51,7 +51,7 @@ public class RocketRenderer extends EntityRenderer<RocketEntity> {
         }
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         poseStack.translate(0.0F, -1.501F, 0.0F);
-        model.setFlameVisible(false);
+        model.hideGlows();
         // The pilot in first person sits inside the hull and would see the insides of the fins and nose:
         // for them only the plume is drawn, and they look out freely.
         net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
@@ -65,6 +65,13 @@ public class RocketRenderer extends EntityRenderer<RocketEntity> {
             float flicker = 0.85F + 0.3F * Mth.sin((rocket.tickCount + partialTick) * 1.7F);
             model.renderFlame(poseStack, buffers.getBuffer(RenderType.entityTranslucentEmissive(getTextureLocation(rocket))),
                     LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, flicker);
+        }
+        float reentry = rocket.reentry(Mth.lerp(partialTick, rocket.yOld, rocket.getY()));
+        if (reentry > 0.0F) {
+            float flicker = 0.85F + 0.15F * Mth.sin((rocket.tickCount + partialTick) * 1.3F);
+            // The beacon's render type has no shading: an entity one darkens the underside, the part that glows most.
+            model.renderPlasma(poseStack, buffers.getBuffer(RenderType.beaconBeam(getTextureLocation(rocket), true)),
+                    reentry * flicker);
         }
         poseStack.popPose();
         if (state == RocketEntity.COUNTDOWN) {

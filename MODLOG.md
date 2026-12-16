@@ -4686,3 +4686,46 @@ Built from `ideas.md` "R6: Deimos". The game calls that moon Sentinel; the advan
 **Not verified:** two players; the Vanguard – Sentinel route; the kit filled and built in game (its blueprint was
 placed with `/place template`); mining and the recipes played through in survival; the drill rig on wolframite; a
 room leaking through dust; the quest chapter on screen.
+
+### 2026-12-16 — R7: the flight home to the Overworld and back · v0.2.16
+
+Built from `ideas.md` "R7: Home and back".
+
+- **Travel:** `Route.World.OVERWORLD` has a level now, so the tier 3 ship flies there from any world. The tier check
+  that was already there keeps tiers 1 and 2 out. A launch from the Overworld needs a heavy pad and 2,000 methane.
+- **Landing spot** (`RocketLandings.openLand`), in order: the pad the ship last left there, near the pilot's bed if
+  their spawn point is in the Overworld, the last landing site, world spawn.
+  - Only on natural ground (dirt, sand, stone and so on), so never a roof or a treetop.
+  - At sea or in a forest it looks outward up to 1,280 blocks, asking the terrain generator for heights, which makes
+    no chunks, and generates at most ten places to search. With no land at all the ship floats instead of sinking.
+- **Re-entry:** the ship arrives 96 blocks above the build limit. Its heat shield glows, with flames, a smoke trail
+  and a deep roar, in full above y 260 and gone by y 180. `RocketEntity.reentry` works it out on each side from the
+  height, so nothing is sent. The glow uses the beacon's render type: an entity one darkens faces that point down.
+- **Anyone on the landing spot** is blown out from under a rocket as it comes down, in every world, and put beside it
+  if they are still there at touchdown. A player would have ended up inside its hull.
+- **Respawn rule, decided:** dying in the Overworld sends you to Vermillion unless you have slept in a bed there.
+  `StartingWorld.onRespawn` tells the two apart by the respawn point, which vanilla drops when the bed is gone. On
+  landing, a player with no spawn point there is told to sleep.
+- **Sabatier reactor:** its sky intake works in the Overworld too, at the same rate (owner's decision, 2026-12-13).
+- **Advancements:** Home, Round Trip (a landing on Vermillion after having been home, by way of a moon or not).
+  **Quests:** a "Home" chapter (5). **Manual:** two pages. **Wiki:** a Going home page.
+- Also: routes read "Vermillion – Overworld", since "the Overworld" ran off the rocket's panel. The mainframe quest
+  said the frame was 7x7x4; it is a 6x6x6 cube.
+
+**Verified** on `runServer` in `claude_r7_test`, with `runClientAutoJoin` (test world deleted afterwards;
+`level-name` put back):
+- The ship from Vermillion to the Overworld (2,500 → 500) and back from a heavy pad there; Home and Round Trip awarded.
+- Vanguard to the Overworld on exactly 500 methane.
+- Launch refused from bare Overworld ground and with 1,999 methane.
+- Landing on the pad it left in the Overworld, with a villager and an armour stand on it: both pushed clear, unhurt.
+- With no pad known, beside the bed, on the ground rather than on the platform the bed stood on.
+- Spawn point set in deep ocean, twice: landed on grass 270 and 180 blocks away. Finding land stalled the server for
+  2.8 s on the second, the worst case measured.
+- A ship set down on water floats.
+- Deaths in the Overworld: no bed → Vermillion; a bed → beside it; the bed broken → Vermillion.
+- Three Sabatier reactors with 8 hydrogen: open to the Overworld's sky made 2 methane; roofed over there, and on
+  Sentinel, made none.
+- Re-entry seen from the pilot's seat and from outside.
+
+**Not verified:** two players, so a second player watching the ship come down; a real player under it (a villager
+stood in); Sentinel – Overworld; a whole refuel in survival; the quest chapter on screen.

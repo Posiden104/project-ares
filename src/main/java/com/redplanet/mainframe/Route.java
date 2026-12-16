@@ -61,13 +61,13 @@ public enum Route implements StringRepresentable {
             return null;
         }
 
-        /** The level this world is, or null for one no rocket can land on yet (the Overworld, until R7). */
-        public @org.jetbrains.annotations.Nullable net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> level() {
+        /** The level this world is. */
+        public net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> level() {
             return switch (this) {
                 case VERMILLION -> com.redplanet.RedPlanetDimensions.RED_PLANET;
                 case VANGUARD -> com.redplanet.RedPlanetDimensions.VANGUARD;
                 case SENTINEL -> com.redplanet.RedPlanetDimensions.SENTINEL;
-                case OVERWORLD -> null;
+                case OVERWORLD -> net.minecraft.world.level.Level.OVERWORLD;
             };
         }
 
@@ -78,6 +78,11 @@ public enum Route implements StringRepresentable {
 
         public Component title() {
             return Component.translatable("world.redplanet." + name);
+        }
+
+        /** The name without its "the", for a route's two ends. */
+        public Component shortTitle() {
+            return Component.translatable("world.redplanet." + name + (this == OVERWORLD ? ".short" : ""));
         }
     }
 
@@ -128,7 +133,7 @@ public enum Route implements StringRepresentable {
 
     /** "Vermillion – Vanguard". */
     public Component title() {
-        return Component.translatable("route.redplanet.between", from.title(), to.title());
+        return Component.translatable("route.redplanet.between", from.shortTitle(), to.shortTitle());
     }
 
     /** The config file's key: {@code vermillionVanguard}. */

@@ -35,7 +35,7 @@ Red Planet 0.2.10 already covers the survival loop, so seven milestones are left
 4. **R4 Rocket and launch:** the rocket entity, a server-checked launch that needs a course plot, and the flight.
 5. **R5 Phobos:** travel to another world, the first moon, nickel and uranium, a real RTG, tier 2 parts.
 6. **R6 Deimos:** the second moon, tungsten, the three-metal alloy, the tier 3 ship.
-7. **R7 Home and back:** the tier 3 ship flies to the Overworld and back.
+7. **R7 Home and back:** the tier 3 ship flies to the Overworld and back. — **Implemented** ([MODLOG.md:4690](MODLOG.md#L4690))
 
 ### Where 0.2.10 stands
 
@@ -299,14 +299,14 @@ New items and blocks:
 
 Mars is its own dimension (`redplanet:the_red_planet`), so "home" is the vanilla Overworld and no new Earth dimension is needed. The travel itself was built in R5. This step adds the Overworld as a destination.
 
-- **Destination:** only a tier 3 flight computer lists the Overworld.
-- **Landing spot:** world spawn, or the player's last Overworld position.
-- **Re-entry:** the heat shield glows and smokes on the way down through the Overworld's air. It is part of every tier 3 ship, so it is not a way to fail.
-- **Return fuel:** methane from a Sabatier reactor, with hydrogen from an electrolyzer and Overworld water. The tier 3 tank holds one Overworld launch, so the trip back starts with a full refuel at home. A heavy launch pad has to be built in the Overworld too.
-- **Quest chapters:** "Liftoff" covers R2 to R4: the mainframe and first plot, then fuel, parts, pad and first launch. "Home" covers triad alloy, the ship, the first landing at home, and the return.
-- **Advancements** (data): "Mainframe Online" and "Plotted" (R3), "Liftoff" (R4), "Fear" (R5), "Dread" (R6), "Home" and "Round trip", added to the existing tab.
-- Repo check: `StartingWorld.onRespawn` sends a player who has arrived on Mars back there if they respawn anywhere else. Dying on Earth would do that, so R7 has to decide whether it should.
-- **Sabatier in the Overworld:** the reactor's sky intake works in the Overworld too, so methane for the trip back is as easy to make as on the Red Planet. Repo check: today `SabatierReactorBlockEntity.breathesOutside` allows the Red Planet only.
+- **Destination:** only a tier 3 flight computer lists the Overworld. — **Implemented** ([MODLOG.md:4694](MODLOG.md#L4694)): every mainframe lists it, and only a tier 3 ship is let off the pad for it.
+- **Landing spot:** world spawn, or the player's last Overworld position. — **Implemented** ([MODLOG.md:4696](MODLOG.md#L4696))
+- **Re-entry:** the heat shield glows and smokes on the way down through the Overworld's air. It is part of every tier 3 ship, so it is not a way to fail. — **Implemented** ([MODLOG.md:4701](MODLOG.md#L4701))
+- **Return fuel:** methane from a Sabatier reactor, with hydrogen from an electrolyzer and Overworld water. The tier 3 tank holds one Overworld launch, so the trip back starts with a full refuel at home. A heavy launch pad has to be built in the Overworld too. — **Implemented** ([MODLOG.md:4694](MODLOG.md#L4694))
+- **Quest chapters:** "Liftoff" covers R2 to R4: the mainframe and first plot, then fuel, parts, pad and first launch. "Home" covers triad alloy, the ship, the first landing at home, and the return. — **Implemented** ([MODLOG.md:4711](MODLOG.md#L4711)): "Home" starts after the ship; the triad alloy and the ship are in "Sentinel".
+- **Advancements** (data): "Mainframe Online" and "Plotted" (R3), "Liftoff" (R4), "Fear" (R5), "Dread" (R6), "Home" and "Round trip", added to the existing tab. — **Implemented** ([MODLOG.md:4710](MODLOG.md#L4710))
+- Repo check: `StartingWorld.onRespawn` sends a player who has arrived on Mars back there if they respawn anywhere else. Dying on Earth would do that, so R7 has to decide whether it should. — **Implemented** ([MODLOG.md:4706](MODLOG.md#L4706))
+- **Sabatier in the Overworld:** the reactor's sky intake works in the Overworld too, so methane for the trip back is as easy to make as on the Red Planet. Repo check: today `SabatierReactorBlockEntity.breathesOutside` allows the Red Planet only. — **Implemented** ([MODLOG.md:4709](MODLOG.md#L4709))
 
 **Done when:** a player flies Mars to Earth, refuels, and flies back, a second player sees each launch and landing, and the new quest chapters track every step.
 
@@ -435,13 +435,22 @@ Left open by R2 (2026-12-14). What was built is in MODLOG.md.
   - No rover or other vehicle goes with the rocket; an outpost's first blocks come in the player's inventory.
 
 - **R6 left open** (2026-12-16):
-  - The tier 3 ship has nowhere of its own to go until R7; it flies to the moons, but an Overworld course is refused.
+  - The tier 3 ship has nowhere of its own to go until R7; it flies to the moons, but an Overworld course is refused. — **Implemented** ([MODLOG.md:4694](MODLOG.md#L4694))
   - The numbers are unplayed: 2,000 methane a launch is over three tier 1 launches, so a full ship (2,500) is about ten days of one Sabatier reactor. It takes four loads of the 800 propellant tank, and the loader needs over four minutes. A bigger tank or a second loader might be wanted.
   - In first person there is still no cockpit to see, and the ship has no cabin air.
   - Sentinel has no structures or caves. Dry ice is rare (about one patch in a hundred chunks).
   - Vanguard's regolith holds air while Vermillion's regolith and Sentinel's dust don't. It could leak too.
   - Two players untried on Sentinel, and the R6 tier check only from the normal client, not a modified one. The server checks the tier itself (`launchProblem`).
   - The Vanguard – Sentinel route wasn't flown.
+
+- **R7 left open** (2026-12-16):
+  - Two players untried: one watching the ship come in over the Overworld, and a player (not a villager) standing on the landing spot.
+  - A death in the Overworld with no bed sends you to Vermillion and leaves the ship behind. It is warned about on landing; if it feels too harsh, the landing could set the spawn point itself.
+  - The return is a lot to carry and unplayed: 25 pad blocks, a loader and the fuel machines, then about eight days of one Sabatier reactor for 2,000 methane.
+  - Sentinel – Overworld wasn't flown.
+  - Finding land from far out at sea can stall the server for about three seconds, once a landing.
+  - Two "Home" quests (a course plot, a propellant tank) ask for items the player already has, so they complete at once. A quest can't yet tell which route a plot is for.
+  - The story has no ending beyond the Home and Round Trip advancements.
 
 ### Oxygen and rooms
 

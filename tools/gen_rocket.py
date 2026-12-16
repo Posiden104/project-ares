@@ -295,6 +295,19 @@ def ship() -> Image.Image:
                                                int(225 * (1 - t) ** 1.4 * fade)))
     x, y, w, h = f["up"]
     fill(im, x, y, w, h, (180, 230, 255, 160))
+
+    # Re-entry: fire wrapped round the heat shield, orange-hot below and fading out up the hull.
+    f = faces(64, 176, 38, 33, 38)
+    for name in SIDES:
+        x, y, w, h = f[name]
+        tongues = [rng.uniform(0.55, 1.0) for _ in range(w // 2 + 1)]
+        for yy in range(h):
+            for xx in range(w):
+                heat = max(0.0, 1 - (h - 1 - yy) / (h * tongues[xx // 2]))
+                im.putpixel((x + xx, y + yy), (255, int(70 + 110 * heat), int(10 + 50 * heat ** 3), int(235 * heat)))
+    x, y, w, h = f["down"]
+    fill(im, x, y, w, h, (255, 140, 30, 235))
+    fill(im, x + 6, y + 6, w - 12, h - 12, (255, 190, 70, 240))
     return im
 
 

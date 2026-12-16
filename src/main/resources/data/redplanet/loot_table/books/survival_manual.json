@@ -211,6 +211,12 @@
                   "translate": "book.redplanet.survival_manual.ship_2"
                 },
                 {
+                  "translate": "book.redplanet.survival_manual.home"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.home_2"
+                },
+                {
                   "translate": "book.redplanet.survival_manual.algae"
                 },
                 {

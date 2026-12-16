@@ -10,8 +10,8 @@ Plot your course first, because it takes the longest.
 
 !!! info "Where you can go"
     A tier 1 rocket reaches **[Vanguard](vanguard.md)**, the big moon, and back. A tier 2 rocket also reaches
-    **[Sentinel](sentinel.md)**, the outer moon. The tier 3 ship is built for the Overworld, but that flight
-    comes in a later update; a course there is refused for now.
+    **[Sentinel](sentinel.md)**, the outer moon. The [tier 3 ship](sentinel.md#the-tier-3-ship) goes everywhere,
+    the [Overworld](home.md) included.
 
 ## Astrogation Mainframe
 
@@ -116,7 +116,7 @@ a fuel loader at the edge.
    rocket has a moon launch left for the way back.
 3. **Load the course:** use a course plot on the rocket. Sneak-use it with an empty hand to take the plot
    out. A tier 1 rocket takes the Vermillion – Vanguard course, a tier 2 rocket any course between Vermillion
-   and the moons.
+   and the moons, and the ship any course at all.
 4. **Get in and launch:** use the rocket to sit in it, and press the **launch key** (R; change it in
    Controls). The panel on the right shows both tanks, with a mark at what a launch burns, and the course.
    A 10-second countdown starts. Press the key again, or get out, to stop it.
@@ -125,7 +125,8 @@ At zero the engine lights and the rocket climbs to orbit. You can't get out in f
 the rocket has no cabin air.
 
 At orbit the rocket sets course for the other end of its plot, arrives high above that world, and comes
-down: under a parachute on Vermillion, on its engine on a moon. It lands on the pad it last left from in
+down: under a parachute on Vermillion, on its engine on a moon, and on its heat shield and then parachutes in
+the [Overworld](home.md). It lands on the pad it last left from in
 that world if it can, otherwise on flat ground nearby. On a moon a rocket needs no pad, so it can launch
 from where it landed. See [Vanguard](vanguard.md) for the round trip.
 
@@ -138,6 +139,8 @@ coming down) and you're put down beside it.
 
 To pick a rocket up, sneak-use it with a wrench while it's empty and landed. It keeps its fuel; the
 course plot comes out too.
+
+Anyone standing on the landing spot is blown clear before it sets down.
 
 ## For server owners
 

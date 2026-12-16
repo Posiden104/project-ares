@@ -715,6 +715,12 @@ public final class Tuning {
     public static final int ROCKET_ORBIT_ABOVE_BUILD = 64;
     /** How far above the far world's build height an arriving rocket appears, in blocks. */
     public static final int ROCKET_ARRIVAL_ABOVE_BUILD = 16;
+    /** The same over the Overworld: higher, so the ship has air to burn through. */
+    public static final int REENTRY_ARRIVAL_ABOVE_BUILD = 96;
+    /** A ship coming down over the Overworld glows in full above this height, in blocks (y). */
+    public static final double REENTRY_FULL_Y = 260.0;
+    /** Below this height the glow is gone and the parachutes are out. */
+    public static final double REENTRY_END_Y = 180.0;
     /** A climbing rocket's speed grows by this each tick, blocks a tick, up to {@link #ROCKET_CLIMB_MAX_SPEED}. */
     public static final double ROCKET_CLIMB_ACCELERATION = 0.012;
     public static final double ROCKET_CLIMB_MAX_SPEED = 1.6;

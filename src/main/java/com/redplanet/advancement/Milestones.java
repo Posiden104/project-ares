@@ -48,6 +48,10 @@ public final class Milestones {
     public static final String VANGUARD_LANDING = "vanguard_landing";
     /** Riding a rocket down onto Sentinel. */
     public static final String SENTINEL_LANDING = "sentinel_landing";
+    /** Rode the ship down onto the Overworld. */
+    public static final String HOME_LANDING = "home_landing";
+    /** Rode a rocket down onto Vermillion after having landed at home. */
+    public static final String ROUND_TRIP = "round_trip";
     /** Fitted an upgrade into a suit piece at the suit workbench. */
     public static final String SUIT_UPGRADED = "suit_upgraded";
     /** Was near a pressurised room when it was breached and its air started rushing out. */
@@ -79,6 +83,12 @@ public final class Milestones {
         if (player instanceof ServerPlayer server) {
             TRIGGER.get().trigger(server, milestone);
         }
+    }
+
+    /** Whether the player has this mod's advancement of that name. */
+    public static boolean has(ServerPlayer player, String advancement) {
+        net.minecraft.advancements.AdvancementHolder holder = player.server.getAdvancements().get(RedPlanet.id(advancement));
+        return holder != null && player.getAdvancements().getOrStartProgress(holder).isDone();
     }
 
     /** The criterion an advancement uses to wait for a milestone. */

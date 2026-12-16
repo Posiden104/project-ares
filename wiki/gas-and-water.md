@@ -35,8 +35,8 @@ hydrogen.** Hydrogen leaves from the back; oxygen leaves from the other faces.
 ## Sabatier reactor
 
 Takes hydrogen in at the back and CO₂ from the rooms it touches, and with 10 FE a tick makes **methane**
-(out of the top) and water. On Vermillion, with its front open to the sky, it draws in the planet's thin
-CO₂ air instead.
+(out of the top) and water. On Vermillion or in the [Overworld](home.md), with its front open to the sky, it
+draws CO₂ from the air instead.
 
 ## Methane generator
 

@@ -27,10 +27,13 @@ public class RocketModel extends EntityModel<RocketEntity> {
 
     private final ModelPart root;
     private final ModelPart flame;
+    /** The fire round the ship's heat shield; only the ship has one. */
+    private final @org.jetbrains.annotations.Nullable ModelPart plasma;
 
     public RocketModel(ModelPart root) {
         this.root = root;
         this.flame = root.getChild("flame");
+        this.plasma = root.hasChild("plasma") ? root.getChild("plasma") : null;
     }
 
     public static LayerDefinition createLayer() {
@@ -69,12 +72,17 @@ public class RocketModel extends EntityModel<RocketEntity> {
         root.addOrReplaceChild("fin_east", CubeListBuilder.create().texOffs(200, 100).addBox(16, -16, -1.5F, 16, 40, 3), PartPose.ZERO);
         root.addOrReplaceChild("fin_west", CubeListBuilder.create().texOffs(200, 100).addBox(-32, -16, -1.5F, 16, 40, 3), PartPose.ZERO);
         root.addOrReplaceChild("flame", CubeListBuilder.create().texOffs(0, 176).addBox(-8, 24, -8, 16, 40, 16), PartPose.ZERO);
+        // The glow of re-entry: closed underneath, fading out up the hull.
+        root.addOrReplaceChild("plasma", CubeListBuilder.create().texOffs(64, 176).addBox(-19, -8, -19, 38, 33, 38), PartPose.ZERO);
         return LayerDefinition.create(mesh, 256, 256);
     }
 
-    /** The plume: hidden from the lit pass, drawn on its own when the engine is on. */
-    public void setFlameVisible(boolean visible) {
-        flame.visible = visible;
+    /** The plume and the re-entry glow: hidden from the lit pass, drawn on their own. */
+    public void hideGlows() {
+        flame.visible = false;
+        if (plasma != null) {
+            plasma.visible = false;
+        }
     }
 
     public void renderFlame(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float stretch) {
@@ -85,6 +93,17 @@ public class RocketModel extends EntityModel<RocketEntity> {
         poseStack.translate(0.0F, -1.5F, 0.0F);
         flame.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
         poseStack.popPose();
+    }
+
+    /** The re-entry glow, at {@code strength} from 0 to 1. */
+    public void renderPlasma(PoseStack poseStack, VertexConsumer buffer, float strength) {
+        if (plasma == null) {
+            return;
+        }
+        plasma.visible = true;
+        plasma.render(poseStack, buffer, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
+                net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
+                net.minecraft.util.FastColor.ARGB32.color(Math.round(255 * strength), 255, 255, 255));
     }
 
     @Override

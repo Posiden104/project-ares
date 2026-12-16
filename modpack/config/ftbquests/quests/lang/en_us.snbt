@@ -3,6 +3,10 @@
 		"Sunlight by day, stored charge by night."
 	]
 	"chapter.0D2C00893B789006.title": "Power"
+	"chapter.22F8BB49E878D025.chapter_subtitle": [
+		"Down through the air, and back again."
+	]
+	"chapter.22F8BB49E878D025.title": "Home"
 	"chapter.2557FE4A2BA7A9B7.chapter_subtitle": [
 		"Go further than one tank of air."
 	]
@@ -189,6 +193,11 @@
 	]
 	"quest.236DA6BE28F9228B.quest_subtitle": "27 stacks behind you."
 	"quest.236DA6BE28F9228B.title": "Trailer"
+	"quest.245CC3CF924EB4D3.quest_desc": [
+		"With its front open to the sky, a Sabatier reactor finds its CO₂ here as it does on Vermillion. Feed it hydrogen from an electrolyzer. Water, at least, is no trouble."
+	]
+	"quest.245CC3CF924EB4D3.quest_subtitle": "Methane from the Overworld's air."
+	"quest.245CC3CF924EB4D3.title": "Thin Pickings"
 	"quest.24B99F917B297ED7.quest_desc": [
 		"Use the generator with an empty hand. Move your suit tank into one of its four tank slots, let it fill, then put it back in the suit slot."
 		""
@@ -247,6 +256,13 @@
 	]
 	"quest.32097D5E9B85FC65.quest_subtitle": "200 FE a tick, for ever."
 	"quest.32097D5E9B85FC65.title": "Uranium RTG"
+	"quest.326CF3113C971585.quest_desc": [
+		"The heat shield glows as you come in, then the parachutes open. The ship sets down near your bed if you have one there, or near where the world began."
+		""
+		"Sleep in a bed there. Without one, you wake on Vermillion if you die."
+	]
+	"quest.326CF3113C971585.quest_subtitle": "Land the ship in the Overworld."
+	"quest.326CF3113C971585.title": "Home"
 	"quest.329519474DF8A146.quest_desc": [
 		"Hydrogen in at the back, CO₂ from the rooms it touches, and 10 FE a tick make methane (out of the top) and water. With its front open to the sky it draws in the planet's thin CO₂ air."
 	]
@@ -349,11 +365,21 @@
 	]
 	"quest.4DF22CD3D8D9972E.quest_subtitle": "Methane and oxygen, 1 to 2."
 	"quest.4DF22CD3D8D9972E.title": "Propellant"
+	"quest.5148D9D7B1FC6D9F.quest_desc": [
+		"100 million FE, from any of the three worlds. It keeps its progress, so it can run in the background while you build the ship."
+	]
+	"quest.5148D9D7B1FC6D9F.quest_subtitle": "Plot a course to the Overworld."
+	"quest.5148D9D7B1FC6D9F.title": "The Long Way Home"
 	"quest.518A4C7A00908FD7.quest_desc": [
 		"Aluminium and titanium make alloy: lighter and stronger, for better rovers."
 	]
 	"quest.518A4C7A00908FD7.quest_subtitle": "Bauxite smelts into aluminium."
 	"quest.518A4C7A00908FD7.title": "Aluminium"
+	"quest.51CA60C4FD1718F2.quest_desc": [
+		"Pick the ship up with a wrench, stand it on a heavy pad, fill it and go. It lands on the pad it left."
+	]
+	"quest.51CA60C4FD1718F2.quest_subtitle": "Fly back to Vermillion."
+	"quest.51CA60C4FD1718F2.title": "Round Trip"
 	"quest.529FFC0E6354A5F4.quest_desc": [
 		"It is far down, so a drill rig earns its place. Raw tungsten won't melt in a furnace: the fabricator sinters it."
 	]
@@ -403,6 +429,11 @@
 	]
 	"quest.6208DB6D651B5419.quest_subtitle": "Assemble a tier 2 rocket."
 	"quest.6208DB6D651B5419.title": "Further Out"
+	"quest.630C46E65F8796C8.quest_desc": [
+		"The ship launches from the Overworld only off a heavy pad, with 2,000 methane. Fly the pad, the loader and the fuel machines out with you, or the metal to make them."
+	]
+	"quest.630C46E65F8796C8.quest_subtitle": "What the flight back needs."
+	"quest.630C46E65F8796C8.title": "Pack for the Return"
 	"quest.632107808400609A.quest_desc": [
 		"Uranium pellets heat methane and a tungsten nozzle throws it out. It burns no oxygen."
 	]
@@ -460,7 +491,7 @@
 	"quest.6CFC3CE412CD9F8A.quest_subtitle": "Don't cook the bank."
 	"quest.6CFC3CE412CD9F8A.title": "Charge Controller"
 	"quest.6E1427D73903DEBD.quest_desc": [
-		"A 7x7x4 room of Mainframe Casing and Glass with a terminal and a power port in its walls. Build it, or fabricate its prefab kit, then use the wrench on the terminal."
+		"A hollow 6x6x6 cube of Mainframe Casing and Glass with a terminal and power ports in its walls. Build it, or fabricate its prefab kit, then use the wrench on the terminal."
 		""
 		"Vermillion – Vanguard takes 10 million FE."
 	]

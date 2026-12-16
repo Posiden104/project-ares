@@ -1,0 +1,125 @@
+{
+	id: "22F8BB49E878D025"
+	group: ""
+	order_index: 11
+	filename: "home"
+	icon: { count: 1, id: "redplanet:tier_3_rocket" }
+	default_quest_shape: ""
+	default_hide_dependency_lines: false
+	quests: [
+		{
+			id: "5148D9D7B1FC6D9F"
+			x: 0.0d
+			y: 0.0d
+			icon: { count: 1, id: "redplanet:course_plot" }
+			dependencies: [ "69932E17E070589B" ]
+			tasks: [
+				{
+					id: "746C9FBBDF0C30BA"
+					type: "item"
+					item: { count: 1, id: "redplanet:course_plot" }
+				}
+			]
+		}
+		{
+			id: "630C46E65F8796C8"
+			x: 2.0d
+			y: 1.5d
+			optional: true
+			icon: { count: 1, id: "redplanet:launch_pad" }
+			dependencies: [ "5148D9D7B1FC6D9F" ]
+			tasks: [
+				{
+					id: "0AF10F1E4EEE0933"
+					type: "item"
+					item: { count: 1, id: "redplanet:launch_pad" }
+					count: 25L
+				}
+				{
+					id: "5C8B2F58FA0E19A0"
+					type: "item"
+					item: { count: 1, id: "redplanet:fuel_loader" }
+				}
+				{
+					id: "38915087E0607ADC"
+					type: "item"
+					item: { count: 1, id: "redplanet:sabatier_reactor" }
+				}
+				{
+					id: "5C2DCF3D42FF156D"
+					type: "item"
+					item: { count: 1, id: "redplanet:electrolyzer" }
+				}
+				{
+					id: "7139368D95E64B2C"
+					type: "item"
+					item: { count: 1, id: "redplanet:methane_propellant_tank" }
+				}
+			]
+		}
+		{
+			id: "326CF3113C971585"
+			x: 2.0d
+			y: 0.0d
+			shape: "gear"
+			size: 1.75d
+			icon: { count: 1, id: "minecraft:grass_block" }
+			dependencies: [ "5148D9D7B1FC6D9F" ]
+			tasks: [
+				{
+					id: "224E9F170B8132CC"
+					type: "advancement"
+					advancement: "redplanet:home_landing"
+					criterion: ""
+				}
+			]
+			rewards: [
+				{
+					id: "0EA086021AC98177"
+					type: "xp"
+					xp: 500
+				}
+			]
+		}
+		{
+			id: "245CC3CF924EB4D3"
+			x: 4.0d
+			y: 0.0d
+			icon: { count: 1, id: "redplanet:sabatier_reactor" }
+			dependencies: [ "326CF3113C971585" ]
+			tasks: [
+				{
+					id: "375AF7D1C696E5F3"
+					type: "item"
+					item: { count: 1, id: "redplanet:methane_propellant_tank" }
+				}
+			]
+		}
+		{
+			id: "51CA60C4FD1718F2"
+			x: 6.0d
+			y: 0.0d
+			shape: "gear"
+			size: 1.75d
+			icon: { count: 1, id: "redplanet:tier_3_rocket" }
+			dependencies: [ "245CC3CF924EB4D3" ]
+			tasks: [
+				{
+					id: "1C2A9E0BAA8B4823"
+					type: "advancement"
+					advancement: "redplanet:round_trip"
+					criterion: ""
+				}
+			]
+			rewards: [
+				{
+					id: "08FDA9D3A6D7256C"
+					type: "xp"
+					xp: 500
+				}
+			]
+		}
+	]
+	quest_links: [ ]
+	images: [ ]
+}

@@ -131,7 +131,6 @@ public final class StartingWorld {
                 player.getGameProfile().getName(), site.origin());
     }
 
-    /** Where someone who has arrived belongs: the wreck if there is one, otherwise open ground. */
     /** Where a player arriving on Vermillion is put: the crash site, once it is built. */
     public static BlockPos home(ServerLevel target) {
         CrashSiteData site = CrashSiteData.get(target);
@@ -143,6 +142,11 @@ public final class StartingWorld {
      * turns out to be blocked, and it does so <i>before</i> the respawn event fires. So rather than
      * trusting the respawn config alone, this puts anyone who has arrived but woke up somewhere else
      * back where they belong.
+     *
+     * <p>The exception is someone who flew home and slept in a bed there: vanilla keeps the respawn point of a
+     * player it could put at their bed, and forgets it when it couldn't, so a respawn point in this world means
+     * they woke where they chose to. Without a bed in the Overworld, death there leads back to Vermillion, as it
+     * does on a moon without a bunk.
      */
     @SubscribeEvent
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
@@ -154,6 +158,10 @@ public final class StartingWorld {
         }
         if (RedPlanetDimensions.isAirless(player.level().dimension())) {
             // On Vermillion, or on a moon at a bunk they slept in there.
+            return;
+        }
+        if (player.getRespawnPosition() != null && player.getRespawnDimension() == player.level().dimension()) {
+            // At the bed they slept in, back home.
             return;
         }
 

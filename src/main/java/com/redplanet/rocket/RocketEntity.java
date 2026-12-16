@@ -45,7 +45,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * A rocket standing on a launch pad, or on bare ground on a moon. One seat, two propellant tanks the fuel
- * loader fills, and a flight computer slot for a course plot. Tier 1 reaches Vanguard, tier 2 Sentinel.
+ * loader fills, and a flight computer slot for a course plot. Tier 1 reaches Vanguard, tier 2 Sentinel,
+ * tier 3 the Overworld.
  *
  * <p>Tier 3 is the ship, the same entity grown bigger: it stands on a heavy pad, and its nuclear engine takes
  * methane alone, so it has no oxygen tank.
@@ -60,7 +61,9 @@ import org.jetbrains.annotations.Nullable;
  * come down slowly to the spot {@link RocketLandings} picks: the pad it last left from there, a moon's last
  * landing site, or a flat spot. Landing costs no fuel. A launch from a moon needs no pad and burns
  * {@link Tuning#MOON_LAUNCH_SHARE} of a launch from Vermillion, so a full tank gets there and back. If the far
- * world isn't built yet the rocket comes back down to its pad.
+ * world is missing the rocket comes back down to its pad. The ship comes into the Overworld's thick air on its
+ * heat shield, glowing ({@link #reentry}); a launch from there needs a pad and burns as much as one from
+ * Vermillion.
  *
  * <p>A rocket saved mid-flight (a restart, its chunk unloading, the pilot logging out) loads back on its
  * pad, landed, and puts its rider down beside it.
@@ -109,6 +112,7 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
     private double lerpZ;
     private float lerpYRot;
     private boolean engineSoundPlaying;
+    private boolean reentrySoundPlaying;
 
     public RocketEntity(EntityType<? extends RocketEntity> type, Level level) {
         super(type, level);
@@ -140,6 +144,21 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
 
     public boolean flying() {
         return state() == CLIMBING || state() == LANDING;
+    }
+
+    /**
+     * How hard the air of the Overworld is heating the ship as it comes down: 1 high up, fading to 0 as it slows,
+     * and 0 for anything else. Worked out from what both sides know, so nothing is sent for it.
+     */
+    public float reentry(double y) {
+        if (state() != LANDING || !isShip() || !Level.OVERWORLD.equals(level().dimension())) {
+            return 0.0F;
+        }
+        return (float) Mth.clamp((y - Tuning.REENTRY_END_Y) / (Tuning.REENTRY_FULL_Y - Tuning.REENTRY_END_Y), 0.0, 1.0);
+    }
+
+    public float reentry() {
+        return reentry(getY());
     }
 
     /** Ticks left before ignition, during the countdown. */
@@ -358,13 +377,12 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
         return null;
     }
 
-    /** The level at the far end of a route from here, or null if that world isn't built or loaded. */
+    /** The level at the far end of a route from here, or null if that world isn't loaded. */
     private @Nullable ServerLevel destination(Route route, Route.World here) {
         if (!(level() instanceof ServerLevel server)) {
             return null;
         }
-        net.minecraft.resources.ResourceKey<Level> key = route.other(here).level();
-        return key == null ? null : server.getServer().getLevel(key);
+        return server.getServer().getLevel(route.other(here).level());
     }
 
     private static void refuse(Player player, Component why) {
@@ -425,6 +443,10 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
 
     private void tickIdle() {
         noPhysics = false;
+        if (afloat()) {
+            setDeltaMovement(Vec3.ZERO);
+            return;
+        }
         Vec3 motion = getDeltaMovement();
         // Gravity on the ground too: a move that doesn't push down clears onGround, and launching from a moon's bare
         // ground asks for it.
@@ -433,6 +455,11 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
         if (onGround()) {
             setDeltaMovement(Vec3.ZERO);
         }
+    }
+
+    /** Standing on water, with no land to come down on: it floats rather than sinks with its rider. */
+    private boolean afloat() {
+        return !level().getFluidState(BlockPos.containing(getX(), getY() - 0.1, getZ())).isEmpty();
     }
 
     private void tickCountdown(ServerLevel level) {
@@ -513,10 +540,14 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
      * {@link Entity#changeDimension} moves the riders first and seats them again in the copy it makes.
      */
     private void travelTo(ServerLevel far) {
+        BlockPos bed = pilot() instanceof ServerPlayer player && player.getRespawnDimension() == far.dimension()
+                ? player.getRespawnPosition() : null;
         RocketLandings.Target target = RocketLandings.pick(far, lastPads.get(far.dimension().location().toString()),
-                tier);
+                tier, bed);
         BlockPos ground = target.ground();
-        double arriveY = Math.max(far.getMaxBuildHeight() + Tuning.ROCKET_ARRIVAL_ABOVE_BUILD, ground.getY() + 40.0);
+        int above = Level.OVERWORLD.equals(far.dimension()) ? Tuning.REENTRY_ARRIVAL_ABOVE_BUILD
+                : Tuning.ROCKET_ARRIVAL_ABOVE_BUILD;
+        double arriveY = Math.max(far.getMaxBuildHeight() + above, ground.getY() + 40.0);
         travelling = true;
         Entity moved = changeDimension(new net.minecraft.world.level.portal.DimensionTransition(far,
                 new Vec3(ground.getX() + 0.5, arriveY, ground.getZ() + 0.5), Vec3.ZERO, getYRot(), 0.0F,
@@ -561,8 +592,31 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
         double speed = Mth.clamp(height / 30.0, Tuning.ROCKET_LANDING_MIN_SPEED, Tuning.ROCKET_LANDING_MAX_SPEED);
         setDeltaMovement(0.0, -speed, 0.0);
         move(MoverType.SELF, getDeltaMovement());
-        if (onGround() || getY() <= level.getMinBuildHeight()) {
+        if (height < 6.0) {
+            clearBelow(level, height);
+        }
+        if (onGround() || afloat() || getY() <= level.getMinBuildHeight()) {
             land(level);
+        }
+    }
+
+    /**
+     * Blows anyone standing on the landing spot out from under it, so nobody ends up inside the rocket. Whoever is
+     * still there as it touches down (boxed in by a wall, say) is put beside it.
+     */
+    private void clearBelow(ServerLevel level, double height) {
+        net.minecraft.world.phys.AABB under = getBoundingBox().inflate(0.4, 0.0, 0.4).expandTowards(0.0, -height - 0.5, 0.0);
+        for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, under,
+                e -> e.isAlive() && !e.isSpectator() && !hasPassenger(e))) {
+            if (height < 0.4) {
+                Vec3 spot = getDismountLocationForPassenger(living);
+                living.teleportTo(spot.x, spot.y, spot.z);
+                continue;
+            }
+            Vec3 out = living.position().subtract(position()).multiply(1.0, 0.0, 1.0);
+            out = out.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : out.normalize();
+            living.setDeltaMovement(out.x * 0.5, Math.max(living.getDeltaMovement().y, 0.15), out.z * 0.5);
+            living.hurtMarked = true;
         }
     }
 
@@ -572,13 +626,9 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
         pilot = null;
         landingGround = null;
         RocketLandings.landed(level, blockPosition().below());
-        String milestone = com.redplanet.RedPlanetDimensions.VANGUARD.equals(level.dimension()) ? Milestones.VANGUARD_LANDING
-                : com.redplanet.RedPlanetDimensions.SENTINEL.equals(level.dimension()) ? Milestones.SENTINEL_LANDING : null;
-        if (milestone != null) {
-            for (Entity passenger : getPassengers()) {
-                if (passenger instanceof Player player) {
-                    Milestones.award(player, milestone);
-                }
+        for (Entity passenger : getPassengers()) {
+            if (passenger instanceof ServerPlayer player) {
+                awardLanding(level, player);
             }
         }
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.NEUTRAL, 1.0F, 0.5F);
@@ -589,6 +639,29 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
                 player.sendSystemMessage(Component.translatable("message.redplanet.launch.landed",
                                 world == null ? level.dimension().location().toString() : world.title())
                         .withStyle(ChatFormatting.GREEN));
+                if (player instanceof ServerPlayer server && Level.OVERWORLD.equals(level.dimension())
+                        && server.getRespawnDimension() != level.dimension()) {
+                    player.sendSystemMessage(Component.translatable("message.redplanet.launch.sleep_here")
+                            .withStyle(ChatFormatting.YELLOW));
+                }
+            }
+        }
+    }
+
+    private static void awardLanding(ServerLevel level, ServerPlayer player) {
+        Route.World world = Route.World.of(level.dimension());
+        if (world == null) {
+            return;
+        }
+        switch (world) {
+            case VANGUARD -> Milestones.award(player, Milestones.VANGUARD_LANDING);
+            case SENTINEL -> Milestones.award(player, Milestones.SENTINEL_LANDING);
+            case OVERWORLD -> Milestones.award(player, Milestones.HOME_LANDING);
+            case VERMILLION -> {
+                // By way of a moon counts too: what matters is having been home.
+                if (Milestones.has(player, "home_landing")) {
+                    Milestones.award(player, Milestones.ROUND_TRIP);
+                }
             }
         }
     }
@@ -683,6 +756,20 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
                 double oz = (random.nextDouble() - 0.5) * 0.5;
                 level.addParticle(engineFlame(), x + ox, y - 0.1, z + oz, ox * 0.1, -0.4, oz * 0.1);
             }
+        } else if (reentry() > 0.0F) {
+            // Fire round the heat shield, streaming up past the hull and trailing smoke.
+            int count = Math.round(10 * reentry());
+            for (int i = 0; i < count; i++) {
+                double angle = random.nextDouble() * Math.PI * 2.0;
+                double cos = Math.cos(angle);
+                double sin = Math.sin(angle);
+                level.addAlwaysVisibleParticle(ParticleTypes.FLAME, true, x + cos * 1.4, y + 0.4 + random.nextDouble(),
+                        z + sin * 1.4, cos * 0.05, 0.3 + random.nextDouble() * 0.3, sin * 0.05);
+                if (i % 3 == 0) {
+                    level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, x + cos * 1.2,
+                            y + 7.0 + random.nextDouble() * 2.0, z + sin * 1.2, 0.0, 0.1, 0.0);
+                }
+            }
         } else if (state == LANDING && random.nextInt(4) == 0) {
             level.addParticle(ParticleTypes.WHITE_ASH, x, y + 4.5, z, 0.0, 0.0, 0.0);
         }
@@ -694,6 +781,11 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
             com.redplanet.client.RocketSounds.playEngine(this);
         }
         engineSoundPlaying = engine;
+        boolean burning = reentry() > 0.0F;
+        if (burning && !reentrySoundPlaying) {
+            com.redplanet.client.RocketSounds.playReentry(this);
+        }
+        reentrySoundPlaying = burning;
     }
 
     /** Burning methane is orange; methane heated by uranium comes out blue-white. */

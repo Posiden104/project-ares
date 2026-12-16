@@ -410,7 +410,7 @@ CHAPTERS = [
     dict(name="liftoff", title="Liftoff", subtitle="A course, a rocket, fuel and a pad.",
          icon="rocket", quests=[
         quest("mainframe", 0, 0, "Astrogation Mainframe", "Plotting a course takes a lot of power.",
-              ["A 7x7x4 room of Mainframe Casing and Glass with a terminal and a power port in its walls. Build it,"
+              ["A hollow 6x6x6 cube of Mainframe Casing and Glass with a terminal and power ports in its walls. Build it,"
                " or fabricate its prefab kit, then use the wrench on the terminal.",
                "",
                "Vermillion – Vanguard takes 10 million FE."],
@@ -508,6 +508,33 @@ CHAPTERS = [
                " Interplanetary Flight Computer. It takes methane alone, 2,000 for a launch from Vermillion."],
               [adv("tier_3_rocket")], deps=["engine", "shield", "heavy_pad"], icon="tier_3_rocket", shape="gear",
               size=1.75, rewards=[xp(300)]),
+    ]),
+    dict(name="home", title="Home", subtitle="Down through the air, and back again.",
+         icon="tier_3_rocket", quests=[
+        quest("course", 0, 0, "The Long Way Home", "Plot a course to the Overworld.",
+              ["100 million FE, from any of the three worlds. It keeps its progress, so it can run in the background"
+               " while you build the ship."],
+              [item("course_plot")], deps=["sentinel/ship"], icon="course_plot"),
+        quest("pack", 2, 1.5, "Pack for the Return", "What the flight back needs.",
+              ["The ship launches from the Overworld only off a heavy pad, with 2,000 methane. Fly the pad, the"
+               " loader and the fuel machines out with you, or the metal to make them."],
+              [item("launch_pad", 25), item("fuel_loader"), item("sabatier_reactor"), item("electrolyzer"),
+               item("methane_propellant_tank")], deps=["course"], icon="launch_pad", optional=True),
+        quest("landing", 2, 0, "Home", "Land the ship in the Overworld.",
+              ["The heat shield glows as you come in, then the parachutes open. The ship sets down near your bed if"
+               " you have one there, or near where the world began.",
+               "",
+               "Sleep in a bed there. Without one, you wake on Vermillion if you die."],
+              [adv("home_landing")], deps=["course"], icon="minecraft:grass_block", shape="gear", size=1.75,
+              rewards=[xp(500)]),
+        quest("refuel", 4, 0, "Thin Pickings", "Methane from the Overworld's air.",
+              ["With its front open to the sky, a Sabatier reactor finds its CO₂ here as it does on Vermillion."
+               " Feed it hydrogen from an electrolyzer. Water, at least, is no trouble."],
+              [item("methane_propellant_tank")], deps=["landing"], icon="sabatier_reactor"),
+        quest("round_trip", 6, 0, "Round Trip", "Fly back to Vermillion.",
+              ["Pick the ship up with a wrench, stand it on a heavy pad, fill it and go. It lands on the pad it left."],
+              [adv("round_trip")], deps=["refuel"], icon="tier_3_rocket", shape="gear", size=1.75,
+              rewards=[xp(500)]),
     ]),
 ]
 

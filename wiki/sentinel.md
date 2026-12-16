@@ -58,4 +58,4 @@ Together they make the **Tier 3 Ship**, eight blocks tall.
 - The fuel loader at the pad's edge reaches it and loads methane alone. A full ship takes just over three full
   methane propellant tanks.
 
-It flies to both moons today. The flight to the Overworld comes in a later update.
+It flies to both moons and, at last, [home](home.md).

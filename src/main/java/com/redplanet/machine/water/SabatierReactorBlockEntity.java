@@ -138,10 +138,12 @@ public class SabatierReactorBlockEntity extends WaterMachineBlockEntity {
         return got;
     }
 
-    /** On the Red Planet with its front open to the sky: it compresses the thin CO2 air. */
+    /** On Vermillion or in the Overworld with its front open to the sky: it draws the CO2 out of the air. */
     private boolean breathesOutside(ServerLevel level) {
         BlockPos intake = worldPosition.relative(front());
-        return RedPlanetDimensions.RED_PLANET.equals(level.dimension()) && level.isLoaded(intake)
+        boolean air = RedPlanetDimensions.RED_PLANET.equals(level.dimension())
+                || net.minecraft.world.level.Level.OVERWORLD.equals(level.dimension());
+        return air && level.isLoaded(intake)
                 && level.getBlockState(intake).isAir() && SealedRoomCheck.isOpenToSky(level, intake);
     }
 

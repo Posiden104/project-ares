@@ -1,0 +1,30 @@
+{
+  "parent": "redplanet:tier_3_rocket",
+  "criteria": {
+    "home_landing": {
+      "conditions": {
+        "milestone": "home_landing"
+      },
+      "trigger": "redplanet:milestone"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.home_landing.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "minecraft:grass_block"
+    },
+    "title": {
+      "translate": "advancements.redplanet.home_landing.title"
+    }
+  },
+  "requirements": [
+    [
+      "home_landing"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
