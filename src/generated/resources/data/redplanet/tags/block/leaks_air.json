@@ -12,6 +12,7 @@
     "redplanet:solar_tracker",
     "redplanet:antenna_dish",
     "redplanet:loose_regolith",
+    "redplanet:sentinel_dust",
     "redplanet:regolith",
     "redplanet:scorched_regolith",
     "redplanet:rust_cobblestone",

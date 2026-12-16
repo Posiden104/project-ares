@@ -14,14 +14,16 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
 /**
- * The tier 1 rocket: a white body with a stepped nose and a spike on top, four fins at the base, and an
- * engine bell under it. Five blocks tall.
+ * The rockets. Tiers 1 and 2: a body with a stepped nose and a spike on top, four fins at the base, and an
+ * engine bell under it, five blocks tall. Tier 3, the ship, has its own layer ({@link #createShipLayer}): eight
+ * blocks tall and over two wide, on a black heat shield, with a ring of radiators round its nuclear engine.
  *
  * <p>Model space as vanilla's: 16 units a block, y down, the ground at y = 24, the window toward -z. The
  * texture offsets must match {@code tools/gen_rocket.py}, which paints each box.
  */
 public class RocketModel extends EntityModel<RocketEntity> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(RedPlanet.id("rocket"), "main");
+    public static final ModelLayerLocation SHIP_LAYER = new ModelLayerLocation(RedPlanet.id("rocket_ship"), "main");
 
     private final ModelPart root;
     private final ModelPart flame;
@@ -48,6 +50,26 @@ public class RocketModel extends EntityModel<RocketEntity> {
         // The exhaust plume, drawn full bright under the nozzle while the engine burns.
         root.addOrReplaceChild("flame", CubeListBuilder.create().texOffs(80, 34).addBox(-5, 24, -5, 10, 22, 10), PartPose.ZERO);
         return LayerDefinition.create(mesh, 128, 128);
+    }
+
+    /** The tier 3 ship. Its boxes are painted by {@code ship()} in {@code tools/gen_rocket.py}. */
+    public static LayerDefinition createShipLayer() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        root.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 0).addBox(-16, -58, -16, 32, 64, 32), PartPose.ZERO);
+        root.addOrReplaceChild("nose_1", CubeListBuilder.create().texOffs(128, 0).addBox(-13, -70, -13, 26, 12, 26), PartPose.ZERO);
+        root.addOrReplaceChild("nose_2", CubeListBuilder.create().texOffs(128, 40).addBox(-9, -82, -9, 18, 12, 18), PartPose.ZERO);
+        root.addOrReplaceChild("nose_3", CubeListBuilder.create().texOffs(128, 72).addBox(-5, -92, -5, 10, 10, 10), PartPose.ZERO);
+        root.addOrReplaceChild("tip", CubeListBuilder.create().texOffs(168, 72).addBox(-1, -104, -1, 2, 12, 2), PartPose.ZERO);
+        root.addOrReplaceChild("shield", CubeListBuilder.create().texOffs(0, 98).addBox(-18, 6, -18, 36, 4, 36), PartPose.ZERO);
+        root.addOrReplaceChild("reactor", CubeListBuilder.create().texOffs(0, 140).addBox(-8, 10, -8, 16, 8, 16), PartPose.ZERO);
+        root.addOrReplaceChild("nozzle", CubeListBuilder.create().texOffs(64, 140).addBox(-11, 18, -11, 22, 6, 22), PartPose.ZERO);
+        root.addOrReplaceChild("fin_north", CubeListBuilder.create().texOffs(160, 100).addBox(-1.5F, -16, -32, 3, 40, 16), PartPose.ZERO);
+        root.addOrReplaceChild("fin_south", CubeListBuilder.create().texOffs(160, 100).addBox(-1.5F, -16, 16, 3, 40, 16), PartPose.ZERO);
+        root.addOrReplaceChild("fin_east", CubeListBuilder.create().texOffs(200, 100).addBox(16, -16, -1.5F, 16, 40, 3), PartPose.ZERO);
+        root.addOrReplaceChild("fin_west", CubeListBuilder.create().texOffs(200, 100).addBox(-32, -16, -1.5F, 16, 40, 3), PartPose.ZERO);
+        root.addOrReplaceChild("flame", CubeListBuilder.create().texOffs(0, 176).addBox(-8, 24, -8, 16, 40, 16), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 256, 256);
     }
 
     /** The plume: hidden from the lit pass, drawn on its own when the engine is on. */

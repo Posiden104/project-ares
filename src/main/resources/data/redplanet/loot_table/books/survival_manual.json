@@ -199,6 +199,18 @@
                   "translate": "book.redplanet.survival_manual.uranium_rtg"
                 },
                 {
+                  "translate": "book.redplanet.survival_manual.sentinel"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.sentinel_2"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.ship"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.ship_2"
+                },
+                {
                   "translate": "book.redplanet.survival_manual.algae"
                 },
                 {

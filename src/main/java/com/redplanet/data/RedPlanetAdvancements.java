@@ -114,7 +114,16 @@ public final class RedPlanetAdvancements implements AdvancementProvider.Advancem
         s.has("nitinol", nickel, RedPlanetItems.NITINOL_INGOT.get(), AdvancementType.TASK);
         AdvancementHolder uranium = s.has("uranium", vanguard, RedPlanetItems.URANIUM_PELLET.get(), AdvancementType.TASK);
         s.placed("uranium_rtg", uranium, RedPlanetBlocks.URANIUM_RTG.get(), AdvancementType.GOAL);
-        s.has("tier_2_rocket", nickel, RedPlanetItems.TIER_2_ROCKET.get(), AdvancementType.CHALLENGE);
+        AdvancementHolder tier2 = s.has("tier_2_rocket", nickel, RedPlanetItems.TIER_2_ROCKET.get(), AdvancementType.CHALLENGE);
+
+        // --- Sentinel (R6): the second moon, its tungsten, and the ship that goes home ---
+        AdvancementHolder sentinel = s.milestone("sentinel_landing", tier2, RedPlanetBlocks.SENTINEL_DUST.get(),
+                AdvancementType.CHALLENGE, Milestones.SENTINEL_LANDING);
+        AdvancementHolder tungsten = s.has("tungsten", sentinel, RedPlanetItems.TUNGSTEN_INGOT.get(), AdvancementType.TASK);
+        AdvancementHolder triad = s.has("triad_alloy", tungsten, RedPlanetItems.TRIAD_ALLOY_INGOT.get(), AdvancementType.GOAL);
+        AdvancementHolder nuclear = s.has("nuclear_engine", triad, RedPlanetItems.NUCLEAR_METHANE_ENGINE.get(),
+                AdvancementType.GOAL);
+        s.has("tier_3_rocket", nuclear, RedPlanetItems.TIER_3_ROCKET.get(), AdvancementType.CHALLENGE);
 
         // --- Tier 2 ---
         AdvancementHolder assembler = s.placed("assembler", machine, RedPlanetBlocks.ASSEMBLER.get(), AdvancementType.TASK);

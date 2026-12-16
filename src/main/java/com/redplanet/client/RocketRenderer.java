@@ -24,11 +24,16 @@ public class RocketRenderer extends EntityRenderer<RocketEntity> {
     /** Tier 2: the same rocket in nitinol, pale gold-grey with blue bands. */
     private static final ResourceLocation TEXTURE_TIER_2 = RedPlanet.id("textures/entity/rocket_tier_2.png");
 
-    private final RocketModel model;
+    /** The tier 3 ship, in dark triad alloy over a black heat shield. */
+    private static final ResourceLocation TEXTURE_SHIP = RedPlanet.id("textures/entity/rocket_tier_3.png");
+
+    private final RocketModel small;
+    private final RocketModel ship;
 
     public RocketRenderer(EntityRendererProvider.Context context) {
         super(context);
-        this.model = new RocketModel(context.bakeLayer(RocketModel.LAYER));
+        this.small = new RocketModel(context.bakeLayer(RocketModel.LAYER));
+        this.ship = new RocketModel(context.bakeLayer(RocketModel.SHIP_LAYER));
         this.shadowRadius = 1.0F;
     }
 
@@ -37,6 +42,7 @@ public class RocketRenderer extends EntityRenderer<RocketEntity> {
             MultiBufferSource buffers, int packedLight) {
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - rocket.getYRot()));
+        RocketModel model = rocket.isShip() ? ship : small;
         int state = rocket.state();
         if (state == RocketEntity.COUNTDOWN && rocket.countdownLeft() < 40) {
             // The engine spooling up: a slight shudder.
@@ -72,6 +78,9 @@ public class RocketRenderer extends EntityRenderer<RocketEntity> {
 
     @Override
     public ResourceLocation getTextureLocation(RocketEntity rocket) {
+        if (rocket.isShip()) {
+            return TEXTURE_SHIP;
+        }
         return rocket.tier() >= 2 ? TEXTURE_TIER_2 : TEXTURE;
     }
 }

@@ -1,0 +1,150 @@
+{
+	id: "69A0910A438229C4"
+	group: ""
+	order_index: 10
+	filename: "sentinel"
+	icon: { count: 1, id: "redplanet:sentinel_dust" }
+	default_quest_shape: ""
+	default_hide_dependency_lines: false
+	quests: [
+		{
+			id: "00BF15AB536F9376"
+			x: 0.0d
+			y: 0.0d
+			shape: "gear"
+			size: 1.5d
+			icon: { count: 1, id: "redplanet:sentinel_dust" }
+			dependencies: [ "6208DB6D651B5419" ]
+			tasks: [
+				{
+					id: "4367C4B3C05B49E7"
+					type: "advancement"
+					advancement: "redplanet:sentinel_landing"
+					criterion: ""
+				}
+			]
+			rewards: [
+				{
+					id: "54272EBC6CDB13F0"
+					type: "xp"
+					xp: 200
+				}
+			]
+		}
+		{
+			id: "11BFC86AF3EAAED2"
+			x: 2.0d
+			y: 1.5d
+			optional: true
+			dependencies: [ "00BF15AB536F9376" ]
+			tasks: [
+				{
+					id: "5403DD9C38A9BE75"
+					type: "item"
+					item: { count: 1, id: "redplanet:permafrost" }
+					count: 4L
+				}
+			]
+		}
+		{
+			id: "529FFC0E6354A5F4"
+			x: 2.0d
+			y: -1.5d
+			icon: { count: 1, id: "redplanet:tungsten_ingot" }
+			dependencies: [ "00BF15AB536F9376" ]
+			tasks: [
+				{
+					id: "71176137F010E979"
+					type: "advancement"
+					advancement: "redplanet:tungsten"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "5A8C4414BA1EC4CE"
+			x: 4.0d
+			y: -1.5d
+			icon: { count: 1, id: "redplanet:triad_alloy_ingot" }
+			dependencies: [ "529FFC0E6354A5F4" "7D7E900523BB78D8" ]
+			tasks: [
+				{
+					id: "69123065C4FCEE2D"
+					type: "advancement"
+					advancement: "redplanet:triad_alloy"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "632107808400609A"
+			x: 6.0d
+			y: -2.5d
+			icon: { count: 1, id: "redplanet:nuclear_methane_engine" }
+			dependencies: [ "5A8C4414BA1EC4CE" "08B13A8EC1666815" ]
+			tasks: [
+				{
+					id: "25EB531DC3B08C27"
+					type: "advancement"
+					advancement: "redplanet:nuclear_engine"
+					criterion: ""
+				}
+			]
+		}
+		{
+			id: "6EB8DF9236055FA4"
+			x: 6.0d
+			y: -0.5d
+			icon: { count: 1, id: "redplanet:heat_shield" }
+			dependencies: [ "5A8C4414BA1EC4CE" ]
+			tasks: [
+				{
+					id: "2CD11A8C9A3E1E16"
+					type: "item"
+					item: { count: 1, id: "redplanet:heat_shield" }
+				}
+			]
+		}
+		{
+			id: "1968E33893942A07"
+			x: 6.0d
+			y: 1.5d
+			icon: { count: 1, id: "redplanet:launch_pad" }
+			dependencies: [ "00BF15AB536F9376" ]
+			tasks: [
+				{
+					id: "48A5797493B95E1E"
+					type: "item"
+					item: { count: 1, id: "redplanet:launch_pad" }
+					count: 25L
+				}
+			]
+		}
+		{
+			id: "69932E17E070589B"
+			x: 8.0d
+			y: -1.5d
+			shape: "gear"
+			size: 1.75d
+			icon: { count: 1, id: "redplanet:tier_3_rocket" }
+			dependencies: [ "632107808400609A" "6EB8DF9236055FA4" "1968E33893942A07" ]
+			tasks: [
+				{
+					id: "7DE64914DBA8AFA9"
+					type: "advancement"
+					advancement: "redplanet:tier_3_rocket"
+					criterion: ""
+				}
+			]
+			rewards: [
+				{
+					id: "748908DCB3B2AE76"
+					type: "xp"
+					xp: 300
+				}
+			]
+		}
+	]
+	quest_links: [ ]
+	images: [ ]
+}

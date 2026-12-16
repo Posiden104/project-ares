@@ -42,24 +42,30 @@ public record VanguardTerrain(DensityFunction.NoiseHolder noise, double baseHeig
     private static final double GREAT_Z = -520.0;
     private static final double GREAT_RADIUS = 150.0;
 
+    private static final ThreadLocal<ColumnCache> COLUMNS = ThreadLocal.withInitial(ColumnCache::new);
+
     @Override
     public double compute(FunctionContext context) {
-        return height(context.blockX(), context.blockZ()) / SCALE;
+        return COLUMNS.get().get(noise.noise(), context.blockX(), context.blockZ(), this::height) / SCALE;
     }
 
     /** The surface height at a column, in blocks. */
     public double height(int x, int z) {
         double h = baseHeight + 5.0 * noise.getValue(x * 0.6, 0.0, z * 0.6);
-        h += craters(x, z, BIG_CELL, 0.75, 10.0, 40.0, 11);
-        h += craters(x, z, SMALL_CELL, 0.45, 2.5, 7.0, 23);
+        h += craters(noise, x, z, BIG_CELL, 0.75, 10.0, 40.0, 0.4, 0.12, 11);
+        h += craters(noise, x, z, SMALL_CELL, 0.45, 2.5, 7.0, 0.4, 0.12, 23);
         h += grooves(x, z);
         double great = Math.sqrt(sq(x - GREAT_X) + sq(z - GREAT_Z)) / GREAT_RADIUS;
         h += crater(great, GREAT_RADIUS * 0.28, GREAT_RADIUS * 0.07);
         return Mth.clamp(h, -40.0, 280.0);
     }
 
-    /** The craters of one grid: each cell has a {@code chance} of one, anywhere in it, sized from min to max. */
-    private double craters(int x, int z, int cell, double chance, double minRadius, double maxRadius, int salt) {
+    /**
+     * The craters of one grid: each cell has a {@code chance} of one, anywhere in it, sized from min to max,
+     * {@code depth} radii deep inside a rim {@code rim} radii high.
+     */
+    static double craters(DensityFunction.NoiseHolder noise, int x, int z, int cell, double chance, double minRadius,
+            double maxRadius, double depth, double rim, int salt) {
         int cx = Math.floorDiv(x, cell);
         int cz = Math.floorDiv(z, cell);
         double total = 0.0;
@@ -67,17 +73,17 @@ public record VanguardTerrain(DensityFunction.NoiseHolder noise, double baseHeig
             for (int j = -1; j <= 1; j++) {
                 int gx = cx + i;
                 int gz = cz + j;
-                if (random(gx, gz, salt) > chance) {
+                if (random(noise, gx, gz, salt) > chance) {
                     continue;
                 }
-                double size = random(gx, gz, salt + 1);
+                double size = random(noise, gx, gz, salt + 1);
                 double radius = minRadius + (maxRadius - minRadius) * size * size;
                 // Anywhere in its cell: a crater reaches at most 1.5 radii, less than a cell, so the 3×3 of cells
                 // around a column holds every crater that can touch it.
-                double px = (gx + random(gx, gz, salt + 2)) * cell;
-                double pz = (gz + random(gx, gz, salt + 3)) * cell;
+                double px = (gx + random(noise, gx, gz, salt + 2)) * cell;
+                double pz = (gz + random(noise, gx, gz, salt + 3)) * cell;
                 double t = Math.sqrt(sq(x - px) + sq(z - pz)) / radius;
-                total += crater(t, radius * 0.4, radius * 0.12);
+                total += crater(t, radius * depth, radius * rim);
             }
         }
         return total;
@@ -103,7 +109,7 @@ public record VanguardTerrain(DensityFunction.NoiseHolder noise, double baseHeig
         double along = -x * sin + z * cos;
         double index = Math.floor(across / GROOVE_SPACING + 0.5);
         double off = Math.abs(across - index * GROOVE_SPACING);
-        double width = 2.0 + 2.5 * random((int) index, 7, 31);
+        double width = 2.0 + 2.5 * random(noise, (int) index, 7, 31);
         if (off >= width) {
             return 0.0;
         }
@@ -119,7 +125,7 @@ public record VanguardTerrain(DensityFunction.NoiseHolder noise, double baseHeig
      * A number from 0 to 1 for a grid cell, the same every time for the same world. A hash of the cell, mixed
      * with the seeded noise far out where nothing else samples it, so each world places its craters its own way.
      */
-    private double random(int gx, int gz, int salt) {
+    private static double random(DensityFunction.NoiseHolder noise, int gx, int gz, int salt) {
         long h = gx * 0x9E3779B97F4A7C15L ^ gz * 0xC2B2AE3D27D4EB4FL ^ salt * 0x165667B19E3779F9L;
         h ^= h >>> 31;
         h *= 0xBF58476D1CE4E5B9L;

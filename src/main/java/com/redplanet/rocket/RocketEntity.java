@@ -47,6 +47,9 @@ import org.jetbrains.annotations.Nullable;
  * A rocket standing on a launch pad, or on bare ground on a moon. One seat, two propellant tanks the fuel
  * loader fills, and a flight computer slot for a course plot. Tier 1 reaches Vanguard, tier 2 Sentinel.
  *
+ * <p>Tier 3 is the ship, the same entity grown bigger: it stands on a heavy pad, and its nuclear engine takes
+ * methane alone, so it has no oxygen tank.
+ *
  * <p>The server owns the whole flight. The pilot's client sends one launch request
  * ({@link com.redplanet.network.RocketLaunchPayload}), which {@link #requestLaunch} checks: the sender is
  * seated, the rocket is on a finished pad with open sky, a course plot for a route from this world is in
@@ -67,6 +70,10 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
     public static final int COUNTDOWN = 1;
     public static final int CLIMBING = 2;
     public static final int LANDING = 3;
+
+    /** The tier from which a rocket is the big ship: heavy pad, nuclear engine, methane only. */
+    public static final int SHIP_TIER = 3;
+    private static final EntityDimensions SHIP_DIMENSIONS = EntityDimensions.fixed(2.4F, 8.0F);
 
     private static final EntityDataAccessor<Integer> STATE =
             SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.INT);
@@ -146,6 +153,17 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
 
     public void setTier(int tier) {
         this.tier = Math.max(1, tier);
+        refreshDimensions();
+    }
+
+    /** Whether it is the tier 3 ship rather than a small rocket. */
+    public boolean isShip() {
+        return tier >= SHIP_TIER;
+    }
+
+    @Override
+    public EntityDimensions getDimensions(net.minecraft.world.entity.Pose pose) {
+        return isShip() ? SHIP_DIMENSIONS : super.getDimensions(pose);
     }
 
     /** Whether it is being carried into another world this tick: its rider must not be held in the seat. */
@@ -183,11 +201,11 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
     }
 
     public double methaneForLaunch() {
-        return Tuning.LAUNCH_METHANE * launchShare();
+        return (isShip() ? Tuning.NUCLEAR_LAUNCH_METHANE : Tuning.LAUNCH_METHANE) * launchShare();
     }
 
     public double oxygenForLaunch() {
-        return Tuning.LAUNCH_OXYGEN * launchShare();
+        return isShip() ? 0.0 : Tuning.LAUNCH_OXYGEN * launchShare();
     }
 
     public @Nullable Player pilot() {
@@ -208,12 +226,12 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
 
     @Override
     public double methaneCapacity() {
-        return Tuning.ROCKET_METHANE_CAPACITY;
+        return isShip() ? Tuning.SHIP_METHANE_CAPACITY : Tuning.ROCKET_METHANE_CAPACITY;
     }
 
     @Override
     public double oxygenCapacity() {
-        return Tuning.ROCKET_OXYGEN_CAPACITY;
+        return isShip() ? 0.0 : Tuning.ROCKET_OXYGEN_CAPACITY;
     }
 
     /** Only a rocket standing still takes fuel. */
@@ -290,10 +308,10 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
         BlockPos below = BlockPos.containing(getX(), getY() - 0.5, getZ());
         BlockPos centre;
         if (LaunchPads.isPad(level, below)) {
-            LaunchPads.Found found = LaunchPads.find(level, below);
+            LaunchPads.Found found = LaunchPads.find(level, below, LaunchPads.sizeFor(tier));
             if (!found.finished()) {
-                return Component.translatable("message.redplanet.rocket.pad_unfinished", found.best(),
-                        LaunchPads.SIZE * LaunchPads.SIZE);
+                return Component.translatable(isShip() ? "message.redplanet.rocket.heavy_pad_unfinished"
+                        : "message.redplanet.rocket.pad_unfinished", found.best(), found.needed());
             }
             centre = found.centre();
         } else if (com.redplanet.RedPlanetDimensions.isMoon(level.dimension())) {
@@ -328,6 +346,10 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
             return Component.translatable("message.redplanet.launch.unreachable", route.other(here).title());
         }
         if (methane < methaneForLaunch() - 1.0E-6 || oxygen < oxygenForLaunch() - 1.0E-6) {
+            if (isShip()) {
+                return Component.translatable("message.redplanet.launch.fuel_methane",
+                        String.format("%.0f", methaneForLaunch()), String.format("%.0f", methane));
+            }
             return Component.translatable("message.redplanet.launch.fuel",
                     String.format("%.0f", methaneForLaunch()), String.format("%.0f", oxygenForLaunch()),
                     String.format("%.0f", methane), String.format("%.0f", oxygen));
@@ -404,8 +426,9 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
     private void tickIdle() {
         noPhysics = false;
         Vec3 motion = getDeltaMovement();
-        double fall = onGround() ? 0.0 : motion.y - 0.04;
-        setDeltaMovement(0.0, Math.max(fall, -2.0), 0.0);
+        // Gravity on the ground too: a move that doesn't push down clears onGround, and launching from a moon's bare
+        // ground asks for it.
+        setDeltaMovement(0.0, Math.max(motion.y - 0.04, -2.0), 0.0);
         move(MoverType.SELF, getDeltaMovement());
         if (onGround()) {
             setDeltaMovement(Vec3.ZERO);
@@ -490,7 +513,8 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
      * {@link Entity#changeDimension} moves the riders first and seats them again in the copy it makes.
      */
     private void travelTo(ServerLevel far) {
-        RocketLandings.Target target = RocketLandings.pick(far, lastPads.get(far.dimension().location().toString()));
+        RocketLandings.Target target = RocketLandings.pick(far, lastPads.get(far.dimension().location().toString()),
+                tier);
         BlockPos ground = target.ground();
         double arriveY = Math.max(far.getMaxBuildHeight() + Tuning.ROCKET_ARRIVAL_ABOVE_BUILD, ground.getY() + 40.0);
         travelling = true;
@@ -548,10 +572,12 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
         pilot = null;
         landingGround = null;
         RocketLandings.landed(level, blockPosition().below());
-        if (com.redplanet.RedPlanetDimensions.VANGUARD.equals(level.dimension())) {
+        String milestone = com.redplanet.RedPlanetDimensions.VANGUARD.equals(level.dimension()) ? Milestones.VANGUARD_LANDING
+                : com.redplanet.RedPlanetDimensions.SENTINEL.equals(level.dimension()) ? Milestones.SENTINEL_LANDING : null;
+        if (milestone != null) {
             for (Entity passenger : getPassengers()) {
                 if (passenger instanceof Player player) {
-                    Milestones.award(player, Milestones.VANGUARD_LANDING);
+                    Milestones.award(player, milestone);
                 }
             }
         }
@@ -635,9 +661,9 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
             }
         } else if (state == CLIMBING) {
             for (int i = 0; i < 6; i++) {
-                double ox = (random.nextDouble() - 0.5) * 0.6;
-                double oz = (random.nextDouble() - 0.5) * 0.6;
-                level.addParticle(ParticleTypes.FLAME, x + ox, y - 0.1, z + oz, ox * 0.2, -0.6 - random.nextDouble() * 0.4,
+                double ox = (random.nextDouble() - 0.5) * (isShip() ? 1.2 : 0.6);
+                double oz = (random.nextDouble() - 0.5) * (isShip() ? 1.2 : 0.6);
+                level.addParticle(engineFlame(), x + ox, y - 0.1, z + oz, ox * 0.2, -0.6 - random.nextDouble() * 0.4,
                         oz * 0.2);
                 level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, x + ox * 2.0, y - 0.6,
                         z + oz * 2.0, ox * 0.05, -0.05, oz * 0.05);
@@ -655,7 +681,7 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
             for (int i = 0; i < 2; i++) {
                 double ox = (random.nextDouble() - 0.5) * 0.5;
                 double oz = (random.nextDouble() - 0.5) * 0.5;
-                level.addParticle(ParticleTypes.FLAME, x + ox, y - 0.1, z + oz, ox * 0.1, -0.4, oz * 0.1);
+                level.addParticle(engineFlame(), x + ox, y - 0.1, z + oz, ox * 0.1, -0.4, oz * 0.1);
             }
         } else if (state == LANDING && random.nextInt(4) == 0) {
             level.addParticle(ParticleTypes.WHITE_ASH, x, y + 4.5, z, 0.0, 0.0, 0.0);
@@ -668,6 +694,11 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
             com.redplanet.client.RocketSounds.playEngine(this);
         }
         engineSoundPlaying = engine;
+    }
+
+    /** Burning methane is orange; methane heated by uranium comes out blue-white. */
+    private net.minecraft.core.particles.SimpleParticleType engineFlame() {
+        return isShip() ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME;
     }
 
     private int climbTicksClient;
@@ -691,15 +722,16 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
 
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float partialTick) {
-        return new Vec3(0.0, 2.2, 0.0);
+        return new Vec3(0.0, isShip() ? 4.4 : 2.2, 0.0);
     }
 
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
         // Off the pad, on the side the window faces.
         float yaw = getYRot() * Mth.DEG_TO_RAD;
-        double dx = -Mth.sin(yaw) * 2.5;
-        double dz = Mth.cos(yaw) * 2.5;
+        double out = isShip() ? 3.5 : 2.5;
+        double dx = -Mth.sin(yaw) * out;
+        double dz = Mth.cos(yaw) * out;
         BlockPos base = pad != null ? pad.above() : blockPosition();
         Vec3 spot = new Vec3(base.getX() + 0.5 + dx, base.getY(), base.getZ() + 0.5 + dz);
         if (level().noCollision(passenger, passenger.getBoundingBox().move(spot.subtract(passenger.position())))) {
@@ -815,6 +847,12 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
         return true;
     }
 
+    /** Named for its tier, as its item is. */
+    @Override
+    protected Component getTypeName() {
+        return RedPlanetItems.rocket(tier).getDescription();
+    }
+
     @Override
     public ItemStack getPickResult() {
         return new ItemStack(RedPlanetItems.rocket(tier));
@@ -846,8 +884,9 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
+        // The tier first: it decides how much the tanks hold.
+        setTier(tag.contains("Tier") ? tag.getInt("Tier") : 1);
         setPropellant(tag.getDouble("Methane"), tag.getDouble("Oxygen"));
-        tier = tag.contains("Tier") ? tag.getInt("Tier") : 1;
         pad = NbtUtils.readBlockPos(tag, "Pad").orElse(null);
         setPlot(tag.contains("Plot") ? ItemStack.parseOptional(registryAccess(), tag.getCompound("Plot")) : ItemStack.EMPTY);
         lastPads.clear();
@@ -885,7 +924,7 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
 
     @Override
     public void readSpawnData(RegistryFriendlyByteBuf buffer) {
-        tier = buffer.readVarInt();
+        setTier(buffer.readVarInt());
         pad = buffer.readBoolean() ? buffer.readBlockPos() : null;
     }
 

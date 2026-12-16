@@ -5,6 +5,7 @@
     "redplanet:regolith",
     "redplanet:habitat_soil",
     "redplanet:loose_regolith",
+    "redplanet:sentinel_dust",
     "redplanet:vanguard_regolith",
     "redplanet:hydrated_clay"
   ]

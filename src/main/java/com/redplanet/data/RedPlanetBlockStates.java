@@ -96,6 +96,10 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         solidCube(RedPlanetBlocks.VANGUARD_HEMATITE_ORE);
         solidCube(RedPlanetBlocks.HYDRATED_CLAY);
         solidCube(RedPlanetBlocks.DRY_ICE);
+        // Sentinel (R6).
+        solidCube(RedPlanetBlocks.SENTINEL_DUST);
+        solidCube(RedPlanetBlocks.SENTINEL_ROCK);
+        solidCube(RedPlanetBlocks.WOLFRAMITE_ORE);
         simpleBlockWithItem(
                 RedPlanetBlocks.URANIUM_RTG.get(),
                 models().cubeBottomTop("uranium_rtg", modBlock("uranium_rtg_side"), modBlock("uranium_rtg_top"),
@@ -105,7 +109,12 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 RedPlanetItems.URANIUM_PELLET.get(), RedPlanetItems.NITINOL_INGOT.get(), RedPlanetItems.RTG_CASING.get(),
                 RedPlanetItems.NITINOL_NOSE_CONE.get(), RedPlanetItems.NITINOL_FUEL_TANK.get(),
                 RedPlanetItems.NITINOL_ROCKET_ENGINE.get(), RedPlanetItems.NITINOL_FINS.get(),
-                RedPlanetItems.ADVANCED_FLIGHT_COMPUTER.get(), RedPlanetItems.TIER_2_ROCKET.get()}) {
+                RedPlanetItems.ADVANCED_FLIGHT_COMPUTER.get(), RedPlanetItems.TIER_2_ROCKET.get(),
+                RedPlanetItems.RAW_TUNGSTEN.get(), RedPlanetItems.TUNGSTEN_INGOT.get(),
+                RedPlanetItems.TRIAD_ALLOY_INGOT.get(), RedPlanetItems.TRIAD_NOSE_CONE.get(),
+                RedPlanetItems.TRIAD_FUEL_TANK.get(), RedPlanetItems.TRIAD_FINS.get(), RedPlanetItems.HEAT_SHIELD.get(),
+                RedPlanetItems.NUCLEAR_METHANE_ENGINE.get(), RedPlanetItems.INTERPLANETARY_FLIGHT_COMPUTER.get(),
+                RedPlanetItems.TIER_3_ROCKET.get()}) {
             itemModels().basicItem(item);
         }
         itemModels().basicItem(RedPlanetItems.RAW_TITANIUM.get());

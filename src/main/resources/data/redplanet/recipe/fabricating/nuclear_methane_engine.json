@@ -1,0 +1,29 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:uranium_pellet",
+      "count": 4
+    },
+    {
+      "item": "redplanet:tungsten_ingot",
+      "count": 8
+    },
+    {
+      "item": "redplanet:triad_alloy_ingot",
+      "count": 8
+    },
+    {
+      "item": "redplanet:motor",
+      "count": 4
+    },
+    {
+      "item": "redplanet:microprocessor",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:nuclear_methane_engine"
+  },
+  "time": 1200
+}

@@ -39,6 +39,7 @@ import java.util.Map;
  *       oxygen also comes from anything holding Mekanism oxygen. Methane never does: Mekanism has none.
  *   <li>Up to {@link Tuning#FUEL_LOADER_METHANE_PER_TICK} methane a tick, never more of either gas than
  *       the other can match, so a rocket can't end up with fuel it can't burn. A redstone signal holds it.
+ *   <li>A target with no oxygen tank (the tier 3 ship, whose nuclear engine burns none) gets methane alone.
  * </ul>
  *
  * <p>It holds no gas itself: what it takes out of a tank goes straight into the rocket in the same tick,
@@ -110,7 +111,29 @@ public class FuelLoaderBlockEntity extends BlockEntity {
         return result;
     }
 
+    /** Methane alone, for an engine that burns no oxygen. */
+    private static Status loadMethane(ServerLevel level, BlockPos pos, Direction front, PropellantHandler target,
+            boolean held) {
+        double room = target.methaneSpace();
+        if (room <= 1.0E-6) {
+            return Status.FULL;
+        }
+        if (held) {
+            return Status.HELD;
+        }
+        double got = draw(sources(level, pos, front, Gas.CH4), Gas.CH4,
+                Math.min(Tuning.FUEL_LOADER_METHANE_PER_TICK * INTERVAL, room));
+        if (got <= 1.0E-9) {
+            return Status.NO_METHANE;
+        }
+        target.fill(got, 0.0);
+        return Status.LOADING;
+    }
+
     private Status load(ServerLevel level, BlockPos pos, Direction front, PropellantHandler target, boolean held) {
+        if (target.oxygenCapacity() <= 0.0) {
+            return loadMethane(level, pos, front, target, held);
+        }
         double ratio = Tuning.PROPELLANT_OXYGEN_PER_METHANE;
         // How much methane this move can carry: the rate, then what the rocket has room for of both.
         double room = Math.min(target.methaneSpace(), target.oxygenSpace() / ratio);
@@ -157,7 +180,17 @@ public class FuelLoaderBlockEntity extends BlockEntity {
         if (block != null) {
             return block;
         }
-        // A rocket standing in front of the nozzle: on a pad its body reaches over the pad's edge.
+        // A rocket standing in front of the nozzle: on a pad its body reaches over the pad's edge. On a heavy pad
+        // it stands a block further in, so the hose reaches on over the pad.
+        PropellantHandler near = rocketAt(level, cell);
+        if (near != null || !LaunchPads.isPad(level, cell.below())) {
+            return near;
+        }
+        BlockPos further = cell.relative(front);
+        return level.isLoaded(further) && LaunchPads.isPad(level, further.below()) ? rocketAt(level, further) : null;
+    }
+
+    private static @Nullable PropellantHandler rocketAt(ServerLevel level, BlockPos cell) {
         for (net.minecraft.world.entity.Entity entity : level.getEntities((net.minecraft.world.entity.Entity) null,
                 new net.minecraft.world.phys.AABB(cell).inflate(0.5))) {
             PropellantHandler handler = entity.getCapability(PropellantHandler.ENTITY);
@@ -277,6 +310,10 @@ public class FuelLoaderBlockEntity extends BlockEntity {
         Component what = Component.translatable(status.key());
         if (status == Status.NO_TARGET) {
             return what;
+        }
+        if (targetOxygenCapacity <= 0.0) {
+            return Component.translatable("message.redplanet.fuel_loader.readout_methane", what,
+                    Math.round(targetMethane), Math.round(targetMethaneCapacity));
         }
         return Component.translatable("message.redplanet.fuel_loader.readout", what,
                 Math.round(targetMethane), Math.round(targetMethaneCapacity),

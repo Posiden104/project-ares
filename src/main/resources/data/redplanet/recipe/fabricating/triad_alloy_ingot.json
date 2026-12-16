@@ -1,0 +1,20 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "tag": "c:ingots/titanium"
+    },
+    {
+      "item": "redplanet:nickel_ingot"
+    },
+    {
+      "item": "redplanet:tungsten_ingot"
+    }
+  ],
+  "result": {
+    "id": "redplanet:triad_alloy_ingot",
+    "count": 2
+  },
+  "time": 400,
+  "tier": 2
+}

@@ -497,7 +497,8 @@ public class RoverEntity extends LivingEntity {
     protected float getRiddenSpeed(Player player) {
         float speed = (float) getAttributeValue(Attributes.MOVEMENT_SPEED);
         BlockState ground = level().getBlockState(getBlockPosBelowThatAffectsMyMovement());
-        if (ground.is(RedPlanetBlocks.LOOSE_REGOLITH.get()) || ground.is(RedPlanetBlocks.DENSE_REGOLITH.get())) {
+        if (ground.is(RedPlanetBlocks.LOOSE_REGOLITH.get()) || ground.is(RedPlanetBlocks.DENSE_REGOLITH.get())
+                || ground.is(RedPlanetBlocks.SENTINEL_DUST.get())) {
             speed *= Tuning.ROVER_LOOSE_GROUND_SHARE;
         }
         return speed;

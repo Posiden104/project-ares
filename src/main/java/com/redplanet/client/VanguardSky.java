@@ -32,7 +32,7 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 public final class VanguardSky {
     private VanguardSky() {}
 
-    private static final ResourceLocation VERMILLION = RedPlanet.id("textures/environment/vermillion.png");
+    static final ResourceLocation VERMILLION = RedPlanet.id("textures/environment/vermillion.png");
     private static final ResourceLocation SENTINEL = RedPlanet.id("textures/environment/sentinel.png");
     private static final float DISTANCE = 100.0F;
     private static final double SENTINEL_TURNS_PER_DAY = 0.4;
@@ -82,7 +82,7 @@ public final class VanguardSky {
     }
 
     /** A square {@code 2 * half} across, {@link #DISTANCE} away, on the sun's path at {@code angle}, tilted by {@code tilt}. */
-    private static void draw(RenderLevelStageEvent event, ResourceLocation texture, float angle, float tilt, float half) {
+    static void draw(RenderLevelStageEvent event, ResourceLocation texture, float angle, float tilt, float half) {
         PoseStack pose = new PoseStack();
         pose.mulPose(event.getModelViewMatrix());
         pose.mulPose(Axis.YP.rotationDegrees(-90.0F));

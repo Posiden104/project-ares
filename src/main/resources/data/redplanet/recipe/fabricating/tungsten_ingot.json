@@ -1,0 +1,12 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:raw_tungsten"
+    }
+  ],
+  "result": {
+    "id": "redplanet:tungsten_ingot"
+  },
+  "time": 600
+}

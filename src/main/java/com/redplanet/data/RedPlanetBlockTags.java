@@ -47,6 +47,7 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.ANTENNA_DISH.get(),
                         RedPlanetBlocks.LOOSE_REGOLITH.get(),
                         // Loose dust and stacked rubble: full of gaps.
+                        RedPlanetBlocks.SENTINEL_DUST.get(),
                         RedPlanetBlocks.REGOLITH.get(),
                         RedPlanetBlocks.SCORCHED_REGOLITH.get(),
                         RedPlanetBlocks.RUST_COBBLESTONE.get(),
@@ -194,6 +195,12 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.HANGAR_REMOTE_PANEL.get(), RedPlanetBlocks.DISPLAY_PANEL.get());
         tag(BlockTags.NEEDS_STONE_TOOL).add(RedPlanetBlocks.HEMATITE_ORE.get(), RedPlanetBlocks.BAUXITE_ORE.get());
         tag(BlockTags.NEEDS_IRON_TOOL).add(RedPlanetBlocks.ILMENITE_ORE.get());
+
+        // Sentinel (R6).
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(RedPlanetBlocks.SENTINEL_ROCK.get(), RedPlanetBlocks.WOLFRAMITE_ORE.get());
+        tag(BlockTags.MINEABLE_WITH_SHOVEL).add(RedPlanetBlocks.SENTINEL_DUST.get());
+        tag(BlockTags.NEEDS_IRON_TOOL).add(RedPlanetBlocks.WOLFRAMITE_ORE.get());
+        tag(Tags.Blocks.ORES).add(RedPlanetBlocks.WOLFRAMITE_ORE.get());
 
         // Vanguard (R5).
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(RedPlanetBlocks.VANGUARD_ROCK.get(), RedPlanetBlocks.PENTLANDITE_ORE.get(),

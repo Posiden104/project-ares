@@ -9,8 +9,9 @@ The way off Vermillion is a rocket. A rocket needs three things:
 Plot your course first, because it takes the longest.
 
 !!! info "Where you can go"
-    A tier 1 rocket reaches **[Vanguard](vanguard.md)**, the big moon, and back. Sentinel, the outer moon,
-    and the Overworld come in later updates; a course there is refused for now.
+    A tier 1 rocket reaches **[Vanguard](vanguard.md)**, the big moon, and back. A tier 2 rocket also reaches
+    **[Sentinel](sentinel.md)**, the outer moon. The tier 3 ship is built for the Overworld, but that flight
+    comes in a later update; a course there is refused for now.
 
 ## Astrogation Mainframe
 
@@ -100,6 +101,12 @@ pad; use one on an unfinished pad and it tells you how many pad blocks are in pl
 The **Launch Pad** prefab kit lays out the pad with a fuel loader at its edge, nozzle facing in. Put the
 propellant tanks against the loader's sides or back.
 
+### Heavy launch pad
+
+A **heavy launch pad** is a 5×5 of the same blocks. The [tier 3 ship](sentinel.md#the-tier-3-ship) stands only
+on a finished heavy pad; the smaller rockets can stand in the middle of one too. It has its own prefab kit, with
+a fuel loader at the edge.
+
 ## Launching
 
 1. **Stand the rocket up:** use the Tier 1 Rocket item on a finished pad. It stands in the middle, its
@@ -108,7 +115,8 @@ propellant tanks against the loader's sides or back.
    rocket holds 750 methane and 1,500 oxygen. One launch from Vermillion burns 600 and 1,200, so a full
    rocket has a moon launch left for the way back.
 3. **Load the course:** use a course plot on the rocket. Sneak-use it with an empty hand to take the plot
-   out. A tier 1 rocket takes the Vermillion – Vanguard course; the others need a stronger rocket.
+   out. A tier 1 rocket takes the Vermillion – Vanguard course, a tier 2 rocket any course between Vermillion
+   and the moons.
 4. **Get in and launch:** use the rocket to sit in it, and press the **launch key** (R; change it in
    Controls). The panel on the right shows both tanks, with a mark at what a launch burns, and the course.
    A 10-second countdown starts. Press the key again, or get out, to stop it.

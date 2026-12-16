@@ -46,6 +46,7 @@ public final class Prefabs {
     public static final List<ResourceLocation> SHIPPED = List.of(
             RedPlanet.id("survey_hut"),
             RedPlanet.id("launch_pad"),
+            RedPlanet.id("heavy_launch_pad"),
             RedPlanet.id("astrogation_mainframe"));
 
     /** One block of a blueprint, in template coordinates. Air is a "dig this out" step. */

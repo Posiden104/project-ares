@@ -36,10 +36,11 @@ public final class RocketLandings {
     /** A landing: the block the rocket stands on top of, and the pad centre if it is one. */
     public record Target(BlockPos ground, @Nullable BlockPos pad) {}
 
-    public static Target pick(ServerLevel level, @Nullable BlockPos lastPad) {
+    public static Target pick(ServerLevel level, @Nullable BlockPos lastPad, int tier) {
         if (lastPad != null) {
             level.getChunk(lastPad.getX() >> 4, lastPad.getZ() >> 4);
-            LaunchPads.Found found = LaunchPads.isPad(level, lastPad) ? LaunchPads.find(level, lastPad) : null;
+            LaunchPads.Found found = LaunchPads.isPad(level, lastPad) ? LaunchPads.find(level, lastPad, LaunchPads.sizeFor(tier))
+                    : null;
             if (found != null && found.finished() && found.centre().equals(lastPad) && free(level, lastPad)) {
                 return new Target(lastPad, lastPad);
             }

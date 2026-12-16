@@ -38,11 +38,22 @@ public final class RedPlanetDimensions {
             ResourceKey.create(Registries.DIMENSION_TYPE, RedPlanet.id("vanguard"));
 
     /**
+     * Sentinel, the outer moon (R6): small, pale and smooth under deep dust, with the lowest gravity. Reached
+     * by a tier 2 rocket.
+     */
+    public static final ResourceKey<Level> SENTINEL =
+            ResourceKey.create(Registries.DIMENSION, RedPlanet.id("sentinel"));
+
+    /** Sentinel's dimension type. */
+    public static final ResourceKey<DimensionType> SENTINEL_TYPE =
+            ResourceKey.create(Registries.DIMENSION_TYPE, RedPlanet.id("sentinel"));
+
+    /**
      * Whether this world has no breathable atmosphere, so the oxygen system applies: Vermillion and its
      * moons. Keeping the question in one place means every system agrees on the answer.
      */
     public static boolean isAirless(ResourceKey<Level> level) {
-        return RED_PLANET.equals(level) || VANGUARD.equals(level);
+        return RED_PLANET.equals(level) || isMoon(level);
     }
 
     /** Whether this world has reduced gravity. */
@@ -58,11 +69,14 @@ public final class RedPlanetDimensions {
         if (VANGUARD.equals(level)) {
             return com.redplanet.Tuning.VANGUARD_GRAVITY_FACTOR;
         }
+        if (SENTINEL.equals(level)) {
+            return com.redplanet.Tuning.SENTINEL_GRAVITY_FACTOR;
+        }
         return 1.0;
     }
 
     /** Whether this is one of the mod's moons: no pad needed to launch, no weather, its own sky. */
     public static boolean isMoon(ResourceKey<Level> level) {
-        return VANGUARD.equals(level);
+        return VANGUARD.equals(level) || SENTINEL.equals(level);
     }
 }

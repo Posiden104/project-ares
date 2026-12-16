@@ -1,0 +1,28 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:triad_nose_cone"
+    },
+    {
+      "item": "redplanet:triad_fuel_tank",
+      "count": 3
+    },
+    {
+      "item": "redplanet:nuclear_methane_engine"
+    },
+    {
+      "item": "redplanet:triad_fins"
+    },
+    {
+      "item": "redplanet:heat_shield"
+    },
+    {
+      "item": "redplanet:interplanetary_flight_computer"
+    }
+  ],
+  "result": {
+    "id": "redplanet:tier_3_rocket"
+  },
+  "time": 2400
+}

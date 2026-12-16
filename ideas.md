@@ -277,21 +277,21 @@ New items and blocks:
 
 The second moon, and the last metal.
 
-- **World** (`redplanet:deimos`): smaller and paler than Phobos, with gravity lower still, so a hard jump carries you a long way (capped, so nobody floats off). Smooth, because a thick layer of loose dust fills its craters. The dust slows walking and leaks air, like loose regolith.
-- **Power:** Deimos is far out and rarely eclipsed, so solar works well. This is the opposite of Phobos.
-- **Water:** pockets of permafrost under the dust.
-- **Ores:** wolframite (tungsten), deep under the dust, so the drill rig earns its place. No nickel, uranium or titanium.
+- **World** (`redplanet:deimos`): smaller and paler than Phobos, with gravity lower still, so a hard jump carries you a long way (capped, so nobody floats off). Smooth, because a thick layer of loose dust fills its craters. The dust slows walking and leaks air, like loose regolith. — **Implemented** ([MODLOG.md:4635](MODLOG.md#L4635)): as `redplanet:sentinel`, gravity 0.1.
+- **Power:** Deimos is far out and rarely eclipsed, so solar works well. This is the opposite of Phobos. — **Implemented** ([MODLOG.md:4641](MODLOG.md#L4641)): never eclipsed, not just rarely.
+- **Water:** pockets of permafrost under the dust. — **Implemented** ([MODLOG.md:4643](MODLOG.md#L4643))
+- **Ores:** wolframite (tungsten), deep under the dust, so the drill rig earns its place. No nickel, uranium or titanium. — **Implemented** ([MODLOG.md:4643](MODLOG.md#L4643))
 
 New items and blocks:
 
-- **Tungsten ingot:** wolframite → raw tungsten. A furnace can't melt it, so it is made in the fabricator on power.
-- **Triad alloy ingot:** titanium + nickel + tungsten, in the fabricator. The final ship's metal.
-- **Heat shield** (item): tungsten tiles. They let the ship enter the Overworld's thick air, which the Red Planet and the moons don't have.
-- **Nuclear methane engine** (item): a uranium core, a tungsten nozzle and a triad alloy casing. The core heats methane, with no oxygen burned. The tier 3 gate item.
-- **Tier 3 ship parts:** nose cone, fuel tank section and fins in triad alloy, plus the heat shield, the nuclear methane engine and a flight computer that lists the Overworld.
-- **Heavy launch pad** (prefab): 5 by 5 pad blocks with a fuel loader slot. The tier 3 ship only stands on this pad. Tier 1 and 2 rockets fit on it as well.
-- **Fuel loader:** for a tier 3 ship it loads methane only, with no oxygen.
-- **Quest chapter** "Deimos", and an advancement, "Dread" (what Deimos means), for the first landing.
+- **Tungsten ingot:** wolframite → raw tungsten. A furnace can't melt it, so it is made in the fabricator on power. — **Implemented** ([MODLOG.md:4647](MODLOG.md#L4647))
+- **Triad alloy ingot:** titanium + nickel + tungsten, in the fabricator. The final ship's metal. — **Implemented** ([MODLOG.md:4647](MODLOG.md#L4647)): on the precision assembler, as nitinol is.
+- **Heat shield** (item): tungsten tiles. They let the ship enter the Overworld's thick air, which the Red Planet and the moons don't have. — **Implemented** ([MODLOG.md:4647](MODLOG.md#L4647)): the item; the re-entry it is for comes with R7.
+- **Nuclear methane engine** (item): a uranium core, a tungsten nozzle and a triad alloy casing. The core heats methane, with no oxygen burned. The tier 3 gate item. — **Implemented** ([MODLOG.md:4647](MODLOG.md#L4647))
+- **Tier 3 ship parts:** nose cone, fuel tank section and fins in triad alloy, plus the heat shield, the nuclear methane engine and a flight computer that lists the Overworld. — **Implemented** ([MODLOG.md:4650](MODLOG.md#L4650))
+- **Heavy launch pad** (prefab): 5 by 5 pad blocks with a fuel loader slot. The tier 3 ship only stands on this pad. Tier 1 and 2 rockets fit on it as well. — **Implemented** ([MODLOG.md:4655](MODLOG.md#L4655))
+- **Fuel loader:** for a tier 3 ship it loads methane only, with no oxygen. — **Implemented** ([MODLOG.md:4658](MODLOG.md#L4658))
+- **Quest chapter** "Deimos", and an advancement, "Dread" (what Deimos means), for the first landing. — **Implemented** ([MODLOG.md:4660](MODLOG.md#L4660)): named "Sentinel" and "On Watch".
 
 **Done when:** a tier 2 rocket reaches Deimos and returns, a player mines tungsten from under the dust, builds a complete tier 3 ship from triad alloy, and can place it only on a finished heavy launch pad.
 
@@ -431,8 +431,17 @@ Left open by R2 (2026-12-14). What was built is in MODLOG.md.
   - Vanguard has no caves, carvers or structures; dry ice is rare (only in deep crater floors) and wasn't seen in the chunks counted. It may need more.
   - Two players untried: one flying while the other stays, a join mid-flight, and the four R5 multiplayer checks above.
   - The uranium RTG's 200 FE a tick wasn't measured under load, nor solar output through an eclipse.
-  - The tier 2 rocket flies nowhere a tier 1 can't until Sentinel exists (R6); routes to Sentinel or the Overworld are refused as unreachable.
+  - The tier 2 rocket flies nowhere a tier 1 can't until Sentinel exists (R6); routes to Sentinel or the Overworld are refused as unreachable. — **Implemented** ([MODLOG.md:4633](MODLOG.md#L4633))
   - No rover or other vehicle goes with the rocket; an outpost's first blocks come in the player's inventory.
+
+- **R6 left open** (2026-12-16):
+  - The tier 3 ship has nowhere of its own to go until R7; it flies to the moons, but an Overworld course is refused.
+  - The numbers are unplayed: 2,000 methane a launch is over three tier 1 launches, so a full ship (2,500) is about ten days of one Sabatier reactor. It takes four loads of the 800 propellant tank, and the loader needs over four minutes. A bigger tank or a second loader might be wanted.
+  - In first person there is still no cockpit to see, and the ship has no cabin air.
+  - Sentinel has no structures or caves. Dry ice is rare (about one patch in a hundred chunks).
+  - Vanguard's regolith holds air while Vermillion's regolith and Sentinel's dust don't. It could leak too.
+  - Two players untried on Sentinel, and the R6 tier check only from the normal client, not a modified one. The server checks the tier itself (`launchProblem`).
+  - The Vanguard – Sentinel route wasn't flown.
 
 ### Oxygen and rooms
 

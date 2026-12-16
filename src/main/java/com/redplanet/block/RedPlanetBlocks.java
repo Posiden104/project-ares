@@ -1033,6 +1033,41 @@ public final class RedPlanetBlocks {
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.DEEPSLATE));
 
+    // --- Sentinel (R6) ---
+
+    /**
+     * Sentinel's dust: pale, deep and as fine as flour. Walking through it is slow
+     * ({@link com.redplanet.Tuning#SENTINEL_DUST_SPEED}), and it holds no air.
+     */
+    public static final DeferredBlock<Block> SENTINEL_DUST = registerBlock(
+            "sentinel_dust",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SAND)
+                    .strength(0.4F, 0.4F)
+                    .speedFactor(com.redplanet.Tuning.SENTINEL_DUST_SPEED)
+                    .sound(SoundType.SAND));
+
+    /** The rock under Sentinel's dust. */
+    public static final DeferredBlock<Block> SENTINEL_ROCK = registerBlock(
+            "sentinel_rock",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_WHITE)
+                    .strength(1.5F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.STONE));
+
+    /** Tungsten ore, Sentinel's only, far down. Hard: needs an iron pickaxe, or the drill rig. */
+    public static final DeferredBlock<Block> WOLFRAMITE_ORE = registerBlock(
+            "wolframite_ore",
+            Block::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_WHITE)
+                    .strength(5.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.STONE));
+
     /** Nickel ore, Vanguard's only. Needs an iron pickaxe. */
     public static final DeferredBlock<Block> PENTLANDITE_ORE = registerBlock(
             "pentlandite_ore",

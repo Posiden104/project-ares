@@ -301,7 +301,9 @@ public final class MachineTooltips {
             lines.add(Component.translatable(status.key()).withStyle(colour));
             if (status != com.redplanet.rocket.FuelLoaderBlockEntity.Status.NO_TARGET) {
                 lines.add(propellantLine("methane", loader.targetMethane(), loader.targetMethaneCapacity()));
-                lines.add(propellantLine("oxygen", loader.targetOxygen(), loader.targetOxygenCapacity()));
+                if (loader.targetOxygenCapacity() > 0.0) {
+                    lines.add(propellantLine("oxygen", loader.targetOxygen(), loader.targetOxygenCapacity()));
+                }
             }
             return lines;
         }

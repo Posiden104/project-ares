@@ -1,0 +1,11 @@
+{
+  "type": "redplanet:sentinel",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "redplanet:sentinel",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "redplanet:sentinel_plains"
+    }
+  }
+}

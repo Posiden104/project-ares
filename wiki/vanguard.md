@@ -72,7 +72,7 @@ The wrench picks it up with its charge.
 
 ## Tier 2 rocket
 
-**Nitinol** (titanium + nickel, in the fabricator) makes the tier 2 parts:
+**Nitinol** (titanium + nickel, on the precision assembler) makes the tier 2 parts:
 
 | Part | Made from |
 |---|---|
@@ -82,5 +82,5 @@ The wrench picks it up with its charge.
 | Nitinol Fins | 4 nitinol, 2 titanium |
 | Advanced Flight Computer | a flight computer, 2 microprocessors, a circuit board |
 
-Together they make a **Tier 2 Rocket**, in steel and blue. It will reach Sentinel, the outer moon, in a
-later update.
+Together they make a **Tier 2 Rocket**, in steel and blue. It reaches [Sentinel](sentinel.md), the
+outer moon.

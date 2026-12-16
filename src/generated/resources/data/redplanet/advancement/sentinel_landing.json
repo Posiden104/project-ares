@@ -1,0 +1,30 @@
+{
+  "parent": "redplanet:tier_2_rocket",
+  "criteria": {
+    "sentinel_landing": {
+      "conditions": {
+        "milestone": "sentinel_landing"
+      },
+      "trigger": "redplanet:milestone"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.sentinel_landing.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "redplanet:sentinel_dust"
+    },
+    "title": {
+      "translate": "advancements.redplanet.sentinel_landing.title"
+    }
+  },
+  "requirements": [
+    [
+      "sentinel_landing"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

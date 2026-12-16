@@ -1,0 +1,34 @@
+{
+  "parent": "redplanet:triad_alloy",
+  "criteria": {
+    "has": {
+      "conditions": {
+        "items": [
+          {
+            "items": "redplanet:nuclear_methane_engine"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.nuclear_engine.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "redplanet:nuclear_methane_engine"
+    },
+    "title": {
+      "translate": "advancements.redplanet.nuclear_engine.title"
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

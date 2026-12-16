@@ -1,0 +1,33 @@
+{
+  "parent": "redplanet:sentinel_landing",
+  "criteria": {
+    "has": {
+      "conditions": {
+        "items": [
+          {
+            "items": "redplanet:tungsten_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.tungsten.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:tungsten_ingot"
+    },
+    "title": {
+      "translate": "advancements.redplanet.tungsten.title"
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

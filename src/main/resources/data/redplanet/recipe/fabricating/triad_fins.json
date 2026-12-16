@@ -1,0 +1,17 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:triad_alloy_ingot",
+      "count": 6
+    },
+    {
+      "tag": "c:ingots/titanium",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "redplanet:triad_fins"
+  },
+  "time": 300
+}

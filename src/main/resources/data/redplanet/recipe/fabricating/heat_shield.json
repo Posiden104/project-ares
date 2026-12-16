@@ -1,0 +1,17 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:tungsten_ingot",
+      "count": 8
+    },
+    {
+      "item": "redplanet:triad_alloy_ingot",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "redplanet:heat_shield"
+  },
+  "time": 600
+}

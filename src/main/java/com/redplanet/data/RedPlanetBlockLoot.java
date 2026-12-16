@@ -58,6 +58,10 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropSelf(RedPlanetBlocks.VANGUARD_ROCK.get());
         dropSelf(RedPlanetBlocks.HYDRATED_CLAY.get());
         dropSelf(RedPlanetBlocks.DRY_ICE.get());
+        // Sentinel (R6).
+        add(RedPlanetBlocks.WOLFRAMITE_ORE.get(), block -> createOreDrop(block, RedPlanetItems.RAW_TUNGSTEN.get()));
+        dropSelf(RedPlanetBlocks.SENTINEL_DUST.get());
+        dropSelf(RedPlanetBlocks.SENTINEL_ROCK.get());
         dropSelf(RedPlanetBlocks.ALLOY_PLATING.get());
         dropSelf(RedPlanetBlocks.HANGAR_DOOR.get());
         dropSelf(RedPlanetBlocks.HANGAR_REMOTE_PANEL.get());

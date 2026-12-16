@@ -701,6 +701,14 @@ public final class Tuning {
     /** Oxygen a tier 1 or 2 rocket's tanks hold, in the burn ratio. */
     public static final double ROCKET_OXYGEN_CAPACITY = ROCKET_METHANE_CAPACITY * PROPELLANT_OXYGEN_PER_METHANE;
 
+    /**
+     * Methane one launch of a tier 3 ship from Vermillion uses. Its nuclear engine heats the methane instead of
+     * burning it, so it needs no oxygen, but the ship is far heavier: over three tier 1 launches' worth.
+     */
+    public static final double NUCLEAR_LAUNCH_METHANE = 2000.0;
+    /** A tier 3 ship's tank: one launch from Vermillion plus one from a moon, as the smaller rockets hold. */
+    public static final double SHIP_METHANE_CAPACITY = NUCLEAR_LAUNCH_METHANE * (1.0 + MOON_LAUNCH_SHARE);
+
     /** Ticks from a launch request to ignition: 10 seconds, as the design says. */
     public static final int ROCKET_COUNTDOWN_TICKS = 200;
     /** How far above the world's build height a climbing rocket goes before it counts as in orbit. */
@@ -758,6 +766,11 @@ public final class Tuning {
     public static final float VERMILLION_DISC_HALF = 45.0F;
     /** Where Vermillion hangs on the sun's path, in degrees from noon (negative: the morning side). */
     public static final float VERMILLION_SKY_ANGLE = -25.0F;
+
+    /** Vermillion's half-width in Sentinel's sky, much further off than Vanguard's view of it. */
+    public static final float VERMILLION_DISC_HALF_SENTINEL = 15.0F;
+    /** How far off the sun's path it hangs there, in degrees: far enough that the sun never goes behind it. */
+    public static final float VERMILLION_SKY_TILT_SENTINEL = 35.0F;
     /** Power an ice melter uses in a tick while melting, in FE. */
     public static final int ICE_MELTER_COST_PER_TICK = 20;
 
@@ -881,6 +894,14 @@ public final class Tuning {
      * damage on Vanguard scales by the same share.
      */
     public static final double VANGUARD_GRAVITY_FACTOR = 0.2;
+
+    /**
+     * Sentinel's gravity, as a share of the Overworld's: half of Vanguard's, so a hard jump goes a long way up and
+     * takes seconds to come down. Vanilla's air drag still applies, so nobody can float away.
+     */
+    public static final double SENTINEL_GRAVITY_FACTOR = 0.1;
+    /** How much of their speed a walker keeps on Sentinel's deep dust. */
+    public static final float SENTINEL_DUST_SPEED = 0.7F;
 
     /** Fall damage multiplier — you land at a lower speed, so you take less of it. */
     public static final double FALL_DAMAGE_FACTOR = 0.379;

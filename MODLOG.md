@@ -4625,3 +4625,64 @@ afterwards; `level-name` put back):
 uranium RTG's 200 FE a tick under load, solar output during an eclipse in numbers, dry ice found by
 worldgen in a crater (none in the four chunks counted), the recipes in survival, and the tier 2 rocket
 flying (it reaches nothing a tier 1 can't until R6).
+
+### 2026-12-16 — R6: the moon Sentinel, tungsten, triad alloy, the tier 3 ship and its heavy pad · v0.2.15
+
+Built from `ideas.md` "R6: Deimos". The game calls that moon Sentinel; the advancement is "On Watch", not "Dread".
+
+- **Travel:** `Route.World.SENTINEL` has a level now, so a tier 2 rocket flies there and back. The Overworld's
+  `level()` is null until R7, so a plot there is refused as unreachable even for a tier 3 ship.
+- **The moon** (`redplanet:sentinel`, data like Vanguard's):
+  - Terrain from `worldgen/SentinelTerrain`, which uses Vanguard's crater maths: long low swells, wide craters
+    filled until only a dip is left, and a few young deep ones. Biome `sentinel_plains`.
+  - `sentinel_dust`, 3 to 13 blocks of it over `sentinel_rock`. Walking on it keeps 70% of the speed
+    (`SENTINEL_DUST_SPEED`), it is in the leaky-block tag, and a rover treats it as loose ground.
+  - Gravity 0.1 of the Overworld's (`SENTINEL_GRAVITY_FACTOR`). No air, storms or meteors.
+  - Sky (`client/SentinelSky`): Vermillion a third of its size from Vanguard, 35° off the sun's path, so there are
+    no eclipses and solar works every day. Vanguard swings past it, in front and then behind.
+- **Ores:** wolframite below y 0 (about 29 blocks a chunk; raw tungsten; iron tool), permafrost pockets under the
+  dust (about 46 a chunk), and dry ice in the young craters. No nickel, uranium, titanium or iron.
+- **Dry ice rule:** Sentinel has its own (3 blocks deep at 11 away, against Vanguard's 5 at 9), because its young
+  craters are wider for their depth. With Vanguard's rule none generated at all.
+- **Items:** tungsten ingot (fabricator only: no furnace recipe), triad alloy (titanium + nickel + tungsten on the
+  precision assembler, makes 2), triad nose cone, fuel tank and fins, heat shield, nuclear methane engine,
+  interplanetary flight computer. Textures from `tools/gen_sentinel.py`.
+- **Tier 3 ship** (`tier_3_rocket`): the same `RocketEntity` at `SHIP_TIER`, with its own size (2.4 by 8), model
+  layer (`RocketModel.createShipLayer`) and texture. Needs three tank sections.
+  - It burns methane alone: 2,000 a launch from Vermillion, 500 from a moon, tank 2,500, so one tank does a
+    round trip to a moon. The panel says "Nuclear engine" where the oxygen bar would be, and the flame is blue.
+  - The tier is read before the fuel when loading a save: it decides how much the tanks hold.
+- **Heavy launch pad:** 5 by 5 of the same pad blocks (`LaunchPads.HEAVY_SIZE`). The ship is placed only on a
+  finished one, in any world; a landed ship launches from a moon's bare ground as the others do. The smaller
+  rockets stand in the middle of a heavy pad. Prefab kit `heavy_launch_pad`, with a fuel loader at its edge.
+- **Fuel loader:** a target with no oxygen tank gets methane alone. Over a pad, the nozzle reaches one block
+  further, since the ship stands further in.
+- **Advancements:** On Watch, Heavy Stone, Three Worlds One Metal, Hot Core, The Ship. **Quests:** a "Sentinel"
+  chapter (8). **Manual:** four pages. **Wiki:** a Sentinel page.
+
+**Fixed on the way, both shipped in R5:**
+- **A launch from a moon's bare ground was refused about half the time** ("isn't standing on solid ground"). An
+  idle rocket skipped gravity while on the ground, and a move that doesn't push down clears `onGround`, so the
+  flag flipped every tick. It now always applies gravity.
+- **Vanguard's chunks took about 0.6 seconds each to generate.** `cache_2d` remembers one column, and the game
+  fills a chunk layer by layer, so the height was worked out for every block. `worldgen/ColumnCache` keeps it per
+  column: the same 64-chunk command went from 41 s to 1.0–1.4 s on Vanguard, and 14–20 s to about 1 s on
+  Sentinel. The height function itself is unchanged.
+- Also: a rocket entity was named "Tier 1 Rocket" whatever its tier.
+
+**Verified** on `runServer` in `claude_r6_test`, with `runClientAutoJoin` (test world deleted afterwards;
+`level-name` put back):
+- A tier 2 rocket from Vermillion to Sentinel (fuel 750 → 150), and one from Sentinel's bare ground back to its pad
+  on Vermillion (150 → 0). On Watch was awarded.
+- The ship: refused on a 3 by 3 pad (9 of 25), on a heavy pad missing one block (24 of 25) and on Sentinel's bare
+  ground; placed on a finished heavy pad. Launch refused with a block missing, with too little methane, and for
+  the Overworld. Flown to Sentinel (2,500 → 500), kept through a server restart, and flown home to its own pad.
+- The loader at the heavy pad's edge filled it with methane alone.
+- A tier 1 rocket stands in the middle of a heavy pad, and its launch to Sentinel is refused for its tier.
+- Over 1,850 chunks of Sentinel: ore, permafrost and dry ice counts as above, dust 3 to 13 deep.
+- Walking for 3 seconds: 9.8 blocks on dust, 13.4 on hull plating. Gravity attribute 0.008.
+- The heavy pad kit shows its outline and asks for 25 pad blocks and a loader.
+
+**Not verified:** two players; the Vanguard – Sentinel route; the kit filled and built in game (its blueprint was
+placed with `/place template`); mining and the recipes played through in survival; the drill rig on wolframite; a
+room leaking through dust; the quest chapter on screen.

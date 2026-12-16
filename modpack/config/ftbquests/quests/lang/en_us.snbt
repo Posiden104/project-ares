@@ -35,10 +35,21 @@
 		"A course, a rocket, fuel and a pad."
 	]
 	"chapter.66CDC1D18F102D7F.title": "Liftoff"
+	"chapter.69A0910A438229C4.chapter_subtitle": [
+		"The outer moon: tungsten, and the ship."
+	]
+	"chapter.69A0910A438229C4.title": "Sentinel"
 	"chapter.7A8BF2D8D6DD1727.chapter_subtitle": [
 		"The inner moon: nickel, uranium, eclipses."
 	]
 	"chapter.7A8BF2D8D6DD1727.title": "Vanguard"
+	"quest.00BF15AB536F9376.quest_desc": [
+		"It takes a tier 2 rocket and a plot to Sentinel, from Vermillion or from Vanguard. The round trip fits in one tank."
+		""
+		"Deep, pale dust that slows you down and holds no air. No storms and no eclipses, so solar panels do well."
+	]
+	"quest.00BF15AB536F9376.quest_subtitle": "Land on Sentinel."
+	"quest.00BF15AB536F9376.title": "On Watch"
 	"quest.02434D5B6C947FBE.quest_desc": [
 		"Clean a panel with an empty hand, or a 3x3 with a brush. A Panel Sweeper does it for you."
 	]
@@ -122,6 +133,11 @@
 	]
 	"quest.10F7469C60B43C0D.quest_subtitle": "A bay to build rovers in."
 	"quest.10F7469C60B43C0D.title": "Hangar"
+	"quest.11BFC86AF3EAAED2.quest_desc": [
+		"The ice melter turns it into water, as at home."
+	]
+	"quest.11BFC86AF3EAAED2.quest_subtitle": "Permafrost, a few blocks down."
+	"quest.11BFC86AF3EAAED2.title": "Under the Dust"
 	"quest.15DD232FAD12C0DF.quest_desc": [
 		"Place it on the floor in front of the RTG, touching it, so it can draw power."
 		""
@@ -134,6 +150,11 @@
 	]
 	"quest.180A92F79F8FCEB4.quest_subtitle": "Titanium and nickel."
 	"quest.180A92F79F8FCEB4.title": "Nitinol"
+	"quest.1968E33893942A07.quest_desc": [
+		"The ship stands only on a heavy pad. A prefab kit lays one out with a fuel loader at its edge. The smaller rockets can use it too."
+	]
+	"quest.1968E33893942A07.quest_subtitle": "A 5x5 of pad blocks."
+	"quest.1968E33893942A07.title": "Heavy Launch Pad"
 	"quest.19B147A4C7B76E2D.quest_desc": [
 		"Use it to find the nearest ore within 24 blocks. Put a raw ore in its slot (sneak-use in the air) to look for just that one. 25 scans a capacitor cell."
 	]
@@ -333,6 +354,11 @@
 	]
 	"quest.518A4C7A00908FD7.quest_subtitle": "Bauxite smelts into aluminium."
 	"quest.518A4C7A00908FD7.title": "Aluminium"
+	"quest.529FFC0E6354A5F4.quest_desc": [
+		"It is far down, so a drill rig earns its place. Raw tungsten won't melt in a furnace: the fabricator sinters it."
+	]
+	"quest.529FFC0E6354A5F4.quest_subtitle": "Wolframite, below y 0."
+	"quest.529FFC0E6354A5F4.title": "Heavy Stone"
 	"quest.53BDCEC6A9A2A70D.quest_desc": [
 		"A glowing green tank that must touch a room. It needs water. Daylight on top cleans one person's CO₂; each 10 FE a tick of grow lights adds one more, up to three. It grows Algae."
 	]
@@ -355,6 +381,11 @@
 	]
 	"quest.5A1662317E501D79.quest_subtitle": "Assemble your own rover."
 	"quest.5A1662317E501D79.title": "Built to Last"
+	"quest.5A8C4414BA1EC4CE.quest_desc": [
+		"One metal from each world. Made on the precision assembler."
+	]
+	"quest.5A8C4414BA1EC4CE.quest_subtitle": "Titanium, nickel and tungsten."
+	"quest.5A8C4414BA1EC4CE.title": "Triad Alloy"
 	"quest.5B3D071E1375E17E.quest_desc": [
 		"A generator only fills rooms it touches. Run Air Ducts from it to a Supply Vent set into each room, grille facing in. More generators on the same ducts fill faster."
 	]
@@ -372,6 +403,11 @@
 	]
 	"quest.6208DB6D651B5419.quest_subtitle": "Assemble a tier 2 rocket."
 	"quest.6208DB6D651B5419.title": "Further Out"
+	"quest.632107808400609A.quest_desc": [
+		"Uranium pellets heat methane and a tungsten nozzle throws it out. It burns no oxygen."
+	]
+	"quest.632107808400609A.quest_subtitle": "The nuclear methane engine."
+	"quest.632107808400609A.title": "Hot Core"
 	"quest.6640D39103A09322.quest_desc": [
 		"Two blocks long, power only. Put a piece on its rack and upgrades in its three slots. Fitting one costs 4000 FE; taking one out is free."
 	]
@@ -384,6 +420,11 @@
 	]
 	"quest.675A7F6DDAFA579F.quest_subtitle": "Nothing grows outside."
 	"quest.675A7F6DDAFA579F.title": "Habitat Soil"
+	"quest.69932E17E070589B.quest_desc": [
+		"Triad nose cone, fins and three tank sections, the heat shield, the nuclear engine and an Interplanetary Flight Computer. It takes methane alone, 2,000 for a launch from Vermillion."
+	]
+	"quest.69932E17E070589B.quest_subtitle": "Assemble the tier 3 ship."
+	"quest.69932E17E070589B.title": "The Ship"
 	"quest.69F47C2EB65F9F86.quest_desc": [
 		"Chalcopyrite ore: orange-brown nodules in rust stone. Silica: pale seams near the surface and in canyon walls. Any pickaxe takes both."
 		""
@@ -425,6 +466,11 @@
 	]
 	"quest.6E1427D73903DEBD.quest_subtitle": "Plotting a course takes a lot of power."
 	"quest.6E1427D73903DEBD.title": "Astrogation Mainframe"
+	"quest.6EB8DF9236055FA4.quest_desc": [
+		"The Overworld has thick air, and you'll be coming in fast."
+	]
+	"quest.6EB8DF9236055FA4.quest_subtitle": "Tungsten tiles."
+	"quest.6EB8DF9236055FA4.title": "Heat Shield"
 	"quest.706BFC4EC833995C.quest_desc": [
 		"No air, very low gravity, no storms. The rocket lands on bare ground, and launches from it again without a pad, for a quarter of the fuel. A tank filled at home gets you back."
 		""

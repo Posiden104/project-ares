@@ -473,6 +473,42 @@ CHAPTERS = [
                " reactor touching the room takes in. Mind the CO₂."],
               [item("dry_ice", 4)], deps=["landing"], optional=True),
     ]),
+    dict(name="sentinel", title="Sentinel", subtitle="The outer moon: tungsten, and the ship.",
+         icon="sentinel_dust", quests=[
+        quest("landing", 0, 0, "On Watch", "Land on Sentinel.",
+              ["It takes a tier 2 rocket and a plot to Sentinel, from Vermillion or from Vanguard. The round trip"
+               " fits in one tank.",
+               "",
+               "Deep, pale dust that slows you down and holds no air. No storms and no eclipses, so solar panels do"
+               " well."],
+              [adv("sentinel_landing")], deps=["vanguard/tier_2"], icon="sentinel_dust", shape="gear",
+              size=1.5, rewards=[xp(200)]),
+        quest("permafrost", 2, 1.5, "Under the Dust", "Permafrost, a few blocks down.",
+              ["The ice melter turns it into water, as at home."],
+              [item("permafrost", 4)], deps=["landing"], optional=True),
+        quest("tungsten", 2, -1.5, "Heavy Stone", "Wolframite, below y 0.",
+              ["It is far down, so a drill rig earns its place. Raw tungsten won't melt in a furnace: the"
+               " fabricator sinters it."],
+              [adv("tungsten")], deps=["landing"], icon="tungsten_ingot"),
+        quest("triad", 4, -1.5, "Triad Alloy", "Titanium, nickel and tungsten.",
+              ["One metal from each world. Made on the precision assembler."],
+              [adv("triad_alloy")], deps=["tungsten", "vanguard/nickel"], icon="triad_alloy_ingot"),
+        quest("engine", 6, -2.5, "Hot Core", "The nuclear methane engine.",
+              ["Uranium pellets heat methane and a tungsten nozzle throws it out. It burns no oxygen."],
+              [adv("nuclear_engine")], deps=["triad", "vanguard/uranium"], icon="nuclear_methane_engine"),
+        quest("shield", 6, -0.5, "Heat Shield", "Tungsten tiles.",
+              ["The Overworld has thick air, and you'll be coming in fast."],
+              [item("heat_shield")], deps=["triad"], icon="heat_shield"),
+        quest("heavy_pad", 6, 1.5, "Heavy Launch Pad", "A 5x5 of pad blocks.",
+              ["The ship stands only on a heavy pad. A prefab kit lays one out with a fuel loader at its edge. The"
+               " smaller rockets can use it too."],
+              [item("launch_pad", 25)], deps=["landing"], icon="launch_pad"),
+        quest("ship", 8, -1.5, "The Ship", "Assemble the tier 3 ship.",
+              ["Triad nose cone, fins and three tank sections, the heat shield, the nuclear engine and an"
+               " Interplanetary Flight Computer. It takes methane alone, 2,000 for a launch from Vermillion."],
+              [adv("tier_3_rocket")], deps=["engine", "shield", "heavy_pad"], icon="tier_3_rocket", shape="gear",
+              size=1.75, rewards=[xp(300)]),
+    ]),
 ]
 
 

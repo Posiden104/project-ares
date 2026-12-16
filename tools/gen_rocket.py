@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The tier 1 rocket's entity texture.
+"""The rockets' entity textures: tiers 1 and 2 on one layout, the tier 3 ship on its own.
 
     py -3.11 tools/gen_rocket.py
 
@@ -198,6 +198,106 @@ TIER_2 = {
 }
 
 
+# Tier 3 (R6), the ship: dark triad alloy with orange bands, over a black tungsten heat shield.
+TIER_3 = {
+    "HULL": (98, 94, 112, 255), "HULL_LIGHT": (116, 112, 132, 255), "HULL_DARK": (78, 74, 92, 255),
+    "SEAM": (58, 55, 70, 255), "RIVET": (138, 132, 154, 255),
+    "RED": (222, 116, 34, 255), "RED_LIGHT": (244, 148, 62, 255), "RED_DARK": (164, 78, 20, 255),
+}
+TILE = (34, 34, 38, 255)
+TILE_LIGHT = (50, 50, 56, 255)
+GLOW = (120, 232, 96, 255)
+
+
+def ship() -> Image.Image:
+    """The ship's own sheet, 256x256. Boxes as in RocketModel.createShipLayer."""
+    im = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    f = faces(0, 0, 32, 64, 32)
+    for x, y, w, h in f.values():
+        shaded(im, x, y, w, h, HULL, HULL_LIGHT, HULL_DARK, 0.06)
+    for name in SIDES:
+        x, y, w, h = f[name]
+        for row in (16, 32, 48):
+            for xx in range(w):
+                im.putpixel((x + xx, y + row), SEAM)
+                if xx % 4 == 1:
+                    im.putpixel((x + xx, y + row + 1), RIVET)
+        for col in (0, w // 2, w - 1):
+            for yy in range(h):
+                im.putpixel((x + col, y + yy), SEAM)
+        for top, size in ((3, 4), (56, 3)):
+            fill(im, x, y + top, w, size, RED)
+            for xx in range(w):
+                im.putpixel((x + xx, y + top), RED_LIGHT)
+                im.putpixel((x + xx, y + top + size - 1), RED_DARK)
+    # Two windows and the hatch, on the face toward -z.
+    x, y, w, h = f["north"]
+    for left in (6, 18):
+        fill(im, x + left, y + 10, 8, 10, FRAME)
+        fill(im, x + left + 1, y + 11, 6, 8, GLASS)
+        for i in range(3):
+            im.putpixel((x + left + 2 + i, y + 12 + i), GLASS_GLINT)
+    fill(im, x + 10, y + 26, 12, 22, HULL_DARK)
+    for yy in range(26, 48):
+        im.putpixel((x + 10, y + yy), SEAM)
+        im.putpixel((x + 21, y + yy), SEAM)
+    for xx in range(10, 22):
+        im.putpixel((x + xx, y + 26), SEAM)
+        im.putpixel((x + xx, y + 47), SEAM)
+    fill(im, x + 18, y + 36, 2, 3, HAZARD)
+    # The methane port, on the far side.
+    x, y, w, h = f["south"]
+    for xx in range(9, 23):
+        for yy in range(38, 42):
+            im.putpixel((x + xx, y + yy), HAZARD if (xx + yy) % 4 < 2 else METAL_DARK)
+    fill(im, x + 13, y + 32, 6, 5, METAL)
+
+    nose(im, 128, 0, 26, 12, 26, HULL, HULL_LIGHT, HULL_DARK)
+    nose(im, 128, 40, 18, 12, 18, RED, RED_LIGHT, RED_DARK)
+    nose(im, 128, 72, 10, 10, 10, HULL, HULL_LIGHT, HULL_DARK)
+    nose(im, 168, 72, 2, 12, 2, METAL, METAL_LIGHT, METAL_DARK)
+
+    # The heat shield: staggered black tiles.
+    for x, y, w, h in faces(0, 98, 36, 4, 36).values():
+        for yy in range(h):
+            for xx in range(w):
+                gap = yy % 4 == 3 or (xx + (yy // 4 % 2) * 3) % 6 == 5
+                im.putpixel((x + xx, y + yy), SOOT if gap else TILE if rng.random() < 0.8 else TILE_LIGHT)
+    # The reactor under it, its core showing green through the ribs.
+    f = faces(0, 140, 16, 8, 16)
+    for name, (x, y, w, h) in f.items():
+        shaded(im, x, y, w, h, METAL, METAL_LIGHT, METAL_DARK, 0.15)
+        if name in SIDES:
+            for xx in range(1, w - 1, 3):
+                for yy in range(2, h - 2):
+                    im.putpixel((x + xx, y + yy), GLOW)
+    f = faces(64, 140, 22, 6, 22)
+    for name, (x, y, w, h) in f.items():
+        shaded(im, x, y, w, h, METAL_DARK, METAL, SOOT, 0.2)
+    x, y, w, h = f["down"]
+    fill(im, x + 2, y + 2, w - 4, h - 4, SOOT)
+    fill(im, x + 5, y + 5, w - 10, h - 10, (40, 90, 110, 255))
+    fill(im, x + 8, y + 8, w - 16, h - 16, (180, 240, 255, 255))
+
+    fin(im, 160, 100, 3, 40, 16)
+    fin(im, 200, 100, 16, 40, 3)
+
+    # The plume: blue-white, from heated methane rather than a fire.
+    f = faces(0, 176, 16, 40, 16)
+    for name in SIDES:
+        x, y, w, h = f[name]
+        for yy in range(h):
+            t = yy / (h - 1)
+            for xx in range(w):
+                fade = min(1.0, 0.45 + 0.18 * min(xx, w - 1 - xx))
+                jitter = rng.uniform(0.85, 1.0)
+                im.putpixel((x + xx, y + yy), (int(200 * (1 - t) * jitter) + 40, int((240 - 90 * t) * jitter), 255,
+                                               int(225 * (1 - t) ** 1.4 * fade)))
+    x, y, w, h = f["up"]
+    fill(im, x, y, w, h, (180, 230, 255, 160))
+    return im
+
+
 def main() -> None:
     im = draw()
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -210,6 +310,12 @@ def main() -> None:
     out_2 = OUT.with_name("rocket_tier_2.png")
     tier_2.save(out_2)
     print("wrote", out_2)
+    globals().update(TIER_3)
+    tier_3 = ship()
+    globals().update(tier_1)
+    out_3 = OUT.with_name("rocket_tier_3.png")
+    tier_3.save(out_3)
+    print("wrote", out_3)
     # A 4x preview for checking by eye.
     im.resize((512, 512), Image.NEAREST).save(Path(__file__).resolve().parent.parent / "build" / "rocket_texture_preview.png")
 

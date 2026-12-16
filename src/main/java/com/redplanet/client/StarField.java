@@ -52,7 +52,7 @@ public final class StarField {
         if (level == null) {
             return;
         }
-        // On Vanguard, VanguardSky draws the stars itself, before Vermillion, so the planet hides them.
+        // On the moons, VanguardSky and SentinelSky draw the stars themselves, before Vermillion, so the planet hides them.
         if (!RedPlanetDimensions.RED_PLANET.equals(level.dimension())) {
             return;
         }
@@ -61,7 +61,7 @@ public final class StarField {
 
     /** Draws the star field over the sky just drawn. */
     static void render(RenderLevelStageEvent event, ClientLevel level, float partialTick) {
-        boolean moon = RedPlanetDimensions.VANGUARD.equals(level.dimension());
+        boolean moon = RedPlanetDimensions.isMoon(level.dimension());
         float brightness;
         if (moon) {
             // No air at all: the stars are out by day too, a little washed out by the sun.

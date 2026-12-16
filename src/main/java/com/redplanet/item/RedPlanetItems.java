@@ -276,8 +276,38 @@ public final class RedPlanetItems {
     public static final DeferredItem<com.redplanet.rocket.RocketItem> TIER_2_ROCKET = ITEMS.registerItem(
             "tier_2_rocket", props -> new com.redplanet.rocket.RocketItem(props, 2));
 
+    // --- Sentinel (R6): tungsten, triad alloy, the tier 3 ship ---
+
+    /** What wolframite ore breaks into. No furnace is hot enough: the fabricator sinters it. */
+    public static final DeferredItem<Item> RAW_TUNGSTEN = ITEMS.registerSimpleItem("raw_tungsten");
+    public static final DeferredItem<Item> TUNGSTEN_INGOT = ITEMS.registerSimpleItem("tungsten_ingot");
+    /** Titanium, nickel and tungsten, one metal from each world: the tier 3 ship's. */
+    public static final DeferredItem<Item> TRIAD_ALLOY_INGOT = ITEMS.registerSimpleItem("triad_alloy_ingot");
+
+    public static final DeferredItem<com.redplanet.rocket.RocketPartItem> TRIAD_NOSE_CONE = ITEMS.registerItem(
+            "triad_nose_cone", com.redplanet.rocket.RocketPartItem::new);
+    public static final DeferredItem<com.redplanet.rocket.RocketPartItem> TRIAD_FUEL_TANK = ITEMS.registerItem(
+            "triad_fuel_tank", com.redplanet.rocket.RocketPartItem::new);
+    public static final DeferredItem<com.redplanet.rocket.RocketPartItem> TRIAD_FINS = ITEMS.registerItem(
+            "triad_fins", com.redplanet.rocket.RocketPartItem::new);
+    /** Tungsten tiles, for the Overworld's thick air. */
+    public static final DeferredItem<com.redplanet.rocket.RocketPartItem> HEAT_SHIELD = ITEMS.registerItem(
+            "heat_shield", com.redplanet.rocket.RocketPartItem::new);
+    /** A uranium core that heats methane, and a tungsten nozzle to throw it out of. Burns no oxygen. */
+    public static final DeferredItem<com.redplanet.rocket.RocketPartItem> NUCLEAR_METHANE_ENGINE = ITEMS.registerItem(
+            "nuclear_methane_engine", com.redplanet.rocket.RocketPartItem::new);
+    /** A flight computer that knows the way to the Overworld. */
+    public static final DeferredItem<com.redplanet.rocket.RocketPartItem> INTERPLANETARY_FLIGHT_COMPUTER = ITEMS.registerItem(
+            "interplanetary_flight_computer", com.redplanet.rocket.RocketPartItem::new);
+    /** The tier 3 ship. Stands only on a heavy launch pad. */
+    public static final DeferredItem<com.redplanet.rocket.RocketItem> TIER_3_ROCKET = ITEMS.registerItem(
+            "tier_3_rocket", props -> new com.redplanet.rocket.RocketItem(props, 3));
+
     /** The rocket item for a tier. */
     public static Item rocket(int tier) {
+        if (tier >= com.redplanet.rocket.RocketEntity.SHIP_TIER) {
+            return TIER_3_ROCKET.get();
+        }
         return tier >= 2 ? TIER_2_ROCKET.get() : ROCKET.get();
     }
 

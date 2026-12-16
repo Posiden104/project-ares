@@ -39,13 +39,18 @@ public final class RocketHud {
         int top = graphics.guiHeight() / 2 - 30;
         graphics.fill(left, top, left + WIDTH, top + 70, COLOUR_PANEL);
         int y = top + 4;
-        graphics.drawString(font, Component.translatable("hud.redplanet.rocket.title", rocket.tier()), left + 4, y,
+        graphics.drawString(font, rocket.getName(), left + 4, y,
                 COLOUR_TEXT, false);
         y += 12;
         y = bar(graphics, font, left, y, "hud.redplanet.rocket.methane", rocket.methane(), rocket.methaneCapacity(),
                 rocket.methaneForLaunch(), COLOUR_METHANE);
-        y = bar(graphics, font, left, y, "hud.redplanet.rocket.oxygen", rocket.oxygen(), rocket.oxygenCapacity(),
-                rocket.oxygenForLaunch(), COLOUR_OXYGEN);
+        if (rocket.oxygenCapacity() > 0.0) {
+            y = bar(graphics, font, left, y, "hud.redplanet.rocket.oxygen", rocket.oxygen(), rocket.oxygenCapacity(),
+                    rocket.oxygenForLaunch(), COLOUR_OXYGEN);
+        } else {
+            graphics.drawString(font, Component.translatable("hud.redplanet.rocket.nuclear"), left + 4, y, COLOUR_GOOD, false);
+            y += 12;
+        }
         Route route = rocket.route();
         graphics.drawString(font, route == null ? Component.translatable("hud.redplanet.rocket.no_plot")
                 : route.title(), left + 4, y, route == null ? COLOUR_WARN : COLOUR_TEXT, false);

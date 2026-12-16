@@ -43,7 +43,7 @@ public enum Route implements StringRepresentable {
             return tier;
         }
 
-        /** The world a level is, or null for a level no course leads from (the Nether, a moon not built yet). */
+        /** The world a level is, or null for a level no course leads from (the Nether, the End). */
         public static @org.jetbrains.annotations.Nullable World of(
                 net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> level) {
             if (com.redplanet.RedPlanetDimensions.RED_PLANET.equals(level)) {
@@ -52,19 +52,22 @@ public enum Route implements StringRepresentable {
             if (com.redplanet.RedPlanetDimensions.VANGUARD.equals(level)) {
                 return VANGUARD;
             }
+            if (com.redplanet.RedPlanetDimensions.SENTINEL.equals(level)) {
+                return SENTINEL;
+            }
             if (net.minecraft.world.level.Level.OVERWORLD.equals(level)) {
                 return OVERWORLD;
             }
             return null;
         }
 
-        /** The level this world is, or null for one not built yet (Sentinel, until R6). */
+        /** The level this world is, or null for one no rocket can land on yet (the Overworld, until R7). */
         public @org.jetbrains.annotations.Nullable net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> level() {
             return switch (this) {
                 case VERMILLION -> com.redplanet.RedPlanetDimensions.RED_PLANET;
                 case VANGUARD -> com.redplanet.RedPlanetDimensions.VANGUARD;
-                case SENTINEL -> null;
-                case OVERWORLD -> net.minecraft.world.level.Level.OVERWORLD;
+                case SENTINEL -> com.redplanet.RedPlanetDimensions.SENTINEL;
+                case OVERWORLD -> null;
             };
         }
 
