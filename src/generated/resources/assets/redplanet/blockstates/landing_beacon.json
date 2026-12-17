@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "redplanet:block/landing_beacon"
+    },
+    "powered=true": {
+      "model": "redplanet:block/landing_beacon_off"
+    }
+  }
+}

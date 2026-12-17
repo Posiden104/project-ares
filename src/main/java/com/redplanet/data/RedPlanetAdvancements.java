@@ -106,6 +106,7 @@ public final class RedPlanetAdvancements implements AdvancementProvider.Advancem
         AdvancementHolder rocket = s.has("rocket", engine, RedPlanetItems.ROCKET.get(), AdvancementType.CHALLENGE);
         AdvancementHolder liftoff = s.milestone("liftoff", rocket, RedPlanetItems.ROCKET.get(), AdvancementType.CHALLENGE,
                 Milestones.LIFTOFF);
+        s.placed("landing_beacon", liftoff, RedPlanetBlocks.LANDING_BEACON.get(), AdvancementType.TASK);
 
         // --- Vanguard (R5): the landing, then what the moon gives ---
         AdvancementHolder vanguard = s.milestone("vanguard_landing", liftoff, RedPlanetBlocks.VANGUARD_REGOLITH.get(),

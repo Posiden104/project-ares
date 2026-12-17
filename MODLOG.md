@@ -4729,3 +4729,40 @@ Built from `ideas.md` "R7: Home and back".
 
 **Not verified:** two players, so a second player watching the ship come down; a real player under it (a villager
 stood in); Sentinel – Overworld; a whole refuel in survival; the quest chapter on screen.
+
+### 2026-12-17 — Rocket leftovers: course plots in the pad, landing beacons, the flight plan
+
+Built from the "left open" lists in `ideas.md`.
+
+- **A launch pad block holds a course plot** (`LaunchPadBlock`): use a plot on any pad block, take it back with an empty
+  hand. Every rocket standing on that pad can fly it, and several plots make several destinations. Only a block with a
+  plot in it has a block entity. The old pads need no change. Pistons can no longer push pad blocks.
+- **A pad's plot stays behind.** The rocket's own plot is used first. If no plot that starts at the far end is aboard or
+  on the pilot, the countdown warns them; it doesn't refuse, since a pad there may hold one.
+- **Landing beacon** (new block, `LandingBeaconBlock`): rockets come down on a finished, free, open pad within 3 blocks
+  of it, else on flat ground beside it, at about the beacon's own height first, so not on a roof. It needs no power and
+  a redstone signal switches it off. Named in an anvil or with a name tag.
+  - Beacons are kept in saved data for each world (`LandingBeacons`), so a pilot can pick one whose chunk isn't loaded.
+    The block itself is checked before a rocket lands by it.
+- **Flight plan** (V, `FlightPlanScreen`): the pilot picks a course and where to land: the usual spot or a beacon. The
+  server makes the list and checks the choice. The choice is kept for each world and shown on the rocket's panel.
+- **Landing order** (`RocketLandings.pick`): the picked beacon, the last pad, the nearest beacon, then as before.
+- If the plot is taken out of the pad during the countdown, the launch stops, even if another plot is left in the pad.
+- Payload protocol 15. **Advancement:** Right This Way. **Quest:** one, optional, in "Vanguard". **Manual:** two pages.
+
+**Verified** on `runServer` in `claude_r8_test` (test world deleted afterwards; `level-name` put back). There was no
+screen to run the client on, so rockets were started in mid-climb without a pilot, and a stand-in player written for the
+test (not in the code) did the rest:
+- Landings on Vanguard: on the pad beside the picked beacon; on ground beside it with that pad taken; the ship on a
+  heavy pad and, with only a small pad there, on ground; a tier 1 rocket on the heavy pad; on ground when the pad had a
+  roof; on its last pad with no beacon picked; by the nearest beacon with neither. A beacon switched off or broken was
+  passed over.
+- Plots into, out of and swapped in pad blocks; a rocket item used on a block with a plot stands the rocket up; a broken
+  block drops its plot.
+- Beacons named with a tag and from a named item, and the name on the dropped item.
+- The flight plan's list and choices. A made-up beacon, a course with no plot and a player who isn't the pilot were
+  refused, and a tier 2 rocket was refused the Overworld.
+- The warning about the way back; the plot pulled during the countdown stopped the launch.
+
+**Not verified:** anything on screen: the flight plan screen, its key, the rocket's panel, the beacon and pad slot
+models. Two players. A landing by a beacon in the Overworld or on Vermillion.

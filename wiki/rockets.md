@@ -107,6 +107,36 @@ A **heavy launch pad** is a 5×5 of the same blocks. The [tier 3 ship](sentinel.
 on a finished heavy pad; the smaller rockets can stand in the middle of one too. It has its own prefab kit, with
 a fuel loader at the edge.
 
+### Course plots in the pad
+
+Any pad block can hold a **course plot**: use the plot on the block, and take it back with an empty hand. Every
+rocket on that pad can fly it. Put in several, one to a block, and the pad offers several destinations.
+
+A pad's plot stays in the pad. For the flight back you need one aboard the rocket, in your inventory, or in a pad at
+the other end. The countdown warns you if nothing that starts at the other end is coming along.
+
+## Landing beacons
+
+A **Landing Beacon** (a circuit board, 2 copper wire, 2 titanium, a hull plating) tells rockets where to come down.
+
+- With a finished launch pad within 3 blocks, rockets land on the **pad**. The ship needs a heavy one. If the pad is
+  taken or roofed over, they land on the ground instead.
+- With no pad, they land on **flat ground** beside the beacon. Put it in the open.
+- **Name** it in an anvil, or with a name tag once it's placed. It keeps its name when broken.
+- It needs no power. A **redstone** signal switches it off.
+- Use it with an empty hand to see where rockets will land.
+
+It works in any world, at home as well as on the moons.
+
+## Flight plan
+
+Seated in a rocket, press **V** (change it in Controls). The list shows every course the rocket can be set to, from the
+plot aboard and those in the pad, with each place to land at the far end: the usual spot, or any landing beacon there.
+Click one. The rocket remembers it.
+
+Without a choice, the rocket lands on the pad it last left from in that world, else by the nearest beacon, else on flat
+ground as before. If the beacon you picked is gone or switched off when you arrive, it lands as if you'd picked none.
+
 ## Launching
 
 1. **Stand the rocket up:** use the Tier 1 Rocket item on a finished pad. It stands in the middle, its
@@ -114,11 +144,12 @@ a fuel loader at the edge.
 2. **Fuel it:** a fuel loader at the pad's edge fills it, as long as its nozzle faces the rocket. A full
    rocket holds 750 methane and 1,500 oxygen. One launch from Vermillion burns 600 and 1,200, so a full
    rocket has a moon launch left for the way back.
-3. **Load the course:** use a course plot on the rocket. Sneak-use it with an empty hand to take the plot
+3. **Load the course:** use a course plot on the rocket, or on [its pad](#course-plots-in-the-pad). Sneak-use it with an empty hand to take the plot
    out. A tier 1 rocket takes the Vermillion – Vanguard course, a tier 2 rocket any course between Vermillion
    and the moons, and the ship any course at all.
 4. **Get in and launch:** use the rocket to sit in it, and press the **launch key** (R; change it in
-   Controls). The panel on the right shows both tanks, with a mark at what a launch burns, and the course.
+   Controls). The panel on the right shows both tanks, with a mark at what a launch burns, the course, and the
+   [beacon](#landing-beacons) it will land by.
    A 10-second countdown starts. Press the key again, or get out, to stop it.
 
 At zero the engine lights and the rocket climbs to orbit. You can't get out in flight. Wear your suit:
@@ -126,7 +157,7 @@ the rocket has no cabin air.
 
 At orbit the rocket sets course for the other end of its plot, arrives high above that world, and comes
 down: under a parachute on Vermillion, on its engine on a moon, and on its heat shield and then parachutes in
-the [Overworld](home.md). It lands on the pad it last left from in
+the [Overworld](home.md). It lands by the beacon you picked, or on the pad it last left from in
 that world if it can, otherwise on flat ground nearby. On a moon a rocket needs no pad, so it can launch
 from where it landed. See [Vanguard](vanguard.md) for the round trip.
 

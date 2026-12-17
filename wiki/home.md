@@ -17,10 +17,12 @@ slowed the ship. Then the parachutes open. Nothing can go wrong on the way down.
 
 In this order:
 
-1. on the heavy pad it last left from in the Overworld, if that is still finished and free;
-2. near the pilot's bed, if their spawn point is in the Overworld;
-3. near the last place a ship landed;
-4. near the world's spawn point.
+1. by the [landing beacon](rockets.md#landing-beacons) you picked in the flight plan;
+2. on the heavy pad it last left from in the Overworld, if that is still finished and free;
+3. by any landing beacon in the Overworld;
+4. near the pilot's bed, if their spawn point is in the Overworld;
+5. near the last place a ship landed;
+6. near the world's spawn point.
 
 It picks flat, open, natural ground, not a roof or a treetop, and looks further away if the sea or a forest is in
 the way. If there's no land at all, the ship floats.

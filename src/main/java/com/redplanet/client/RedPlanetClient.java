@@ -257,6 +257,7 @@ public final class RedPlanetClient {
                 || event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.MAINFRAME_GLASS.asItem())
                 || event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.MAINFRAME_POWER_PORT.asItem())
                 || event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.LAUNCH_PAD.asItem())
+                || event.getItemStack().is(com.redplanet.block.RedPlanetBlocks.LANDING_BEACON.asItem())
                 || event.getItemStack().is(com.redplanet.item.RedPlanetItems.BLANK_DATA_CHIP.get())) {
             event.getToolTip().add(Component.translatable("tooltip.redplanet."
                     + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem()).getPath())

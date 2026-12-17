@@ -29,7 +29,8 @@ public final class RedPlanetPayloads {
     // 12: signal beacon markers.
     // 13: prefab kit bills.
     // 14: rocket launch requests.
-    private static final String PROTOCOL_VERSION = "14";
+    // 15: flight plans.
+    private static final String PROTOCOL_VERSION = "15";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -61,6 +62,23 @@ public final class RedPlanetPayloads {
                 PrefabBillPayload.TYPE, PrefabBillPayload.STREAM_CODEC, RedPlanetPayloads::receiveBillOnClient);
         registrar.playToServer(
                 RocketLaunchPayload.TYPE, RocketLaunchPayload.STREAM_CODEC, RedPlanetPayloads::receiveLaunch);
+        registrar.playToServer(FlightPlanChoicePayload.TYPE, FlightPlanChoicePayload.STREAM_CODEC,
+                RedPlanetPayloads::receiveFlightPlanChoice);
+        registrar.playToClient(
+                FlightPlanPayload.TYPE, FlightPlanPayload.STREAM_CODEC, RedPlanetPayloads::receiveFlightPlanOnClient);
+    }
+
+    /** The flight plan key or a click in its screen: the rocket checks both, on the server. */
+    private static void receiveFlightPlanChoice(FlightPlanChoicePayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                com.redplanet.rocket.RocketEntity.chooseFlightPlan(player, payload);
+            }
+        });
+    }
+
+    private static void receiveFlightPlanOnClient(FlightPlanPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> com.redplanet.client.FlightPlanScreen.accept(payload));
     }
 
     /** The launch key: everything about it is checked by the rocket, on the server. */

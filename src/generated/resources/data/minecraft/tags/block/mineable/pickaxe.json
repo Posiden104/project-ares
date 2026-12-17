@@ -16,6 +16,7 @@
     "redplanet:mainframe_terminal",
     "redplanet:mainframe_power_port",
     "redplanet:launch_pad",
+    "redplanet:landing_beacon",
     "redplanet:vent",
     "redplanet:air_monitor",
     "redplanet:co2_scrubber",

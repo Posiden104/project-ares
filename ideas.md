@@ -145,9 +145,9 @@ The first course (Red Planet–Phobos) comes before any full RTG, because uraniu
 
 **The course plot:**
 
-- An item that names its route. It goes in the rocket's flight computer slots, or in the launch pad's course slot. A pad's plot works for any rocket that launches from that pad. A rocket's plot travels with it, for the flight back. — **Implemented** ([MODLOG.md:4415](MODLOG.md#L4415)): the item; the rocket and pad slots are R4.
+- An item that names its route. It goes in the rocket's flight computer slots, or in the launch pad's course slot. A pad's plot works for any rocket that launches from that pad. A rocket's plot travels with it, for the flight back. — **Implemented** ([MODLOG.md:4415](MODLOG.md#L4415)): the item; the rocket and pad slots are R4. — The pad slot: **Implemented** ([MODLOG.md:4737](MODLOG.md#L4737))
 - It is never used up. Losing it means plotting the route again, or copying a plot you still have. — **Implemented** ([MODLOG.md:4415](MODLOG.md#L4415))
-- The rocket's flight computer lists only the routes it has a plot for that its tier can fly.
+- The rocket's flight computer lists only the routes it has a plot for that its tier can fly. — **Implemented** ([MODLOG.md:4747](MODLOG.md#L4747))
 
 **Route copier** (Joel's idea, 2026-12-13): a single-block machine. Put in a course plot and a blank chip, and it makes a second plot of the same route for 1/100 of that route's power: 100,000 FE for Red Planet–Phobos, 1 million for the Overworld. That's enough for a second rocket or a spare chip for a pad. It takes power at up to 2,000 FE a tick, like an ordinary machine, so an Overworld copy takes about 25 seconds at that rate, or 4 minutes on one full RTG. The 1/100 share is in the config.
 
@@ -197,7 +197,7 @@ The server owns the whole flight. The client sends one request to launch and oth
 
 - **Rocket** (entity, model, renderer): one seat; fuel, state (idle, countdown, climbing, landing) and countdown in `SynchedEntityData`. — **Implemented** ([MODLOG.md:4474](MODLOG.md#L4474))
 - **Spawn data** (`IEntityWithComplexSpawn`): values the client needs once, such as the rocket's tier and the pad it stands on. — **Implemented** ([MODLOG.md:4474](MODLOG.md#L4474))
-- **Launch request** (payload, client to server): registered with `playToServer`. The handler checks that the sender is the seated pilot, the rocket is fueled and on a finished pad, and a course plot for the chosen route is in the rocket or the pad (see the Astrogation Mainframe above). A refused launch says why. — **Implemented** ([MODLOG.md:4489](MODLOG.md#L4489)): the plot goes in the rocket; the pad has no course slot.
+- **Launch request** (payload, client to server): registered with `playToServer`. The handler checks that the sender is the seated pilot, the rocket is fueled and on a finished pad, and a course plot for the chosen route is in the rocket or the pad (see the Astrogation Mainframe above). A refused launch says why. — **Implemented** ([MODLOG.md:4489](MODLOG.md#L4489)): the plot goes in the rocket; the pad has no course slot. — The pad slot: **Implemented** ([MODLOG.md:4737](MODLOG.md#L4737))
 - **Countdown and climb** (server logic): 10 seconds of countdown, then a server-driven climb with particles and sound. Cancel if the pilot dismounts. — **Implemented** ([MODLOG.md:4503](MODLOG.md#L4503)): the climb reaches orbit and comes back down to the pad until R5 adds travel.
 - **Suit check** (server logic): reuse the oxygen system, so a pilot without a sealed suit gets a warning before launch. — **Implemented** ([MODLOG.md:4500](MODLOG.md#L4500))
 - **Saving** (entity data): a rocket saved mid-flight comes back landed and safe, with its rider dismounted nearby. — **Implemented** ([MODLOG.md:4510](MODLOG.md#L4510))
@@ -246,7 +246,7 @@ Travel (moved here from Home and back, since this is the first flight to another
 
 - **Destination** (server logic): the flight computer's list of worlds, filled by the rocket's tier. — **Implemented** ([MODLOG.md:4552](MODLOG.md#L4552)): the plot's route is the destination, and the tier is checked at launch, as R3 and R4 built it.
 - **Dimension change** (server logic): move rocket and rider together with vanilla's `DimensionTransition`. If the rider doesn't follow, dismount, move both, then remount. — **Implemented** ([MODLOG.md:4552](MODLOG.md#L4552)): vanilla carries the rider; no manual remount was needed.
-- **Landing spot** (server logic): on a moon, the first landing picks a flat spot near the world's centre, and later landings go to the last landing site or a landing beacon. On the Red Planet: the crash site or a landing beacon. — **Implemented** ([MODLOG.md:4560](MODLOG.md#L4560)): the last pad first; no landing beacons yet.
+- **Landing spot** (server logic): on a moon, the first landing picks a flat spot near the world's centre, and later landings go to the last landing site or a landing beacon. On the Red Planet: the crash site or a landing beacon. — **Implemented** ([MODLOG.md:4560](MODLOG.md#L4560)): the last pad first; no landing beacons yet. — Beacons: **Implemented** ([MODLOG.md:4742](MODLOG.md#L4742))
 - **Landing** (server logic): arrive high, descend slowly, settle on the ground. The rocket stays as an entity for the return. — **Implemented** ([MODLOG.md:4552](MODLOG.md#L4552)): on a moon it burns down rather than gliding.
 
 The moon:
@@ -419,14 +419,14 @@ Left open by R2 (2026-12-14). What was built is in MODLOG.md.
 
 - **R4 left open** (2026-12-14):
   - Not tested with two players: the countdown over the rocket, the climb and particles seen by a second player, a player arriving mid-countdown, and the engine sound for a listener. The multiplayer checks for R4 above are still open.
-  - The pad has no course slot; the plot goes in the rocket. A pad slot would let one plot serve every rocket launched from that pad.
+  - The pad has no course slot; the plot goes in the rocket. A pad slot would let one plot serve every rocket launched from that pad. — **Implemented** ([MODLOG.md:4737](MODLOG.md#L4737))
   - The rocket has no cabin air, so the pilot breathes from their suit in flight. A pressurised capsule could come with a later tier.
   - The rocket's tier is fixed at 1. It should come from its parts (the weakest one) once tier 2 parts exist in R5. — **Implemented** ([MODLOG.md:4597](MODLOG.md#L4597))
   - In first person the pilot sees no hull at all. A cockpit frame drawn around the view would feel more like sitting in a rocket.
   - The "Liftoff" quest chapter still isn't written. — **Implemented** ([MODLOG.md:4603](MODLOG.md#L4603))
 
 - **R5 left open** (2026-12-15):
-  - Landing beacons: the plan had a beacon to land by, on the moon and at home. Today a rocket lands on its last pad, else the moon's last landing site, else near the crash site.
+  - Landing beacons: the plan had a beacon to land by, on the moon and at home. Today a rocket lands on its last pad, else the moon's last landing site, else near the crash site. — **Implemented** ([MODLOG.md:4742](MODLOG.md#L4742))
   - One eclipse a day, about a minute dark, against the plan's "several times a day". More would need the sun's path, the disc and the light to agree on a faster orbit.
   - Vanguard has no caves, carvers or structures; dry ice is rare (only in deep crater floors) and wasn't seen in the chunks counted. It may need more.
   - Two players untried: one flying while the other stays, a join mid-flight, and the four R5 multiplayer checks above.
@@ -451,6 +451,12 @@ Left open by R2 (2026-12-14). What was built is in MODLOG.md.
   - Finding land from far out at sea can stall the server for about three seconds, once a landing.
   - Two "Home" quests (a course plot, a propellant tank) ask for items the player already has, so they complete at once. A quest can't yet tell which route a plot is for.
   - The story has no ending beyond the Home and Round Trip advancements.
+
+- **Pad plots and landing beacons left open** (2026-12-17):
+  - Not seen on screen yet: the flight plan screen and its key, the rocket's panel, the beacon and pad slot models.
+  - Every player sees every beacon in the flight plan. On a busy server they may want teams or private ones.
+  - A beacon is named in an anvil. A text box on the beacon itself would save the trip.
+  - Two players untried: one changing the pad's plots while another is in the seat.
 
 ### Oxygen and rooms
 

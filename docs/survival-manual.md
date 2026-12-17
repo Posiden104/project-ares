@@ -513,7 +513,7 @@ A 3×3 of Launch Pad blocks; a rocket stands only on a finished pad. The prefab 
 
 -# Page 54
 
-Stand the rocket on a finished pad, fill it from the fuel loader, and use a course plot on it. Sit in it and press the launch key (R): 10 seconds to go.
+Stand the rocket on a finished pad, fill it from the fuel loader, and use a course plot on it or on a pad block. Sit in it and press the launch key (R): 10 seconds to go.
 
 ---
 
@@ -527,9 +527,29 @@ Press the key again, or get out, to stop the countdown. Wear your suit.
 
 ---
 
-## Vanguard
+## Flight plan
 
 -# Page 56
+
+Seated in a rocket, press V to pick a course and where to land. The list has every plot in the rocket and its pad.
+
+A plot in the pad stays behind. Carry one for the way back.
+
+---
+
+## Landing beacon
+
+-# Page 57
+
+Rockets land by it: on a pad within 3 blocks, or on flat ground beside it. Name it in an anvil, then pick it in the flight plan.
+
+A redstone signal switches it off.
+
+---
+
+## Vanguard
+
+-# Page 58
 
 The inner moon. A tier 1 rocket with a Vermillion – Vanguard plot gets you there and back on one tank. No air, very low gravity, no weather.
 
@@ -537,7 +557,7 @@ The inner moon. A tier 1 rocket with a Vermillion – Vanguard plot gets you the
 
 ## Vanguard ii
 
--# Page 57
+-# Page 59
 
 On a moon a rocket stands on bare ground and needs no pad. Coming home it lands on the pad it left from.
 
@@ -547,7 +567,7 @@ Once a day Vermillion hides the sun: solar panels stop.
 
 ## Moon ores
 
--# Page 58
+-# Page 60
 
 Pentlandite: nickel. Uraninite: uranium, deep and rare. Hematite: iron.
 
@@ -557,7 +577,7 @@ No titanium, copper or silica: bring them from home.
 
 ## Moon water and CO2
 
--# Page 59
+-# Page 61
 
 Hydrated Clay, under the dust, melts into a little water. Dry Ice lies in deep craters: put it in a sealed room and a Sabatier reactor there gets its CO2.
 
@@ -565,7 +585,7 @@ Hydrated Clay, under the dust, melts into a little water. Dry Ice lies in deep c
 
 ## Uranium rtg
 
--# Page 60
+-# Page 62
 
 200 FE a tick, for ever. Build one, or refurbish a Salvaged RTG with a uranium pellet and an RTG casing.
 
@@ -575,7 +595,7 @@ Nickel and titanium make nitinol, for tier 2 rocket parts.
 
 ## Sentinel
 
--# Page 61
+-# Page 63
 
 The outer moon. A tier 2 rocket gets there and back on one tank. No air, no weather, no eclipses, and so little weight that a jump lasts seconds.
 
@@ -585,7 +605,7 @@ Its dust is deep, slows you down, and holds no air.
 
 ## Sentinel ii
 
--# Page 62
+-# Page 64
 
 Wolframite: tungsten, far down in the rock. Bring a drill rig. No furnace melts it; the fabricator does.
 
@@ -595,7 +615,7 @@ Permafrost lies under the dust, Dry Ice in the few deep craters. No other metals
 
 ## The ship
 
--# Page 63
+-# Page 65
 
 Titanium, nickel and tungsten make triad alloy. A nose cone, three tank sections, fins, a heat shield, a nuclear engine and an Interplanetary Flight Computer make the Tier 3 Ship.
 
@@ -603,7 +623,7 @@ Titanium, nickel and tungsten make triad alloy. A nose cone, three tank sections
 
 ## The ship ii
 
--# Page 64
+-# Page 66
 
 It stands only on a heavy pad, a 5×5 of Launch Pad blocks, and takes methane alone: 2,000 a launch from Vermillion, 500 from a moon. The fuel loader at the pad's edge reaches it.
 
@@ -611,7 +631,7 @@ It stands only on a heavy pad, a 5×5 of Launch Pad blocks, and takes methane al
 
 ## Going home
 
--# Page 65
+-# Page 67
 
 The ship and an Overworld plot take you home. The heat shield glows on the way down: that's its job.
 
@@ -621,7 +641,7 @@ It lands near your bed there, or where the world began. Sleep there, or you'll w
 
 ## Going home ii
 
--# Page 66
+-# Page 68
 
 The flight back needs a heavy pad and 2,000 methane, so pack for both: 25 pad blocks, a fuel loader, a Sabatier reactor and an electrolyzer.
 
@@ -631,7 +651,7 @@ The reactor draws its CO₂ from the Overworld's sky too.
 
 ## Algae bioreactor
 
--# Page 67
+-# Page 69
 
 A glowing green tank that must touch a room. It turns the room's CO2 back into air, and grows Algae.
 
@@ -641,7 +661,7 @@ It needs water. Daylight on top cleans 1 person's CO2; each 10 FE a tick of grow
 
 ## Using algae
 
--# Page 68
+-# Page 70
 
 Eat it: a little food.
 
@@ -655,7 +675,7 @@ Press 4 in the fabricator into 2 Bioplastic, which makes Tech Fabric.
 
 ## Tier 2 machines
 
--# Page 69
+-# Page 71
 
 The Precision Assembler and Reclamation Mill are two blocks long. They run hot and fine-tolerance: they only work in a sealed room at half pressure or better.
 
@@ -663,7 +683,7 @@ They also need coolant: water, piped in or poured from a bucket.
 
 ---
 
--# Page 70
+-# Page 72
 
 The assembler makes what a fabricator makes, three times as fast, for less power a craft.
 
@@ -673,7 +693,7 @@ A tank of coolant lasts about 40 minutes of work.
 
 ---
 
--# Page 71
+-# Page 73
 
 Some work is too fine for a fabricator. Only the assembler makes Microprocessors, suit upgrades, the Suit Workbench, the Drill Rig and Multi-Junction panels, or rebuilds circuit scrap into boards.
 
@@ -681,13 +701,13 @@ Some work is too fine for a fabricator. Only the assembler makes Microprocessors
 
 ## Suit upgrades
 
--# Page 72
+-# Page 74
 
 A Suit Workbench (two blocks long, power only) fits upgrades into suit pieces. Put a piece on its rack and upgrades in its three slots. Fitting one costs 4000 FE; taking one out is free.
 
 ---
 
--# Page 73
+-# Page 75
 
 Helmet: lamps, air analyzer, visor compass, auto-feeder.  
 Chest: twin tanks, rebreather, magnetic pickup.  
@@ -701,7 +721,7 @@ Each upgrade's tooltip says what it does.
 
 ## Eating
 
--# Page 74
+-# Page 76
 
 You can't eat with your helmet on.
 
@@ -711,7 +731,7 @@ A helmet Auto-Feeder feeds you Nutrient Paste through it when you get hungry. Th
 
 ## MULTI-JUNCTION solar
 
--# Page 75
+-# Page 77
 
 Three times a basic panel: 24 FE a tick at midday. A dust shield turns most of the dust away.
 
@@ -721,7 +741,7 @@ It joins a field of basic panels, and stands on frames and trackers.
 
 ## Drill rig
 
--# Page 76
+-# Page 78
 
 Bores a 3x3 shaft straight down under itself, for 40 FE a tick while it digs: to the bottom of the world, or to the depth set on its screen.
 
@@ -729,7 +749,7 @@ It keeps ore, ice, stained rock and slag and throws the rest away; its screen sw
 
 ---
 
--# Page 77
+-# Page 79
 
 It pushes what it digs into a locker or machine beside it or on top, and pipes can pull from it. When it is full, it stops.
 
@@ -739,13 +759,13 @@ Mind the hole: nothing stops you falling in.
 
 ## Rovers
 
--# Page 78
+-# Page 80
 
 A Hangar Controller builds rovers in a hull bay with a door at the far end. The bay can be 5 to 11 wide, 8 to 16 deep and 3 to 6 high. Hangar Door blocks open for a rover you drive up to them, or for redstone.
 
 ---
 
--# Page 79
+-# Page 81
 
 Fit upgrades by using them on a rover:  
 Roof solar panel: charges in daylight. Dust settles on it; wipe it with a brush.  
@@ -754,7 +774,7 @@ An alloy chassis makes the rover faster and cheaper to run.
 
 ---
 
--# Page 80
+-# Page 82
 
 A trailer carries 27 stacks. Use it beside a rover to hitch it on; towing costs power.
 
@@ -766,7 +786,7 @@ Bauxite smelts into aluminium for alloy.
 
 ## Hangar remote
 
--# Page 81
+-# Page 83
 
 Use a Hangar Remote on a hangar controller or its door to link it, then press it (or H) within 128 blocks. A bay full of air is pumped into the storage tanks it touches, then the door opens. Otherwise the door shuts and the bay fills from them.
 
@@ -774,7 +794,7 @@ Use a Hangar Remote on a hangar controller or its door to link it, then press it
 
 ## Display panel
 
--# Page 82
+-# Page 84
 
 Shows readings from linked blocks. Config wrench: use it on the panel, then each block. Use the panel to pick lines: text, bar, big or graph. An alert (< >) blinks and gives redstone. Panels in a rectangle make one screen.
 
@@ -782,7 +802,7 @@ Shows readings from linked blocks. Config wrench: use it on the panel, then each
 
 ## More tips
 
--# Page 83
+-# Page 85
 
 Shut the outer airlock door before you open the inner.
 
@@ -790,7 +810,7 @@ A breach drains a room in seconds and pulls you to the hole: patch it fast. A Ve
 
 ---
 
--# Page 84
+-# Page 86
 
 Running out of air is not instant death. You slow down, feel sick, and take damage until you get back to air.
 
@@ -798,7 +818,7 @@ Sleep in a cryo bunk to skip the night and wake there.
 
 ---
 
--# Page 85
+-# Page 87
 
 Gravity is low: you jump higher, and falls hurt less.
 
@@ -806,52 +826,3 @@ Nights are dark. Glow Sticks (1 glass, 1 regolith) light a spot; a Flashlight li
 
 Good luck. Keep the lights on.  
 \- Chief Engineer
-
----
-
-## Changes in Project Ares 0.2.16
-
-*The MODLOG.md entries for this build, copied here by Gradle.*
-
-### 2026-12-16 — R7: the flight home to the Overworld and back
-
-Built from `ideas.md` "R7: Home and back".
-
-- **Travel:** `Route.World.OVERWORLD` has a level now, so the tier 3 ship flies there from any world. The tier check
-  that was already there keeps tiers 1 and 2 out. A launch from the Overworld needs a heavy pad and 2,000 methane.
-- **Landing spot** (`RocketLandings.openLand`), in order: the pad the ship last left there, near the pilot's bed if
-  their spawn point is in the Overworld, the last landing site, world spawn.
-  - Only on natural ground (dirt, sand, stone and so on), so never a roof or a treetop.
-  - At sea or in a forest it looks outward up to 1,280 blocks, asking the terrain generator for heights, which makes
-    no chunks, and generates at most ten places to search. With no land at all the ship floats instead of sinking.
-- **Re-entry:** the ship arrives 96 blocks above the build limit. Its heat shield glows, with flames, a smoke trail
-  and a deep roar, in full above y 260 and gone by y 180. `RocketEntity.reentry` works it out on each side from the
-  height, so nothing is sent. The glow uses the beacon's render type: an entity one darkens faces that point down.
-- **Anyone on the landing spot** is blown out from under a rocket as it comes down, in every world, and put beside it
-  if they are still there at touchdown. A player would have ended up inside its hull.
-- **Respawn rule, decided:** dying in the Overworld sends you to Vermillion unless you have slept in a bed there.
-  `StartingWorld.onRespawn` tells the two apart by the respawn point, which vanilla drops when the bed is gone. On
-  landing, a player with no spawn point there is told to sleep.
-- **Sabatier reactor:** its sky intake works in the Overworld too, at the same rate (owner's decision, 2026-12-13).
-- **Advancements:** Home, Round Trip (a landing on Vermillion after having been home, by way of a moon or not).
-  **Quests:** a "Home" chapter (5). **Manual:** two pages. **Wiki:** a Going home page.
-- Also: routes read "Vermillion – Overworld", since "the Overworld" ran off the rocket's panel. The mainframe quest
-  said the frame was 7x7x4; it is a 6x6x6 cube.
-
-**Verified** on `runServer` in `claude_r7_test`, with `runClientAutoJoin` (test world deleted afterwards;
-`level-name` put back):
-- The ship from Vermillion to the Overworld (2,500 → 500) and back from a heavy pad there; Home and Round Trip awarded.
-- Vanguard to the Overworld on exactly 500 methane.
-- Launch refused from bare Overworld ground and with 1,999 methane.
-- Landing on the pad it left in the Overworld, with a villager and an armour stand on it: both pushed clear, unhurt.
-- With no pad known, beside the bed, on the ground rather than on the platform the bed stood on.
-- Spawn point set in deep ocean, twice: landed on grass 270 and 180 blocks away. Finding land stalled the server for
-  2.8 s on the second, the worst case measured.
-- A ship set down on water floats.
-- Deaths in the Overworld: no bed → Vermillion; a bed → beside it; the bed broken → Vermillion.
-- Three Sabatier reactors with 8 hydrogen: open to the Overworld's sky made 2 methane; roofed over there, and on
-  Sentinel, made none.
-- Re-entry seen from the pilot's seat and from outside.
-
-**Not verified:** two players, so a second player watching the ship come down; a real player under it (a villager
-stood in); Sentinel – Overworld; a whole refuel in survival; the quest chapter on screen.

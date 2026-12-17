@@ -384,13 +384,25 @@ public final class RedPlanetBlocks {
 
     // --- Launch pad (R3) ---
 
-    /** Blast-proof pad block: a 3x3 of them is a launch pad. */
-    public static final DeferredBlock<Block> LAUNCH_PAD = registerBlock("launch_pad", Block::new,
+    /** Blast-proof pad block: a 3x3 of them is a launch pad. Any one can hold a course plot. */
+    public static final DeferredBlock<com.redplanet.rocket.LaunchPadBlock> LAUNCH_PAD = registerBlock("launch_pad",
+            com.redplanet.rocket.LaunchPadBlock::new,
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_GRAY)
                     .strength(5.0F, 1200.0F)
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.METAL));
+
+    /** Rockets from other worlds come down by it, on the pad beside it or on flat ground. */
+    public static final DeferredBlock<com.redplanet.rocket.LandingBeaconBlock> LANDING_BEACON = registerBlock(
+            "landing_beacon",
+            com.redplanet.rocket.LandingBeaconBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(2.0F, 1200.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .lightLevel(state -> state.getValue(com.redplanet.rocket.LandingBeaconBlock.POWERED) ? 0 : 9));
 
     // --- Water ---
 

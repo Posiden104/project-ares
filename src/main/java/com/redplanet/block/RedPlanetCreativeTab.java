@@ -75,6 +75,7 @@ public final class RedPlanetCreativeTab {
             RedPlanetItems.BLANK_DATA_CHIP,
             RedPlanetItems.COURSE_PLOT,
             RedPlanetBlocks.LAUNCH_PAD,
+            RedPlanetBlocks.LANDING_BEACON,
             RedPlanetItems.NOSE_CONE,
             RedPlanetItems.ROCKET_FUEL_TANK,
             RedPlanetItems.ROCKET_ENGINE,

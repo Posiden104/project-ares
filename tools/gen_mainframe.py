@@ -163,6 +163,18 @@ def pad_top(rng):
     return img
 
 
+def pad_top_course(rng):
+    """A pad block with a course plot in its slot: the chip in a lit recess."""
+    img = pad_top(random.Random("redplanet:launch_pad_top"))
+    rect(img, 4, 5, 11, 10, SCREEN, OUTLINE)
+    rect(img, 6, 6, 9, 9, BOARD, CHIP)
+    img.putpixel((5, 7), SCREEN_TEXT)
+    img.putpixel((5, 8), SCREEN_TEXT)
+    img.putpixel((10, 7), SCREEN_TEXT)
+    img.putpixel((10, 8), SCREEN_TEXT)
+    return img
+
+
 def pad_side(rng):
     img = g.new_image(PAD_DARK)
     for x in range(16):
@@ -311,6 +323,7 @@ BLOCKS = {
     "mainframe_power_port": power_port,
     "mainframe_power_port_on": power_port_on,
     "launch_pad_top": pad_top,
+    "launch_pad_top_course": pad_top_course,
     "launch_pad_side": pad_side,
 }
 

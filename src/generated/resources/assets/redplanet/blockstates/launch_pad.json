@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "course=false": {
       "model": "redplanet:block/launch_pad"
+    },
+    "course=true": {
+      "model": "redplanet:block/launch_pad_course"
     }
   }
 }

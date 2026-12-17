@@ -47,6 +47,7 @@ import java.util.List;
  *   <li>{@code sneak on|off} — hold or release the sneak key (for sneak-use).</li>
  *   <li>{@code hold forward|back|left|right on|off} — hold or release a movement key (to drive).</li>
  *   <li>{@code camera first|back|front} — switch the camera between first and third person.</li>
+ *   <li>{@code flightplan} — press the flight plan key, in a rocket's seat.</li>
  *   <li>{@code light} — press the light key (flashlight, helmet lamps or a rover's headlights).</li>
  *   <li>{@code useentity} — use the entity under the crosshair with the main hand (get in a rover).</li>
  * </ul>
@@ -247,6 +248,12 @@ public final class DevControl {
                 net.neoforged.neoforge.network.PacketDistributor.sendToServer(
                         com.redplanet.network.RocketLaunchPayload.INSTANCE);
                 RedPlanet.LOGGER.info("[devcontrol] launch");
+            }
+            case "flightplan" -> {
+                // The flight plan key's request.
+                net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                        com.redplanet.network.FlightPlanChoicePayload.ASK);
+                RedPlanet.LOGGER.info("[devcontrol] flightplan");
             }
             case "light" -> {
                 net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.redplanet.network.PlayerActionPayload(

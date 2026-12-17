@@ -140,7 +140,7 @@ public class RedPlanetBlockTags extends BlockTagsProvider {
                         RedPlanetBlocks.FUEL_LOADER.get(), RedPlanetBlocks.PROPELLANT_TEST_STAND.get(),
                         RedPlanetBlocks.MAINFRAME_CASING.get(), RedPlanetBlocks.MAINFRAME_GLASS.get(),
                         RedPlanetBlocks.MAINFRAME_TERMINAL.get(), RedPlanetBlocks.MAINFRAME_POWER_PORT.get(),
-                        RedPlanetBlocks.LAUNCH_PAD.get());
+                        RedPlanetBlocks.LAUNCH_PAD.get(), RedPlanetBlocks.LANDING_BEACON.get());
 
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(RedPlanetBlocks.VENT.get(), RedPlanetBlocks.AIR_MONITOR.get(), RedPlanetBlocks.CO2_SCRUBBER.get(), RedPlanetBlocks.DUCT.get(), RedPlanetBlocks.SEALED_DUCT.get(), RedPlanetBlocks.SUPPLY_VENT.get(), RedPlanetBlocks.STORAGE_TANK.get(), RedPlanetBlocks.HYDROGEN_TANK.get(), RedPlanetBlocks.METHANE_TANK.get(), RedPlanetBlocks.BROKEN_RTG.get(), RedPlanetBlocks.RESISTOR.get(),

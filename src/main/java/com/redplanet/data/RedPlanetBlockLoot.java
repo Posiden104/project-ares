@@ -184,6 +184,8 @@ public class RedPlanetBlockLoot extends BlockLootSubProvider {
         dropSelf(RedPlanetBlocks.MAINFRAME_GLASS.get());
         dropSelf(RedPlanetBlocks.MAINFRAME_POWER_PORT.get());
         dropSelf(RedPlanetBlocks.LAUNCH_PAD.get());
+        // Keeps the name it was given.
+        add(RedPlanetBlocks.LANDING_BEACON.get(), this::createNameableBlockEntityTable);
         // The terminal keeps every route's progress.
         add(RedPlanetBlocks.MAINFRAME_TERMINAL.get(), dropped -> LootTable.lootTable().withPool(applyExplosionCondition(dropped,
                 LootPool.lootPool()

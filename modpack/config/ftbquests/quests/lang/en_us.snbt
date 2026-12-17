@@ -242,7 +242,7 @@
 	"quest.2A6D217BDBD112C6.quest_subtitle": "Grit wears the suit."
 	"quest.2A6D217BDBD112C6.title": "Spares"
 	"quest.2D79212FF87DBFBA.quest_desc": [
-		"Use it on a finished pad. Fill it from the loader and use the course plot on it."
+		"Use it on a finished pad. Fill it from the loader and use the course plot on it. A pad block holds a plot too, for every rocket on that pad."
 	]
 	"quest.2D79212FF87DBFBA.quest_subtitle": "Assemble a tier 1 rocket."
 	"quest.2D79212FF87DBFBA.title": "Ready for Liftoff"
@@ -395,6 +395,11 @@
 	]
 	"quest.5441B836C526F9AB.quest_subtitle": "The hardest part."
 	"quest.5441B836C526F9AB.title": "Main Engine"
+	"quest.56AF7263AE7DA921.quest_desc": [
+		"Rockets land by a Landing Beacon: on a pad within 3 blocks of it, or on flat ground beside it. Name it in an anvil, then press V in the rocket's seat to pick it."
+	]
+	"quest.56AF7263AE7DA921.quest_subtitle": "Choose where rockets come down."
+	"quest.56AF7263AE7DA921.title": "Right This Way"
 	"quest.57AADA6A8B1AD18F.quest_desc": [
 		"A Capacitor Bank: machine block, 2 titanium, 2 hull plating, 4 capacitor cells. Every face takes power in and gives it out; a wrench sets a face to input, output or off."
 	]

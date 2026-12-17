@@ -184,6 +184,12 @@
                   "translate": "book.redplanet.survival_manual.launching_2"
                 },
                 {
+                  "translate": "book.redplanet.survival_manual.flight_plan"
+                },
+                {
+                  "translate": "book.redplanet.survival_manual.landing_beacon"
+                },
+                {
                   "translate": "book.redplanet.survival_manual.vanguard"
                 },
                 {

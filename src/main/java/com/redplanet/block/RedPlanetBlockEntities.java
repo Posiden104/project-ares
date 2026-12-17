@@ -172,6 +172,14 @@ public final class RedPlanetBlockEntities {
             BLOCK_ENTITY_TYPES.register("emergency_oxygen_tank", () -> BlockEntityType.Builder.of(
                     com.redplanet.crash.EmergencyOxygenTankBlockEntity::new, RedPlanetBlocks.EMERGENCY_OXYGEN_TANK.get()).build(null));
 
+    public static final Supplier<BlockEntityType<com.redplanet.rocket.LaunchPadBlockEntity>> LAUNCH_PAD =
+            BLOCK_ENTITY_TYPES.register("launch_pad", () -> BlockEntityType.Builder.of(
+                    com.redplanet.rocket.LaunchPadBlockEntity::new, RedPlanetBlocks.LAUNCH_PAD.get()).build(null));
+
+    public static final Supplier<BlockEntityType<com.redplanet.rocket.LandingBeaconBlockEntity>> LANDING_BEACON =
+            BLOCK_ENTITY_TYPES.register("landing_beacon", () -> BlockEntityType.Builder.of(
+                    com.redplanet.rocket.LandingBeaconBlockEntity::new, RedPlanetBlocks.LANDING_BEACON.get()).build(null));
+
     public static final Supplier<BlockEntityType<com.redplanet.rocket.FuelLoaderBlockEntity>> FUEL_LOADER =
             BLOCK_ENTITY_TYPES.register("fuel_loader", () -> BlockEntityType.Builder.of(
                     com.redplanet.rocket.FuelLoaderBlockEntity::new, RedPlanetBlocks.FUEL_LOADER.get()).build(null));

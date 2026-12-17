@@ -1,0 +1,34 @@
+{
+  "parent": "redplanet:liftoff",
+  "criteria": {
+    "placed": {
+      "conditions": {
+        "location": [
+          {
+            "block": "redplanet:landing_beacon",
+            "condition": "minecraft:block_state_property"
+          }
+        ]
+      },
+      "trigger": "minecraft:placed_block"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.redplanet.landing_beacon.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "redplanet:landing_beacon"
+    },
+    "title": {
+      "translate": "advancements.redplanet.landing_beacon.title"
+    }
+  },
+  "requirements": [
+    [
+      "placed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

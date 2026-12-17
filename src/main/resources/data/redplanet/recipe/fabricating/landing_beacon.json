@@ -1,0 +1,23 @@
+{
+  "type": "redplanet:fabricating",
+  "ingredients": [
+    {
+      "item": "redplanet:circuit_board"
+    },
+    {
+      "item": "redplanet:copper_wire",
+      "count": 2
+    },
+    {
+      "tag": "c:ingots/titanium",
+      "count": 2
+    },
+    {
+      "item": "redplanet:hull_plating"
+    }
+  ],
+  "result": {
+    "id": "redplanet:landing_beacon"
+  },
+  "time": 200
+}

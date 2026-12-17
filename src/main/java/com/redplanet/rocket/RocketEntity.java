@@ -54,12 +54,12 @@ import org.jetbrains.annotations.Nullable;
  * <p>The server owns the whole flight. The pilot's client sends one launch request
  * ({@link com.redplanet.network.RocketLaunchPayload}), which {@link #requestLaunch} checks: the sender is
  * seated, the rocket is on a finished pad with open sky, a course plot for a route from this world is in
- * it and its tier reaches the far end, and the tanks hold a launch. Then a 10 second countdown, which the
+ * it or in its pad and its tier reaches the far end, and the tanks hold a launch. Then a 10 second countdown, which the
  * pilot can stop by pressing the key again or leaving the seat, ignition, and a climb to orbit.
  *
  * <p>At orbit height the rocket and its rider move to the far world together, arrive high above it and
- * come down slowly to the spot {@link RocketLandings} picks: the pad it last left from there, a moon's last
- * landing site, or a flat spot. Landing costs no fuel. A launch from a moon needs no pad and burns
+ * come down slowly to the spot {@link RocketLandings} picks: the landing beacon chosen in the flight plan, the pad
+ * it last left from there, a moon's last landing site, or a flat spot. Landing costs no fuel. A launch from a moon needs no pad and burns
  * {@link Tuning#MOON_LAUNCH_SHARE} of a launch from Vermillion, so a full tank gets there and back. If the far
  * world is missing the rocket comes back down to its pad. The ship comes into the Overworld's thick air on its
  * heat shield, glowing ({@link #reentry}); a launch from there needs a pad and burns as much as one from
@@ -86,9 +86,13 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
             SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> OXYGEN =
             SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.FLOAT);
-    /** The course plot's route as an ordinal, or -1 with no plot in. */
+    /** The route it is set to fly as an ordinal, or -1 with no course plot in it or its pad. */
     private static final EntityDataAccessor<Integer> ROUTE =
             SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.INT);
+
+    /** The beacon it will land by at the far end, by name; empty for the usual spot. */
+    private static final EntityDataAccessor<Component> LANDING_SITE =
+            SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.COMPONENT);
 
     private double methane;
     private double oxygen;
@@ -102,6 +106,10 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
     private boolean setDownRider;
     /** The pad it last launched from in each world, by dimension id, so it lands back on it. */
     private final java.util.Map<String, BlockPos> lastPads = new java.util.HashMap<>();
+    /** The course the pilot picked, used while a plot for it is at hand; null before anyone has picked. */
+    private @Nullable Route chosen;
+    /** The landing beacon the pilot picked in each world, by dimension id; none means the usual spot. */
+    private final java.util.Map<String, BlockPos> beacons = new java.util.HashMap<>();
     /** Set for the moment it is copied into another world, so the copy keeps flying. */
     private boolean travelling;
 
@@ -126,6 +134,7 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
         builder.define(METHANE, 0.0F);
         builder.define(OXYGEN, 0.0F);
         builder.define(ROUTE, -1);
+        builder.define(LANDING_SITE, Component.empty());
     }
 
     // --- State ---
@@ -198,7 +207,7 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
         this.pad = pad == null ? null : pad.immutable();
     }
 
-    /** The plot's route, on either side. */
+    /** The route it is set to fly, from a plot aboard or in its pad. On either side. */
     public @Nullable Route route() {
         int ordinal = entityData.get(ROUTE);
         return ordinal < 0 ? null : Route.byOrdinal(ordinal);
@@ -210,8 +219,113 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
 
     private void setPlot(ItemStack stack) {
         plot = stack;
-        Route route = CoursePlotItem.route(stack);
+        setRoute(CoursePlotItem.route(stack));
+    }
+
+    private void setRoute(@Nullable Route route) {
         entityData.set(ROUTE, route == null ? -1 : route.ordinal());
+    }
+
+    /** The landing beacon it is heading for, or empty text for the usual spot. On either side. */
+    public Component landingSite() {
+        return entityData.get(LANDING_SITE);
+    }
+
+    // --- The flight plan ---
+
+    /**
+     * The courses it can be set to from here: the plot aboard, then those in the pad under it. Courses its tier
+     * can fly come first. Empty if none of them starts in this world.
+     */
+    private List<Route> courses() {
+        Route.World here = Route.World.of(level().dimension());
+        if (here == null) {
+            return List.of();
+        }
+        java.util.Set<Route> found = new java.util.LinkedHashSet<>();
+        if (CoursePlotItem.route(plot) != null) {
+            found.add(CoursePlotItem.route(plot));
+        }
+        BlockPos below = BlockPos.containing(getX(), getY() - 0.5, getZ());
+        if (LaunchPads.isPad(level(), below)) {
+            LaunchPads.Found under = LaunchPads.findToPlace(level(), below, tier);
+            if (under.finished()) {
+                found.addAll(LaunchPadBlock.routes(level(), under.centre(), under.size()));
+            }
+        }
+        return found.stream().filter(route -> route.touches(here))
+                .sorted(java.util.Comparator.comparing(route -> route.tier() > tier)).toList();
+    }
+
+    /**
+     * Sets the route and landing site to what would be flown now: the course picked, if there is still a plot for it,
+     * else the first there is. A plot aboard that doesn't start here is shown too, so a refusal can name it.
+     */
+    private void refreshCourse() {
+        List<Route> courses = courses();
+        Route use = chosen != null && courses.contains(chosen) ? chosen
+                : courses.isEmpty() ? CoursePlotItem.route(plot) : courses.getFirst();
+        setRoute(use);
+        LandingBeacons.Entry site = courses.isEmpty() ? null : pickedBeacon(use);
+        entityData.set(LANDING_SITE, site == null ? Component.empty() : site.title());
+    }
+
+    /** The beacon picked at the far end of {@code route}, if there is one and it is on. */
+    private @Nullable LandingBeacons.Entry pickedBeacon(Route route) {
+        Route.World here = Route.World.of(level().dimension());
+        ServerLevel far = here == null ? null : destination(route, here);
+        BlockPos at = far == null ? null : beacons.get(far.dimension().location().toString());
+        LandingBeacons.Entry entry = at == null ? null : LandingBeacons.get(far).at(at);
+        return entry != null && entry.on() ? entry : null;
+    }
+
+    /** The flight plan key, or a choice made in its screen. Every check is made here, on the server. */
+    public static void chooseFlightPlan(ServerPlayer player, com.redplanet.network.FlightPlanChoicePayload payload) {
+        if (!(player.getVehicle() instanceof RocketEntity rocket) || rocket.pilot() != player || !rocket.idle()) {
+            return;
+        }
+        if (payload.route().isEmpty()) {
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, rocket.flightPlan());
+            return;
+        }
+        Route route = payload.route().get();
+        Route.World here = Route.World.of(rocket.level().dimension());
+        ServerLevel far = rocket.courses().contains(route) ? rocket.destination(route, here) : null;
+        if (far == null) {
+            return;
+        }
+        String world = far.dimension().location().toString();
+        LandingBeacons.Entry beacon = payload.beacon().map(LandingBeacons.get(far)::at).orElse(null);
+        rocket.chosen = route;
+        if (beacon != null && beacon.on()) {
+            rocket.beacons.put(world, beacon.pos());
+        } else {
+            rocket.beacons.remove(world);
+        }
+        rocket.refreshCourse();
+    }
+
+    private com.redplanet.network.FlightPlanPayload flightPlan() {
+        refreshCourse();
+        Route.World here = Route.World.of(level().dimension());
+        List<com.redplanet.network.FlightPlanPayload.Option> options = new ArrayList<>();
+        for (Route route : courses()) {
+            ServerLevel far = destination(route, here);
+            if (far == null) {
+                continue;
+            }
+            boolean flyable = route.tier() <= tier;
+            boolean set = route == route();
+            LandingBeacons.Entry picked = pickedBeacon(route);
+            options.add(new com.redplanet.network.FlightPlanPayload.Option(route, java.util.Optional.empty(), "", flyable,
+                    set && picked == null));
+            for (LandingBeacons.Entry beacon : LandingBeacons.get(far).on()) {
+                options.add(new com.redplanet.network.FlightPlanPayload.Option(route, java.util.Optional.of(beacon.pos()),
+                        beacon.name(), flyable, set && picked != null && picked.pos().equals(beacon.pos())));
+            }
+        }
+        return new com.redplanet.network.FlightPlanPayload(
+                options.subList(0, Math.min(options.size(), com.redplanet.network.FlightPlanPayload.MAX)));
     }
 
     /** What one launch from here burns, as a share of a launch from Vermillion: less from a moon. */
@@ -315,10 +429,23 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
         Route.World here = Route.World.of(level().dimension());
         player.sendSystemMessage(Component.translatable("message.redplanet.launch.countdown",
                 route.other(here).title()).withStyle(ChatFormatting.GOLD));
+        if (!hasWayBack(player, route.other(here))) {
+            player.sendSystemMessage(Component.translatable("message.redplanet.launch.no_way_back",
+                    route.other(here).title()).withStyle(ChatFormatting.YELLOW));
+        }
         if (!player.isCreative() && !SpaceSuit.isComplete(player)) {
             player.sendSystemMessage(Component.translatable("message.redplanet.launch.no_suit")
                     .withStyle(ChatFormatting.YELLOW));
         }
+    }
+
+    /** Whether a plot that starts at the far end goes along, aboard or on the pilot. A pad's plot stays behind. */
+    private boolean hasWayBack(Player player, Route.World far) {
+        Route aboard = CoursePlotItem.route(plot);
+        return aboard != null && aboard.touches(far) || player.getInventory().contains(stack -> {
+            Route carried = stack.getItem() instanceof CoursePlotItem ? CoursePlotItem.route(stack) : null;
+            return carried != null && carried.touches(far);
+        });
     }
 
     /** Why this rocket can't launch now, or null if it can. */
@@ -350,6 +477,7 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
                 }
             }
         }
+        refreshCourse();
         Route route = route();
         if (route == null) {
             return Component.translatable("message.redplanet.launch.no_plot");
@@ -443,6 +571,9 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
 
     private void tickIdle() {
         noPhysics = false;
+        if (tickCount % 10 == 0) {
+            refreshCourse();
+        }
         if (afloat()) {
             setDeltaMovement(Vec3.ZERO);
             return;
@@ -480,7 +611,12 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
 
     private void ignite(ServerLevel level) {
         // Checked again at ignition: the pad or the tanks could have changed during the countdown.
+        Route course = route();
         Component problem = launchProblem();
+        if (problem == null && route() != course) {
+            // The plot came out of the pad and another one is left: don't fly the pilot somewhere else.
+            problem = Component.translatable("message.redplanet.launch.no_plot");
+        }
         if (problem != null) {
             abort(problem);
             return;
@@ -542,8 +678,13 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
     private void travelTo(ServerLevel far) {
         BlockPos bed = pilot() instanceof ServerPlayer player && player.getRespawnDimension() == far.dimension()
                 ? player.getRespawnPosition() : null;
-        RocketLandings.Target target = RocketLandings.pick(far, lastPads.get(far.dimension().location().toString()),
-                tier, bed);
+        String world = far.dimension().location().toString();
+        BlockPos picked = beacons.get(world);
+        RocketLandings.Target target = RocketLandings.pick(far, lastPads.get(world), tier, bed, picked);
+        if (picked != null && (target.beacon() == null || !target.beacon().pos().equals(picked))) {
+            beacons.remove(world);
+            tellRiders(Component.translatable("message.redplanet.launch.beacon_lost").withStyle(ChatFormatting.YELLOW));
+        }
         BlockPos ground = target.ground();
         int above = Level.OVERWORLD.equals(far.dimension()) ? Tuning.REENTRY_ARRIVAL_ABOVE_BUILD
                 : Tuning.ROCKET_ARRIVAL_ABOVE_BUILD;
@@ -571,6 +712,11 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
         tellRiders(Component.translatable("message.redplanet.launch.arriving",
                 Route.World.of(level().dimension()) == null ? Component.literal("?")
                         : Route.World.of(level().dimension()).title()).withStyle(ChatFormatting.AQUA));
+        entityData.set(LANDING_SITE, target.beacon() == null ? Component.empty() : target.beacon().title());
+        if (target.beacon() != null) {
+            tellRiders(Component.translatable("message.redplanet.launch.by_beacon", target.beacon().title())
+                    .withStyle(ChatFormatting.AQUA));
+        }
     }
 
     private void tellRiders(Component message) {
@@ -856,11 +1002,14 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
                 }
                 ItemStack old = plot;
                 setPlot(held.split(1));
+                // Putting a plot aboard is picking its course.
+                chosen = CoursePlotItem.route(plot);
+                refreshCourse();
                 if (!old.isEmpty() && !player.getInventory().add(old)) {
                     player.drop(old, false);
                 }
                 player.displayClientMessage(Component.translatable("message.redplanet.rocket.plot_in",
-                        route().title()).withStyle(ChatFormatting.AQUA), true);
+                        chosen.title()).withStyle(ChatFormatting.AQUA), true);
             }
             return InteractionResult.sidedSuccess(client);
         }
@@ -868,6 +1017,7 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
             if (!client && idle() && !plot.isEmpty()) {
                 ItemStack out = plot;
                 setPlot(ItemStack.EMPTY);
+                refreshCourse();
                 if (!player.getInventory().add(out)) {
                     player.drop(out, false);
                 }
@@ -969,8 +1119,18 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
             lastPads.forEach((world, at) -> pads.put(world, NbtUtils.writeBlockPos(at)));
             tag.put("LastPads", pads);
         }
+        if (chosen != null) {
+            tag.putString("Course", chosen.getSerializedName());
+        }
+        if (!beacons.isEmpty()) {
+            CompoundTag picked = new CompoundTag();
+            beacons.forEach((world, at) -> picked.put(world, NbtUtils.writeBlockPos(at)));
+            tag.put("Beacons", picked);
+        }
         if (travelling) {
             tag.putBoolean("Travelling", true);
+            // Its pad's plot stayed behind: the copy still shows the course it is on.
+            tag.putInt("Route", entityData.get(ROUTE));
         }
     }
 
@@ -986,8 +1146,18 @@ public class RocketEntity extends Entity implements PropellantHandler, IEntityWi
         for (String world : pads.getAllKeys()) {
             NbtUtils.readBlockPos(pads, world).ifPresent(at -> lastPads.put(world, at));
         }
+        chosen = Route.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, net.minecraft.nbt.StringTag.valueOf(tag.getString("Course")))
+                .result().orElse(null);
+        beacons.clear();
+        CompoundTag picked = tag.getCompound("Beacons");
+        for (String world : picked.getAllKeys()) {
+            NbtUtils.readBlockPos(picked, world).ifPresent(at -> beacons.put(world, at));
+        }
         int saved = tag.getInt("State");
         if (tag.getBoolean("Travelling")) {
+            if (tag.contains("Route")) {
+                entityData.set(ROUTE, tag.getInt("Route"));
+            }
             // The copy made in another world: it keeps flying, and arrive() sets it up.
             setState(saved);
             return;

@@ -39,8 +39,13 @@ public final class LightKey {
     public static final KeyMapping LAUNCH = new KeyMapping("key.redplanet.launch", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.redplanet");
 
+    /** The flight plan key (V by default): in a rocket's seat, where it could go and land. */
+    public static final KeyMapping FLIGHT_PLAN = new KeyMapping("key.redplanet.flight_plan", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.redplanet");
+
     @SubscribeEvent
     public static void register(RegisterKeyMappingsEvent event) {
+        event.register(FLIGHT_PLAN);
         event.register(LAUNCH);
         event.register(TOGGLE);
         event.register(GRAVITY);
@@ -60,6 +65,13 @@ public final class LightKey {
         }
         if (launch && minecraft.player.getVehicle() instanceof com.redplanet.rocket.RocketEntity) {
             PacketDistributor.sendToServer(com.redplanet.network.RocketLaunchPayload.INSTANCE);
+        }
+        boolean plan = false;
+        while (FLIGHT_PLAN.consumeClick()) {
+            plan = true;
+        }
+        if (plan && minecraft.player.getVehicle() instanceof com.redplanet.rocket.RocketEntity) {
+            PacketDistributor.sendToServer(com.redplanet.network.FlightPlanChoicePayload.ASK);
         }
         boolean hangar = false;
         while (HANGAR.consumeClick()) {

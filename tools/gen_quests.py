@@ -433,7 +433,8 @@ CHAPTERS = [
               ["A nose cone, two fuel tank sections, an engine, fins and a flight computer make a Tier 1 Rocket."],
               [adv("rocket_engine")], deps=["plotted"], icon="rocket_engine"),
         quest("rocket", 6, 0, "Ready for Liftoff", "Assemble a tier 1 rocket.",
-              ["Use it on a finished pad. Fill it from the loader and use the course plot on it."],
+              ["Use it on a finished pad. Fill it from the loader and use the course plot on it. A pad block holds a"
+               " plot too, for every rocket on that pad."],
               [adv("rocket")], deps=["engine", "pad"], icon="rocket", shape="hexagon", size=1.25),
         quest("liftoff", 8, 0, "Liftoff", "Ride a rocket off its pad.",
               ["Sit in it and press the launch key (R). Ten seconds to go. Wear your suit: the rocket has no cabin"
@@ -449,6 +450,10 @@ CHAPTERS = [
                "Once a day Vermillion hides the sun for a few minutes. Solar panels stop."],
               [adv("vanguard_landing")], deps=["liftoff/liftoff"], icon="vanguard_regolith", shape="gear",
               size=1.5, rewards=[xp(200)]),
+        quest("beacon", 0, 1.5, "Right This Way", "Choose where rockets come down.",
+              ["Rockets land by a Landing Beacon: on a pad within 3 blocks of it, or on flat ground beside it. Name it"
+               " in an anvil, then press V in the rocket's seat to pick it."],
+              [adv("landing_beacon")], deps=["landing"], icon="landing_beacon", optional=True),
         quest("nickel", 2, -1.5, "Moon Metal", "Pentlandite smelts into nickel.",
               ["Pentlandite needs an iron pickaxe. It is found only here."],
               [adv("nickel")], deps=["landing"], icon="nickel_ingot"),

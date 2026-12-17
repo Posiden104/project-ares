@@ -32,6 +32,22 @@
 			]
 		}
 		{
+			id: "56AF7263AE7DA921"
+			x: 0.0d
+			y: 1.5d
+			optional: true
+			icon: { count: 1, id: "redplanet:landing_beacon" }
+			dependencies: [ "706BFC4EC833995C" ]
+			tasks: [
+				{
+					id: "07F919C0A8162375"
+					type: "advancement"
+					advancement: "redplanet:landing_beacon"
+					criterion: ""
+				}
+			]
+		}
+		{
 			id: "7D7E900523BB78D8"
 			x: 2.0d
 			y: -1.5d

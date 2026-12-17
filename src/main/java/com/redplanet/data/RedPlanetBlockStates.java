@@ -550,8 +550,18 @@ public class RedPlanetBlockStates extends BlockStateProvider {
         getVariantBuilder(RedPlanetBlocks.MAINFRAME_POWER_PORT.get()).forAllStates(state -> ConfiguredModel.builder()
                 .modelFile(state.getValue(com.redplanet.mainframe.MainframePortBlock.FORMED) ? portOn : portOff).build());
         itemFromBlockModel(RedPlanetBlocks.MAINFRAME_POWER_PORT.get());
-        simpleBlockWithItem(RedPlanetBlocks.LAUNCH_PAD.get(), models().cubeBottomTop("launch_pad",
-                modBlock("launch_pad_side"), modBlock("launch_pad_side"), modBlock("launch_pad_top")));
+        ModelFile pad = models().cubeBottomTop("launch_pad",
+                modBlock("launch_pad_side"), modBlock("launch_pad_side"), modBlock("launch_pad_top"));
+        ModelFile padCourse = models().cubeBottomTop("launch_pad_course",
+                modBlock("launch_pad_side"), modBlock("launch_pad_side"), modBlock("launch_pad_top_course"));
+        getVariantBuilder(RedPlanetBlocks.LAUNCH_PAD.get()).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(com.redplanet.rocket.LaunchPadBlock.COURSE) ? padCourse : pad).build());
+        itemFromBlockModel(RedPlanetBlocks.LAUNCH_PAD.get());
+        ModelFile beaconOn = landingBeacon("landing_beacon", "landing_beacon_lamp");
+        ModelFile beaconOff = landingBeacon("landing_beacon_off", "landing_beacon_lamp_off");
+        getVariantBuilder(RedPlanetBlocks.LANDING_BEACON.get()).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(com.redplanet.rocket.LandingBeaconBlock.POWERED) ? beaconOff : beaconOn).build());
+        itemFromBlockModel(RedPlanetBlocks.LANDING_BEACON.get());
         for (var item : java.util.List.of(com.redplanet.item.RedPlanetItems.BLANK_DATA_CHIP, com.redplanet.item.RedPlanetItems.COURSE_PLOT,
                 com.redplanet.item.RedPlanetItems.NOSE_CONE, com.redplanet.item.RedPlanetItems.ROCKET_FUEL_TANK,
                 com.redplanet.item.RedPlanetItems.ROCKET_ENGINE, com.redplanet.item.RedPlanetItems.ROCKET_FINS,
@@ -1776,6 +1786,19 @@ public class RedPlanetBlockStates extends BlockStateProvider {
                 .uvs(0, 0, 16, 16)
                 .end()
                 .end();
+    }
+
+    /** A squat base with a lamp on a short mast. */
+    private ModelFile landingBeacon(String name, String lamp) {
+        var base = modBlock("landing_beacon_base");
+        var top = modBlock("landing_beacon_top");
+        return models().withExistingParent(name, "block/block")
+                .texture("particle", base).texture("base", base).texture("top", top).texture("lamp", modBlock(lamp))
+                .element().from(2, 0, 2).to(14, 4, 14).allFaces((side, face) -> face
+                        .texture(side == net.minecraft.core.Direction.UP ? "#top" : "#base")).end()
+                .element().from(7, 4, 7).to(9, 6, 9).allFaces((side, face) -> face.texture("#base")).end()
+                .element().from(6, 6, 6).to(10, 11, 10).shade(false).allFaces((side, face) -> face.uvs(0, 0, 16, 16)
+                        .texture("#lamp")).end();
     }
 
     /**

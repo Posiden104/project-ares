@@ -37,7 +37,10 @@ public final class RocketHud {
         Font font = minecraft.font;
         int left = graphics.guiWidth() - WIDTH - 6;
         int top = graphics.guiHeight() / 2 - 30;
-        graphics.fill(left, top, left + WIDTH, top + 70, COLOUR_PANEL);
+        // Two more rows than the tanks and status when they have something to say.
+        String site = rocket.landingSite().getString();
+        int rows = 5 + (site.isEmpty() ? 0 : 1) + (rocket.idle() ? 1 : 0);
+        graphics.fill(left, top, left + WIDTH, top + 10 + rows * 12, COLOUR_PANEL);
         int y = top + 4;
         graphics.drawString(font, rocket.getName(), left + 4, y,
                 COLOUR_TEXT, false);
@@ -55,6 +58,11 @@ public final class RocketHud {
         graphics.drawString(font, route == null ? Component.translatable("hud.redplanet.rocket.no_plot")
                 : route.title(), left + 4, y, route == null ? COLOUR_WARN : COLOUR_TEXT, false);
         y += 12;
+        if (!site.isEmpty()) {
+            String line = Component.translatable("hud.redplanet.rocket.site", site).getString();
+            graphics.drawString(font, font.plainSubstrByWidth(line, WIDTH - 8), left + 4, y, COLOUR_OXYGEN, false);
+            y += 12;
+        }
         Component status;
         int colour;
         switch (rocket.state()) {
@@ -82,6 +90,10 @@ public final class RocketHud {
             }
         }
         graphics.drawString(font, status, left + 4, y, colour, false);
+        if (rocket.idle()) {
+            graphics.drawString(font, Component.translatable("hud.redplanet.rocket.plan",
+                    Component.keybind("key.redplanet.flight_plan")), left + 4, y + 12, COLOUR_DIM, false);
+        }
 
         if (rocket.state() == RocketEntity.COUNTDOWN) {
             int seconds = (rocket.countdownLeft() + 19) / 20;
