@@ -453,7 +453,7 @@ Left open by R2 (2026-12-14). What was built is in MODLOG.md.
   - The story has no ending beyond the Home and Round Trip advancements.
 
 - **Pad plots and landing beacons left open** (2026-12-17):
-  - Not seen on screen yet: the flight plan screen and its key, the rocket's panel, the beacon and pad slot models.
+  - Seen on screen except the V key pressed on a real keyboard (the test sent the same request).
   - Every player sees every beacon in the flight plan. On a busy server they may want teams or private ones.
   - A beacon is named in an anvil. A text box on the beacon itself would save the trip.
   - Two players untried: one changing the pad's plots while another is in the seat.

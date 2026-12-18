@@ -4764,5 +4764,13 @@ test (not in the code) did the rest:
   refused, and a tier 2 rocket was refused the Overworld.
 - The warning about the way back; the plot pulled during the countdown stopped the launch.
 
-**Not verified:** anything on screen: the flight plan screen, its key, the rocket's panel, the beacon and pad slot
-models. Two players. A landing by a beacon in the Overworld or on Vermillion.
+Then in the client, with a player in the seat: the beacon block and the lit chip on the three pad blocks holding plots;
+naming the beacon with a tag (its message under the crosshair); the rocket's panel with the R and V rows, "To Beacon at
+310, 310" in blue once picked, and "No course plot" after landing; the flight plan screen listing each plotted course
+and the beacon (first by its coordinates, then as "North Base"), the chosen row marked, courses the tier can't fly
+greyed with a "Needs a tier N rocket" tooltip, and the empty screen's line on Vanguard with no plot; the countdown with
+the way-back warning; a flight from the pad that came down 4 blocks from the picked beacon on Vanguard. The dev
+control's click no longer fails when the click closes the screen.
+
+**Not verified:** the V and R keys pressed on a keyboard (the dev control sends the same requests). Two players. A
+landing by a beacon in the Overworld or on Vermillion.

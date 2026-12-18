@@ -155,13 +155,15 @@ public final class DevControl {
                             : screen.mouseScrolled(x, y, 0, Double.parseDouble(args[3]));
                     RedPlanet.LOGGER.info("[devcontrol] {} {} {} -> {}", args[0], args[1], args[2], handled);
                 } else if (mc.screen != null) {
-                    // Any other screen: x and y are window pixels, as on a screenshot.
+                    // Any other screen: x and y are window pixels, as on a screenshot. Held in a local,
+                    // since a click can close the screen before the release.
+                    net.minecraft.client.gui.screens.Screen screen = mc.screen;
                     double scale = mc.getWindow().getGuiScale();
                     double x = Double.parseDouble(args[1]) / scale;
                     double y = Double.parseDouble(args[2]) / scale;
                     boolean handled = args[0].equals("click")
-                            ? mc.screen.mouseClicked(x, y, 0) | mc.screen.mouseReleased(x, y, 0)
-                            : mc.screen.mouseScrolled(x, y, 0, Double.parseDouble(args[3]));
+                            ? screen.mouseClicked(x, y, 0) | screen.mouseReleased(x, y, 0)
+                            : screen.mouseScrolled(x, y, 0, Double.parseDouble(args[3]));
                     RedPlanet.LOGGER.info("[devcontrol] {} {} {} (gui {} {}) -> {}", args[0], args[1], args[2], x, y,
                             handled);
                 } else {
