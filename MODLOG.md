@@ -4730,7 +4730,7 @@ Built from `ideas.md` "R7: Home and back".
 **Not verified:** two players, so a second player watching the ship come down; a real player under it (a villager
 stood in); Sentinel – Overworld; a whole refuel in survival; the quest chapter on screen.
 
-### 2026-12-17 — Rocket leftovers: course plots in the pad, landing beacons, the flight plan
+### 2026-12-17 — Rocket leftovers: course plots in the pad, landing beacons, the flight plan · v0.2.17
 
 Built from the "left open" lists in `ideas.md`.
 
